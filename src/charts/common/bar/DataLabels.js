@@ -594,9 +594,9 @@ export default class BarDataLabels {
               : width / 2
         const minX = anchorOffset + strokeWidth
         const maxX = w.layout.gridWidth - (width - anchorOffset) - strokeWidth
-        if (dataLabelsX < minX) {
+        if (dataLabelsX - offX < minX) {
           dataLabelsX = minX + offX
-        } else if (dataLabelsX > maxX) {
+        } else if (dataLabelsX - offX > maxX) {
           dataLabelsX = maxX + offX
         }
       }

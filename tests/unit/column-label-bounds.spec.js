@@ -83,6 +83,13 @@ describe('column data label bounds', () => {
     )
   })
 
+  it('does not push a negatively offset first label further outside the plot', () => {
+    const unoffset = draw({ text: '859' }).positions[0]
+    const { labels, positions } = draw({ text: '859', offsetX: -30 })
+    expect(labels[0].textContent).toBe('859')
+    expect(positions[0]).toBeGreaterThanOrEqual(unoffset - 30)
+  })
+
   it('does not move rotated labels based on their unrotated width', () => {
     const short = draw({ text: 'x', orientation: 'vertical' }).positions
     const long = draw({ orientation: 'vertical' }).positions
