@@ -65,13 +65,24 @@ describe('numeric bar edge pad with xaxis min / max', () => {
     expect((slot * 0.7) / 2).toBeLessThan(pad)
   })
 
-  it('keeps the plot size while zooming', () => {
+  it('fits the edge bars when zooming inside a wider configured window', () => {
     const chart = grid({
       min: Date.UTC(2023, 11, 27),
       max: Date.UTC(2024, 0, 8),
     })
     const before = chart.w.layout.gridWidth
     chart.zoomX(Date.UTC(2024, 0, 1), Date.UTC(2024, 0, 3))
-    expect(chart.w.layout.gridWidth).toBeCloseTo(before, 6)
+    const { gridWidth } = chart.w.layout
+    const pad = chart.w.globals.barPadForNumericAxis
+    expect(gridWidth).toBeLessThan(before)
+    const bars = [...chart.el.querySelectorAll('.apexcharts-bar-area')]
+    expect(bars).toHaveLength(3)
+    for (const bar of bars) {
+      const xs = [...bar.getAttribute('d').matchAll(/[MLCQ]\s*(-?[\d.]+)/g)].map(
+        (match) => Number(match[1]),
+      )
+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(-pad)
+      expect(Math.max(...xs)).toBeLessThanOrEqual(gridWidth + pad)
+    }
   })
 })

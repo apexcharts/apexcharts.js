@@ -56,8 +56,7 @@ export default class DimGrid {
 
     const barsPresent = hasBar(type) || gl.comboBarCount > 0
     // The window the user set with xaxis.min / max, else the data's. Taken
-    // from the initial config, not the zoomed one, so zooming never resizes
-    // the plot.
+    // from the initial config, not the zoomed one, to keep the base pad stable.
     const { min: userMin, max: userMax } = gl.initialConfig?.xaxis || {}
     const lo = typeof userMin === 'number' ? userMin : gl.initialMinX
     const hi = typeof userMax === 'number' ? userMax : gl.initialMaxX
@@ -109,7 +108,7 @@ export default class DimGrid {
 
       barWidth = Math.max(
         barWidth,
-        this._edgeNeedInWindow(cw, gridWidth, barWidth),
+        this._edgeNeedInWindow(cw, gridWidth, barWidth, span),
       )
 
       gl.barPadForNumericAxis = barWidth
@@ -134,10 +133,14 @@ export default class DimGrid {
    * @param {number} cw column width as a fraction of the slot
    * @param {number} gridWidth the grid width before the pad comes off
    * @param {number} pad the pad sized from the full data range
+   * @param {number} initialSpan the initial axis window's span
    */
-  _edgeNeedInWindow(cw, gridWidth, pad) {
+  _edgeNeedInWindow(cw, gridWidth, pad, initialSpan) {
     const gl = this.w.globals
-    const fullSpan = Math.abs(gl.initialMaxX - gl.initialMinX)
+    const fullSpan = Math.max(
+      initialSpan,
+      Math.abs(gl.initialMaxX - gl.initialMinX),
+    )
     const visibleSpan = Math.abs(gl.maxX - gl.minX)
     if (
       !(visibleSpan > 0 && visibleSpan < fullSpan) ||
