@@ -52,6 +52,77 @@ const ROOTS = ['light', 'shadow']
 const FAMILIES = ['primary', 'secondary', 'info', 'success', 'warn', 'error']
 const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 
+/**
+ * The token each series row reads under a sheet: Fluent and Indigo have
+ * lists of their own (IgniteUI/indigo-design-ui-kits#150), every other theme
+ * the six families at seed, then 300, then 700. A bare family is its seed.
+ */
+const THEME_SERIES = {
+  fluent: [
+    ...[
+      'primary',
+      'error-A100',
+      'secondary-A100',
+      'success-50',
+      'warn',
+      'error',
+    ],
+    ...[
+      'primary-A100',
+      'error-A200',
+      'secondary-300',
+      'success',
+      'warn-300',
+      'error-200',
+    ],
+    ...[
+      'primary-700',
+      'error-900',
+      'secondary-900',
+      'success-800',
+      'warn-700',
+      'error-800',
+    ],
+  ],
+  indigo: [
+    ...[
+      'primary',
+      'info-400',
+      'primary-100',
+      'success-700',
+      'warn-300',
+      'error',
+    ],
+    ...[
+      'primary-300',
+      'info-200',
+      'primary-200',
+      'success-300',
+      'warn-200',
+      'error-300',
+    ],
+    ...[
+      'primary-400',
+      'info-300',
+      'primary-700',
+      'success',
+      'warn-700',
+      'error-800',
+    ],
+  ],
+}
+const GENERIC_SERIES = [
+  ...FAMILIES,
+  ...FAMILIES.map((f) => `${f}-300`),
+  ...FAMILIES.map((f) => `${f}-700`),
+]
+/** The 18 row tokens for a fixture name such as `light-fluent`. */
+const seriesTokens = (name) =>
+  (THEME_SERIES[name.split('-').pop()] || GENERIC_SERIES).map((cell) => {
+    const [family, step] = cell.split('-')
+    return `--ig-${family}-${step || 'seed'}`
+  })
+
 const CHART = (o = {}, count = 6) => ({
   series: Array.from({ length: count }, (_, i) => ({
     name: `S${i + 1}`,
@@ -261,17 +332,22 @@ for (const root of ROOTS) {
         await open(page, setup)
         await setSheet(page, sheet(name))
         await mount(page, root, CHART())
-        const seeds = await tokens(
-          page,
-          FAMILIES.map((f) => `--ig-${f}-seed`),
-        )
+        const seeds = await tokens(page, seriesTokens(name).slice(0, 6))
         const [fore, grid, surface] = await tokens(page, [
           '--ig-gray-800',
           '--ig-gray-300',
           '--ig-surface-500',
         ])
         const l = await look(page)
-        expect(l.colors.split(',').slice(0, 6)).toEqual(seeds)
+        const got = await page.evaluate(
+          (c) => c.map(window.__px),
+          l.colors.split(',').slice(0, 6),
+        )
+        got.forEach((c, i) =>
+          expect(near(c, seeds[i]), `row ${i + 1}: ${c} vs ${seeds[i]}`).toBe(
+            true,
+          ),
+        )
         expect(l.fills.split(',')[0]).toBe(seeds[0])
         expect(l.mode).not.toBe('dark')
         expect(l.classes).toContain(
@@ -487,7 +563,7 @@ for (const root of ROOTS) {
         await mount(page, root, CHART())
         const seeds = await tokens(
           page,
-          FAMILIES.map((f) => `--ig-${f}-seed`),
+          seriesTokens('light-indigo').slice(0, 6),
         )
         const l = await look(page)
         expect(l.labelFill).toBe('#112233')
@@ -783,11 +859,8 @@ for (const root of ROOTS) {
         ]) {
           if (typeof v === 'string') expect(v, name).toMatch(ok)
         }
-        // rows 7 to 12 are the families at 300, 13 to 18 at 700
-        const rows = await tokens(page, [
-          ...FAMILIES.map((f) => `--ig-${f}-300`),
-          ...FAMILIES.map((f) => `--ig-${f}-700`),
-        ])
+        // rows 7 to 18 from the sheet's list
+        const rows = await tokens(page, seriesTokens(name).slice(6))
         const got = await page.evaluate(
           (c) => c.map(window.__px),
           state.colors.slice(6),
