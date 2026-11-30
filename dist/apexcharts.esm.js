@@ -31,7 +31,7 @@ var __objRest = (source, exclude) => {
 };
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 /*!
- * ApexCharts v8.9.2
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -18013,7 +18013,12 @@ class Line {
       pY2 = prevY2;
       y2Arrj.push(yArrj[0] !== null ? prevY2 : null);
     }
-    const pathsFrom = this._calculatePathsFrom(realIndex, prevY);
+    const pathsFrom = this._calculatePathsFrom(
+      realIndex,
+      prevY,
+      pX,
+      type === "rangeArea"
+    );
     const rYArrj = [yArrj[0]];
     const rY2Arrj = [y2Arrj[0]];
     const iteratingOpts = {
@@ -18041,7 +18046,7 @@ class Line {
       isRangeStart: true
     }));
     if (type === "rangeArea") {
-      const pathsFrom2 = this._calculatePathsFrom(realIndex, prevY2);
+      const pathsFrom2 = this._calculatePathsFrom(realIndex, prevY2, pX);
       const rangePaths = this._iterateOverDataPoints(__spreadProps(__spreadValues({}, iteratingOpts), {
         series: seriesRangeEnd,
         xArrj: [x2],
@@ -18061,6 +18066,14 @@ class Line {
       const prevBand = paths.linePaths.length === 1 ? this.lineHelpers.previousRangeAreaPath(realIndex) : null;
       paths.pathFromLine = prevBand != null ? prevBand : rangePaths.pathFromLine + paths.pathFromLine;
     } else if (!/z\s*$/i.test(paths.pathFromArea)) {
+      if (this.appendPathFrom && !w.globals.hasNullValues && paths.xArrj.length >= 2) {
+        const x0 = paths.xArrj[0];
+        const xLast = paths.xArrj[paths.xArrj.length - 1];
+        if (typeof x0 === "number" && typeof xLast === "number") {
+          const graphics = new Graphics(this.w);
+          paths.pathFromArea += graphics.line(xLast, this.areaBottomY) + graphics.line(x0, this.areaBottomY);
+        }
+      }
       paths.pathFromArea += "z";
     }
     return paths;
@@ -18167,12 +18180,29 @@ class Line {
    * The baseline pathFrom a series grows from on mount, or the previous
    * render's paths when there are any. `prevY` rides along for the first
    * point's marker.
+   *
+   * The opening anchor sits at the first point's x, on the baseline. The
+   * per-point walk then adds one `L x baseline` per later point (two for a
+   * step curve, which emits two commands per point), so each from-anchor
+   * shares its destination's x and the morph rises vertically. An opening
+   * segment at x = 0 (and a second copy of it) shifted every later anchor
+   * onto the previous point, and the line slid diagonally (#4994).
+   *
+   * RangeArea's lower edge is the exception: it opens `M x0 yHigh L x0 yLow`,
+   * so it still needs that second anchor, now at x0 rather than at x = 0.
    * @param {number} realIndex
    * @param {number} prevY
+   * @param {number} originX first point's x — the same x `pathTo` starts at
+   * @param {boolean} [duplicateOpening] second anchor at x0, for the range
+   *   area lower edge only
    */
-  _calculatePathsFrom(realIndex, prevY) {
+  _calculatePathsFrom(realIndex, prevY, originX, duplicateOpening = false) {
     const graphics = new Graphics(this.w);
-    let pathFromLine = graphics.move(0, this.areaBottomY) + graphics.line(0, this.areaBottomY);
+    const x0 = typeof originX === "number" ? originX : 0;
+    let pathFromLine = graphics.move(x0, this.areaBottomY);
+    if (duplicateOpening) {
+      pathFromLine += graphics.line(x0, this.areaBottomY);
+    }
     let pathFromArea = pathFromLine;
     if (this.w.globals.previousPaths.length > 0) {
       const pathFrom = this.lineHelpers.checkPreviousPaths({
@@ -18683,8 +18713,21 @@ class Line {
       areaPath = calculatedPaths.areaPath;
       linePath = calculatedPaths.linePath;
       if (this.appendPathFrom && !w.globals.hasNullValues && !(curve === "monotoneCubic" && type === "rangeArea")) {
-        pathFromLine += graphics.line(x2, this.areaBottomY);
-        pathFromArea += graphics.line(x2, this.areaBottomY);
+        const bottom = this.areaBottomY;
+        let fromXs;
+        if (curve === "stepline") {
+          fromXs = [x2, x2];
+        } else if (curve === "linestep") {
+          const prevX = xArrj[xArrj.length - 2];
+          fromXs = [typeof prevX === "number" ? prevX : x2, x2];
+        } else {
+          fromXs = [x2];
+        }
+        for (let k2 = 0; k2 < fromXs.length; k2++) {
+          const seg = graphics.line(fromXs[k2], bottom);
+          pathFromLine += seg;
+          pathFromArea += seg;
+        }
       }
       if (!this._shapeOnly) {
         this.handleNullDataPoints(series, pointsPos, i, j, realIndex);
@@ -20929,7 +20972,7 @@ class Pie {
     const isTotal = name === labelsConfig.total.label;
     name = !this.donutDataLabels.total.label ? "" : labelsConfig.name.formatter(name, isTotal, w);
     if (elLabel !== null) {
-      elLabel.textContent = name;
+      this.writeLabelLines(elLabel, name);
     }
     if (elValue !== null) {
       elValue.textContent = val;
@@ -20941,6 +20984,32 @@ class Pie {
       );
       elLabelEl.style.fill = labelColor;
     }
+  }
+  /**
+   * Write a centre label in place. An array label (a multi-line label, as
+   * in `labels: [['Line', 'Two']]`) gets one tspan per line, the same markup
+   * Graphics.drawText gives it on first render, instead of the array's
+   * comma-joined string.
+   * @param {Element} elLabel
+   * @param {string | string[]} name
+   */
+  writeLabelLines(elLabel, name) {
+    if (!Array.isArray(name)) {
+      elLabel.textContent = name;
+      return;
+    }
+    elLabel.textContent = "";
+    const x2 = elLabel.getAttribute("x");
+    name.forEach((line, i) => {
+      const tspan = BrowserAPIs.createElementNS(SVGNS, "tspan");
+      tspan.textContent = line;
+      if (i > 0) {
+        tspan.setAttribute("dy", "1.1em");
+        tspan.setAttribute("data-newline", "1");
+        if (x2 !== null) tspan.setAttribute("x", x2);
+      }
+      elLabel.appendChild(tspan);
+    });
   }
   /**
    * @param {any} el

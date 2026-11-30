@@ -52,7 +52,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.9.2
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 class Environment {
@@ -10603,7 +10603,7 @@ class SVGAnimationRunner {
       const root = el.node && el.node.ownerSVGElement;
       const easing = this._easing || root && root.__apexEase || _defaultEasing;
       const tick = (now) => {
-        const elapsed = now - start;
+        const elapsed = Math.max(0, now - start);
         const rawPos = Math.min(elapsed / duration, 1);
         const pos = easing(rawPos);
         if (this._attrTarget) {
@@ -20843,6 +20843,7 @@ const DAY = 24 * HOUR;
 const WEEK = 7 * DAY;
 const APPROX_MONTH = 30 * DAY;
 const APPROX_YEAR = 365 * DAY;
+const FIXED_MS = { second: SECOND, minute: MINUTE, hour: HOUR };
 const MIN_ZOOM_DAYS = 10 / (24 * 60 * 60);
 const TICK_LADDER = [
   { unit: "second", step: 1, approxMs: SECOND },
@@ -20962,13 +20963,13 @@ class TimeScale {
         second: f2.second,
         value: t2
       });
-      t2 = dt.addInterval(
-        t2,
+      const unit = (
         /** @type {any} */
-        interval.unit,
-        interval.step,
-        isUTC
+        interval.unit
       );
+      const fixedMs = isUTC ? 0 : FIXED_MS[unit] || 0;
+      const elapsed = t2 + interval.step * fixedMs;
+      t2 = fixedMs && dt.ceilToBoundary(elapsed, unit, interval.step, false) === elapsed ? elapsed : dt.addInterval(t2, unit, interval.step, isUTC);
       iter++;
     }
     return ticks;
@@ -21979,32 +21980,39 @@ class Core {
   setupBrushHandler() {
     const { ctx, w } = this;
     if (!w.config.chart.brush.enabled) return;
-    if (typeof w.config.chart.events.selection !== "function") {
-      const targets = Array.isArray(w.config.chart.brush.targets) ? w.config.chart.brush.targets : [w.config.chart.brush.target];
-      targets.forEach((target) => {
-        const targetChart = (
-          /** @type {any} */
-          ctx.constructor.getChartByID(
-            target
-          )
+    const targets = Array.isArray(w.config.chart.brush.targets) ? w.config.chart.brush.targets : [w.config.chart.brush.target];
+    const ev = w.config.chart.events;
+    const installed = (
+      /** @type {any} */
+      ev.selection
+    );
+    if ((installed == null ? void 0 : installed.__apexBrush) === ctx) return;
+    ctx._brushUser = typeof installed === "function" && !installed.__apexBrush ? installed : null;
+    targets.forEach((target) => {
+      const targetChart = (
+        /** @type {any} */
+        ctx.constructor.getChartByID(
+          target
+        )
+      );
+      if (!targetChart) {
+        console.warn(
+          `ApexCharts: brush target "${target}" was not found. Ensure the target chart is rendered (and its chart.id matches) before the brush chart.`
         );
-        if (!targetChart) {
-          console.warn(
-            `ApexCharts: brush target "${target}" was not found. Ensure the target chart is rendered (and its chart.id matches) before the brush chart.`
-          );
-          return;
+        return;
+      }
+      targetChart.w.globals.brushSource = this.ctx;
+      const tev = targetChart.w.config.chart.events;
+      for (const k2 of ["zoomed", "scrolled"]) {
+        if (typeof tev[k2] !== "function" || tev[k2].__apexBrush) {
+          tev[k2] = Object.assign(() => this.updateSourceChart(targetChart), {
+            __apexBrush: ctx
+          });
         }
-        targetChart.w.globals.brushSource = this.ctx;
-        const ev = targetChart.w.config.chart.events;
-        for (const k2 of ["zoomed", "scrolled"]) {
-          if (typeof ev[k2] !== "function" || ev[k2].__apexBrush) {
-            ev[k2] = Object.assign(() => this.updateSourceChart(targetChart), {
-              __apexBrush: ctx
-            });
-          }
-        }
-      });
-      w.config.chart.events.selection = (chart, e2) => {
+      }
+    });
+    ev.selection = Object.assign(
+      (chart, e2) => {
         targets.forEach((target) => {
           const targetChart = (
             /** @type {any} */
@@ -22026,8 +22034,10 @@ class Core {
             false
           );
         });
-      };
-    }
+        if (ctx._brushUser) ctx._brushUser(chart, e2);
+      },
+      { __apexBrush: ctx }
+    );
   }
   /**
    * On a real destroy, take this brush's handlers and brushSource back off its
@@ -29130,8 +29140,10 @@ class Intersect {
     if (isNaN(y2)) {
       y2 = w.globals.svgHeight - ttCtx.tooltipRect.ttHeight;
     }
-    if (x2 + ttCtx.tooltipRect.ttWidth > w.layout.gridWidth) {
-      x2 = x2 - ttCtx.tooltipRect.ttWidth;
+    const ttW = ttCtx.tooltipRect.ttWidth || 0;
+    if (x2 + ttW > w.layout.gridWidth) {
+      x2 = x2 - ttW;
+      if (x2 < 0) x2 = Math.max(0, w.layout.gridWidth - ttW);
     } else if (x2 < 0) {
       x2 = 0;
     }
@@ -29145,7 +29157,7 @@ class Intersect {
     }
     if (!ttCtx.fixedTooltip && (!w.config.tooltip.shared || w.globals.isBarHorizontal && ttCtx.tooltipUtil.hasBars())) {
       if (tooltipEl) {
-        const ttW = ttCtx.tooltipRect.ttWidth || 0;
+        const ttW2 = ttCtx.tooltipRect.ttWidth || 0;
         const ttH = ttCtx.tooltipRect.ttHeight || 0;
         const arrowEnabled = !!w.config.tooltip.arrow;
         const { barAnchorXInGrid, barAnchorYInGrid, barRectInGrid } = barXY;
@@ -29185,9 +29197,9 @@ class Intersect {
           const barLeftInElWrap = ((_b = barRectInGrid == null ? void 0 : barRectInGrid.left) != null ? _b : barAnchorXInGrid) + gridOffsetXInElWrap;
           const barRightInElWrap = ((_c = barRectInGrid == null ? void 0 : barRectInGrid.right) != null ? _c : barAnchorXInGrid) + gridOffsetXInElWrap;
           const rightX = barRightInElWrap + ARROW_TIP_OVERHANG;
-          const leftX = barLeftInElWrap - ttW - ARROW_TIP_OVERHANG;
+          const leftX = barLeftInElWrap - ttW2 - ARROW_TIP_OVERHANG;
           const sides = barCenterXInElWrap < gridCenterXInElWrap - 0.5 ? ["right", "left"] : ["left", "right"];
-          const fits = this._fitsBesideColumn(ttW);
+          const fits = this._fitsBesideColumn(ttW2);
           const side = sides.find((s2) => fits(s2 === "right" ? rightX : leftX));
           if (side || !barInElWrap) {
             placement = side != null ? side : sides[0];
@@ -36358,7 +36370,9 @@ class ApexCharts {
           });
         }
         if (!this.core) new InitCtxVariables(this).initModules();
-        this.setLocale(this.w.config.chart.defaultLocale);
+        this.localization.setCurrentLocaleValues(
+          this.w.config.chart.defaultLocale
+        );
         const beforeMount = this.w.config.chart.events.beforeMount;
         if (typeof beforeMount === "function") {
           beforeMount(this, this.w);
@@ -38206,9 +38220,13 @@ class ApexCharts {
    * Switches the active locale, updating all locale-dependent labels (toolbar tooltips, month names, etc.).
    *
    * @param {string} localeName - Must match a locale name defined in `chart.locales`.
+   * @returns {Promise<any>}
    */
   setLocale(localeName) {
     this.localization.setCurrentLocaleValues(localeName);
+    if (!this.w.dom.Paper) return Promise.resolve(this);
+    this.lastUpdateOptions = null;
+    return this.update();
   }
   /**
    * Exports the chart to a PNG or SVG data URI.
@@ -55392,7 +55410,12 @@ class Line {
       pY2 = prevY2;
       y2Arrj.push(yArrj[0] !== null ? prevY2 : null);
     }
-    const pathsFrom = this._calculatePathsFrom(realIndex, prevY);
+    const pathsFrom = this._calculatePathsFrom(
+      realIndex,
+      prevY,
+      pX,
+      type === "rangeArea"
+    );
     const rYArrj = [yArrj[0]];
     const rY2Arrj = [y2Arrj[0]];
     const iteratingOpts = {
@@ -55420,7 +55443,7 @@ class Line {
       isRangeStart: true
     }));
     if (type === "rangeArea") {
-      const pathsFrom2 = this._calculatePathsFrom(realIndex, prevY2);
+      const pathsFrom2 = this._calculatePathsFrom(realIndex, prevY2, pX);
       const rangePaths = this._iterateOverDataPoints(__spreadProps(__spreadValues({}, iteratingOpts), {
         series: seriesRangeEnd,
         xArrj: [x2],
@@ -55440,6 +55463,14 @@ class Line {
       const prevBand = paths.linePaths.length === 1 ? this.lineHelpers.previousRangeAreaPath(realIndex) : null;
       paths.pathFromLine = prevBand != null ? prevBand : rangePaths.pathFromLine + paths.pathFromLine;
     } else if (!/z\s*$/i.test(paths.pathFromArea)) {
+      if (this.appendPathFrom && !w.globals.hasNullValues && paths.xArrj.length >= 2) {
+        const x0 = paths.xArrj[0];
+        const xLast = paths.xArrj[paths.xArrj.length - 1];
+        if (typeof x0 === "number" && typeof xLast === "number") {
+          const graphics = new Graphics(this.w);
+          paths.pathFromArea += graphics.line(xLast, this.areaBottomY) + graphics.line(x0, this.areaBottomY);
+        }
+      }
       paths.pathFromArea += "z";
     }
     return paths;
@@ -55546,12 +55577,29 @@ class Line {
    * The baseline pathFrom a series grows from on mount, or the previous
    * render's paths when there are any. `prevY` rides along for the first
    * point's marker.
+   *
+   * The opening anchor sits at the first point's x, on the baseline. The
+   * per-point walk then adds one `L x baseline` per later point (two for a
+   * step curve, which emits two commands per point), so each from-anchor
+   * shares its destination's x and the morph rises vertically. An opening
+   * segment at x = 0 (and a second copy of it) shifted every later anchor
+   * onto the previous point, and the line slid diagonally (#4994).
+   *
+   * RangeArea's lower edge is the exception: it opens `M x0 yHigh L x0 yLow`,
+   * so it still needs that second anchor, now at x0 rather than at x = 0.
    * @param {number} realIndex
    * @param {number} prevY
+   * @param {number} originX first point's x — the same x `pathTo` starts at
+   * @param {boolean} [duplicateOpening] second anchor at x0, for the range
+   *   area lower edge only
    */
-  _calculatePathsFrom(realIndex, prevY) {
+  _calculatePathsFrom(realIndex, prevY, originX, duplicateOpening = false) {
     const graphics = new Graphics(this.w);
-    let pathFromLine = graphics.move(0, this.areaBottomY) + graphics.line(0, this.areaBottomY);
+    const x0 = typeof originX === "number" ? originX : 0;
+    let pathFromLine = graphics.move(x0, this.areaBottomY);
+    if (duplicateOpening) {
+      pathFromLine += graphics.line(x0, this.areaBottomY);
+    }
     let pathFromArea = pathFromLine;
     if (this.w.globals.previousPaths.length > 0) {
       const pathFrom = this.lineHelpers.checkPreviousPaths({
@@ -56062,8 +56110,21 @@ class Line {
       areaPath = calculatedPaths.areaPath;
       linePath = calculatedPaths.linePath;
       if (this.appendPathFrom && !w.globals.hasNullValues && !(curve === "monotoneCubic" && type === "rangeArea")) {
-        pathFromLine += graphics.line(x2, this.areaBottomY);
-        pathFromArea += graphics.line(x2, this.areaBottomY);
+        const bottom = this.areaBottomY;
+        let fromXs;
+        if (curve === "stepline") {
+          fromXs = [x2, x2];
+        } else if (curve === "linestep") {
+          const prevX = xArrj[xArrj.length - 2];
+          fromXs = [typeof prevX === "number" ? prevX : x2, x2];
+        } else {
+          fromXs = [x2];
+        }
+        for (let k2 = 0; k2 < fromXs.length; k2++) {
+          const seg = graphics.line(fromXs[k2], bottom);
+          pathFromLine += seg;
+          pathFromArea += seg;
+        }
       }
       if (!this._shapeOnly) {
         this.handleNullDataPoints(series, pointsPos, i2, j, realIndex);
@@ -58308,7 +58369,7 @@ class Pie {
     const isTotal = name2 === labelsConfig.total.label;
     name2 = !this.donutDataLabels.total.label ? "" : labelsConfig.name.formatter(name2, isTotal, w);
     if (elLabel !== null) {
-      elLabel.textContent = name2;
+      this.writeLabelLines(elLabel, name2);
     }
     if (elValue !== null) {
       elValue.textContent = val;
@@ -58320,6 +58381,32 @@ class Pie {
       );
       elLabelEl.style.fill = labelColor;
     }
+  }
+  /**
+   * Write a centre label in place. An array label (a multi-line label, as
+   * in `labels: [['Line', 'Two']]`) gets one tspan per line, the same markup
+   * Graphics.drawText gives it on first render, instead of the array's
+   * comma-joined string.
+   * @param {Element} elLabel
+   * @param {string | string[]} name
+   */
+  writeLabelLines(elLabel, name2) {
+    if (!Array.isArray(name2)) {
+      elLabel.textContent = name2;
+      return;
+    }
+    elLabel.textContent = "";
+    const x2 = elLabel.getAttribute("x");
+    name2.forEach((line, i2) => {
+      const tspan = BrowserAPIs.createElementNS(SVGNS$2, "tspan");
+      tspan.textContent = line;
+      if (i2 > 0) {
+        tspan.setAttribute("dy", "1.1em");
+        tspan.setAttribute("data-newline", "1");
+        if (x2 !== null) tspan.setAttribute("x", x2);
+      }
+      elLabel.appendChild(tspan);
+    });
   }
   /**
    * @param {any} el

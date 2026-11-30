@@ -9,7 +9,9 @@ on:
 jobs:
   playwright:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright 1.58 cannot
+    # install Chromium. Move to ubuntu-latest with the Playwright upgrade.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - name: Use Node.js 22.x

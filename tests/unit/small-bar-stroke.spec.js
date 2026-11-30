@@ -38,6 +38,64 @@ const render = ({
 }
 
 describe('small stroked bars (#4882)', () => {
+  it.each([
+    [true, 'normal', [[0.5], [50]]],
+    [false, 'normal', [[-0.5], [50]]],
+    [
+      true,
+      '100%',
+      [
+        [0.5, 1],
+        [99.5, 99],
+      ],
+    ],
+  ])(
+    'preserves stack endpoints (horizontal=%s, type=%s)',
+    (horizontal, stackType, data) => {
+      const original = Helpers.prototype.barRect
+      const endpoints = (unclamped) => {
+        const calls = []
+        vi.spyOn(Helpers.prototype, 'barRect').mockImplementation(
+          function (input) {
+            const rect = original.call(this, input)
+            if (input.realIndex === 1)
+              calls.push([input.v1, input.v2, rect.pathTo])
+            if (unclamped) {
+              if (horizontal) rect.x2 = rect.tip
+              else rect.y2 = rect.tip
+            }
+            return rect
+          },
+        )
+        chart = createChartWithOptions({
+          chart: {
+            type: 'bar',
+            stacked: true,
+            stackType,
+            width: 500,
+            height: 325,
+          },
+          series: data.map((values) => ({ data: values })),
+          plotOptions: { bar: { horizontal } },
+          stroke: { width: 10 },
+          dataLabels: { enabled: false },
+        })
+        chart.destroy()
+        chart = undefined
+        vi.restoreAllMocks()
+        return calls
+      }
+      const actual = endpoints(false)
+      const baseline = endpoints(true)
+      expect(actual).toHaveLength(data[1].length)
+      for (let j = 0; j < actual.length; j++) {
+        expect(actual[j][0]).toBeCloseTo(baseline[j][0], 8)
+        expect(actual[j][1]).toBeCloseTo(baseline[j][1], 8)
+        expect(actual[j][2]).toBe(baseline[j][2])
+      }
+    },
+  )
+
   for (const horizontal of [false, true]) {
     for (const reversed of [false, true]) {
       for (const sign of [1, -1]) {

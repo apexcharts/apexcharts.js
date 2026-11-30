@@ -951,7 +951,8 @@ export default class Helpers {
       const _ctx = this.barCtx.groupCtx
       // (the value's own y, which the layer above stacks on)
       _ctx.yArrj.push(r.tip - strokeCenter * direction)
-      _ctx.yArrjF.push(Math.abs(y1 - y2 + r.strokeWidth * direction))
+      const tip = strokeWidth < insetWidth ? y2 : r.tip
+      _ctx.yArrjF.push(Math.abs(y1 - tip + r.strokeWidth * direction))
       _ctx.yArrjVal.push(this.barCtx.series[i][j] ?? null)
     }
 
@@ -1241,8 +1242,8 @@ export default class Helpers {
 
     if (w.config.chart.stacked) {
       const _ctx = this.barCtx.groupCtx
-      _ctx.xArrj.push(x2 + strokeCenter * direction)
-      _ctx.xArrjF.push(Math.abs(x1 - x2 - r.strokeWidth * direction))
+      _ctx.xArrj.push(r.tip + strokeCenter * direction)
+      _ctx.xArrjF.push(Math.abs(x1 - r.tip - r.strokeWidth * direction))
       _ctx.xArrjVal.push(this.barCtx.series[i][j] ?? null)
     }
     return {
