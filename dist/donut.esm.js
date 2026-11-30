@@ -18,7 +18,7 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.9.1
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -193,6 +193,8 @@ class CircularChartsHelpers {
   }
 }
 const Environment = _core.__apex_Environment_Environment;
+const BrowserAPIs = _core.__apex_BrowserAPIs_BrowserAPIs;
+const SVGNS = _core.__apex_math_SVGNS;
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 function arcPoint(cx, cy, radius, deg) {
@@ -1734,7 +1736,7 @@ class Pie {
     const isTotal = name === labelsConfig.total.label;
     name = !this.donutDataLabels.total.label ? "" : labelsConfig.name.formatter(name, isTotal, w);
     if (elLabel !== null) {
-      elLabel.textContent = name;
+      this.writeLabelLines(elLabel, name);
     }
     if (elValue !== null) {
       elValue.textContent = val;
@@ -1746,6 +1748,32 @@ class Pie {
       );
       elLabelEl.style.fill = labelColor;
     }
+  }
+  /**
+   * Write a centre label in place. An array label (a multi-line label, as
+   * in `labels: [['Line', 'Two']]`) gets one tspan per line, the same markup
+   * Graphics.drawText gives it on first render, instead of the array's
+   * comma-joined string.
+   * @param {Element} elLabel
+   * @param {string | string[]} name
+   */
+  writeLabelLines(elLabel, name) {
+    if (!Array.isArray(name)) {
+      elLabel.textContent = name;
+      return;
+    }
+    elLabel.textContent = "";
+    const x = elLabel.getAttribute("x");
+    name.forEach((line, i) => {
+      const tspan = BrowserAPIs.createElementNS(SVGNS, "tspan");
+      tspan.textContent = line;
+      if (i > 0) {
+        tspan.setAttribute("dy", "1.1em");
+        tspan.setAttribute("data-newline", "1");
+        if (x !== null) tspan.setAttribute("x", x);
+      }
+      elLabel.appendChild(tspan);
+    });
   }
   /**
    * @param {any} el

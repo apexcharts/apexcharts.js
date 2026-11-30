@@ -867,7 +867,7 @@ describe('Export Csv: datetime categories', () => {
       chart: { type: 'line' },
       xaxis: { type: 'datetime' },
       series: [
-        { name: 'A', data: [{ x: 'Oct 20 2023', y: 1 }] },
+        { name: 'A', data: [{ x: 'Oct 20 2023 00:00:00 GMT', y: 1 }] },
         { name: 'B', data: [{ x: 'Fri, 20 Oct 2023 00:00:00 GMT', y: 2 }] },
         { name: 'C', data: [{ x: '2000-01-02T00:00:00.000Z', y: 3 }] },
       ],
@@ -979,8 +979,8 @@ describe('Export Csv: datetime range endpoints', () => {
       series: [
         {
           data: [
-            { x: 'Oct 20 2023', y: [1, 5] },
-            { x: 'Oct 21 2023', y: [3, 7] },
+            { x: 'Oct 20 2023 00:00:00 GMT', y: [1, 5] },
+            { x: 'Oct 21 2023 00:00:00 GMT', y: [3, 7] },
           ],
         },
       ],
@@ -997,7 +997,9 @@ describe('Export Csv: datetime range endpoints', () => {
       chart: { type: 'rangeBar' },
       xaxis: { type: 'datetime' },
       series: [
-        { data: [{ x: 'Oct 20 2023', y: [1697760000, 1697846400] }] },
+        {
+          data: [{ x: 'Oct 20 2023 00:00:00 GMT', y: [1697760000, 1697846400] }],
+        },
       ],
     })
     expect(csv).toBe(
