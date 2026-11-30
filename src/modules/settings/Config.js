@@ -113,8 +113,8 @@ export default class Config {
         opts = defaults.dumbbellSizing(opts)
       }
 
-      // If user has specified a dark theme, make the tooltip dark too
-      this.checkForDarkTheme(Environment.getApex()) // check global window Apex options
+      // If user has specified a dark theme, make the tooltip dark too. A dark
+      // mode in window.Apex is resolved on the merged config below.
       this.checkForDarkTheme(opts) // check locally passed options
 
       // A copy, as the flag below is written into it: taken by reference, the
@@ -151,9 +151,28 @@ export default class Config {
     // get the merged config and extend with user defined config
     config = Utils.extend(mergedWithDefaultConfig, opts)
 
+    Config.applyGlobalDarkDefaults(config, opts)
+
     // Axis bounds reach the scale code as numbers, whatever shape they arrived
     // in. Done after the merge so window.Apex's bounds are covered too.
     Config.normalizeAxisBounds(config)
+
+    // The palette Options defaults is only a stand-in: with neither this chart
+    // nor window.Apex naming one, the palette follows the mode. Resolved here,
+    // on the merged config, so w.config holds a concrete value from the start
+    // and nothing has to be written into the caller's or the global options.
+    // An empty palette in the chart's own options (null or undefined, as a
+    // serialised options object sends it) is not given: merged in, it would
+    // have overwritten a palette window.Apex names.
+    config.theme.palette =
+      opts.theme?.palette ||
+      Environment.getApex().theme?.palette ||
+      Config.modeDefaultPalette(config.theme.mode)
+
+    Defaults.syncSparklineKeyboard(
+      config,
+      Defaults.namesKeyboard(opts, Environment.getApex()),
+    )
 
     // some features are not supported. those mismatches should be handled
     Defaults.reconcile(config)
@@ -465,14 +484,130 @@ export default class Config {
         opts.tooltip.theme = 'dark'
       }
 
+      // window.Apex may carry a theme and no chart section.
+      if (!opts.chart) {
+        opts.chart = {}
+      }
       if (!opts.chart.foreColor) {
         opts.chart.foreColor = '#f6f7f8'
       }
-
-      if (!opts.theme.palette) {
-        opts.theme.palette = 'palette4'
-      }
+      // No palette is filled in here. Written into window.Apex it was read by
+      // every later chart as one the page had chosen, and written into the
+      // chart's options it hid a palette window.Apex names. init() resolves
+      // the mode default on the merged config instead.
     }
+  }
+
+  /**
+   * checkForDarkTheme's tooltip and foreColor defaults for a chart that is
+   * dark through window.Apex, filled into its merged config. They used to be
+   * written into window.Apex itself, where every later chart read them as
+   * values the page had chosen: a light chart after a dark one kept the dark
+   * tooltip, and '#f6f7f8' passed for an explicit foreColor. Filled only when
+   * the chart ends up dark, so a chart with a mode of its own is left alone.
+   *
+   * @param {Record<string, any>} config  the merged config
+   * @param {Record<string, any>} opts  the chart's own options
+   */
+  static applyGlobalDarkDefaults(config, opts) {
+    const apex = Environment.getApex()
+    if (apex.theme?.mode !== 'dark' || config.theme?.mode !== 'dark') return
+    // A local dark mode went through checkForDarkTheme already.
+    if (opts.theme?.mode === 'dark') return
+    if (!opts.tooltip?.theme) {
+      config.tooltip.theme = apex.tooltip?.theme === 'light' ? 'light' : 'dark'
+    }
+    if (!opts.chart?.foreColor && !apex.chart?.foreColor) {
+      config.chart.foreColor = '#f6f7f8'
+    }
+  }
+
+  /**
+   * Whether the chart's own options or window.Apex name `chart.foreColor`.
+   * Only then is it kept when it equals the other mode's default; otherwise
+   * it is the mode's default ('#f6f7f8' in dark mode, '#373d3f' otherwise).
+   * Read from what the page passed: in the merged config the defaulted
+   * '#373d3f' cannot be told apart from one the page chose.
+   *
+   * @param {Record<string, any> | null | undefined} opts  the chart's own options
+   * @returns {boolean}
+   */
+  static hasExplicitForeColor(opts) {
+    return !!(opts?.chart?.foreColor || Environment.getApex().chart?.foreColor)
+  }
+
+  /**
+   * Whether the chart's own options or window.Apex name `tooltip.theme`.
+   * One they do not name follows the mode (see Theme._applyModeDefaults).
+   *
+   * @param {Record<string, any> | null | undefined} opts  the chart's own options
+   * @returns {boolean}
+   */
+  static hasExplicitTooltipTheme(opts) {
+    return !!(opts?.tooltip?.theme || Environment.getApex().tooltip?.theme)
+  }
+
+  /**
+   * Whether the chart's own options or window.Apex name a theme palette. Only
+   * then does the palette stay put when the mode changes; otherwise it is the
+   * mode's default (palette4 in dark mode, palette1 in light mode).
+   *
+   * @param {Record<string, any> | null | undefined} opts  the chart's own options
+   * @returns {boolean}
+   */
+  static hasExplicitPalette(opts) {
+    return !!(opts?.theme?.palette || Environment.getApex().theme?.palette)
+  }
+
+  /**
+   * Whether the chart's own options or window.Apex name `chart.fontFamily`.
+   * Only then does a font equal to the default beat `--apx-font-family` and
+   * a design system's font; otherwise the default counts as unset.
+   *
+   * @param {Record<string, any> | null | undefined} opts  the chart's own options
+   * @returns {boolean}
+   */
+  static hasExplicitFontFamily(opts) {
+    return !!(
+      opts?.chart?.fontFamily || Environment.getApex().chart?.fontFamily
+    )
+  }
+
+  /**
+   * Which grid and axis colours `opts` names: `grid.borderColor`, the x
+   * axis border and ticks, and the border and ticks of each y axis in the
+   * order `opts` lists them (an object is the one y axis it becomes). A
+   * colour named here beats every token, even one equal to its default.
+   *
+   * @param {Record<string, any> | null | undefined} opts
+   * @param {Record<string, any>} [apex]  global defaults that count as named (window.Apex)
+   * @returns {import('../../types/internal').GridColorsExplicit}
+   */
+  static explicitGridColors(opts, apex = {}) {
+    /** @param {any[]} axes */
+    const named = (...axes) => ({
+      border: axes.some((a) => !!a?.axisBorder?.color),
+      ticks: axes.some((a) => !!a?.axisTicks?.color),
+    })
+    const y = opts?.yaxis
+    // window.Apex's yaxis object sits under an object, never an array, as
+    // extendYAxis merges them.
+    const apexY = Array.isArray(apex.yaxis) ? null : apex.yaxis
+    return {
+      grid: !!(opts?.grid?.borderColor || apex.grid?.borderColor),
+      xaxis: named(opts?.xaxis, apex.xaxis),
+      yaxis: Array.isArray(y) ? y.map((a) => named(a)) : [named(y, apexY)],
+    }
+  }
+
+  /**
+   * The built-in palette a chart with no palette of its own uses in `mode`.
+   *
+   * @param {string | undefined} mode
+   * @returns {'palette1' | 'palette4'}
+   */
+  static modeDefaultPalette(mode) {
+    return mode === 'dark' ? 'palette4' : 'palette1'
   }
 
   /**

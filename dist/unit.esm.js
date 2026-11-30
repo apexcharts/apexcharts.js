@@ -18,38 +18,38 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.5.0
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-const N = 0.05, K = 0.05, q = 1 / 45;
-function F(e, t, s, n) {
-  const i = { value: e, velocity: 0, target: e, stiffness: t, damping: s };
-  return i;
+const $t = 0.05, Tt = 0.05, Et = 1 / 45;
+function Rt(t, e, n, r) {
+  const s = { value: t, velocity: 0, target: t, stiffness: e, damping: n };
+  return s;
 }
-function $(e, t) {
-  if (t <= 0) return W(e);
-  let s = t;
-  for (; s > 0; ) {
-    const t2 = Math.min(s, q), n = -e.stiffness * (e.value - e.target) - e.damping * e.velocity;
-    e.velocity += n * t2, e.value += e.velocity * t2, s -= t2;
+function Ft(t, e) {
+  if (e <= 0) return It(t);
+  let n = e;
+  for (; n > 0; ) {
+    const e2 = Math.min(n, Et), r = -t.stiffness * (t.value - t.target) - t.damping * t.velocity;
+    t.velocity += r * e2, t.value += t.velocity * e2, n -= e2;
   }
-  return !!W(e) && (e.value = e.target, e.velocity = 0, true);
+  return !!It(t) && (t.value = t.target, t.velocity = 0, true);
 }
-function _(e, t) {
-  e.target = t;
+function Ot(t, e) {
+  t.target = e;
 }
-function W(e) {
+function It(t) {
   var _a, _b;
-  const t = (_a = e.restVelocity) != null ? _a : N, s = (_b = e.restDisplacement) != null ? _b : K;
-  return Math.abs(e.velocity) < t && Math.abs(e.value - e.target) < s;
+  const e = (_a = t.restVelocity) != null ? _a : $t, n = (_b = t.restDisplacement) != null ? _b : Tt;
+  return Math.abs(t.velocity) < e && Math.abs(t.value - t.target) < n;
 }
-const V = { crisp: [210, 26], gentle: [120, 20], snappy: [320, 30] };
-function U(e) {
+const Kt = { crisp: [210, 26], gentle: [120, 20], snappy: [320, 30] };
+function _t(t) {
   var _a;
-  return (_a = V[e != null ? e : "crisp"]) != null ? _a : V.crisp;
+  return (_a = Kt[t != null ? t : "crisp"]) != null ? _a : Kt.crisp;
 }
 const Graphics = _core.__apex_Graphics;
 const LAYOUT_KEY = "__apexcharts_unit_layouts__";
@@ -80,12 +80,27 @@ function getMarks() {
     globalThis[MARK_KEY]
   );
 }
+function parseUnitMarkViewBox(vb) {
+  if (vb == null || typeof vb === "string" && !vb.trim()) return [0, 0, 100, 100];
+  const parts = typeof vb === "string" ? vb.trim().split(/[\s,]+/) : Array.isArray(vb) ? vb : null;
+  if (!parts || parts.length !== 4) return null;
+  const nums = parts.map(
+    (n) => typeof n === "string" && !n.trim() ? NaN : Number(n)
+  );
+  if (!nums.every((n) => isFinite(n)) || nums[2] <= 0 || nums[3] <= 0) {
+    return null;
+  }
+  return (
+    /** @type {[number,number,number,number]} */
+    nums
+  );
+}
 function normalizeUnitMark(def, name) {
   if (typeof def === "string") {
     const d = def.trim();
     if (!d) return null;
     return Object.freeze({
-      name: "anonymous",
+      name: name || "anonymous",
       path: d,
       viewBox: (
         /** @type {[number,number,number,number]} */
@@ -95,12 +110,10 @@ function normalizeUnitMark(def, name) {
   }
   if (!def || typeof def !== "object") return null;
   if (typeof def.path !== "string" || !def.path.trim()) return null;
-  const vb = Array.isArray(def.viewBox) && def.viewBox.length === 4 ? def.viewBox.map(Number) : [0, 0, 100, 100];
-  if (!vb.every((n) => isFinite(n)) || vb[2] <= 0 || vb[3] <= 0) {
-    return null;
-  }
+  const vb = parseUnitMarkViewBox(def.viewBox);
+  if (!vb) return null;
   return Object.freeze(__spreadProps(__spreadValues({}, def), {
-    name: def.name || "anonymous",
+    name: name || def.name || "anonymous",
     path: def.path.trim(),
     viewBox: (
       /** @type {[number,number,number,number]} */
@@ -117,7 +130,28 @@ function getUnitMark(name) {
 const Utils = _core.__apex_Utils;
 const Environment = _core.__apex_Environment_Environment;
 const BrowserAPIs = _core.__apex_BrowserAPIs_BrowserAPIs;
+const Animations = _core.__apex_Animations;
 const prefersReducedMotion = _core.__apex_Animations_prefersReducedMotion;
+const resolveEasing = _core.__apex_Easing_resolveEasing;
+function resolveRGBA(color, memo, el) {
+  if (typeof color !== "string") return null;
+  const c = color.trim();
+  if (!memo.has(c)) {
+    memo.set(
+      c,
+      Utils.parseColor(c) || Utils.parseColor(Utils.resolveColor(c, el)) || null
+    );
+  }
+  return (
+    /** @type {number[] | null} */
+    memo.get(c)
+  );
+}
+function lerpRGBA(a, b, t) {
+  const c = [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * t));
+  const al = a[3] + (b[3] - a[3]) * t;
+  return al >= 1 ? `rgb(${c})` : `rgba(${c},${al})`;
+}
 function drawOuterLabel(w, spec) {
   const {
     lines,
@@ -226,6 +260,132 @@ function hash01(n) {
   return ((h ^ h >>> 16) >>> 0) / 4294967296;
 }
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const NORMALISED = /* @__PURE__ */ new WeakMap();
+const PATH_ARGS = (
+  /** @type {Record<string, number>} */
+  {
+    M: 2,
+    L: 2,
+    T: 2,
+    H: 1,
+    V: 1,
+    S: 4,
+    Q: 4,
+    C: 6,
+    A: 7,
+    Z: 0
+  }
+);
+const PATH_NUMBER = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/y;
+function splitSubpaths(d) {
+  const subs = [];
+  let cur = [];
+  let live = false;
+  let drew = false;
+  let started = false;
+  let px = 0;
+  let py = 0;
+  let sx = 0;
+  let sy = 0;
+  let closed = false;
+  let cmd = "";
+  let i = 0;
+  const n = d.length;
+  const skip = () => {
+    while (i < n && /[\s,]/.test(d[i])) i++;
+  };
+  const num = () => {
+    skip();
+    PATH_NUMBER.lastIndex = i;
+    const m = PATH_NUMBER.exec(d);
+    if (!m) return NaN;
+    i += m[0].length;
+    return Number(m[0]);
+  };
+  const flag = () => {
+    skip();
+    const c = d[i];
+    if (c !== "0" && c !== "1") return NaN;
+    i++;
+    return +c;
+  };
+  const finish = () => {
+    if (live && drew) subs.push(cur.join(""));
+    live = false;
+    drew = false;
+  };
+  const open = (x, y) => {
+    finish();
+    const next = ["M" + x + " " + y];
+    cur = next;
+    live = true;
+    sx = px = x;
+    sy = py = y;
+    closed = false;
+    started = true;
+    return next;
+  };
+  for (; ; ) {
+    skip();
+    if (i >= n) break;
+    const c = d[i];
+    if (/[a-z]/i.test(c)) {
+      if (!(c.toUpperCase() in PATH_ARGS)) break;
+      cmd = c;
+      i++;
+    } else if (!cmd || cmd === "Z" || cmd === "z") {
+      break;
+    }
+    const U = cmd.toUpperCase();
+    const rel = cmd !== U;
+    if (U === "Z") {
+      if (live) {
+        cur.push("Z");
+        px = sx;
+        py = sy;
+        closed = true;
+      }
+      continue;
+    }
+    const a = [];
+    for (let k = 0; k < PATH_ARGS[U]; k++) {
+      a.push(U === "A" && (k === 3 || k === 4) ? flag() : num());
+    }
+    if (!a.every((v) => isFinite(v))) break;
+    if (U === "M") {
+      open(a[0] + (rel ? px : 0), a[1] + (rel ? py : 0));
+      cmd = rel ? "l" : "L";
+      continue;
+    }
+    if (!started) break;
+    const seg = !live || closed ? open(sx, sy) : cur;
+    seg.push(cmd + a.join(" "));
+    drew = true;
+    if (U === "H") {
+      px = rel ? px + a[0] : a[0];
+    } else if (U === "V") {
+      py = rel ? py + a[0] : a[0];
+    } else {
+      const x = a[a.length - 2];
+      const y = a[a.length - 1];
+      px = rel ? px + x : x;
+      py = rel ? py + y : y;
+    }
+  }
+  finish();
+  return subs;
+}
+const CONTOURS = /* @__PURE__ */ new Map();
+function contoursOf(d) {
+  let c = CONTOURS.get(d);
+  if (c === void 0) {
+    const subs = typeof d === "string" ? splitSubpaths(d) : [];
+    c = subs.length > 1 ? subs : null;
+    if (CONTOURS.size >= 256) CONTOURS.clear();
+    CONTOURS.set(d, c);
+  }
+  return c;
+}
 const uniqueId = (seen, id) => {
   const n = (seen.get(id) || 0) + 1;
   seen.set(id, n);
@@ -235,22 +395,17 @@ const toNum = (v) => {
   if (typeof v === "string") v = parseFloat(v);
   return typeof v === "number" && isFinite(v) ? v : null;
 };
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3);
-}
 function easeOutBack(s) {
   return (t) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
-}
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 const SPRING_REFERENCE_SPEED = 800;
 const MAX_FRAME_STEP = 0.25;
 const PK_CIRCLE = 0;
 const PK_CORNER = 1;
 const PK_GLYPH = 2;
+const PK_LABEL = 3;
 function springParams(preset, speed) {
-  const [stiffness, damping] = U(
+  const [stiffness, damping] = _t(
     /** @type {import('apex-commons').SpringPreset|undefined} */
     preset
   );
@@ -270,7 +425,7 @@ class Unit {
     this._gridDenom = 1;
     this._scatterAxis = null;
     this._specCache = /* @__PURE__ */ new Map();
-    this._markWarned = null;
+    this._root = null;
   }
   /**
    * @param {any[]} series - flat count array (non-axis / pie-shaped data)
@@ -280,9 +435,11 @@ class Unit {
     const w = this.w;
     const graphics = new Graphics(w, this.ctx);
     const ret = graphics.group({ class: "apexcharts-unit" });
+    this._root = ret;
     BrowserAPIs.cancelAnimationFrame(w.globals.unitGatherRAF || 0);
     BrowserAPIs.cancelAnimationFrame(w.globals.unitExitRAF || 0);
     w.globals.unitGatherRAF = w.globals.unitExitRAF = null;
+    w.globals.unitHoleHit = null;
     if (w.globals.noData || !Array.isArray(series) || series.length === 0) {
       return ret;
     }
@@ -304,11 +461,14 @@ class Unit {
     const clusters = layout === "packed" ? this._layoutPacked(counts, opts) : layout === "columns" ? this._layoutColumns(counts, opts) : layout === "grid" ? this._layoutGrid(counts, opts) : layout === "scatter" ? this._layoutScatter(opts) : layout === "arc" ? this._layoutArc(counts, opts) : layout === "custom" ? this._layoutCustom(counts, opts) : this._layoutGrouped(counts, opts);
     if (layout === "scatter") this._drawScatterAxes(ret, graphics);
     const dotR = this._lastDotR;
-    const animate = this._shouldAnimate();
+    const update = !!(this.ctx && this.ctx._unitPrevDots);
+    const morphSpeed = update && this.ctx._unitPieces && this.ctx.morphTypeChange ? this.ctx.morphTypeChange.getSpeed() : 0;
+    const animate = this._shouldAnimate(update && !morphSpeed);
+    const speed = morphSpeed || this._speed(update);
     const morph = this.ctx && this.ctx.morphTypeChange;
     const morphActive = animate && !!morph && typeof morph.isActive === "function" && morph.isActive() && typeof morph.getInitialSlotFor === "function";
     const pieceTakeover = morphActive && typeof morph.usesPieceTakeover === "function" && morph.usesPieceTakeover();
-    const prev = animate && !morphActive && this.ctx ? this.ctx._unitPrevDots : null;
+    const prev = animate && !morphActive && update ? this.ctx._unitPrevDots : null;
     const pieces = this.ctx && this.ctx._unitPieces;
     if (pieces) {
       this.ctx._unitPieces = null;
@@ -322,6 +482,8 @@ class Unit {
             x: n("x") + n("width") / 2,
             y: n("y") + n("height") / 2,
             r: Math.min(n("width"), n("height")) / 2,
+            // That is the piece's DRAWN size, so no draw factor applies.
+            g: 1,
             fill: el.getAttribute("fill")
           }));
         });
@@ -329,6 +491,7 @@ class Unit {
     }
     const nextPrev = /* @__PURE__ */ new Map();
     const animDots = [];
+    const holed = [];
     const unitData = w.seriesData.unitData || [];
     const sizeStats = this._bubbleStats(unitData, opts, dotR);
     let gIndex = 0;
@@ -358,7 +521,7 @@ class Unit {
           cx0,
           cy0,
           key,
-          r0: from && from.r != null ? from.r : r,
+          r0: from && from.r != null ? this._startRadius(from, spec) : r,
           r1: r,
           delay: 0,
           isEnter: !from,
@@ -396,6 +559,7 @@ class Unit {
         const spec = this._markSpecFor(opts, datum, cluster.i, rj);
         const el = this._drawDot(graphics, opts, rj, dotFill, cluster.i, j, spec);
         elSeries.add(el);
+        if (spec.contours) holed.push({ node: el.node, x: d.x, y: d.y, spec });
         let key;
         if (identity) {
           const id = datum && typeof datum === "object" ? datum.id != null ? datum.id : datum.name : void 0;
@@ -408,7 +572,7 @@ class Unit {
           key = `${cluster.i}:${j}`;
         }
         gIndex++;
-        nextPrev.set(key, { x: d.x, y: d.y, fill: dotFill, r: rj, spec });
+        nextPrev.set(key, { x: d.x, y: d.y, fill: dotFill, r: rj, g: this._drawFactor(spec), spec });
         if (pieceTakeover) {
           this._place(el.node, spec, d.x, d.y);
           el.node.setAttribute("opacity", "0");
@@ -436,8 +600,10 @@ class Unit {
             key,
             // Radius tween: an identity-kept dot grows/shrinks from its previous
             // size to its new one (e.g. bubble sizing turning on) instead of
-            // snapping. Enters/uniform updates keep r0 === r1 (no-op).
-            r0: from && from.r != null ? from.r : rj,
+            // snapping. Enters/uniform updates keep r0 === r1 (no-op). The
+            // start is the size it was DRAWN at, so a glyph whose
+            // `pictogram.scale` or `padding` changed eases too.
+            r0: from && from.r != null ? this._startRadius(from, spec) : rj,
             r1: rj,
             // Colour tween: a dot that flows into a differently coloured group
             // recolours as it travels rather than snapping at the first frame.
@@ -456,7 +622,7 @@ class Unit {
         const labelTotal = gridSplit ? this._gridDenom : total;
         const t = this._drawClusterLabel(elSeries, cluster, counts[cluster.i], labelTotal, opts, color);
         if (t && gridSplit) {
-          const spec = { pk: PK_CORNER, hx: 0, hy: 0, r: 0 };
+          const spec = { pk: PK_LABEL, hx: 0, hy: 0, r: 0 };
           const lx = +(t.getAttribute("x") || 0);
           const ly = +(t.getAttribute("y") || 0);
           glide(t, spec, lx, ly, "lbl:" + cluster.i, 0, at, animDots.length > at);
@@ -472,13 +638,14 @@ class Unit {
       if (exits.length) {
         const exitGroup = graphics.group({ class: "apexcharts-unit-exits" });
         ret.add(exitGroup);
-        this._runExits(exitGroup, exits, opts);
+        this._runExits(exitGroup, exits, opts, speed);
       }
     }
     if (this.ctx) this.ctx._unitPrevDots = nextPrev;
+    if (holed.length) w.globals.unitHoleHit = this._holeHitTest(ret.node, holed);
     if (this.ctx && (!animate || morphActive)) this.ctx._unitSprings = null;
     if (animate && animDots.length) {
-      this._runGather(animDots);
+      this._runGather(animDots, speed);
     } else {
       w.globals.animationEnded = true;
     }
@@ -571,7 +738,7 @@ class Unit {
         r: typeof p.r === "number" && p.r > 0 ? p.r : void 0
       });
     });
-    const clusters = counts.map((_2, i) => ({
+    const clusters = counts.map((_, i) => ({
       i,
       cx: gw / 2,
       cy: gh / 2,
@@ -683,7 +850,7 @@ class Unit {
     const gw = w.layout.gridWidth;
     const gh = w.layout.gridHeight;
     const labelSpace = opts.clusterLabels && opts.clusterLabels.show ? 30 : 6;
-    const visible = counts.map((_2, i) => i).filter((i) => counts[i] > 0);
+    const visible = counts.map((_, i) => i).filter((i) => counts[i] > 0);
     const Kv = Math.max(1, visible.length);
     const slotOf = new Array(counts.length).fill(-1);
     visible.forEach((i, s) => slotOf[i] = s);
@@ -698,7 +865,7 @@ class Unit {
     const cy = labelSpace + availH / 2;
     const outerRs = counts.map((n) => step * Math.sqrt(Math.max(1, n)) + dotR);
     const cellCentre = (i) => slotOf[i] >= 0 ? cellW * (slotOf[i] + 0.5) : gw / 2;
-    let centers = counts.map((_2, i) => cellCentre(i));
+    let centers = counts.map((_, i) => cellCentre(i));
     const visOuter = visible.map((i) => outerRs[i]);
     let overlap = false;
     for (let s = 1; s < Kv; s++) {
@@ -723,10 +890,10 @@ class Unit {
       } else {
         const lo = visOuter[0];
         const hi = gw - visOuter[Kv - 1];
-        visCenters = visOuter.map((_2, s) => lo + (hi - lo) * s / (Kv - 1));
+        visCenters = visOuter.map((_, s) => lo + (hi - lo) * s / (Kv - 1));
       }
       centers = counts.map(
-        (_2, i) => slotOf[i] >= 0 ? visCenters[slotOf[i]] : gw / 2
+        (_, i) => slotOf[i] >= 0 ? visCenters[slotOf[i]] : gw / 2
       );
     }
     return counts.map((n, i) => ({
@@ -758,11 +925,11 @@ class Unit {
     this._lastDotR = this._dotRadiusFromStep(step, opts);
     const cx = gw / 2;
     const cy = labelSpace + (gh - labelSpace) / 2;
-    const order = counts.map((_2, i) => i);
+    const order = counts.map((_, i) => i);
     if (opts.sortByGroup !== false) {
       order.sort((a, b) => counts[a] - counts[b]);
     }
-    const clusters = counts.map((_2, i) => ({
+    const clusters = counts.map((_, i) => ({
       i,
       cx,
       cy,
@@ -841,7 +1008,7 @@ class Unit {
       }
     }
     seats.sort((s1, s2) => s1.a - s2.a);
-    const clusters = counts.map((_2, i) => ({
+    const clusters = counts.map((_, i) => ({
       i,
       cx,
       cy,
@@ -876,10 +1043,10 @@ class Unit {
     const hi = Math.max(a0, a1);
     const xs = [0, ux(a0), ux(a1)];
     const ys = [0, uy(a0), uy(a1)];
-    const q2 = Math.PI / 2;
-    for (let k = Math.ceil(lo / q2); k * q2 <= hi; k++) {
-      xs.push(ux(k * q2));
-      ys.push(uy(k * q2));
+    const q = Math.PI / 2;
+    for (let k = Math.ceil(lo / q); k * q <= hi; k++) {
+      xs.push(ux(k * q));
+      ys.push(uy(k * q));
     }
     return {
       minX: Math.min(...xs),
@@ -967,14 +1134,24 @@ class Unit {
     const gh = w.layout.gridHeight;
     const labelsOn = !!(opts.clusterLabels && opts.clusterLabels.show);
     const labelsBelow = labelsOn && opts.clusterLabels.position === "bottom";
-    const topPad = labelsOn && !labelsBelow ? 30 : 6;
-    const visible = counts.map((_2, i) => i).filter((i) => counts[i] > 0);
+    const visible = counts.map((_, i) => i).filter((i) => counts[i] > 0);
+    let labelBand = 30;
+    if (labelsOn) {
+      const total = counts.reduce((a, b) => a + b, 0);
+      const maxLines = visible.reduce(
+        (m, i) => Math.max(m, this._clusterLabelLines(i, counts[i], total, opts).length),
+        1
+      );
+      const fontSize = parseFloat(opts.clusterLabels.fontSize) || 13;
+      labelBand += (maxLines - 1) * Math.round(fontSize * 1.35);
+    }
+    const topPad = labelsOn && !labelsBelow ? labelBand : 6;
     const Kv = Math.max(1, visible.length);
     const slotOf = new Array(counts.length).fill(-1);
     visible.forEach((i, s) => slotOf[i] = s);
     const cellW = gw / Kv;
     const barW = cellW * 0.62;
-    const bottomPad = Math.max(8, gh * 0.04) + (labelsBelow ? 30 : 0);
+    const bottomPad = Math.max(8, gh * 0.04) + (labelsBelow ? labelBand : 0);
     const availH = Math.max(4, gh - topPad - bottomPad);
     const maxCount = Math.max(1, ...counts);
     const spacing = opts.spacing > 0 ? opts.spacing : 1;
@@ -1083,7 +1260,7 @@ class Unit {
     const originX = (gw - blockW) / 2 + pitch / 2;
     const topY = labelSpace + (availH - blockH) / 2;
     const rowY = (rowIdx) => fillFrom === "bottom" ? topY + blockH - pitch / 2 - rowIdx * pitch : topY + pitch / 2 + rowIdx * pitch;
-    const clusters = counts.map((_2, i) => ({
+    const clusters = counts.map((_, i) => ({
       i,
       cx: gw / 2,
       cy: labelSpace + availH / 2,
@@ -1129,14 +1306,14 @@ class Unit {
     const fillFrom = gcfg.fillFrom === "top" ? "top" : "bottom";
     const cellsPerTile = Math.max(1, Math.round(gcfg.total > 0 ? gcfg.total : 100));
     const rowsPerTile = Math.max(1, Math.ceil(cellsPerTile / cols));
-    const visible = counts.map((_2, i) => i).filter((i) => counts[i] > 0);
-    const K2 = Math.max(1, visible.length);
+    const visible = counts.map((_, i) => i).filter((i) => counts[i] > 0);
+    const K = Math.max(1, visible.length);
     const denom = gcfg.max > 0 ? gcfg.max : Math.max(...counts) || 1;
     const tileCols = Math.max(
       1,
-      Math.round(gcfg.tileColumns > 0 ? gcfg.tileColumns : Math.ceil(Math.sqrt(K2)))
+      Math.round(gcfg.tileColumns > 0 ? gcfg.tileColumns : Math.ceil(Math.sqrt(K)))
     );
-    const tileRows = Math.max(1, Math.ceil(K2 / tileCols));
+    const tileRows = Math.max(1, Math.ceil(K / tileCols));
     const labelsOn = !(opts.clusterLabels && opts.clusterLabels.show === false);
     const labelsBelow = labelsOn && opts.clusterLabels && opts.clusterLabels.position === "bottom";
     const topBand = labelsOn && !labelsBelow ? 22 : 4;
@@ -1197,14 +1374,20 @@ class Unit {
     return clusters;
   }
   /**
-   * Scatter / beeswarm layout: position every unit on a real numeric X value
-   * axis by its own value (`_unitValueOf`), laned by category on Y. Within a
-   * lane an anti-overlap "swarm" pack (or a random jitter) spreads the dots off
-   * the centre line so equal / close values do not stack on top of each other.
+   * Scatter / beeswarm layout: position every unit on a real numeric value
+   * axis by its own value (`_unitValueOf`), laned by category. Within a lane an
+   * anti-overlap "swarm" pack (or a random jitter) spreads the dots off the
+   * centre line so equal / close values do not stack on top of each other.
    * This is the unit chart's answer to "put these on axes": one dot per datum,
    * placed by data, with a drawn value axis + category lanes (see
    * _drawScatterAxes). Needs the per-unit object form (each datum a numeric
    * `value`/`y`); flat counts have no per-unit value, so their lanes stay empty.
+   *
+   * Horizontal (default): the value runs along X and the lanes are rows on Y.
+   * `scatter.orientation: 'vertical'` transposes it: the value runs UP the Y
+   * axis and each category is a column across X. The value-axis config keys
+   * (`xMin`/`xMax`/`xTitle`/`xFormatter`/`tickAmount`) describe the value axis
+   * either way, so flipping `orientation` keeps the same value settings.
    * @param {any} opts
    */
   _layoutScatter(opts) {
@@ -1215,7 +1398,7 @@ class Unit {
     const caps = this._applyMaxUnits(lens, opts.maxUnits);
     const keep = (ci, j) => Math.floor((j + 1) * caps[ci] / lens[ci]) > Math.floor(j * caps[ci] / lens[ci]);
     if (scfg.y === "value") return this._layoutScatter2D(opts, keep);
-    if (scfg.orientation === "vertical") return this._layoutScatterVertical(opts, keep);
+    const vertical = scfg.orientation === "vertical";
     const gw = w.layout.gridWidth;
     const gh = w.layout.gridHeight;
     const names = w.seriesData.seriesNames || [];
@@ -1225,133 +1408,7 @@ class Unit {
       (cat) => Array.isArray(cat) ? cat.map(valueOf) : []
     );
     const isNum = (v) => v != null && isFinite(v);
-    const visible = catVals.map((_2, i) => i).filter((i) => catVals[i].some(isNum));
-    const Kv = Math.max(1, visible.length);
-    let vmin = Infinity;
-    let vmax = -Infinity;
-    catVals.forEach(
-      (vs) => vs.forEach((v) => {
-        if (v != null && isFinite(v)) {
-          if (v < vmin) vmin = v;
-          if (v > vmax) vmax = v;
-        }
-      })
-    );
-    if (vmin === Infinity) {
-      vmin = 0;
-      vmax = 1;
-    }
-    const tickAmount = Math.max(2, Math.round(scfg.tickAmount > 0 ? scfg.tickAmount : 5));
-    const domain = this._scatterValueDomain(scfg.xMin, scfg.xMax, vmin, vmax, tickAmount);
-    const xMin = domain.min;
-    const xMax = domain.max;
-    const xSpan = xMax - xMin || 1;
-    const font = { fontFamily: w.config.chart.fontFamily, fontWeight: 600 };
-    const laneName = (i) => names[i] || `series-${i + 1}`;
-    const laneW = scfg.laneLabelWidth != null ? Math.max(0, scfg.laneLabelWidth) : Kv > 1 ? Math.min(gw / 3, measureLabelWidth(w, visible.map(laneName), font) + 14) : 8;
-    const bottomGutter = 30 + (scfg.xTitle ? 20 : 0);
-    const plotL = laneW;
-    const plotR = gw - 8;
-    const plotT = 10;
-    const plotB = gh - bottomGutter;
-    const plotW = Math.max(4, plotR - plotL);
-    const plotH = Math.max(4, plotB - plotT);
-    const plotX = (v) => plotL + (v - xMin) / xSpan * plotW;
-    const laneH = plotH / Kv;
-    const laneCy = (slot) => plotT + laneH * (slot + 0.5);
-    let r = 0;
-    const fixed = this._fixedRadius(opts);
-    if (fixed) {
-      r = fixed;
-    } else {
-      const maxLane = Math.max(
-        1,
-        ...visible.map((i) => catVals[i].filter(isNum).length)
-      );
-      r = Math.max(
-        2,
-        Math.min(6, laneH * 0.12, plotW / (2.5 * Math.sqrt(maxLane)))
-      );
-    }
-    this._lastDotR = r;
-    const spacing = opts.spacing > 0 ? opts.spacing : 1;
-    const step = Math.max(0.5, r * spacing);
-    const jitter = scfg.spread === "jitter";
-    const clusters = [];
-    const lanes = [];
-    const maxR = sizeStats ? sizeStats.rMax : r;
-    visible.forEach((ci, slot) => {
-      const cy = laneCy(slot);
-      let name = laneName(ci);
-      const wid = laneW > 12 ? measureLabelWidth(w, [name], font) : 0;
-      if (wid > laneW - 14 && wid) {
-        name = name.slice(0, Math.max(1, Math.floor(name.length * (laneW - 14) / wid) - 1)) + "…";
-      }
-      lanes.push({ i: ci, cy, name });
-      const pts = [];
-      (unitData[ci] || []).forEach((d, j) => {
-        const v = valueOf(d);
-        if (!isNum(v) || !keep(ci, j)) return;
-        const p = { j, px: plotX(v), y: cy };
-        if (sizeStats) p.r = this._scatterRadius(d, sizeStats, r);
-        pts.push(p);
-      });
-      if (jitter) {
-        const halfLane = Math.max(maxR, laneH / 2 - maxR);
-        pts.forEach((p) => {
-          p.y = cy + (hash01(ci * 7919 + p.j) * 2 - 1) * halfLane;
-        });
-      } else {
-        this._beeswarm(pts, cy, r, step, maxR);
-      }
-      clusters.push({
-        i: ci,
-        cx: (plotL + plotR) / 2,
-        cy,
-        outerR: laneH / 2,
-        dots: pts.map((p) => ({ x: p.px, y: p.y, r: p.r, j: p.j }))
-      });
-    });
-    const ticks = domain.ticks;
-    this._scatterAxis = {
-      mode: "1d",
-      plotL,
-      plotR,
-      plotT,
-      plotB,
-      xMin,
-      xMax,
-      plotX,
-      ticks,
-      lanes,
-      xTitle: scfg.xTitle,
-      formatter: typeof scfg.xFormatter === "function" ? scfg.xFormatter : null,
-      gridlines: scfg.gridlines !== false
-    };
-    return clusters;
-  }
-  /**
-   * Vertical beeswarm: the transpose of _layoutScatter. The value runs UP the Y
-   * axis and each category is a column (lane) across X; the swarm pack spreads
-   * dots horizontally off each column's centre line. The value-axis config keys
-   * (`xMin`/`xMax`/`xTitle`/`xFormatter`/`tickAmount`) still describe the value
-   * axis (now Y), so flipping `orientation` keeps the same value settings.
-   * @param {any} opts @param {(ci:number, j:number) => boolean} keep
-   */
-  _layoutScatterVertical(opts, keep) {
-    const w = this.w;
-    const scfg = opts.scatter || {};
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
-    const unitData = w.seriesData.unitData || [];
-    const names = w.seriesData.seriesNames || [];
-    const valueOf = (d) => this._unitValueOf(d);
-    const sizeStats = this._scatterSizeStats(scfg, unitData);
-    const catVals = unitData.map(
-      (cat) => Array.isArray(cat) ? cat.map(valueOf) : []
-    );
-    const isNum = (v) => v != null && isFinite(v);
-    const visible = catVals.map((_2, i) => i).filter((i) => catVals[i].some(isNum));
+    const visible = catVals.map((_, i) => i).filter((i) => catVals[i].some(isNum));
     const Kv = Math.max(1, visible.length);
     let vmin = Infinity;
     let vmax = -Infinity;
@@ -1372,17 +1429,18 @@ class Unit {
     const vMin = domain.min;
     const vMax = domain.max;
     const vSpan = vMax - vMin || 1;
-    const leftGutter = 46 + (scfg.xTitle ? 18 : 0);
-    const bottomGutter = Kv > 1 ? 26 : 10;
-    const plotL = leftGutter;
-    const plotR = gw - 10;
+    const font = { fontFamily: w.config.chart.fontFamily, fontWeight: 600 };
+    const laneName = (i) => names[i] || `series-${i + 1}`;
+    const labelW = vertical ? 0 : scfg.laneLabelWidth != null ? Math.max(0, scfg.laneLabelWidth) : Kv > 1 ? Math.min(gw / 3, measureLabelWidth(w, visible.map(laneName), font) + 14) : 8;
+    const plotL = vertical ? 46 + (scfg.xTitle ? 18 : 0) : labelW;
+    const plotR = gw - (vertical ? 10 : 8);
     const plotT = 10;
-    const plotB = gh - bottomGutter;
+    const plotB = gh - (vertical ? Kv > 1 ? 26 : 10 : 30 + (scfg.xTitle ? 20 : 0));
     const plotW = Math.max(4, plotR - plotL);
     const plotH = Math.max(4, plotB - plotT);
-    const plotY = (v) => plotB - (v - vMin) / vSpan * plotH;
-    const laneW = plotW / Kv;
-    const laneCx = (slot) => plotL + laneW * (slot + 0.5);
+    const toPx = vertical ? (v) => plotB - (v - vMin) / vSpan * plotH : (v) => plotL + (v - vMin) / vSpan * plotW;
+    const lane = (vertical ? plotW : plotH) / Kv;
+    const laneMid = (slot) => (vertical ? plotL : plotT) + lane * (slot + 0.5);
     let r = 0;
     const fixed = this._fixedRadius(opts);
     if (fixed) {
@@ -1394,7 +1452,7 @@ class Unit {
       );
       r = Math.max(
         2,
-        Math.min(6, laneW * 0.12, plotH / (2.5 * Math.sqrt(maxLane)))
+        Math.min(6, lane * 0.12, (vertical ? plotH : plotW) / (2.5 * Math.sqrt(maxLane)))
       );
     }
     this._lastDotR = r;
@@ -1405,49 +1463,50 @@ class Unit {
     const lanes = [];
     const maxR = sizeStats ? sizeStats.rMax : r;
     visible.forEach((ci, slot) => {
-      const cx = laneCx(slot);
-      lanes.push({ i: ci, cx, name: names[ci] || `series-${ci + 1}` });
+      const mid = laneMid(slot);
+      let name = laneName(ci);
+      const wid = labelW > 12 ? measureLabelWidth(w, [name], font) : 0;
+      if (wid > labelW - 14 && wid) {
+        name = name.slice(0, Math.max(1, Math.floor(name.length * (labelW - 14) / wid) - 1)) + "…";
+      }
+      lanes.push(vertical ? { i: ci, cx: mid, name } : { i: ci, cy: mid, name });
       const pts = [];
       (unitData[ci] || []).forEach((d, j) => {
         const v = valueOf(d);
         if (!isNum(v) || !keep(ci, j)) return;
-        const p = { j, py: plotY(v), x: cx };
+        const p = { j, f: toPx(v), s: mid };
         if (sizeStats) p.r = this._scatterRadius(d, sizeStats, r);
         pts.push(p);
       });
       if (jitter) {
-        const halfLane = Math.max(maxR, laneW / 2 - maxR);
+        const halfLane = Math.max(maxR, lane / 2 - maxR);
         pts.forEach((p) => {
-          p.x = cx + (hash01(ci * 7919 + p.j) * 2 - 1) * halfLane;
+          p.s = mid + (hash01(ci * 7919 + p.j) * 2 - 1) * halfLane;
         });
       } else {
-        this._beeswarm(pts, cx, r, step, maxR, true);
+        this._beeswarm(pts, mid, r, step, maxR);
       }
       clusters.push({
         i: ci,
-        cx,
-        cy: (plotT + plotB) / 2,
-        outerR: laneW / 2,
-        dots: pts.map((p) => ({ x: p.x, y: p.py, r: p.r, j: p.j }))
+        cx: vertical ? mid : (plotL + plotR) / 2,
+        cy: vertical ? (plotT + plotB) / 2 : mid,
+        outerR: lane / 2,
+        dots: pts.map(
+          (p) => vertical ? { x: p.s, y: p.f, r: p.r, j: p.j } : { x: p.f, y: p.s, r: p.r, j: p.j }
+        )
       });
     });
-    const ticks = domain.ticks;
-    this._scatterAxis = {
+    this._scatterAxis = __spreadValues({
       mode: "1d",
-      orientation: "vertical",
       plotL,
       plotR,
       plotT,
       plotB,
-      vMin,
-      vMax,
-      plotY,
-      ticks,
+      ticks: domain.ticks,
       lanes,
-      valueTitle: scfg.xTitle,
       formatter: typeof scfg.xFormatter === "function" ? scfg.xFormatter : null,
       gridlines: scfg.gridlines !== false
-    };
+    }, vertical ? { orientation: "vertical", vMin, vMax, plotY: toPx, valueTitle: scfg.xTitle } : { xMin: vMin, xMax: vMax, plotX: toPx, xTitle: scfg.xTitle });
     return clusters;
   }
   /**
@@ -1468,7 +1527,7 @@ class Unit {
     const isNum = (v) => v != null;
     const xOf = (d) => d && typeof d === "object" ? toNum(d.x) : null;
     const yOf = (d) => d && typeof d === "object" ? toNum(d.y != null ? d.y : d.value) : null;
-    const visible = unitData.map((_2, i) => i).filter(
+    const visible = unitData.map((_, i) => i).filter(
       (i) => (unitData[i] || []).some((d) => isNum(xOf(d)) && isNum(yOf(d)))
     );
     let xmn = Infinity;
@@ -1613,27 +1672,25 @@ class Unit {
     return Math.sqrt(aMin + tc * (aMax - aMin));
   }
   /**
-   * One-dimensional anti-overlap "beeswarm" pack: given points with a fixed x
-   * (`px`) and a lane centre `cy`, assign each a y so no two dots overlap (centre
-   * distance >= r_i + r_j). Greedy in ascending-x order, trying offsets 0, +step,
-   * -step, +2step ... and taking the SMALLEST that clears every already-placed
-   * neighbour still within reach in x. No-overlap always wins: a very dense lane
-   * grows a taller swarm rather than stacking dots (offsets are not hard-clamped
-   * to the lane). Each point may carry its own radius `r` (bubble beeswarm),
-   * else `rFallback` applies; `maxR` bounds the value-window break. Deterministic
-   * (no physics, no randomness).
+   * One-dimensional anti-overlap "beeswarm" pack: given points with a fixed
+   * value coordinate `f` and a lane centre, assign each a spread coordinate `s`
+   * so no two dots overlap (centre distance >= r_i + r_j). Greedy in ascending
+   * value order, trying offsets 0, +step, -step, +2step ... and taking the
+   * SMALLEST that clears every already-placed neighbour still within reach on
+   * the value axis. No-overlap always wins: a very dense lane grows a wider
+   * swarm rather than stacking dots (offsets are not hard-clamped to the lane).
+   * Each point may carry its own radius `r` (bubble beeswarm), else `rFallback`
+   * applies; `maxR` bounds the value-window break. Deterministic (no physics,
+   * no randomness).
    *
-   * Orientation-agnostic: the "fixed" axis is the value axis and the "spread"
-   * axis is the lane thickness. Horizontal (default): fixed = `px`, spread = `y`
-   * (mutates `.y`). Vertical: fixed = `py`, spread = `x` (mutates `.x`).
-   * @param {any[]} pts @param {number} center lane centre on the spread axis
+   * Orientation-agnostic: `f` is X for a horizontal swarm and Y for a vertical
+   * one, `s` the other axis (see _layoutScatter).
+   * @param {{f:number,s:number,r?:number}[]} pts @param {number} center lane
+   *   centre on the spread axis
    * @param {number} rFallback @param {number} step @param {number} [maxR]
-   * @param {boolean} [vertical]
    */
-  _beeswarm(pts, center, rFallback, step, maxR, vertical = false) {
-    const fk = vertical ? "py" : "px";
-    const sk = vertical ? "x" : "y";
-    const order = pts.slice().sort((a, b) => a[fk] - b[fk]);
+  _beeswarm(pts, center, rFallback, step, maxR) {
+    const order = pts.slice().sort((a, b) => a.f - b.f);
     const placed = [];
     const rCap = maxR != null ? maxR : rFallback;
     order.forEach((p) => {
@@ -1644,11 +1701,11 @@ class Unit {
         const s = center + off;
         let ok = true;
         for (let m = placed.length - 1; m >= 0; m--) {
-          const q2 = placed[m];
-          const df = p[fk] - q2.f;
+          const q = placed[m];
+          const df = p.f - q.f;
           if (df > pr + rCap) break;
-          const need = pr + q2.r;
-          const ds = s - q2.s;
+          const need = pr + q.r;
+          const ds = s - q.s;
           if (df * df + ds * ds < need * need) {
             ok = false;
             break;
@@ -1659,8 +1716,8 @@ class Unit {
           break;
         }
       }
-      p[sk] = center + chosen;
-      placed.push({ f: p[fk], s: p[sk], r: pr });
+      p.s = center + chosen;
+      placed.push({ f: p.f, s: p.s, r: pr });
     });
   }
   /**
@@ -2096,7 +2153,7 @@ class Unit {
    * carrying an int the frame loop switches on. `_place` is the only writer.
    *
    * @typedef {object} UnitMarkSpec
-   * @property {number} pk PK_CIRCLE | PK_CORNER | PK_GLYPH
+   * @property {number} pk PK_CIRCLE | PK_CORNER | PK_GLYPH | PK_LABEL
    * @property {number} [hx] corner: half-width
    * @property {number} [hy] corner: half-height
    * @property {any} [mark] glyph: the resolved mark definition
@@ -2106,8 +2163,49 @@ class Unit {
    * @property {number} [ox] glyph: pre-scaled x of the viewBox centre
    * @property {number} [oy] glyph: pre-scaled y of the viewBox centre
    * @property {string} [tail] glyph: the pre-built `) scale(s)` transform tail
+   * @property {string[]|null} [contours] glyph: its subpaths, each standing
+   *   alone, when it has two or more (the hover hole test); else null
    * @property {number} [r] the radius this spec was fitted to
+   * @property {number} [g] glyph: drawn box size over the layout's diameter,
+   *   `(1 - pictogram.padding) * pictogram.scale`
+   * @property {number} [f] glyph: its longest side over the side `fit` binds,
+   *   1 under 'contain'
    */
+  /**
+   * How much bigger than its layout radius a mark is DRAWN. A glyph's box is
+   * `2r * (1 - padding) * scale`; a circle, square or image draws at `r`
+   * itself, so 1.
+   * @param {any} spec @returns {number}
+   */
+  _drawFactor(spec) {
+    return spec && spec.pk === PK_GLYPH && spec.g > 0 ? spec.g : 1;
+  }
+  /**
+   * The radius a size tween starts from, in the NEW spec's terms: the size the
+   * mark was last drawn at. A size tween scales the new spec by r0 / r1, so a
+   * changed draw factor (`pictogram.scale`, `padding`, or `fit` for the same
+   * mark, set differently for this render) would otherwise apply in full on
+   * the first frame and pop every glyph before it eased. `fit` counts only for
+   * the same mark: a unit that swaps to a glyph of another aspect has no size
+   * of its own to ease from.
+   * @param {{r?: number, g?: number, spec?: any}} from the mark's previous render
+   * @param {any} spec this render's spec
+   * @returns {number}
+   */
+  _startRadius(from, spec) {
+    const r = (
+      /** @type {number} */
+      from.r
+    );
+    let g0 = from.g != null && from.g > 0 ? from.g : 1;
+    let g1 = this._drawFactor(spec);
+    const was = from.spec;
+    if (was && was.pk === PK_GLYPH && spec && spec.pk === PK_GLYPH && was.d === spec.d && String(was.mark.viewBox) === String(spec.mark.viewBox)) {
+      g0 *= was.f || 1;
+      g1 *= spec.f || 1;
+    }
+    return g0 === g1 ? r : r * g0 / g1;
+  }
   /**
    * Position one mark at (x, y), whatever element it is.
    *
@@ -2132,6 +2230,12 @@ class Unit {
     } else if (s.pk === PK_CORNER) {
       node.setAttribute("x", String(x - s.hx * k));
       node.setAttribute("y", String(y - s.hy * k));
+    } else if (s.pk === PK_LABEL) {
+      node.setAttribute("x", String(x));
+      node.setAttribute("y", String(y));
+      for (let c = node.firstChild; c; c = c.nextSibling) {
+        if (c.nodeName === "tspan") c.setAttribute("x", String(x));
+      }
     } else {
       node.setAttribute("cx", String(x));
       node.setAttribute("cy", String(y));
@@ -2175,20 +2279,52 @@ class Unit {
    */
   _resolveMark(ref) {
     if (ref == null) return null;
-    if (typeof ref === "object") return normalizeUnitMark(ref);
+    if (typeof ref === "object") {
+      const inline = normalizeUnitMark(ref);
+      if (inline) return inline;
+      const vb = JSON.stringify(ref.viewBox);
+      this._warnMarkOnce(
+        "inline:" + vb,
+        `[ApexCharts] unit chart: a mark object needs a path string and a viewBox of 4 numbers ([0, 0, 24, 24] or '0 0 24 24') with a positive width and height (got viewBox ${vb}). Drawing pictogram.fallback instead.`
+      );
+      return null;
+    }
     if (typeof ref !== "string" || !ref) return null;
     const s = ref.trim();
     if (s[0] === "M" || s[0] === "m") return normalizeUnitMark(s);
     const found = getUnitMark(s);
-    if (found) return found;
-    if (!this._markWarned) this._markWarned = /* @__PURE__ */ new Set();
-    if (!this._markWarned.has(s)) {
-      this._markWarned.add(s);
-      console.warn(
-        `[ApexCharts] unit chart: no mark named "${s}" is registered. Register one with ApexCharts.registerUnitMark("${s}", pathData), or import a catalog from 'apexcharts/pictograms'.`
+    let mark = found && typeof found === "object" ? NORMALISED.get(found) : null;
+    if (mark === void 0) {
+      mark = normalizeUnitMark(found, s);
+      NORMALISED.set(
+        /** @type {object} */
+        found,
+        mark
       );
     }
+    if (mark) return mark;
+    this._warnMarkOnce(
+      s,
+      found ? `[ApexCharts] unit chart: mark "${s}" needs a path string and a viewBox of 4 numbers ([0, 0, 24, 24] or '0 0 24 24') with a positive width and height.` : `[ApexCharts] unit chart: no mark named "${s}" is registered. Register one with ApexCharts.registerUnitMark("${s}", pathData), or import a catalog from 'apexcharts/pictograms'.`
+    );
     return null;
+  }
+  /**
+   * Warn about a mark that cannot draw, once per chart rather than once per
+   * render: a Unit is made anew for every render, so a set held on it would
+   * warn again on each update of a live chart. Kept on the chart, as
+   * `_applyMaxUnits` keeps `_unitCapWarned`.
+   * @param {string} key what the warning is about @param {string} msg
+   */
+  _warnMarkOnce(key, msg) {
+    const ctx = (
+      /** @type {any} */
+      this.ctx || this
+    );
+    if (!ctx._unitMarkWarned) ctx._unitMarkWarned = /* @__PURE__ */ new Set();
+    if (ctx._unitMarkWarned.has(key)) return;
+    ctx._unitMarkWarned.add(key);
+    console.warn(msg);
   }
   /**
    * The draw spec for one glyph at the current lattice pitch, cached per
@@ -2224,13 +2360,110 @@ class Unit {
       d: mark.path,
       fillRule: mark.fillRule,
       s,
+      // Drawn size over layout radius (see _drawFactor), and what `fit` adds
+      // to the longest side (see _startRadius).
+      g: (1 - pad) * grow,
+      f: Math.max(vb[2], vb[3]) / (pcfg.fit === "width" ? vb[2] : pcfg.fit === "height" ? vb[3] : Math.max(vb[2], vb[3])),
       ox: (vb[0] + vb[2] / 2) * s,
       oy: (vb[1] + vb[3] / 2) * s,
       tail: ") scale(" + s + ")",
+      contours: contoursOf(mark.path),
       r: qr
     });
     this._specCache.set(key, spec);
     return spec;
+  }
+  /**
+   * The hover hit test for glyphs that may have a hole.
+   *
+   * Unit hover is plain DOM hit-testing: the tooltip listens on each series
+   * group and reads the hovered `<path>` off the event. A glyph with a hole (a
+   * ring, whichever way its contours wind and whatever its fill rule) is hit
+   * only on its ink, so over its hole the pointer falls through to the
+   * background, and the tooltip closes and reopens as it crosses the ring, or
+   * a mark beneath takes it. The DOM cannot
+   * widen one path's hit area to its outline portably and for free:
+   * `pointer-events: bounding-box` is Chromium only, and would also take in a
+   * glyph's notches (the gap between a figure's legs) and spill onto
+   * neighbours; a second, invisible hit path per mark doubles the nodes a
+   * crowd of thousands draws and moves every frame.
+   *
+   * So the hole is resolved here, where the geometry is known, and only for
+   * the glyphs that can have one: a hole needs a second contour, so a glyph
+   * of one subpath is never asked about, and the tooltip asks only when the
+   * pointer is on no mark's ink. A point is the mark's when it lies inside any
+   * one of its subpaths taken alone (filled `nonzero`). The outer contour on
+   * its own covers its hole whichever way the hole winds and whatever rule
+   * fills the whole, and nothing outside its outline: a notch stays a miss,
+   * a gap between separate parts (a figure's head and body) stays a miss, and
+   * no hit area reaches a neighbour. The subpaths of each distinct glyph are
+   * built into Path2Ds once, and a bucket grid over the resting slots keeps a
+   * query to a handful of marks.
+   *
+   * @param {SVGGElement} root the unit chart's root group: the slots' space
+   * @param {{node: SVGElement, x: number, y: number, spec: any}[]} holed
+   * @returns {((clientX: number, clientY: number) => Element|null)|null} null
+   *   where there is no Path2D to test with (SSR)
+   */
+  _holeHitTest(root, holed) {
+    if (typeof Path2D !== "function") return null;
+    const boxes = holed.map((h) => {
+      const vb = h.spec.mark.viewBox;
+      return { hw: h.spec.s * vb[2] / 2, hh: h.spec.s * vb[3] / 2 };
+    });
+    const cell = boxes.reduce((m, b) => Math.max(m, 2 * b.hw, 2 * b.hh), 1);
+    const buckets = /* @__PURE__ */ new Map();
+    holed.forEach((h, k) => {
+      const key = Math.floor(h.x / cell) + "," + Math.floor(h.y / cell);
+      const list = buckets.get(key);
+      if (list) list.push(k);
+      else buckets.set(key, [k]);
+    });
+    const paths = /* @__PURE__ */ new Map();
+    let ctx2d = null;
+    return (clientX, clientY) => {
+      const ctm = typeof root.getScreenCTM === "function" ? root.getScreenCTM() : null;
+      if (!ctm) return null;
+      if (!ctx2d) {
+        const canvas = (
+          /** @type {HTMLCanvasElement|null} */
+          BrowserAPIs.createElement("canvas")
+        );
+        ctx2d = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+        if (!ctx2d) return null;
+      }
+      const inv = ctm.inverse();
+      const px = inv.a * clientX + inv.c * clientY + inv.e;
+      const py = inv.b * clientX + inv.d * clientY + inv.f;
+      const cx = Math.floor(px / cell);
+      const cy = Math.floor(py / cell);
+      const near = [];
+      for (let gx = cx - 1; gx <= cx + 1; gx++) {
+        for (let gy = cy - 1; gy <= cy + 1; gy++) {
+          const list = buckets.get(gx + "," + gy);
+          if (list) near.push(...list);
+        }
+      }
+      near.sort((a, b) => b - a);
+      for (const k of near) {
+        const h = holed[k];
+        const b = boxes[k];
+        if (Math.abs(px - h.x) > b.hw || Math.abs(py - h.y) > b.hh) continue;
+        const s = h.spec;
+        const vb = s.mark.viewBox;
+        const lx = (px - h.x) / s.s + vb[0] + vb[2] / 2;
+        const ly = (py - h.y) / s.s + vb[1] + vb[3] / 2;
+        let parts = paths.get(s.d) || [];
+        if (!parts.length) {
+          parts = s.contours.map((c) => new Path2D(c));
+          paths.set(s.d, parts);
+        }
+        for (const p of parts) {
+          if (ctx2d.isPointInPath(p, lx, ly, "nonzero")) return h.node;
+        }
+      }
+      return null;
+    };
   }
   /**
    * Which mark THIS unit draws.
@@ -2361,47 +2594,41 @@ class Unit {
     this._place(node, spec || this._baseSpec(opts), x, y);
   }
   /**
-   * Parse a `#rgb` / `#rrggbb` / `rgb()` / `rgba()` colour to `[r, g, b]`, or
-   * null if it cannot be parsed (the colour tween is then skipped).
-   * @param {string} str @returns {number[] | null}
-   */
-  _rgb(str) {
-    if (typeof str !== "string") return null;
-    let s = str.trim();
-    if (s[0] === "#") {
-      if (s.length === 4) s = "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
-      const n = parseInt(s.slice(1, 7), 16);
-      if (isNaN(n)) return null;
-      return [n >> 16 & 255, n >> 8 & 255, n & 255];
-    }
-    const m = s.match(/rgba?\(([^)]+)\)/);
-    if (m) {
-      const p = m[1].split(",").map((x) => parseFloat(x));
-      if (p.length >= 3 && p.every((v) => !isNaN(v))) return [p[0], p[1], p[2]];
-    }
-    return null;
-  }
-  /**
    * Whether to run the gather / transition animation. Runs on the initial mount
    * and on data-driven updates (keyed old->new tween or cross-type burst).
-   * Skipped: in SSR, when animations are off, when the caller passed
-   * `animate:false` (shouldAnimate === false), on a PURE window resize (resized
-   * with no data change - re-gathering on every resize would be jarring), and
-   * when the user prefers reduced motion.
+   * Skipped: in SSR, when animations are off, on an update when
+   * `dynamicAnimation` is off, when the caller passed `animate:false`
+   * (shouldAnimate === false), on a PURE window resize (resized with no data
+   * change - re-gathering on every resize would be jarring), and when the user
+   * prefers reduced motion.
    *
    * Note: `w.globals.resized` is set true on every update (not just window
    * resize), so it must be paired with `!dataChanged` to isolate a real resize.
+   * @param {boolean} update a tween from a previous unit render
    * @returns {boolean}
    */
-  _shouldAnimate() {
+  _shouldAnimate(update) {
+    var _a;
     const w = this.w;
     const anim = w.config.chart.animations;
     if (!Environment.isBrowser()) return false;
     if (!anim || anim.enabled === false) return false;
+    if (update && ((_a = anim.dynamicAnimation) == null ? void 0 : _a.enabled) === false) return false;
     if (w.globals.shouldAnimate === false) return false;
     if (w.globals.resized && !w.globals.dataChanged) return false;
     if (anim.respectReducedMotion && prefersReducedMotion()) return false;
     return true;
+  }
+  /**
+   * Tween length (ms): `animations.speed` for the first gather,
+   * `dynamicAnimation.speed` for an update.
+   * @param {boolean} update
+   * @returns {number}
+   */
+  _speed(update) {
+    var _a;
+    const anim = this.w.config.chart.animations;
+    return Math.max(1, (update ? (_a = anim.dynamicAnimation) == null ? void 0 : _a.speed : anim.speed) || 800);
   }
   /**
    * Give every dot an x/y spring, reusing the live springs of a gather this
@@ -2421,7 +2648,7 @@ class Unit {
    *
    * @param {UnitAnimDot[]} dots
    * @param {any} gcfg plotOptions.unit.gather
-   * @param {number} speed chart.animations.speed, in ms
+   * @param {number} speed the tween length, in ms (see _speed)
    */
   _seedSprings(dots, gcfg, speed) {
     const [stiffness, damping] = springParams(gcfg.spring, speed);
@@ -2430,8 +2657,8 @@ class Unit {
     for (let k = 0; k < dots.length; k++) {
       const d = dots[k];
       const carried = live && !d.isEnter && d.key != null ? live.get(d.key) : null;
-      const sx = carried ? carried.x : F(d.cx0, stiffness, damping);
-      const sy = carried ? carried.y : F(d.cy0, stiffness, damping);
+      const sx = carried ? carried.x : Rt(d.cx0, stiffness, damping);
+      const sy = carried ? carried.y : Rt(d.cy0, stiffness, damping);
       if (carried) {
         sx.stiffness = stiffness;
         sy.stiffness = stiffness;
@@ -2471,11 +2698,11 @@ class Unit {
    * quantities, and the shared solver's rest thresholds are absolute (0.05 in
    * caller units), which is negligible for pixels but 5% of a unit interval.
    * @param {UnitAnimDot[]} dots
+   * @param {number} speed tween length, in ms (see _speed)
    */
-  _runGather(dots) {
+  _runGather(dots, speed) {
     const w = this.w;
     const opts = w.config.plotOptions.unit;
-    const speed = Math.max(1, w.config.chart.animations.speed || 800);
     const maxDelay = Math.min(speed * 0.6, 450);
     const n = dots.length;
     for (let k = n; k--; ) {
@@ -2493,14 +2720,17 @@ class Unit {
         this._place(d.node, d.spec, d.cx0, d.cy0, d.r0 / d.r1);
       }
     }
+    const memo = /* @__PURE__ */ new Map();
+    const wrap = w.dom.elWrap;
     for (let k = 0; k < n; k++) {
       const d = dots[k];
       if (d.fill0 && d.fill1 && d.fill0 !== d.fill1) {
-        d._c0 = this._rgb(d.fill0);
-        d._c1 = this._rgb(d.fill1);
+        d._c0 = resolveRGBA(d.fill0, memo, wrap);
+        d._c1 = resolveRGBA(d.fill1, memo, wrap);
       }
     }
-    const easePos = gcfg.easing === "outBack" ? easeOutBack(typeof gcfg.overshoot === "number" ? gcfg.overshoot : 1.70158) : gcfg.easing === "inOutCubic" ? easeInOutCubic : easeOutCubic;
+    const easeOut = resolveEasing("easeOutCubic");
+    const easePos = gcfg.easing === "outBack" ? easeOutBack(typeof gcfg.overshoot === "number" ? gcfg.overshoot : 1.70158) : gcfg.easing === "inOutCubic" ? resolveEasing("easeInOutCubic") : easeOut;
     const start = performance.now();
     let last = start;
     const stepFn = (now) => {
@@ -2515,16 +2745,16 @@ class Unit {
         const d = dots[k];
         const elapsed = now - start - d.delay;
         const t = Math.max(0, Math.min(1, elapsed / speed));
-        const ec = easeOutCubic(t);
+        const ec = easeOut(t);
         let cx, cy;
         if (d.sx && d.sy) {
           if (elapsed >= 0 && !d.released) {
-            _(d.sx, d.x);
-            _(d.sy, d.y);
+            Ot(d.sx, d.x);
+            Ot(d.sy, d.y);
             d.released = true;
           }
-          const restX = $(d.sx, dt);
-          const restY = $(d.sy, dt);
+          const restX = Ft(d.sx, dt);
+          const restY = Ft(d.sy, dt);
           if (!d.released || !restX || !restY) done = false;
           cx = d.sx.value;
           cy = d.sy.value;
@@ -2540,12 +2770,7 @@ class Unit {
         }
         this._place(d.node, d.spec, cx, cy, sk);
         if (d.isEnter) d.node.style.opacity = String(Math.min(1, t * 2.5));
-        if (d._c0 && d._c1) {
-          const cr = Math.round(d._c0[0] + (d._c1[0] - d._c0[0]) * ec);
-          const cg = Math.round(d._c0[1] + (d._c1[1] - d._c0[1]) * ec);
-          const cb = Math.round(d._c0[2] + (d._c1[2] - d._c0[2]) * ec);
-          d.node.setAttribute("fill", `rgb(${cr},${cg},${cb})`);
-        }
+        if (d._c0 && d._c1) d.node.setAttribute("fill", lerpRGBA(d._c0, d._c1, ec));
         if (t < 1) done = false;
       }
       if (done) {
@@ -2559,7 +2784,7 @@ class Unit {
           }
         }
         this.w.globals.unitGatherRAF = null;
-        this.w.globals.animationEnded = true;
+        new Animations(this.w, this.ctx).animationCompleted(this._root);
       } else {
         this.w.globals.unitGatherRAF = BrowserAPIs.requestAnimationFrame(stepFn);
       }
@@ -2593,8 +2818,9 @@ class Unit {
    * blob / bar layouts keep the gentle inward collapse so a removal reads as
    * motion rather than a pop.
    * @param {any} group @param {{x:number,y:number,fill:string,r?:number,spec?:any}[]} exits @param {any} opts
+   * @param {number} speed tween length, in ms (see _speed)
    */
-  _runExits(group, exits, opts) {
+  _runExits(group, exits, opts, speed) {
     const w = this.w;
     const graphics = new Graphics(w, this.ctx);
     const dotR = this._lastDotR;
@@ -2611,19 +2837,15 @@ class Unit {
       group.add(el);
       ghosts.push({ node: el.node, x0: slot.x, y0: slot.y, spec });
     });
-    if (!this._shouldAnimate()) {
-      ghosts.forEach((g2) => g2.node.remove());
-      return;
-    }
-    const speed = Math.max(1, w.config.chart.animations.speed || 800);
     const start = performance.now();
+    const easeOut = resolveEasing("easeOutCubic");
     const stepFn = (now) => {
       if (this._stale(group.node)) {
         this.w.globals.unitExitRAF = null;
         return;
       }
       const t = Math.max(0, Math.min(1, (now - start) / speed));
-      const e = easeOutCubic(t);
+      const e = easeOut(t);
       for (let k = 0; k < ghosts.length; k++) {
         const g2 = ghosts[k];
         if (drift) {
@@ -2819,6 +3041,20 @@ ${percent.toFixed(1)}%`;
     ret.add(group);
   }
   /**
+   * One cluster label's text, as lines. A `clusterLabels.formatter` may return
+   * "\n"-separated text to split the label, as it may for an outer label.
+   * @param {number} i @param {number} value @param {number} total @param {any} opts
+   * @returns {string[]}
+   */
+  _clusterLabelLines(i, value, total, opts) {
+    const w = this.w;
+    const name = w.seriesData.seriesNames[i] || `series-${i + 1}`;
+    const percent = total > 0 ? value / total * 100 : 0;
+    const cfg = opts.clusterLabels;
+    const text = typeof cfg.formatter === "function" ? cfg.formatter(name, { seriesIndex: i, value, percent, w }) : `${name} (${percent.toFixed(1)}%)`;
+    return String(text).split("\n");
+  }
+  /**
    * A cluster label placed above (default) or below the cluster/bar. A TOP label
    * over a wide grouped/packed blob rides a curved arc (invisible arc path +
    * <textPath>, centred at 50% offset); a bottom label, a 'columns' bar, or a
@@ -2833,22 +3069,10 @@ ${percent.toFixed(1)}%`;
     const w = this.w;
     if (!Environment.isBrowser()) return;
     const NS = "http://www.w3.org/2000/svg";
-    const name = w.seriesData.seriesNames[cluster.i] || `series-${cluster.i + 1}`;
-    const percent = total > 0 ? value / total * 100 : 0;
     const cfg = opts.clusterLabels;
     const fontSize = parseFloat(cfg.fontSize) || 13;
-    let text;
-    if (typeof cfg.formatter === "function") {
-      text = cfg.formatter(name, {
-        seriesIndex: cluster.i,
-        value,
-        percent,
-        w
-      });
-    } else {
-      text = `${name} (${percent.toFixed(1)}%)`;
-    }
-    const str = typeof text === "string" ? text : String(text);
+    const lines = this._clusterLabelLines(cluster.i, value, total, opts);
+    const str = lines.join("\n");
     const textEl = BrowserAPIs.createElementNS(NS, "text");
     textEl.setAttribute("class", "apexcharts-unit-label");
     textEl.setAttribute("text-anchor", "middle");
@@ -2859,7 +3083,7 @@ ${percent.toFixed(1)}%`;
     const bottom = cfg.position === "bottom";
     const R = cluster.outerR + fontSize * 0.6 + 3 + (cfg.offsetY || 0);
     const estWidth = str.length * fontSize * 0.55;
-    const curved = !bottom && !cluster.flat && cfg.curved !== false && estWidth <= Math.PI * R * 0.95;
+    const curved = !bottom && !cluster.flat && cfg.curved !== false && lines.length === 1 && estWidth <= Math.PI * R * 0.95;
     if (curved) {
       const yMid = cluster.cy;
       const x1 = cluster.cx - R;
@@ -2881,8 +3105,21 @@ ${percent.toFixed(1)}%`;
     } else {
       textEl.setAttribute("x", String(cluster.cx));
       const y = bottom ? cluster.cy + cluster.outerR + fontSize + 6 + (cfg.offsetY || 0) : cluster.cy - cluster.outerR - 6 - (cfg.offsetY || 0);
-      textEl.setAttribute("y", String(y));
-      textEl.textContent = str;
+      if (lines.length === 1) {
+        textEl.setAttribute("y", String(y));
+        textEl.textContent = str;
+      } else {
+        const lh = Math.round(fontSize * 1.35);
+        const y0 = bottom ? y : y - (lines.length - 1) * lh;
+        textEl.setAttribute("y", String(y0));
+        lines.forEach((line, k) => {
+          const ts = BrowserAPIs.createElementNS(NS, "tspan");
+          ts.setAttribute("x", String(cluster.cx));
+          ts.setAttribute("dy", k === 0 ? "0" : String(lh));
+          ts.textContent = line;
+          textEl.appendChild(ts);
+        });
+      }
     }
     elSeries.node.appendChild(textEl);
     return (

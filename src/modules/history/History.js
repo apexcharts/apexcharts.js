@@ -2,7 +2,11 @@
 import { activeElementIn, eventOrigin } from 'apex-commons'
 import Utils from '../../utils/Utils'
 import { Environment } from '../../utils/Environment.js'
-import { captureViewState, applyViewInteraction } from '../state/ViewState'
+import {
+  captureViewState,
+  applyViewInteraction,
+  restorePaletteChoice,
+} from '../state/ViewState'
 
 /**
  * Rewind (#3): in-memory undo/redo history.
@@ -313,6 +317,18 @@ export default class History {
       view,
       config,
       seriesSig,
+      // Whether the page named the foreColor, tooltip theme, font and grid
+      // colours the config carries; the restore's merge would otherwise take
+      // them all as named. Likewise whether the mode is the variant's. The
+      // grid flags and the variant record are replaced, never changed in
+      // place, so the checkpoint can hold them as they are.
+      themeChoices: {
+        foreColor: !!this.w.globals.themeForeColorExplicit,
+        tooltip: !!this.w.globals.tooltipThemeExplicit,
+        fontFamily: !!this.w.globals.themeFontFamilyExplicit,
+        gridColors: this.w.globals.themeGridColorsExplicit,
+        variantMode: this.w.globals.variantModeApplied,
+      },
       label: label || 'change',
       at: Environment.isBrowser() ? Date.now() : 0,
       origin: 'local', // reserved for per-user scoping (Live Rooms)
@@ -391,7 +407,21 @@ export default class History {
     let p
     try {
       this.ctx.clearAnnotations()
+      const choices = cp.themeChoices
+      // Before the render: a dark mode the variant filled stays the
+      // variant's (its paper stays transparent), and a light sheet can
+      // still take it back. updateThemeOptions keeps it while restoring.
+      if (choices) this.w.globals.variantModeApplied = choices.variantMode
       p = this.ctx.updateOptions(Utils.clone(cp.config), false, animate, false, false)
+      // The config carries the palette the chart drew, which the merge takes
+      // as named; put back whether it was.
+      restorePaletteChoice(this.w, cp.view && cp.view.theme)
+      if (choices) {
+        this.w.globals.themeForeColorExplicit = choices.foreColor
+        this.w.globals.tooltipThemeExplicit = choices.tooltip
+        this.w.globals.themeFontFamilyExplicit = choices.fontFamily
+        this.w.globals.themeGridColorsExplicit = choices.gridColors
+      }
     } catch (e) {
       this.applying = false
       throw e

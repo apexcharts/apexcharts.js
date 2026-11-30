@@ -12,6 +12,8 @@ import Utils from './Utils'
 import { isCustom } from '../ChartFactory'
 import { POINTER_CLEARANCE_BELOW } from './constants'
 import { nameAsHtml } from '../../utils/nameAsHtml.js'
+import { coincidentPoints } from '../CoincidentMarkers'
+import { stillMoving } from '../animations/LengthTransition'
 
 const INTERACTIVE_TOOLTIP_HIDE_DELAY = 150
 
@@ -120,6 +122,12 @@ export default class Tooltip {
      * @type {Array<{ el: Element, ev: string, handler: (e: any) => void, opt: any }>}
      */
     this.hoverAreaListeners = []
+    /**
+     * The options each hover listener was bound with, by the node it is on,
+     * for a replay to reach the mark under the pointer: see hoverAt.
+     * @type {WeakMap<Element, Record<string, any>>}
+     */
+    this.hoverOpts = new WeakMap()
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     this.seriesHoverTimeout = undefined
     /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -132,6 +140,25 @@ export default class Tooltip {
      * @type {ReturnType<typeof setTimeout> | undefined}
      */
     this.offMarkHideTimeout = undefined
+    /**
+     * Is the pointer in the hole of a unit glyph, holding its mark's
+     * tooltip? Only then does a move out onto bare plot close it, the way
+     * leaving ink does: see addUnitHoleListeners.
+     * @type {boolean}
+     */
+    this.unitHoleHeld = false
+    /**
+     * The replay of an open tooltip that drawTooltip holds for the update's
+     * tween; a later render or handleMouseOut drops it.
+     * @type {object | null}
+     */
+    this.pendingReplay = null
+    /**
+     * Did a hover listener show the tooltip last, not the keyboard? Only the
+     * pointer's is replayed after a full render.
+     * @type {boolean}
+     */
+    this.pointerDriven = false
     /** @type {number} */
     this.clientX = 0
     /** @type {number} */
@@ -312,6 +339,14 @@ export default class Tooltip {
     // again: rebuilding cost a row of nodes and an SVG parse per series per
     // update, and closed an open tooltip on every update. A custom tooltip
     // that replaced the rows rebuilds them.
+    //
+    // Was it open? Read off the last box before it is looked up again: a
+    // full render has detached it, classes intact. A replay still waiting
+    // on a tween counts as open.
+    const wasOpen =
+      !!this.pendingReplay ||
+      !!this._elTooltipCache?.classList.contains('apexcharts-active')
+    this.pendingReplay = null
     /** @type {any} */
     let tooltipEl = this.getElTooltip()
     const keep =
@@ -526,139 +561,221 @@ export default class Tooltip {
     this.legendLabels = w.dom.baseEl.querySelectorAll('.apexcharts-legend-text')
     this.addSVGEvents()
 
-    // Kept open across the update: shown again for the new data at the
-    // same pointer where that is all the hover reads (the plot-wide
-    // listener), else closed, its marks having been redrawn under it. The
-    // replay waits for the update's tween to land: a hover dot drawn now
-    // would sit at the new value while the line still eases towards it. A
-    // later bind or a mouseout drops the wait. Meanwhile the marker ease is
-    // off (markers riding the tween would lag under it), and the replay is
-    // placed as a first show is, or the new dots glide in from the corner.
-    // Without a frame clock (a DOM shim without one) it shows at once.
-    if (keep && tooltipEl.classList.contains('apexcharts-active')) {
-      const h = this.hoverAreaListeners[0]
-      if (h && /move/.test(this.e?.type) && !w.config.chart.group) {
+    // Kept open across the update: shown again at the same pointer, through
+    // the listener a move there would reach now (hoverAt), at once and again
+    // once the tween lands. The first show puts the hover dot and enlarged
+    // markers back in the same task (resetPointsSize): they would sit at the
+    // new value while the line still eases there. The landing draws them, or
+    // closes the tooltip if no mark is under the pointer. The marker ease is
+    // off meanwhile, or markers riding the tween would lag, and each show is
+    // placed as a first one, or the dot glides in from the corner.
+    // The keyboard restores its own tooltip (KeyboardNavigation). A mouseup
+    // last (a click) is shown as the move it ends: replayed as itself it
+    // would fire markerClick again.
+    if (wasOpen) {
+      if (
+        /move|mouseup/.test(this.e?.type) &&
+        !w.config.chart.group &&
+        // the pointer's, or any kept box on a plot-wide listener; one the
+        // keyboard opened over marks has no pointer to look under, and closes
+        (this.pointerDriven || (keep && this.hoverAreaListeners[0]))
+      ) {
+        // at the pointer as it is then: it may have moved during the tween
+        const show = () => {
+          const e =
+            this.e.type === 'mouseup'
+              ? {
+                  type: 'mousemove',
+                  clientX: this.e.clientX,
+                  clientY: this.e.clientY,
+                  target: this.e.target,
+                }
+              : this.e
+          const opt = this.hoverAt(e)
+          if (opt) {
+            delete tooltipEl.dataset.positioned
+            this.seriesHover(opt, e)
+          }
+          return !!opt
+        }
+        const token = (this.pendingReplay = {})
         let n = 600
-        const replay = () => {
-          if (h !== this.hoverAreaListeners[0] || w.globals.isDestroyed) return
+        const land = () => {
+          if (this.pendingReplay !== token || w.globals.isDestroyed) return
           if (
-            !w.globals.animationEnded &&
+            stillMoving(w) &&
             n-- &&
             typeof requestAnimationFrame == 'function'
           )
-            requestAnimationFrame(replay)
-          else if (tooltipEl.classList.contains('apexcharts-active')) {
-            delete tooltipEl.dataset.positioned
-            this.seriesHover(h.opt, this.e)
+            requestAnimationFrame(land)
+          else {
+            this.pendingReplay = null
+            if (!show()) this.handleMouseOut({ tooltipEl })
           }
         }
         w.dom.baseEl.classList.remove('apexcharts-tooltip-active')
-        replay()
-      } else this.handleMouseOut({ tooltipEl })
+        land()
+        if (this.pendingReplay === token) {
+          show()
+          this.marker.resetPointsSize()
+          w.dom.baseEl.classList.remove('apexcharts-tooltip-active')
+        }
+      } else if (keep) this.handleMouseOut({ tooltipEl })
     }
+  }
+
+  /**
+   * The hover options a move at the pointer of `e` would reach now: the
+   * plot-wide listener's, else those of the mark under the pointer, found
+   * as the move's bubbling would. Either way `e` is then pointed at what is
+   * under the pointer now. Null with nothing of the chart there, no mark
+   * there for a chart with no plot-wide listener, or no hit test (a DOM
+   * shim, where the plot-wide listener's are kept as the move found them).
+   *
+   * The plot-wide answer needs the pointing too. Its readers look at the
+   * target: a unit chart with holed glyphs, the one unit chart with a
+   * plot-wide listener, reads the mark off it. The update has replaced the
+   * node the last move landed on, so the mark it held answered no more, and
+   * a mark with no hole now under the pointer (a disc among rings) went
+   * unseen: the tooltip closed over it.
+   * @param {any} e
+   * @returns {Record<string, any> | null}
+   */
+  hoverAt(e) {
+    const h = this.hoverAreaListeners[0]
+    const root = /** @type {any} */ (this.w.dom.baseEl.getRootNode())
+    if (typeof root.elementsFromPoint !== 'function') return h ? h.opt : null
+    const svg = this.w.dom.Paper.node
+    const { x, y } = Utils.eventPointer(e)
+    const hit = root
+      .elementsFromPoint(x, y)
+      .find((/** @type {Element} */ el) => svg.contains(el))
+    if (!hit) return null
+    if (h) {
+      e.apexHoverTarget = hit
+      return h.opt
+    }
+    for (let el = hit; el && el !== svg; el = el.parentNode) {
+      const opt = this.hoverOpts.get(el)
+      if (opt) {
+        e.apexHoverTarget = hit
+        return opt
+      }
+    }
+    return null
   }
 
   /**
    * @param {number} ttItemsCnt
    */
   createTTElements(ttItemsCnt) {
-    const w = this.w
     /** @type {any[]} */
     const ttItems = []
 
     const tooltipEl = this.getElTooltip()
     if (!tooltipEl) return ttItems
     for (let i = 0; i < ttItemsCnt; i++) {
-      const gTxt = BrowserAPIs.createElementNS(
-        'http://www.w3.org/1999/xhtml',
-        'div',
-      )
-
-      gTxt.classList.add(
-        'apexcharts-tooltip-series-group',
-        `apexcharts-tooltip-series-group-${i}`,
-      )
-      gTxt.style.order = String(
-        w.config.tooltip.inverseOrder ? ttItemsCnt - i : i + 1,
-      )
-
-      const point = BrowserAPIs.createElementNS(
-        'http://www.w3.org/1999/xhtml',
-        'span',
-      )
-      point.classList.add('apexcharts-tooltip-marker')
-
-      if (w.config.tooltip.fillSeriesColor) {
-        point.style.backgroundColor = w.globals.colors[i]
-      } else {
-        point.style.color = w.globals.colors[i]
-      }
-
-      const mShape = w.config.markers.shape
-      let shape = mShape
-      if (Array.isArray(mShape)) {
-        shape = mShape[i]
-      }
-
-      point.setAttribute('shape', shape)
-      // Inline SVG renders crisper than the previous unicode-glyph
-      // `::before` pseudo-elements (which rendered at different sizes on
-      // Windows vs macOS).
-      point.innerHTML = renderMarkerSVG(shape)
-      gTxt.appendChild(point)
-
-      const gYZ = BrowserAPIs.createElementNS(
-        'http://www.w3.org/1999/xhtml',
-        'div',
-      )
-      gYZ.classList.add('apexcharts-tooltip-text')
-
-      gYZ.style.fontFamily =
-        this.tConfig.style.fontFamily || w.config.chart.fontFamily
-      gYZ.style.fontSize = this.tConfig.style.fontSize
-
-      // Keep the nodes a hover has to write into. Labels.DOMHandling used to
-      // re-`querySelector` all of them on every mousemove, which on a shared
-      // tooltip is 4-6 scoped lookups per series per frame: a CPU profile of a
-      // 700-series chart spent 38% of hover time inside querySelector alone.
-      /** @type {Record<string, any>} */
-      const refs = { marker: point, text: gYZ }
-      ;['y', 'goals', 'z'].forEach((g) => {
-        const gValText = BrowserAPIs.createElementNS(
-          'http://www.w3.org/1999/xhtml',
-          'div',
-        )
-        gValText.classList.add(`apexcharts-tooltip-${g}-group`)
-
-        const txtLabel = BrowserAPIs.createElementNS(
-          'http://www.w3.org/1999/xhtml',
-          'span',
-        )
-        txtLabel.classList.add(`apexcharts-tooltip-text-${g}-label`)
-        gValText.appendChild(txtLabel)
-
-        const txtValue = BrowserAPIs.createElementNS(
-          'http://www.w3.org/1999/xhtml',
-          'span',
-        )
-        txtValue.classList.add(`apexcharts-tooltip-text-${g}-value`)
-        gValText.appendChild(txtValue)
-
-        refs[`${g}Label`] = txtLabel
-        refs[`${g}Value`] = txtValue
-
-        gYZ.appendChild(gValText)
-      })
-
-      gTxt.appendChild(gYZ)
-      ;/** @type {any} */ (gTxt).ttRefs = refs
-
+      const gTxt = this.createTTElement(i, ttItemsCnt)
       tooltipEl.appendChild(gTxt)
-
       ttItems.push(gTxt)
     }
 
     return ttItems
+  }
+
+  /**
+   * One tooltip row (series group), not yet placed in the tooltip.
+   * @param {number} i the row's index
+   * @param {number} ttItemsCnt how many rows the tooltip has
+   * @returns {HTMLElement}
+   */
+  createTTElement(i, ttItemsCnt) {
+    const w = this.w
+    const gTxt = BrowserAPIs.createElementNS(
+      'http://www.w3.org/1999/xhtml',
+      'div',
+    )
+
+    gTxt.classList.add(
+      'apexcharts-tooltip-series-group',
+      `apexcharts-tooltip-series-group-${i}`,
+    )
+    gTxt.style.order = String(
+      w.config.tooltip.inverseOrder ? ttItemsCnt - i : i + 1,
+    )
+
+    const point = BrowserAPIs.createElementNS(
+      'http://www.w3.org/1999/xhtml',
+      'span',
+    )
+    point.classList.add('apexcharts-tooltip-marker')
+
+    if (w.config.tooltip.fillSeriesColor) {
+      point.style.backgroundColor = w.globals.colors[i]
+    } else {
+      point.style.color = w.globals.colors[i]
+    }
+
+    const mShape = w.config.markers.shape
+    let shape = mShape
+    if (Array.isArray(mShape)) {
+      shape = mShape[i]
+    }
+
+    point.setAttribute('shape', shape)
+    // Inline SVG renders crisper than the previous unicode-glyph
+    // `::before` pseudo-elements (which rendered at different sizes on
+    // Windows vs macOS).
+    point.innerHTML = renderMarkerSVG(shape)
+    gTxt.appendChild(point)
+
+    const gYZ = BrowserAPIs.createElementNS(
+      'http://www.w3.org/1999/xhtml',
+      'div',
+    )
+    gYZ.classList.add('apexcharts-tooltip-text')
+
+    gYZ.style.fontFamily =
+      this.tConfig.style.fontFamily || w.config.chart.fontFamily
+    gYZ.style.fontSize = this.tConfig.style.fontSize
+
+    // Keep the nodes a hover has to write into. Labels.DOMHandling used to
+    // re-`querySelector` all of them on every mousemove, which on a shared
+    // tooltip is 4-6 scoped lookups per series per frame: a CPU profile of a
+    // 700-series chart spent 38% of hover time inside querySelector alone.
+    /** @type {Record<string, any>} */
+    const refs = { marker: point, text: gYZ }
+    ;['y', 'goals', 'z'].forEach((g) => {
+      const gValText = BrowserAPIs.createElementNS(
+        'http://www.w3.org/1999/xhtml',
+        'div',
+      )
+      gValText.classList.add(`apexcharts-tooltip-${g}-group`)
+
+      const txtLabel = BrowserAPIs.createElementNS(
+        'http://www.w3.org/1999/xhtml',
+        'span',
+      )
+      txtLabel.classList.add(`apexcharts-tooltip-text-${g}-label`)
+      gValText.appendChild(txtLabel)
+
+      const txtValue = BrowserAPIs.createElementNS(
+        'http://www.w3.org/1999/xhtml',
+        'span',
+      )
+      txtValue.classList.add(`apexcharts-tooltip-text-${g}-value`)
+      gValText.appendChild(txtValue)
+
+      refs[`${g}Label`] = txtLabel
+      refs[`${g}Value`] = txtValue
+
+      gYZ.appendChild(gValText)
+    })
+
+    gTxt.appendChild(gYZ)
+    ;/** @type {any} */ (gTxt).ttRefs = refs
+
+    return /** @type {HTMLElement} */ (gTxt)
   }
 
   addSVGEvents() {
@@ -759,6 +876,11 @@ export default class Tooltip {
     ) {
       const seriesAll = w.dom.baseEl.querySelectorAll('.apexcharts-series')
       this.addPathsEventListeners(seriesAll, seriesHoverParams)
+      // A unit glyph with a hole lets the pointer through to the plot, which
+      // no series group hears: listen there too (see Unit#_holeHitTest).
+      if (type === 'unit' && w.globals.unitHoleHit) {
+        this.addUnitHoleListeners(hoverArea, seriesHoverParams)
+      }
     }
 
     if (this.showOnIntersect) {
@@ -895,6 +1017,7 @@ export default class Tooltip {
         hoverArea: opts.hoverArea,
         ttItems: opts.ttItems,
       }
+      self.hoverOpts.set(paths[p], extendedOpts)
 
       const events = [
         'mousemove',
@@ -923,6 +1046,98 @@ export default class Tooltip {
   }
 
   /**
+   * Listen on the whole plot for the moves that land in the hole of a unit
+   * glyph (a ring, however it winds and is filled). Over its hole the pointer
+   * is on the plot's background, which no series group hears, so the tooltip
+   * used to close there and reopen on the ink. Only events that reach no
+   * series group are taken: a move over a mark is its group's, and handling
+   * it twice would let this listener cancel that group's pending draw.
+   *
+   * Away from holes this listener changes nothing. A move on bare plot is
+   * passed on only when it is the first one out of a hole, and then as the
+   * mouseout that leaving ink is: it closes at once, or after the grace an
+   * interactive box gives the pointer to reach it, which entering the box
+   * calls off. Every other bare-plot move is left alone, as no listener
+   * heard it before: leaving ink has already started the close, and passing
+   * those moves on would cancel that grace and close the box under a pointer
+   * on its way to it. A touch dragged out of a hole leaves the box as a
+   * touch dragged off ink does, and its touchend closes it.
+   *
+   * @param {Element} hoverArea the chart's svg
+   * @param {Record<string, any>} opts the series hover params
+   */
+  addUnitHoleListeners(hoverArea, opts) {
+    const opt = {
+      paths: hoverArea,
+      tooltipEl: opts.tooltipEl,
+      elGrid: opts.elGrid,
+      hoverArea,
+      ttItems: opts.ttItems,
+    }
+    this.unitHoleHeld = false
+    ;['mousemove', 'touchmove', 'mouseout', 'touchend'].forEach((ev) => {
+      const handler = (/** @type {any} */ e) => {
+        const isMove = ev === 'mousemove' || ev === 'touchmove'
+        const t = e.target
+        if (t && typeof t.closest === 'function' && t.closest('.apexcharts-series')) {
+          // On a mark's ink: its group has the pointer, no hole does.
+          if (isMove) this.unitHoleHeld = false
+          return
+        }
+        if (isMove && this.unitMarkAt(e, opt)) {
+          this.unitHoleHeld = true
+          this.onSeriesHover(opt, e)
+          return
+        }
+        // Off every hole, and none was holding the box: nothing to do.
+        if (!this.unitHoleHeld) return
+        // A drag off the hole: the box stays until the touch lifts.
+        if (ev === 'touchmove') return
+        this.unitHoleHeld = false
+        if (ev === 'mousemove') {
+          // The first move out of a hole is the pointer leaving its mark.
+          const at = Utils.eventPointer(e)
+          this.onSeriesHover(opt, {
+            type: 'mouseout',
+            target: t,
+            relatedTarget: t,
+            clientX: at.x,
+            clientY: at.y,
+          })
+          return
+        }
+        this.onSeriesHover(opt, e)
+      }
+      this.hoverAreaListeners.push({ el: hoverArea, ev, handler, opt })
+      hoverArea.addEventListener(ev, handler, { capture: false, passive: true })
+    })
+  }
+
+  /**
+   * The unit mark under the pointer: the one whose ink the event is on, else
+   * the one whose hole it is in (Unit#_holeHitTest). A mouseout is about where
+   * the pointer went, not the mark it left, so only the hole test answers it.
+   *
+   * @param {any} e
+   * @param {Record<string, any>} opt
+   * @returns {Element | null}
+   */
+  unitMarkAt(e, opt) {
+    if (e.type !== 'mouseout') {
+      const hovered = Utils.hoverTarget(e)
+      const dot =
+        hovered && typeof hovered.closest === 'function'
+          ? hovered.closest('.apexcharts-unit-area')
+          : null
+      if (dot) return dot
+    }
+    const hit = this.w.globals.unitHoleHit
+    if (typeof hit !== 'function' || e.type === 'touchend') return null
+    const at = Utils.eventPointer(e, opt)
+    return hit(at.x, at.y)
+  }
+
+  /**
    * Take off the hover listeners the last addSVGEvents put on the svg. Every
    * other target is a mark or series group that a render draws anew, so its
    * listeners go with it; the svg survives the data-only fast update, which
@@ -945,6 +1160,7 @@ export default class Tooltip {
    */
   /** @param {Record<string, any>} opt @param {any} e */
   onSeriesHover(opt, e) {
+    this.pointerDriven = true
     if (this.tConfig.interactive) {
       clearTimeout(this.interactiveHideTimeout)
       if (e.type === 'mouseout') {
@@ -1554,14 +1770,33 @@ export default class Tooltip {
   /** @param {{e: any, opt: any, tooltipRect: any}} opts */
   nonAxisChartsTooltips({ e, opt, tooltipRect }) {
     const w = this.w
-    const rel = opt.paths.getAttribute('rel')
+    const isUnit = w.config.chart.type === 'unit'
+    // Unit chart: the listener sits on the cluster GROUP (or, for a glyph
+    // with a hole, on the plot), but the hovered element is the individual
+    // dot. Resolve it so each dot tooltips its own identity (category + index
+    // within the category) instead of every dot repeating the cluster
+    // aggregate.
+    const unitDot = isUnit ? this.unitMarkAt(e, opt) : null
+    // Off the ink into a glyph's own hole: still on that mark.
+    if (unitDot && e.type === 'mouseout') return
+    // A move over the plot itself that is on no mark closes. The hole
+    // listener passes on only the moves that are in a hole, so this is a
+    // replay after an update (hoverAt) finding the pointer on no mark.
+    const offUnitMarks =
+      isUnit &&
+      !unitDot &&
+      opt.paths === opt.hoverArea &&
+      (e.type === 'mousemove' || e.type === 'touchmove')
+    const rel = unitDot
+      ? unitDot.closest('.apexcharts-series')?.getAttribute('rel')
+      : opt.paths.getAttribute('rel')
 
     const tooltipEl = this.getElTooltip()
     if (!tooltipEl) return
 
     const seriesBound = w.dom.elWrap.getBoundingClientRect()
 
-    if (e.type === 'mousemove' || e.type === 'touchmove') {
+    if ((e.type === 'mousemove' || e.type === 'touchmove') && !offUnitMarks) {
       w.dom.baseEl.classList.add('apexcharts-tooltip-active')
       tooltipEl.classList.add('apexcharts-active')
       if (
@@ -1571,16 +1806,7 @@ export default class Tooltip {
         tooltipEl.removeAttribute('aria-hidden')
       }
 
-      // Unit chart: the listener sits on the cluster GROUP, but the hovered
-      // element is the individual dot. Resolve it so each dot tooltips its
-      // own identity (category + index within the category) instead of every
-      // dot repeating the cluster aggregate.
-      if (w.config.chart.type === 'unit') {
-        const hovered = Utils.hoverTarget(e)
-        const unitDot =
-          hovered && typeof hovered.closest === 'function'
-            ? hovered.closest('.apexcharts-unit-area')
-            : null
+      if (isUnit) {
         // Over a label / gap (no dot): leave the last tooltip untouched.
         if (!unitDot) return
         this.renderUnitTooltip(unitDot)
@@ -1630,7 +1856,11 @@ export default class Tooltip {
       if (w.config.legend.tooltipHoverFormatter) {
         this.applyLegendHoverText(rel - 1, rel - 1, false)
       }
-    } else if (e.type === 'mouseout' || e.type === 'touchend') {
+    } else if (
+      e.type === 'mouseout' ||
+      e.type === 'touchend' ||
+      offUnitMarks
+    ) {
       tooltipEl.classList.remove('apexcharts-active')
       w.dom.baseEl.classList.remove('apexcharts-tooltip-active')
       if (w.config.legend.tooltipHoverFormatter) {
@@ -1936,6 +2166,7 @@ export default class Tooltip {
   handleMouseOut(opt) {
     const w = this.w
 
+    this.pendingReplay = null
     this.tooltipHidden = true
     // The next show looks the page's clipping ancestors up again, in case the
     // chart moved in between.
@@ -1990,24 +2221,32 @@ export default class Tooltip {
   }
 
   /**
+   * The point's marker may be the topmost of several series' markers drawn
+   * at one spot. `coincident` lists them all (CoincidentMarkers), taken from
+   * the marker when the caller has not already: a point with no marker
+   * leaves it out.
    * @param {Event} e
    * @param {number} seriesIndex
    * @param {number} dataPointIndex
+   * @param {import('../CoincidentMarkers').CoincidentPoint[] | null} [coincident]
    */
-  markerClick(e, seriesIndex, dataPointIndex) {
+  markerClick(e, seriesIndex, dataPointIndex, coincident) {
     const w = this.w
+    const points =
+      coincident !== undefined
+        ? coincident
+        : coincidentPoints(w, { i: seriesIndex, j: dataPointIndex })
+    /** @returns {Record<string, any>} */
+    const opts = () => ({
+      seriesIndex,
+      dataPointIndex,
+      w,
+      ...(points && { coincident: points.map((p) => ({ ...p })) }),
+    })
     if (typeof w.config.chart.events.markerClick === 'function') {
-      w.config.chart.events.markerClick(e, this.ctx, {
-        seriesIndex,
-        dataPointIndex,
-        w,
-      })
+      w.config.chart.events.markerClick(e, this.ctx, opts())
     }
-    this.ctx.events.fireEvent('markerClick', [
-      e,
-      this.ctx,
-      { seriesIndex, dataPointIndex, w },
-    ])
+    this.ctx.events.fireEvent('markerClick', [e, this.ctx, opts()])
   }
 
   /**

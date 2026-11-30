@@ -5,6 +5,7 @@ import Globals from '../modules/settings/Globals'
 import Graphics from './Graphics'
 import Animations from './Animations'
 import Range from './Range'
+import Theme from './Theme'
 import Utils from '../utils/Utils'
 import TimeScale from './TimeScale'
 import { Environment } from '../utils/Environment.js'
@@ -96,12 +97,8 @@ export default class Core {
       transform: `translate(${cnf.chart.offsetX}, ${cnf.chart.offsetY})`,
     })
 
-    this.w.dom.Paper.node.style.background =
-      cnf.theme.mode === 'dark' && !cnf.chart.background
-        ? '#343A3F'
-        : cnf.theme.mode === 'light' && !cnf.chart.background
-          ? '#fff'
-          : cnf.chart.background
+    // Theme.applyModePaper repaints it once the mode has settled.
+    this.w.dom.Paper.node.style.background = Theme.modePaper(this.w)
 
     this.setSVGDimensions()
 
@@ -704,6 +701,18 @@ export default class Core {
       .pop()
   }
 
+  /**
+   * The container measurements a resize redraw took before the old chart was
+   * cleared, used once and then dropped (see ApexCharts._windowResize).
+   * @returns {{ el: number[] } | null}
+   */
+  _takeHeldDimensions() {
+    const ctx = /** @type {any} */ (this.ctx)
+    const held = ctx?._heldDimensions || null
+    if (ctx) ctx._heldDimensions = null
+    return held
+  }
+
   setSVGDimensions() {
     const { globals: gl, config: cnf } = this.w
 
@@ -721,7 +730,8 @@ export default class Core {
     gl.svgWidth = NaN
     gl.svgHeight = NaN
 
-    const elDim = Utils.getDimensions(this.el)
+    const held = this._takeHeldDimensions()
+    const elDim = held ? held.el : Utils.getDimensions(this.el)
     const widthUnit = this._extractDimensionUnit(rawWidth)
 
     // Sized from the element alone, never its parent: getResizeSignature
@@ -736,9 +746,19 @@ export default class Core {
     }
 
     const heightUnit = this._extractDimensionUnit(rawHeight)
+    /** @type {number | undefined} */
+    let sizedFromParentH
     if (rawHeight !== 'auto' && rawHeight !== '') {
       if (heightUnit === '%') {
+        // Always the live parent, never the one a resize redraw held: the held
+        // parent still contains the old chart, and a parent sized by its
+        // content (a card holding a heading and the chart) is then taller by
+        // the old chart's height, so every redraw drew the chart taller than
+        // the last and the parent's resize asked for another, forever. Here
+        // the old chart is already cleared, so the percentage resolves against
+        // the same parent whatever height the chart had before.
         const elParentDim = Utils.getDimensions(this.el.parentNode)
+        sizedFromParentH = elParentDim[1]
         gl.svgHeight = (elParentDim[1] * parseInt(rawHeight, 10)) / 100
       } else {
         gl.svgHeight = parseInt(rawHeight, 10)
@@ -778,10 +798,7 @@ export default class Core {
         cnf.chart.sparkline.enabled || !needsAxisPadding
           ? 0
           : cnf.chart.parentHeightOffset
-      const paperNode = this.w.dom.Paper.node
-      if (paperNode.parentNode?.parentNode) {
-        paperNode.parentNode.parentNode.style.minHeight = `${gl.svgHeight + offsetY}px`
-      }
+      this.reserveHeight(gl.svgHeight + offsetY)
     }
 
     this.w.dom.elWrap.style.width = `${gl.svgWidth}px`
@@ -789,7 +806,23 @@ export default class Core {
 
     // Record the container inputs this render was sized from, so a later resize
     // can tell whether it actually changes the drawing box (see getResizeSignature).
-    gl.lastResizeSignature = this.getResizeSignature()
+    // The width is the measurement taken above, before the chart wrote its own
+    // size into the page: that write can move the container (a page that now
+    // needs a scrollbar narrows by its width), and recording afterwards stored
+    // the moved size as the drawn one, so the resize that followed read as no
+    // change and the chart overflowed for good (react-apexcharts#187). The
+    // parent's height is read now, with this chart in it, because that is what
+    // the next resize compares: a parent sized by its content grows by the
+    // chart's height, and recording it before the write made the parent's own
+    // answer to this draw read as a change and redraw the chart once more.
+    const sig = this.getResizeSignature(elDim)
+    // The parent height the percentage was taken from. When it differs from
+    // the parent after the write, the parent's height follows the chart's own
+    // (see ApexCharts._parentGrowth).
+    if (sizedFromParentH !== undefined) {
+      sig.ph = Math.round(sizedFromParentH || 0)
+    }
+    gl.lastResizeSignature = sig
   }
 
   /**
@@ -840,9 +873,11 @@ export default class Core {
    * forces a redraw; a percentage-sized chart's signature tracks the container.
    * The window-resize handler compares this against the last render to skip
    * redraws (and the entrance-animation teardown they cause) that aren't needed.
-   * @returns {{ w: number, h: number }}
+   * @param {number[] | null} [elDim] the element measurement the render was
+   *   sized from, used instead of reading the element again
+   * @returns {{ w: number, h: number, iw?: number, ph?: number }}
    */
-  getResizeSignature() {
+  getResizeSignature(elDim = null) {
     const { config: cnf } = this.w
     const rawWidth = (cnf.chart.width || '100%').toString().trim()
     const rawHeight = (cnf.chart.height || 'auto').toString().trim()
@@ -852,13 +887,13 @@ export default class Core {
 
     if (rawWidth.endsWith('%')) {
       // The element's own width, as setSVGDimensions measures it.
-      w = Utils.getDimensions(this.el)[0] || 0
+      w = (elDim || Utils.getDimensions(this.el))[0] || 0
     }
     if (rawHeight.endsWith('%')) {
       h = Utils.getDimensions(this.el.parentNode)[1] || 0
     }
 
-    /** @type {{ w: number; h: number; iw?: number }} */
+    /** @type {{ w: number; h: number; iw?: number; ph?: number }} */
     const sig = { w: Math.round(w), h: Math.round(h) }
 
     // Responsive breakpoints are keyed on window.innerWidth and are only
@@ -1048,10 +1083,7 @@ export default class Core {
         this.w.dom.elWrap.style.height = `${elWrapHeight}px`
         Graphics.setAttrs(this.w.dom.Paper.node, { height: svgHeight })
         if (Environment.isBrowser()) {
-          const grandparent = this.w.dom.Paper.node.parentNode?.parentNode
-          if (grandparent) {
-            grandparent.style.minHeight = `${elWrapHeight}px`
-          }
+          this.reserveHeight(elWrapHeight)
         }
         // A bottom legend was placed at the bottom of the ORIGINAL (full-circle)
         // svgHeight; now that the SVG has been hugged to the arc, re-anchor it to
@@ -1087,11 +1119,21 @@ export default class Core {
     this.w.dom.elWrap.style.height = `${newHeight}px`
     Graphics.setAttrs(this.w.dom.Paper.node, { height: newHeight })
     if (Environment.isBrowser()) {
-      const grandparent = this.w.dom.Paper.node.parentNode?.parentNode
-      if (grandparent) {
-        grandparent.style.minHeight = `${newHeight}px`
-      }
+      this.reserveHeight(newHeight)
     }
+  }
+
+  /**
+   * Reserve the chart's height (plus parentHeightOffset) as a min-height on
+   * elWrap, the chart's own wrapper. The host element is the user's: Core
+   * writes nothing on it, so its min-height, from a style prop or a
+   * stylesheet, applies as written (react-apexcharts#751). A min-height
+   * rather than padding, so a global `box-sizing: border-box` cannot eat it.
+   *
+   * @param {number} px
+   */
+  reserveHeight(px) {
+    this.w.dom.elWrap.style.minHeight = `${px}px`
   }
 
   coreCalculations() {
@@ -1192,42 +1234,61 @@ export default class Core {
 
     if (!w.config.chart.brush.enabled) return
 
-    if (typeof w.config.chart.events.selection !== 'function') {
-      const targets = Array.isArray(w.config.chart.brush.targets)
-        ? w.config.chart.brush.targets
-        : [w.config.chart.brush.target]
-      targets.forEach((/** @type {any} */ target) => {
-        const targetChart = /** @type {any} */ (ctx.constructor).getChartByID(
-          target,
+    const targets = Array.isArray(w.config.chart.brush.targets)
+      ? w.config.chart.brush.targets
+      : [w.config.chart.brush.target]
+
+    // setupEventHandlers runs this on every render. Wrapping `selection`
+    // again nested the previous handler, and a brush with no user handler
+    // then updated its target from inside that update (#1912 was reverted
+    // for the loop). The wrapper below is not a user handler.
+    const ev = w.config.chart.events
+    const installed = /** @type {any} */ (ev.selection)
+    if (installed?.__apexBrush === ctx) return
+
+    // The handler to call, read when the selection fires. A closure captured
+    // the first callback, so a wrapper installed earlier kept calling it
+    // after updateOptions replaced or cleared chart.events.selection.
+    ctx._brushUser =
+      typeof installed === 'function' && !installed.__apexBrush
+        ? installed
+        : null
+
+    targets.forEach((/** @type {any} */ target) => {
+      const targetChart = /** @type {any} */ (ctx.constructor).getChartByID(
+        target,
+      )
+      // getChartByID returns undefined for a missing/mistyped id, or one whose
+      // chart has not rendered yet. Warn and skip instead of throwing an opaque
+      // TypeError mid-render.
+      if (!targetChart) {
+        console.warn(
+          `ApexCharts: brush target "${target}" was not found. Ensure the target chart is rendered (and its chart.id matches) before the brush chart.`,
         )
-        // getChartByID returns undefined for a missing/mistyped id, or one whose
-        // chart has not rendered yet. Warn and skip instead of throwing an opaque
-        // TypeError mid-render.
-        if (!targetChart) {
-          console.warn(
-            `ApexCharts: brush target "${target}" was not found. Ensure the target chart is rendered (and its chart.id matches) before the brush chart.`,
-          )
-          return
-        }
-        targetChart.w.globals.brushSource = this.ctx
+        return
+      }
+      targetChart.w.globals.brushSource = this.ctx
 
-        // The injected handlers carry the brush that owns them, so a later
-        // brush replaces a stale one and unhookBrush() removes only its own,
-        // never a user handler.
-        const ev = targetChart.w.config.chart.events
-        for (const k of ['zoomed', 'scrolled']) {
-          if (typeof ev[k] !== 'function' || ev[k].__apexBrush) {
-            ev[k] = Object.assign(() => this.updateSourceChart(targetChart), {
-              __apexBrush: ctx,
-            })
-          }
+      // The injected handlers carry the brush that owns them, so a later
+      // brush replaces a stale one and unhookBrush() removes only its own,
+      // never a user handler.
+      const tev = targetChart.w.config.chart.events
+      for (const k of ['zoomed', 'scrolled']) {
+        if (typeof tev[k] !== 'function' || tev[k].__apexBrush) {
+          tev[k] = Object.assign(() => this.updateSourceChart(targetChart), {
+            __apexBrush: ctx,
+          })
         }
-      })
+      }
+    })
 
-      w.config.chart.events.selection = (
-        /** @type {any} */ chart,
-        /** @type {any} */ e,
-      ) => {
+    // A page-supplied selection handler used to skip this whole block, so
+    // the brush no longer moved its target and the target's pan/zoom no
+    // longer moved the brush (#5006). Sync always runs; the user's handler
+    // is called as well. A handler this brush already installed is not a
+    // user handler — calling it would nest the sync.
+    ev.selection = Object.assign(
+      (/** @type {any} */ chart, /** @type {any} */ e) => {
         targets.forEach((/** @type {any} */ target) => {
           const targetChart = /** @type {any} */ (ctx.constructor).getChartByID(
             target,
@@ -1246,8 +1307,10 @@ export default class Core {
             false,
           )
         })
-      }
-    }
+        if (ctx._brushUser) ctx._brushUser(chart, e)
+      },
+      { __apexBrush: ctx },
+    )
   }
 
   /**

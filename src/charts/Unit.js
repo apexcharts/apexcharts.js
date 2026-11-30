@@ -6,7 +6,9 @@ import { getUnitMark, normalizeUnitMark } from '../modules/UnitMarkRegistry'
 import Utils from '../utils/Utils'
 import { Environment } from '../utils/Environment'
 import { BrowserAPIs } from '../ssr/BrowserAPIs'
-import { prefersReducedMotion } from '../modules/Animations'
+import Animations, { prefersReducedMotion } from '../modules/Animations'
+import { resolveEasing } from '../modules/animations/Easing'
+import { lerpRGBA, resolveRGBA } from '../utils/Color'
 import {
   drawOuterLabel,
   measureLabelWidth,
@@ -42,6 +44,173 @@ import { hash01 } from './common/Jitter'
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
 /**
+ * Registered mark -> its normalised form (null when it cannot draw). See
+ * Unit#_resolveMark.
+ * @type {WeakMap<object, any>}
+ */
+const NORMALISED = new WeakMap()
+
+/** Numbers each path command takes per repeat. */
+const PATH_ARGS = /** @type {Record<string, number>} */ ({
+  M: 2,
+  L: 2,
+  T: 2,
+  H: 1,
+  V: 1,
+  S: 4,
+  Q: 4,
+  C: 6,
+  A: 7,
+  Z: 0,
+})
+const PATH_NUMBER = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/y
+
+/**
+ * Split path data into its subpaths, each standing on its own: a subpath that
+ * opened with a relative `m` (placed from where the last one ended) is given
+ * its absolute start, so it draws where it did inside the whole path.
+ * Subpaths that draw nothing (a bare moveto) are dropped. Parsing stops at the
+ * first malformed token, as a browser stops drawing there.
+ *
+ * Only end points are tracked, so no curve is flattened: each subpath is the
+ * original commands, verbatim but for its opening moveto.
+ *
+ * @param {string} d
+ * @returns {string[]}
+ */
+export function splitSubpaths(d) {
+  /** @type {string[]} */
+  const subs = []
+  // The subpath being read, while `live`.
+  /** @type {string[]} */
+  let cur = []
+  let live = false
+  let drew = false
+  let started = false
+  let px = 0
+  let py = 0
+  let sx = 0
+  let sy = 0
+  let closed = false
+  let cmd = ''
+  let i = 0
+  const n = d.length
+  const skip = () => {
+    while (i < n && /[\s,]/.test(d[i])) i++
+  }
+  /** @returns {number} NaN when the next token is not a number */
+  const num = () => {
+    skip()
+    PATH_NUMBER.lastIndex = i
+    const m = PATH_NUMBER.exec(d)
+    if (!m) return NaN
+    i += m[0].length
+    return Number(m[0])
+  }
+  /** An arc flag is one character, so '110' reads as 1, 1, 0. */
+  const flag = () => {
+    skip()
+    const c = d[i]
+    if (c !== '0' && c !== '1') return NaN
+    i++
+    return +c
+  }
+  const finish = () => {
+    if (live && drew) subs.push(cur.join(''))
+    live = false
+    drew = false
+  }
+  /** @param {number} x @param {number} y @returns {string[]} */
+  const open = (x, y) => {
+    finish()
+    const next = ['M' + x + ' ' + y]
+    cur = next
+    live = true
+    sx = px = x
+    sy = py = y
+    closed = false
+    started = true
+    return next
+  }
+
+  for (;;) {
+    skip()
+    if (i >= n) break
+    const c = d[i]
+    if (/[a-z]/i.test(c)) {
+      if (!(c.toUpperCase() in PATH_ARGS)) break
+      cmd = c
+      i++
+    } else if (!cmd || cmd === 'Z' || cmd === 'z') {
+      // A number with no command to repeat: malformed.
+      break
+    }
+    const U = cmd.toUpperCase()
+    const rel = cmd !== U
+    if (U === 'Z') {
+      if (live) {
+        cur.push('Z')
+        px = sx
+        py = sy
+        closed = true
+      }
+      continue
+    }
+    // One repeat of the command's arguments.
+    /** @type {number[]} */
+    const a = []
+    for (let k = 0; k < PATH_ARGS[U]; k++) {
+      a.push(U === 'A' && (k === 3 || k === 4) ? flag() : num())
+    }
+    if (!a.every((v) => isFinite(v))) break
+    if (U === 'M') {
+      open(a[0] + (rel ? px : 0), a[1] + (rel ? py : 0))
+      // Further pairs after a move are lines of the same relativity.
+      cmd = rel ? 'l' : 'L'
+      continue
+    }
+    // A path must open with a move; nothing draws otherwise.
+    if (!started) break
+    // A command straight after Z starts a new subpath where the last began.
+    const seg = !live || closed ? open(sx, sy) : cur
+    seg.push(cmd + a.join(' '))
+    drew = true
+    if (U === 'H') {
+      px = rel ? px + a[0] : a[0]
+    } else if (U === 'V') {
+      py = rel ? py + a[0] : a[0]
+    } else {
+      const x = a[a.length - 2]
+      const y = a[a.length - 1]
+      px = rel ? px + x : x
+      py = rel ? py + y : y
+    }
+  }
+  finish()
+  return subs
+}
+
+/**
+ * A glyph's subpaths when it has two or more (see splitSubpaths), else null:
+ * a single contour is hit on its own ink, so it needs no hole test. Cached by
+ * path data, which a crowd of one glyph shares.
+ * @type {Map<string, string[]|null>}
+ */
+const CONTOURS = new Map()
+/** @param {string} d @returns {string[]|null} */
+function contoursOf(d) {
+  let c = CONTOURS.get(d)
+  if (c === undefined) {
+    const subs = typeof d === 'string' ? splitSubpaths(d) : []
+    c = subs.length > 1 ? subs : null
+    // Per-datum inline marks are unbounded in number: keep the cache small.
+    if (CONTOURS.size >= 256) CONTOURS.clear()
+    CONTOURS.set(d, c)
+  }
+  return c
+}
+
+/**
  * Suffix a repeated id ("a", "a#2", ...) so every unit sharing it keeps a key of
  * its own.
  * @param {Map<string, number>} seen
@@ -63,11 +232,6 @@ const toNum = (v) => {
   return typeof v === 'number' && isFinite(v) ? v : null
 }
 
-/** @param {number} t */
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3)
-}
-
 /**
  * Back-out ease factory: overshoots the target then springs back, so a dot
  * visibly "settles" into its slot instead of just decelerating to a stop.
@@ -76,15 +240,6 @@ function easeOutCubic(t) {
  */
 function easeOutBack(s) {
   return (t) => 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2)
-}
-
-/**
- * In-out ease: dots accelerate gently out of rest and decelerate into their
- * slot, so a regroup reads as weighted motion rather than an instant launch.
- * @param {number} t
- */
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
 /**
@@ -108,10 +263,12 @@ const MAX_FRAME_STEP = 0.25
  *   PK_CIRCLE  cx / cy at the centre
  *   PK_CORNER  x / y at the top-left  (square, image)
  *   PK_GLYPH   transform="translate(...) scale(s)"  (pictogram)
+ *   PK_LABEL   x / y on a tile label, and x on each of its lines' tspans
  */
 const PK_CIRCLE = 0
 const PK_CORNER = 1
 const PK_GLYPH = 2
+const PK_LABEL = 3
 
 /**
  * Resolve a spring preset to a `[stiffness, damping]` pair rescaled for the
@@ -124,7 +281,7 @@ const PK_GLYPH = 2
  * keep meaning what it means for every other tween in the chart.
  *
  * @param {string|undefined} preset 'crisp' (default) | 'gentle' | 'snappy'
- * @param {number} speed chart.animations.speed, in ms
+ * @param {number} speed the tween length, in ms (see Unit#_speed)
  * @returns {[number, number]}
  */
 function springParams(preset, speed) {
@@ -182,8 +339,8 @@ export default class Unit {
     this._scatterAxis = null
     /** @type {Map<string, any>} glyph draw specs, keyed (mark, quantised r) */
     this._specCache = new Map()
-    /** @type {Set<string>|null} mark names already warned about */
-    this._markWarned = null
+    /** @type {any} this render's root group, handed to animationEnd */
+    this._root = null
   }
 
   /**
@@ -195,11 +352,13 @@ export default class Unit {
     const graphics = new Graphics(w, this.ctx)
 
     const ret = graphics.group({ class: 'apexcharts-unit' })
+    this._root = ret
     // The previous render's loops animate nodes this render just replaced,
     // whether or not this one animates.
     BrowserAPIs.cancelAnimationFrame(w.globals.unitGatherRAF || 0)
     BrowserAPIs.cancelAnimationFrame(w.globals.unitExitRAF || 0)
     w.globals.unitGatherRAF = w.globals.unitExitRAF = null
+    w.globals.unitHoleHit = null
     if (w.globals.noData || !Array.isArray(series) || series.length === 0) {
       return ret
     }
@@ -273,7 +432,22 @@ export default class Unit {
     if (layout === 'scatter') this._drawScatterAxes(ret, graphics)
 
     const dotR = this._lastDotR
-    const animate = this._shouldAnimate()
+    // A previous unit render to tween from makes this an update, which runs
+    // on dynamicAnimation like every other chart's data change. The first
+    // gather (and a cross-type morph, which never follows a unit render)
+    // keeps `animations`.
+    const update = !!(this.ctx && this.ctx._unitPrevDots)
+    // Except an update that lands while a piece morph into this chart is
+    // still flying (retire handed its pieces over): its dots carry on from
+    // the pieces and finish on the morph's clock, as the morph would have.
+    // Relaunching them on the shorter update clock would lurch every dot
+    // forward on the next frame, and dynamicAnimation off would snap them.
+    const morphSpeed =
+      update && this.ctx._unitPieces && this.ctx.morphTypeChange
+        ? this.ctx.morphTypeChange.getSpeed()
+        : 0
+    const animate = this._shouldAnimate(update && !morphSpeed)
+    const speed = morphSpeed || this._speed(update)
 
     // Cross-type morph (bar/wedge -> unit): when the optional `morph` feature
     // captured an outgoing bar/radial chart, each cluster's dots come out of the
@@ -303,7 +477,7 @@ export default class Unit {
     // of re-gathering from the centre. Dots with no previous slot are "enter"s
     // and fly out from the centre + fade in. Ignored during a cross-type morph
     // (the previous chart was not a unit chart).
-    const prev = animate && !morphActive && this.ctx ? this.ctx._unitPrevDots : null
+    const prev = animate && !morphActive && update ? this.ctx._unitPrevDots : null
     // An update that cut a piece takeover short (the morph's retire hands its
     // piece layer over): a dot whose piece was still flying starts where that
     // piece is, at its size and colour, not at the slot it never reached.
@@ -321,15 +495,21 @@ export default class Unit {
             x: n('x') + n('width') / 2,
             y: n('y') + n('height') / 2,
             r: Math.min(n('width'), n('height')) / 2,
+            // That is the piece's DRAWN size, so no draw factor applies.
+            g: 1,
             fill: el.getAttribute('fill'),
           })
         })
       }
     }
-    /** @type {Map<string, {x:number,y:number,fill:string,r?:number,spec?:any}>} */
+    /** @type {Map<string, {x:number,y:number,fill:string,r?:number,g?:number,spec?:any}>} */
     const nextPrev = new Map()
     /** @type {UnitAnimDot[]} */
     const animDots = []
+    // Glyphs of two or more contours (one may be a hole), for the hover hit
+    // test. A single contour is hit on its own ink.
+    /** @type {{node: SVGElement, x: number, y: number, spec: any}[]} */
+    const holed = []
 
     // Per-unit data (one datum per dot) when the caller passed the object form
     // series: [{ name, data: [...] }]. Lets a dot carry its own colour + info.
@@ -387,7 +567,7 @@ export default class Unit {
           cx0,
           cy0,
           key,
-          r0: from && from.r != null ? from.r : r,
+          r0: from && from.r != null ? this._startRadius(from, spec) : r,
           r1: r,
           delay: 0,
           isEnter: !from,
@@ -446,6 +626,7 @@ export default class Unit {
         const spec = this._markSpecFor(opts, datum, cluster.i, rj)
         const el = this._drawDot(graphics, opts, rj, dotFill, cluster.i, j, spec)
         elSeries.add(el)
+        if (spec.contours) holed.push({ node: el.node, x: d.x, y: d.y, spec })
         // Identity keying: a specific unit (by id/name) persists across any
         // regroup or relayout. Flow: anonymous crowd by global draw order.
         // Group (default): the category slot.
@@ -473,7 +654,7 @@ export default class Unit {
         }
         gIndex++
         // The spec rides along so an exit ghost leaves as the mark it was.
-        nextPrev.set(key, { x: d.x, y: d.y, fill: dotFill, r: rj, spec })
+        nextPrev.set(key, { x: d.x, y: d.y, fill: dotFill, r: rj, g: this._drawFactor(spec), spec })
         if (pieceTakeover) {
           // The piece layer does the flying; this dot waits at its final slot
           // for its piece to land, and gets no tween of its own so the swap
@@ -527,8 +708,10 @@ export default class Unit {
             key,
             // Radius tween: an identity-kept dot grows/shrinks from its previous
             // size to its new one (e.g. bubble sizing turning on) instead of
-            // snapping. Enters/uniform updates keep r0 === r1 (no-op).
-            r0: from && from.r != null ? from.r : rj,
+            // snapping. Enters/uniform updates keep r0 === r1 (no-op). The
+            // start is the size it was DRAWN at, so a glyph whose
+            // `pictogram.scale` or `padding` changed eases too.
+            r0: from && from.r != null ? this._startRadius(from, spec) : rj,
             r1: rj,
             // Colour tween: a dot that flows into a differently coloured group
             // recolours as it travels rather than snapping at the first frame.
@@ -561,7 +744,7 @@ export default class Unit {
         const t = this._drawClusterLabel(elSeries, cluster, counts[cluster.i], labelTotal, opts, color)
         // A tile label rides with its cells (kept out of the exit ghosts).
         if (t && gridSplit) {
-          const spec = { pk: PK_CORNER, hx: 0, hy: 0, r: 0 }
+          const spec = { pk: PK_LABEL, hx: 0, hy: 0, r: 0 }
           const lx = +(t.getAttribute('x') || 0)
           const ly = +(t.getAttribute('y') || 0)
           glide(t, spec, lx, ly, 'lbl:' + cluster.i, 0, at, animDots.length > at)
@@ -589,7 +772,7 @@ export default class Unit {
       if (exits.length) {
         const exitGroup = graphics.group({ class: 'apexcharts-unit-exits' })
         ret.add(exitGroup)
-        this._runExits(exitGroup, exits, opts)
+        this._runExits(exitGroup, exits, opts, speed)
       }
     }
 
@@ -597,6 +780,8 @@ export default class Unit {
     // Stored even when not animating (e.g. resize) so the following update
     // starts from the correct on-screen positions.
     if (this.ctx) this.ctx._unitPrevDots = nextPrev
+
+    if (holed.length) w.globals.unitHoleHit = this._holeHitTest(ret.node, holed)
 
     // A render that placed its dots outright (resize, animations off, reduced
     // motion) makes any live spring state stale: the springs describe where a
@@ -607,7 +792,7 @@ export default class Unit {
     if (this.ctx && (!animate || morphActive)) this.ctx._unitSprings = null
 
     if (animate && animDots.length) {
-      this._runGather(animDots)
+      this._runGather(animDots, speed)
     } else {
       // Nothing is in flight, so the chart is already at rest. Every other
       // chart type raises this flag (Pie, Scatter, Graphics, Animations); the
@@ -1222,11 +1407,24 @@ export default class Unit {
     // side keeps a small default margin.
     const labelsOn = !!(opts.clusterLabels && opts.clusterLabels.show)
     const labelsBelow = labelsOn && opts.clusterLabels.position === 'bottom'
-    const topPad = labelsOn && !labelsBelow ? 30 : 6
 
     // Only VISIBLE (non-empty) categories claim a column slot, so a legend-hidden
     // bar leaves NO gap: the remaining bars re-flow to fill the row.
     const visible = counts.map((_, i) => i).filter((i) => counts[i] > 0)
+
+    // A label split over several lines ("\n" in its formatter's text) grows
+    // away from its bar, so its band grows by the extra lines.
+    let labelBand = 30
+    if (labelsOn) {
+      const total = counts.reduce((a, b) => a + b, 0)
+      const maxLines = visible.reduce(
+        (m, i) => Math.max(m, this._clusterLabelLines(i, counts[i], total, opts).length),
+        1,
+      )
+      const fontSize = parseFloat(opts.clusterLabels.fontSize) || 13
+      labelBand += (maxLines - 1) * Math.round(fontSize * 1.35)
+    }
+    const topPad = labelsOn && !labelsBelow ? labelBand : 6
     const Kv = Math.max(1, visible.length)
     const slotOf = new Array(counts.length).fill(-1)
     visible.forEach((i, s) => (slotOf[i] = s))
@@ -1235,7 +1433,7 @@ export default class Unit {
     const barW = cellW * 0.62 // gap between neighbouring bars
     // Keep the baseline off the legend / plot edge, plus a label band below the
     // bars when the labels sit there.
-    const bottomPad = Math.max(8, gh * 0.04) + (labelsBelow ? 30 : 0)
+    const bottomPad = Math.max(8, gh * 0.04) + (labelsBelow ? labelBand : 0)
     const availH = Math.max(4, gh - topPad - bottomPad)
     const maxCount = Math.max(1, ...counts)
     const spacing = opts.spacing > 0 ? opts.spacing : 1
@@ -1540,14 +1738,20 @@ export default class Unit {
   }
 
   /**
-   * Scatter / beeswarm layout: position every unit on a real numeric X value
-   * axis by its own value (`_unitValueOf`), laned by category on Y. Within a
-   * lane an anti-overlap "swarm" pack (or a random jitter) spreads the dots off
-   * the centre line so equal / close values do not stack on top of each other.
+   * Scatter / beeswarm layout: position every unit on a real numeric value
+   * axis by its own value (`_unitValueOf`), laned by category. Within a lane an
+   * anti-overlap "swarm" pack (or a random jitter) spreads the dots off the
+   * centre line so equal / close values do not stack on top of each other.
    * This is the unit chart's answer to "put these on axes": one dot per datum,
    * placed by data, with a drawn value axis + category lanes (see
    * _drawScatterAxes). Needs the per-unit object form (each datum a numeric
    * `value`/`y`); flat counts have no per-unit value, so their lanes stay empty.
+   *
+   * Horizontal (default): the value runs along X and the lanes are rows on Y.
+   * `scatter.orientation: 'vertical'` transposes it: the value runs UP the Y
+   * axis and each category is a column across X. The value-axis config keys
+   * (`xMin`/`xMax`/`xTitle`/`xFormatter`/`tickAmount`) describe the value axis
+   * either way, so flipping `orientation` keeps the same value settings.
    * @param {any} opts
    */
   _layoutScatter(opts) {
@@ -1562,8 +1766,7 @@ export default class Unit {
       Math.floor(((j + 1) * caps[ci]) / lens[ci]) > Math.floor((j * caps[ci]) / lens[ci])
     // 2D value-value scatter: each datum's own x AND y on two numeric axes.
     if (scfg.y === 'value') return this._layoutScatter2D(opts, keep)
-    // Vertical beeswarm: value on the Y axis, category lanes as X columns.
-    if (scfg.orientation === 'vertical') return this._layoutScatterVertical(opts, keep)
+    const vertical = scfg.orientation === 'vertical'
     const gw = w.layout.gridWidth
     const gh = w.layout.gridHeight
     const names = w.seriesData.seriesNames || []
@@ -1574,173 +1777,6 @@ export default class Unit {
     // Per-category numeric values; a category is VISIBLE only if it has at least
     // one usable value (so a legend-hidden / empty lane drops and the rest
     // re-flow, as the other layouts do).
-    const catVals = unitData.map((cat) =>
-      Array.isArray(cat) ? cat.map(valueOf) : [],
-    )
-    /** @param {any} v @returns {v is number} */
-    const isNum = (v) => v != null && isFinite(v)
-    const visible = catVals
-      .map((_, i) => i)
-      .filter((i) => catVals[i].some(isNum))
-    const Kv = Math.max(1, visible.length)
-
-    // Global x range across all units, nice-numbered (unless overridden).
-    let vmin = Infinity
-    let vmax = -Infinity
-    catVals.forEach((vs) =>
-      vs.forEach((v) => {
-        if (v != null && isFinite(v)) {
-          if (v < vmin) vmin = v
-          if (v > vmax) vmax = v
-        }
-      }),
-    )
-    if (vmin === Infinity) {
-      vmin = 0
-      vmax = 1
-    }
-    const tickAmount = Math.max(2, Math.round(scfg.tickAmount > 0 ? scfg.tickAmount : 5))
-    const domain = this._scatterValueDomain(scfg.xMin, scfg.xMax, vmin, vmax, tickAmount)
-    const xMin = domain.min
-    const xMax = domain.max
-    const xSpan = xMax - xMin || 1
-
-    // Plot box: left gutter for lane labels, bottom gutter for the axis. The
-    // gutter fits the widest lane label (drawn 12px / 600), up to a third of
-    // the plot; a label past it is shortened with an ellipsis.
-    const font = { fontFamily: w.config.chart.fontFamily, fontWeight: 600 }
-    const laneName = (/** @type {number} */ i) => names[i] || `series-${i + 1}`
-    const laneW =
-      scfg.laneLabelWidth != null
-        ? Math.max(0, scfg.laneLabelWidth)
-        : Kv > 1
-          ? Math.min(gw / 3, measureLabelWidth(w, visible.map(laneName), font) + 14)
-          : 8
-    const bottomGutter = 30 + (scfg.xTitle ? 20 : 0)
-    const plotL = laneW
-    const plotR = gw - 8
-    const plotT = 10
-    const plotB = gh - bottomGutter
-    const plotW = Math.max(4, plotR - plotL)
-    const plotH = Math.max(4, plotB - plotT)
-
-    const plotX = (/** @type {number} */ v) =>
-      plotL + ((v - xMin) / xSpan) * plotW
-    const laneH = plotH / Kv
-    const laneCy = (/** @type {number} */ slot) => plotT + laneH * (slot + 0.5)
-
-    // Dot radius: fixed if set, else a SMALL auto radius (a swarm reads best
-    // with small dots) bounded by lane height + peak lane density, capped ~6px.
-    let r = 0
-    const fixed = this._fixedRadius(opts)
-    if (fixed) {
-      r = fixed
-    } else {
-      const maxLane = Math.max(
-        1,
-        ...visible.map((i) => catVals[i].filter(isNum).length),
-      )
-      r = Math.max(
-        2,
-        Math.min(6, laneH * 0.12, plotW / (2.5 * Math.sqrt(maxLane))),
-      )
-    }
-    this._lastDotR = r
-    const spacing = opts.spacing > 0 ? opts.spacing : 1
-    const step = Math.max(0.5, r * spacing) // vertical pack step (~half a dot)
-    const jitter = scfg.spread === 'jitter'
-
-    /** @type {{ i:number, cx:number, cy:number, outerR:number, dots:{x:number,y:number,r?:number}[] }[]} */
-    const clusters = []
-    /** @type {{ i:number, cy:number, name:string }[]} */
-    const lanes = []
-
-    // Bubble beeswarm: the largest possible dot radius bounds the pack's
-    // x-window break (a pair collides within r_i + r_j <= 2*maxR).
-    const maxR = sizeStats ? sizeStats.rMax : r
-
-    visible.forEach((ci, slot) => {
-      const cy = laneCy(slot)
-      let name = laneName(ci)
-      // Only a gutter wide enough to draw labels in (see _drawScatterAxes).
-      const wid = laneW > 12 ? measureLabelWidth(w, [name], font) : 0
-      if (wid > laneW - 14 && wid) {
-        name = name.slice(0, Math.max(1, Math.floor((name.length * (laneW - 14)) / wid) - 1)) + '\u2026'
-      }
-      lanes.push({ i: ci, cy, name })
-      // Points keep their original datum index j so draw() can still resolve
-      // unitData[i][j] for per-unit colour + tooltip. A datum with no numeric
-      // value has no place on the axis and is not drawn.
-      // With bubble sizing each point carries its own radius `r` (used by the
-      // pack + read back by draw()); otherwise the shared radius applies.
-      /** @type {{j:number,px:number,y:number,r?:number}[]} */
-      const pts = []
-      ;(unitData[ci] || []).forEach((/** @type {any} */ d, /** @type {number} */ j) => {
-        const v = valueOf(d)
-        if (!isNum(v) || !keep(ci, j)) return
-        /** @type {{j:number,px:number,y:number,r?:number}} */
-        const p = { j, px: plotX(v), y: cy }
-        if (sizeStats) p.r = this._scatterRadius(d, sizeStats, r)
-        pts.push(p)
-      })
-      if (jitter) {
-        // Deterministic pseudo-jitter (no Math.random - keeps SSR + re-render
-        // stable): spread within the lane band.
-        const halfLane = Math.max(maxR, laneH / 2 - maxR)
-        pts.forEach((p) => {
-          p.y = cy + (hash01(ci * 7919 + p.j) * 2 - 1) * halfLane
-        })
-      } else {
-        this._beeswarm(pts, cy, r, step, maxR)
-      }
-      clusters.push({
-        i: ci,
-        cx: (plotL + plotR) / 2,
-        cy,
-        outerR: laneH / 2,
-        dots: pts.map((p) => ({ x: p.px, y: p.y, r: p.r, j: p.j })),
-      })
-    })
-
-    // Tick values for the axis chrome (domain-aligned; see _scatterValueDomain).
-    const ticks = domain.ticks
-
-    this._scatterAxis = {
-      mode: '1d',
-      plotL,
-      plotR,
-      plotT,
-      plotB,
-      xMin,
-      xMax,
-      plotX,
-      ticks,
-      lanes,
-      xTitle: scfg.xTitle,
-      formatter: typeof scfg.xFormatter === 'function' ? scfg.xFormatter : null,
-      gridlines: scfg.gridlines !== false,
-    }
-    return clusters
-  }
-
-  /**
-   * Vertical beeswarm: the transpose of _layoutScatter. The value runs UP the Y
-   * axis and each category is a column (lane) across X; the swarm pack spreads
-   * dots horizontally off each column's centre line. The value-axis config keys
-   * (`xMin`/`xMax`/`xTitle`/`xFormatter`/`tickAmount`) still describe the value
-   * axis (now Y), so flipping `orientation` keeps the same value settings.
-   * @param {any} opts @param {(ci:number, j:number) => boolean} keep
-   */
-  _layoutScatterVertical(opts, keep) {
-    const w = this.w
-    const scfg = opts.scatter || {}
-    const gw = w.layout.gridWidth
-    const gh = w.layout.gridHeight
-    const unitData = w.seriesData.unitData || []
-    const names = w.seriesData.seriesNames || []
-    const valueOf = (/** @type {any} */ d) => this._unitValueOf(d)
-    const sizeStats = this._scatterSizeStats(scfg, unitData)
-
     const catVals = unitData.map((cat) =>
       Array.isArray(cat) ? cat.map(valueOf) : [],
     )
@@ -1772,25 +1808,38 @@ export default class Unit {
     const vMax = domain.max
     const vSpan = vMax - vMin || 1
 
-    // Plot box: left gutter for the value (Y) axis, bottom gutter for the lane
+    // Plot box. Horizontal: a left gutter for the lane labels, which fits the
+    // widest one (drawn 12px / 600) up to a third of the plot (a label past it
+    // is shortened with an ellipsis), and a bottom gutter for the value axis.
+    // Vertical: a left gutter for the value axis and a bottom one for the lane
     // labels along X.
-    const leftGutter = 46 + (scfg.xTitle ? 18 : 0)
-    const bottomGutter = Kv > 1 ? 26 : 10
-    const plotL = leftGutter
-    const plotR = gw - 10
+    const font = { fontFamily: w.config.chart.fontFamily, fontWeight: 600 }
+    const laneName = (/** @type {number} */ i) => names[i] || `series-${i + 1}`
+    const labelW = vertical
+      ? 0
+      : scfg.laneLabelWidth != null
+        ? Math.max(0, scfg.laneLabelWidth)
+        : Kv > 1
+          ? Math.min(gw / 3, measureLabelWidth(w, visible.map(laneName), font) + 14)
+          : 8
+    const plotL = vertical ? 46 + (scfg.xTitle ? 18 : 0) : labelW
+    const plotR = gw - (vertical ? 10 : 8)
     const plotT = 10
-    const plotB = gh - bottomGutter
+    const plotB = gh - (vertical ? (Kv > 1 ? 26 : 10) : 30 + (scfg.xTitle ? 20 : 0))
     const plotW = Math.max(4, plotR - plotL)
     const plotH = Math.max(4, plotB - plotT)
 
-    // Value grows UPWARD (larger value = smaller y).
-    const plotY = (/** @type {number} */ v) =>
-      plotB - ((v - vMin) / vSpan) * plotH
-    const laneW = plotW / Kv
-    const laneCx = (/** @type {number} */ slot) => plotL + laneW * (slot + 0.5)
+    // The value axis: along X, or UP the Y axis (larger value = smaller y).
+    const toPx = vertical
+      ? (/** @type {number} */ v) => plotB - ((v - vMin) / vSpan) * plotH
+      : (/** @type {number} */ v) => plotL + ((v - vMin) / vSpan) * plotW
+    // Lane thickness, and each lane's centre line on the spread axis.
+    const lane = (vertical ? plotW : plotH) / Kv
+    const laneMid = (/** @type {number} */ slot) =>
+      (vertical ? plotL : plotT) + lane * (slot + 0.5)
 
-    // Dot radius: fixed if set, else a small auto radius bounded by lane WIDTH
-    // and peak lane density (a swarm reads best with small dots).
+    // Dot radius: fixed if set, else a SMALL auto radius (a swarm reads best
+    // with small dots) bounded by lane thickness + peak lane density, capped ~6px.
     let r = 0
     const fixed = this._fixedRadius(opts)
     if (fixed) {
@@ -1802,68 +1851,85 @@ export default class Unit {
       )
       r = Math.max(
         2,
-        Math.min(6, laneW * 0.12, plotH / (2.5 * Math.sqrt(maxLane))),
+        Math.min(6, lane * 0.12, (vertical ? plotH : plotW) / (2.5 * Math.sqrt(maxLane))),
       )
     }
     this._lastDotR = r
     const spacing = opts.spacing > 0 ? opts.spacing : 1
-    const step = Math.max(0.5, r * spacing)
+    const step = Math.max(0.5, r * spacing) // spread pack step (~half a dot)
     const jitter = scfg.spread === 'jitter'
 
     /** @type {{ i:number, cx:number, cy:number, outerR:number, dots:{x:number,y:number,r?:number}[] }[]} */
     const clusters = []
-    /** @type {{ i:number, cx:number, name:string }[]} */
+    /** @type {{ i:number, cx?:number, cy?:number, name:string }[]} */
     const lanes = []
+
+    // Bubble beeswarm: the largest possible dot radius bounds the pack's
+    // value-window break (a pair collides within r_i + r_j <= 2*maxR).
     const maxR = sizeStats ? sizeStats.rMax : r
 
     visible.forEach((ci, slot) => {
-      const cx = laneCx(slot)
-      lanes.push({ i: ci, cx, name: names[ci] || `series-${ci + 1}` })
-      /** @type {{j:number,py:number,x:number,r?:number}[]} */
+      const mid = laneMid(slot)
+      let name = laneName(ci)
+      // Only a gutter wide enough to draw labels in (see _drawScatterAxes).
+      const wid = labelW > 12 ? measureLabelWidth(w, [name], font) : 0
+      if (wid > labelW - 14 && wid) {
+        name = name.slice(0, Math.max(1, Math.floor((name.length * (labelW - 14)) / wid) - 1)) + '…'
+      }
+      lanes.push(vertical ? { i: ci, cx: mid, name } : { i: ci, cy: mid, name })
+      // Points keep their original datum index j so draw() can still resolve
+      // unitData[i][j] for per-unit colour + tooltip. A datum with no numeric
+      // value has no place on the axis and is not drawn. `f` is the value
+      // coordinate, `s` the spread one.
+      // With bubble sizing each point carries its own radius `r` (used by the
+      // pack + read back by draw()); otherwise the shared radius applies.
+      /** @type {{j:number,f:number,s:number,r?:number}[]} */
       const pts = []
       ;(unitData[ci] || []).forEach((/** @type {any} */ d, /** @type {number} */ j) => {
         const v = valueOf(d)
         if (!isNum(v) || !keep(ci, j)) return
-        /** @type {{j:number,py:number,x:number,r?:number}} */
-        const p = { j, py: plotY(v), x: cx }
+        /** @type {{j:number,f:number,s:number,r?:number}} */
+        const p = { j, f: toPx(v), s: mid }
         if (sizeStats) p.r = this._scatterRadius(d, sizeStats, r)
         pts.push(p)
       })
       if (jitter) {
-        const halfLane = Math.max(maxR, laneW / 2 - maxR)
+        // Deterministic pseudo-jitter (no Math.random - keeps SSR + re-render
+        // stable): spread within the lane band.
+        const halfLane = Math.max(maxR, lane / 2 - maxR)
         pts.forEach((p) => {
-          p.x = cx + (hash01(ci * 7919 + p.j) * 2 - 1) * halfLane
+          p.s = mid + (hash01(ci * 7919 + p.j) * 2 - 1) * halfLane
         })
       } else {
-        this._beeswarm(pts, cx, r, step, maxR, true)
+        this._beeswarm(pts, mid, r, step, maxR)
       }
       clusters.push({
         i: ci,
-        cx,
-        cy: (plotT + plotB) / 2,
-        outerR: laneW / 2,
-        dots: pts.map((p) => ({ x: p.x, y: p.py, r: p.r, j: p.j })),
+        cx: vertical ? mid : (plotL + plotR) / 2,
+        cy: vertical ? (plotT + plotB) / 2 : mid,
+        outerR: lane / 2,
+        dots: pts.map((p) =>
+          vertical
+            ? { x: p.s, y: p.f, r: p.r, j: p.j }
+            : { x: p.f, y: p.s, r: p.r, j: p.j },
+        ),
       })
     })
 
-    // Value-axis (Y) tick values (domain-aligned; see _scatterValueDomain).
-    const ticks = domain.ticks
-
+    // Tick values for the axis chrome (domain-aligned; see _scatterValueDomain).
     this._scatterAxis = {
       mode: '1d',
-      orientation: 'vertical',
       plotL,
       plotR,
       plotT,
       plotB,
-      vMin,
-      vMax,
-      plotY,
-      ticks,
+      ticks: domain.ticks,
       lanes,
-      valueTitle: scfg.xTitle,
       formatter: typeof scfg.xFormatter === 'function' ? scfg.xFormatter : null,
       gridlines: scfg.gridlines !== false,
+      ...(vertical
+        ? { orientation: 'vertical', vMin, vMax, plotY: toPx, valueTitle: scfg.xTitle }
+        : { xMin: vMin, xMax: vMax, plotX: toPx, xTitle: scfg.xTitle }),
     }
     return clusters
   }
@@ -2055,27 +2121,25 @@ export default class Unit {
   }
 
   /**
-   * One-dimensional anti-overlap "beeswarm" pack: given points with a fixed x
-   * (`px`) and a lane centre `cy`, assign each a y so no two dots overlap (centre
-   * distance >= r_i + r_j). Greedy in ascending-x order, trying offsets 0, +step,
-   * -step, +2step ... and taking the SMALLEST that clears every already-placed
-   * neighbour still within reach in x. No-overlap always wins: a very dense lane
-   * grows a taller swarm rather than stacking dots (offsets are not hard-clamped
-   * to the lane). Each point may carry its own radius `r` (bubble beeswarm),
-   * else `rFallback` applies; `maxR` bounds the value-window break. Deterministic
-   * (no physics, no randomness).
+   * One-dimensional anti-overlap "beeswarm" pack: given points with a fixed
+   * value coordinate `f` and a lane centre, assign each a spread coordinate `s`
+   * so no two dots overlap (centre distance >= r_i + r_j). Greedy in ascending
+   * value order, trying offsets 0, +step, -step, +2step ... and taking the
+   * SMALLEST that clears every already-placed neighbour still within reach on
+   * the value axis. No-overlap always wins: a very dense lane grows a wider
+   * swarm rather than stacking dots (offsets are not hard-clamped to the lane).
+   * Each point may carry its own radius `r` (bubble beeswarm), else `rFallback`
+   * applies; `maxR` bounds the value-window break. Deterministic (no physics,
+   * no randomness).
    *
-   * Orientation-agnostic: the "fixed" axis is the value axis and the "spread"
-   * axis is the lane thickness. Horizontal (default): fixed = `px`, spread = `y`
-   * (mutates `.y`). Vertical: fixed = `py`, spread = `x` (mutates `.x`).
-   * @param {any[]} pts @param {number} center lane centre on the spread axis
+   * Orientation-agnostic: `f` is X for a horizontal swarm and Y for a vertical
+   * one, `s` the other axis (see _layoutScatter).
+   * @param {{f:number,s:number,r?:number}[]} pts @param {number} center lane
+   *   centre on the spread axis
    * @param {number} rFallback @param {number} step @param {number} [maxR]
-   * @param {boolean} [vertical]
    */
-  _beeswarm(pts, center, rFallback, step, maxR, vertical = false) {
-    const fk = vertical ? 'py' : 'px' // fixed (value) coordinate
-    const sk = vertical ? 'x' : 'y' // spread (lane) coordinate to assign
-    const order = pts.slice().sort((a, b) => a[fk] - b[fk])
+  _beeswarm(pts, center, rFallback, step, maxR) {
+    const order = pts.slice().sort((a, b) => a.f - b.f)
     /** @type {{f:number,s:number,r:number}[]} */
     const placed = []
     const rCap = maxR != null ? maxR : rFallback
@@ -2088,7 +2152,7 @@ export default class Unit {
         let ok = true
         for (let m = placed.length - 1; m >= 0; m--) {
           const q = placed[m]
-          const df = p[fk] - q.f
+          const df = p.f - q.f
           if (df > pr + rCap) break // value-ascending; nothing else in reach
           const need = pr + q.r
           const ds = s - q.s
@@ -2102,8 +2166,8 @@ export default class Unit {
           break
         }
       }
-      p[sk] = center + chosen
-      placed.push({ f: p[fk], s: p[sk], r: pr })
+      p.s = center + chosen
+      placed.push({ f: p.f, s: p.s, r: pr })
     })
   }
 
@@ -2627,7 +2691,7 @@ export default class Unit {
    * carrying an int the frame loop switches on. `_place` is the only writer.
    *
    * @typedef {object} UnitMarkSpec
-   * @property {number} pk PK_CIRCLE | PK_CORNER | PK_GLYPH
+   * @property {number} pk PK_CIRCLE | PK_CORNER | PK_GLYPH | PK_LABEL
    * @property {number} [hx] corner: half-width
    * @property {number} [hy] corner: half-height
    * @property {any} [mark] glyph: the resolved mark definition
@@ -2637,8 +2701,56 @@ export default class Unit {
    * @property {number} [ox] glyph: pre-scaled x of the viewBox centre
    * @property {number} [oy] glyph: pre-scaled y of the viewBox centre
    * @property {string} [tail] glyph: the pre-built `) scale(s)` transform tail
+   * @property {string[]|null} [contours] glyph: its subpaths, each standing
+   *   alone, when it has two or more (the hover hole test); else null
    * @property {number} [r] the radius this spec was fitted to
+   * @property {number} [g] glyph: drawn box size over the layout's diameter,
+   *   `(1 - pictogram.padding) * pictogram.scale`
+   * @property {number} [f] glyph: its longest side over the side `fit` binds,
+   *   1 under 'contain'
    */
+
+  /**
+   * How much bigger than its layout radius a mark is DRAWN. A glyph's box is
+   * `2r * (1 - padding) * scale`; a circle, square or image draws at `r`
+   * itself, so 1.
+   * @param {any} spec @returns {number}
+   */
+  _drawFactor(spec) {
+    return spec && spec.pk === PK_GLYPH && spec.g > 0 ? spec.g : 1
+  }
+
+  /**
+   * The radius a size tween starts from, in the NEW spec's terms: the size the
+   * mark was last drawn at. A size tween scales the new spec by r0 / r1, so a
+   * changed draw factor (`pictogram.scale`, `padding`, or `fit` for the same
+   * mark, set differently for this render) would otherwise apply in full on
+   * the first frame and pop every glyph before it eased. `fit` counts only for
+   * the same mark: a unit that swaps to a glyph of another aspect has no size
+   * of its own to ease from.
+   * @param {{r?: number, g?: number, spec?: any}} from the mark's previous render
+   * @param {any} spec this render's spec
+   * @returns {number}
+   */
+  _startRadius(from, spec) {
+    const r = /** @type {number} */ (from.r)
+    let g0 = from.g != null && from.g > 0 ? from.g : 1
+    let g1 = this._drawFactor(spec)
+    const was = from.spec
+    if (
+      was &&
+      was.pk === PK_GLYPH &&
+      spec &&
+      spec.pk === PK_GLYPH &&
+      was.d === spec.d &&
+      String(was.mark.viewBox) === String(spec.mark.viewBox)
+    ) {
+      g0 *= was.f || 1
+      g1 *= spec.f || 1
+    }
+    // Equal factors keep r exactly, so an unchanged mark stays a no-op tween.
+    return g0 === g1 ? r : (r * g0) / g1
+  }
 
   /**
    * Position one mark at (x, y), whatever element it is.
@@ -2667,6 +2779,14 @@ export default class Unit {
     } else if (s.pk === PK_CORNER) {
       node.setAttribute('x', String(x - s.hx * k))
       node.setAttribute('y', String(y - s.hy * k))
+    } else if (s.pk === PK_LABEL) {
+      // A tile label. Each line of a multi-line one is a tspan with its own
+      // x (that is what starts it under the first), so the lines move too.
+      node.setAttribute('x', String(x))
+      node.setAttribute('y', String(y))
+      for (let c = node.firstChild; c; c = c.nextSibling) {
+        if (c.nodeName === 'tspan') /** @type {Element} */ (c).setAttribute('x', String(x))
+      }
     } else {
       node.setAttribute('cx', String(x))
       node.setAttribute('cy', String(y))
@@ -2710,23 +2830,61 @@ export default class Unit {
    */
   _resolveMark(ref) {
     if (ref == null) return null
-    if (typeof ref === 'object') return normalizeUnitMark(ref)
+    if (typeof ref === 'object') {
+      const inline = normalizeUnitMark(ref)
+      if (inline) return inline
+      // An inline mark that cannot draw used to fall back without a word, so
+      // a viewBox the chart could not read looked like a sizing bug.
+      const vb = JSON.stringify(ref.viewBox)
+      this._warnMarkOnce(
+        'inline:' + vb,
+        `[ApexCharts] unit chart: a mark object needs a path string and a ` +
+          `viewBox of 4 numbers ([0, 0, 24, 24] or '0 0 24 24') with a ` +
+          `positive width and height (got viewBox ${vb}). Drawing ` +
+          `pictogram.fallback instead.`,
+      )
+      return null
+    }
     if (typeof ref !== 'string' || !ref) return null
     const s = ref.trim()
     // Sugar: an inline outline rather than a registered name.
     if (s[0] === 'M' || s[0] === 'm') return normalizeUnitMark(s)
     const found = getUnitMark(s)
-    if (found) return found
-    if (!this._markWarned) this._markWarned = new Set()
-    if (!this._markWarned.has(s)) {
-      this._markWarned.add(s)
-      console.warn(
-        `[ApexCharts] unit chart: no mark named "${s}" is registered. ` +
-          `Register one with ApexCharts.registerUnitMark("${s}", pathData), ` +
-          `or import a catalog from 'apexcharts/pictograms'.`,
-      )
+    // `registerMarks` (apexcharts/pictograms) writes the shared table without
+    // registerUnitMark's checks, so a stored mark is normalised here, once per
+    // object: a bad viewBox would otherwise scale every glyph by NaN.
+    let mark = found && typeof found === 'object' ? NORMALISED.get(found) : null
+    if (mark === undefined) {
+      mark = normalizeUnitMark(found, s)
+      NORMALISED.set(/** @type {object} */ (found), mark)
     }
+    if (mark) return mark
+    this._warnMarkOnce(
+      s,
+      found
+        ? `[ApexCharts] unit chart: mark "${s}" needs a path string and a ` +
+            `viewBox of 4 numbers ([0, 0, 24, 24] or '0 0 24 24') with a ` +
+            `positive width and height.`
+        : `[ApexCharts] unit chart: no mark named "${s}" is registered. ` +
+            `Register one with ApexCharts.registerUnitMark("${s}", pathData), ` +
+            `or import a catalog from 'apexcharts/pictograms'.`,
+    )
     return null
+  }
+
+  /**
+   * Warn about a mark that cannot draw, once per chart rather than once per
+   * render: a Unit is made anew for every render, so a set held on it would
+   * warn again on each update of a live chart. Kept on the chart, as
+   * `_applyMaxUnits` keeps `_unitCapWarned`.
+   * @param {string} key what the warning is about @param {string} msg
+   */
+  _warnMarkOnce(key, msg) {
+    const ctx = /** @type {any} */ (this.ctx || this)
+    if (!ctx._unitMarkWarned) ctx._unitMarkWarned = new Set()
+    if (ctx._unitMarkWarned.has(key)) return
+    ctx._unitMarkWarned.add(key)
+    console.warn(msg)
   }
 
   /**
@@ -2774,13 +2932,124 @@ export default class Unit {
       d: mark.path,
       fillRule: mark.fillRule,
       s,
+      // Drawn size over layout radius (see _drawFactor), and what `fit` adds
+      // to the longest side (see _startRadius).
+      g: (1 - pad) * grow,
+      f:
+        Math.max(vb[2], vb[3]) /
+        (pcfg.fit === 'width' ? vb[2] : pcfg.fit === 'height' ? vb[3] : Math.max(vb[2], vb[3])),
       ox: (vb[0] + vb[2] / 2) * s,
       oy: (vb[1] + vb[3] / 2) * s,
       tail: ') scale(' + s + ')',
+      contours: contoursOf(mark.path),
       r: qr,
     })
     this._specCache.set(key, spec)
     return spec
+  }
+
+  /**
+   * The hover hit test for glyphs that may have a hole.
+   *
+   * Unit hover is plain DOM hit-testing: the tooltip listens on each series
+   * group and reads the hovered `<path>` off the event. A glyph with a hole (a
+   * ring, whichever way its contours wind and whatever its fill rule) is hit
+   * only on its ink, so over its hole the pointer falls through to the
+   * background, and the tooltip closes and reopens as it crosses the ring, or
+   * a mark beneath takes it. The DOM cannot
+   * widen one path's hit area to its outline portably and for free:
+   * `pointer-events: bounding-box` is Chromium only, and would also take in a
+   * glyph's notches (the gap between a figure's legs) and spill onto
+   * neighbours; a second, invisible hit path per mark doubles the nodes a
+   * crowd of thousands draws and moves every frame.
+   *
+   * So the hole is resolved here, where the geometry is known, and only for
+   * the glyphs that can have one: a hole needs a second contour, so a glyph
+   * of one subpath is never asked about, and the tooltip asks only when the
+   * pointer is on no mark's ink. A point is the mark's when it lies inside any
+   * one of its subpaths taken alone (filled `nonzero`). The outer contour on
+   * its own covers its hole whichever way the hole winds and whatever rule
+   * fills the whole, and nothing outside its outline: a notch stays a miss,
+   * a gap between separate parts (a figure's head and body) stays a miss, and
+   * no hit area reaches a neighbour. The subpaths of each distinct glyph are
+   * built into Path2Ds once, and a bucket grid over the resting slots keeps a
+   * query to a handful of marks.
+   *
+   * @param {SVGGElement} root the unit chart's root group: the slots' space
+   * @param {{node: SVGElement, x: number, y: number, spec: any}[]} holed
+   * @returns {((clientX: number, clientY: number) => Element|null)|null} null
+   *   where there is no Path2D to test with (SSR)
+   */
+  _holeHitTest(root, holed) {
+    if (typeof Path2D !== 'function') return null
+    // Each glyph's box, centred on its slot, in the root's user space.
+    const boxes = holed.map((h) => {
+      const vb = h.spec.mark.viewBox
+      return { hw: (h.spec.s * vb[2]) / 2, hh: (h.spec.s * vb[3]) / 2 }
+    })
+    // Cells at least as wide as the widest box, so the slot of any box that
+    // holds a point is in the point's cell or one of its 8 neighbours.
+    const cell = boxes.reduce((m, b) => Math.max(m, 2 * b.hw, 2 * b.hh), 1)
+    /** @type {Map<string, number[]>} */
+    const buckets = new Map()
+    holed.forEach((h, k) => {
+      const key = Math.floor(h.x / cell) + ',' + Math.floor(h.y / cell)
+      const list = buckets.get(key)
+      if (list) list.push(k)
+      else buckets.set(key, [k])
+    })
+    /** @type {Map<string, Path2D[]>} */
+    const paths = new Map()
+    /** @type {CanvasRenderingContext2D|null} */
+    let ctx2d = null
+
+    return (clientX, clientY) => {
+      const ctm = typeof root.getScreenCTM === 'function' ? root.getScreenCTM() : null
+      if (!ctm) return null
+      if (!ctx2d) {
+        const canvas = /** @type {HTMLCanvasElement|null} */ (
+          BrowserAPIs.createElement('canvas')
+        )
+        ctx2d = canvas && canvas.getContext ? canvas.getContext('2d') : null
+        if (!ctx2d) return null
+      }
+      const inv = ctm.inverse()
+      const px = inv.a * clientX + inv.c * clientY + inv.e
+      const py = inv.b * clientX + inv.d * clientY + inv.f
+      const cx = Math.floor(px / cell)
+      const cy = Math.floor(py / cell)
+      /** @type {number[]} */
+      const near = []
+      for (let gx = cx - 1; gx <= cx + 1; gx++) {
+        for (let gy = cy - 1; gy <= cy + 1; gy++) {
+          const list = buckets.get(gx + ',' + gy)
+          if (list) near.push(...list)
+        }
+      }
+      // Topmost first: a later mark paints over an earlier one.
+      near.sort((a, b) => b - a)
+      for (const k of near) {
+        const h = holed[k]
+        const b = boxes[k]
+        if (Math.abs(px - h.x) > b.hw || Math.abs(py - h.y) > b.hh) continue
+        const s = h.spec
+        const vb = s.mark.viewBox
+        // Into the glyph's own viewBox units: the inverse of what `_place`
+        // writes, translate(x - ox, y - oy) scale(s).
+        const lx = (px - h.x) / s.s + vb[0] + vb[2] / 2
+        const ly = (py - h.y) / s.s + vb[1] + vb[3] / 2
+        /** @type {Path2D[]} */
+        let parts = paths.get(s.d) || []
+        if (!parts.length) {
+          parts = s.contours.map((/** @type {string} */ c) => new Path2D(c))
+          paths.set(s.d, parts)
+        }
+        for (const p of parts) {
+          if (ctx2d.isPointInPath(p, lx, ly, 'nonzero')) return h.node
+        }
+      }
+      return null
+    }
   }
 
   /**
@@ -2944,48 +3213,40 @@ export default class Unit {
   }
 
   /**
-   * Parse a `#rgb` / `#rrggbb` / `rgb()` / `rgba()` colour to `[r, g, b]`, or
-   * null if it cannot be parsed (the colour tween is then skipped).
-   * @param {string} str @returns {number[] | null}
-   */
-  _rgb(str) {
-    if (typeof str !== 'string') return null
-    let s = str.trim()
-    if (s[0] === '#') {
-      if (s.length === 4) s = '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]
-      const n = parseInt(s.slice(1, 7), 16)
-      if (isNaN(n)) return null
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-    }
-    const m = s.match(/rgba?\(([^)]+)\)/)
-    if (m) {
-      const p = m[1].split(',').map((x) => parseFloat(x))
-      if (p.length >= 3 && p.every((v) => !isNaN(v))) return [p[0], p[1], p[2]]
-    }
-    return null
-  }
-
-  /**
    * Whether to run the gather / transition animation. Runs on the initial mount
    * and on data-driven updates (keyed old->new tween or cross-type burst).
-   * Skipped: in SSR, when animations are off, when the caller passed
-   * `animate:false` (shouldAnimate === false), on a PURE window resize (resized
-   * with no data change - re-gathering on every resize would be jarring), and
-   * when the user prefers reduced motion.
+   * Skipped: in SSR, when animations are off, on an update when
+   * `dynamicAnimation` is off, when the caller passed `animate:false`
+   * (shouldAnimate === false), on a PURE window resize (resized with no data
+   * change - re-gathering on every resize would be jarring), and when the user
+   * prefers reduced motion.
    *
    * Note: `w.globals.resized` is set true on every update (not just window
    * resize), so it must be paired with `!dataChanged` to isolate a real resize.
+   * @param {boolean} update a tween from a previous unit render
    * @returns {boolean}
    */
-  _shouldAnimate() {
+  _shouldAnimate(update) {
     const w = this.w
     const anim = w.config.chart.animations
     if (!Environment.isBrowser()) return false
     if (!anim || anim.enabled === false) return false
+    if (update && anim.dynamicAnimation?.enabled === false) return false
     if (w.globals.shouldAnimate === false) return false
     if (w.globals.resized && !w.globals.dataChanged) return false
     if (anim.respectReducedMotion && prefersReducedMotion()) return false
     return true
+  }
+
+  /**
+   * Tween length (ms): `animations.speed` for the first gather,
+   * `dynamicAnimation.speed` for an update.
+   * @param {boolean} update
+   * @returns {number}
+   */
+  _speed(update) {
+    const anim = this.w.config.chart.animations
+    return Math.max(1, (update ? anim.dynamicAnimation?.speed : anim.speed) || 800)
   }
 
   /**
@@ -3006,7 +3267,7 @@ export default class Unit {
    *
    * @param {UnitAnimDot[]} dots
    * @param {any} gcfg plotOptions.unit.gather
-   * @param {number} speed chart.animations.speed, in ms
+   * @param {number} speed the tween length, in ms (see _speed)
    */
   _seedSprings(dots, gcfg, speed) {
     const [stiffness, damping] = springParams(gcfg.spring, speed)
@@ -3076,11 +3337,11 @@ export default class Unit {
    * quantities, and the shared solver's rest thresholds are absolute (0.05 in
    * caller units), which is negligible for pixels but 5% of a unit interval.
    * @param {UnitAnimDot[]} dots
+   * @param {number} speed tween length, in ms (see _speed)
    */
-  _runGather(dots) {
+  _runGather(dots, speed) {
     const w = this.w
     const opts = w.config.plotOptions.unit
-    const speed = Math.max(1, w.config.chart.animations.speed || 800)
 
     // The placement rule is on each dot's `spec` (see `_place`), not hoisted
     // here: a pictogram render mixes <circle> and <path> in one population, so
@@ -3125,13 +3386,19 @@ export default class Unit {
       }
     }
 
-    // Pre-parse the endpoints for dots that recolour mid-flight (flow regroup);
-    // dots that keep their colour skip the tween entirely.
+    // Pre-parse the endpoints for dots that recolour mid-flight (flow regroup),
+    // alpha included; a named, hsl() or var() colour is resolved once per
+    // colour, not per dot, and inside the chart (elWrap) so a variable scoped
+    // to its container or shadow root is found. Dots that keep their colour
+    // skip the tween entirely.
+    /** @type {Map<string, number[] | null>} */
+    const memo = new Map()
+    const wrap = w.dom.elWrap
     for (let k = 0; k < n; k++) {
       const d = dots[k]
       if (d.fill0 && d.fill1 && d.fill0 !== d.fill1) {
-        d._c0 = this._rgb(d.fill0)
-        d._c1 = this._rgb(d.fill1)
+        d._c0 = resolveRGBA(d.fill0, memo, wrap)
+        d._c1 = resolveRGBA(d.fill1, memo, wrap)
       }
     }
 
@@ -3142,12 +3409,13 @@ export default class Unit {
     // Colour, radius and opacity always stay on the out-cubic: a back ease
     // exceeds 1 mid-flight, which would push RGB channels out of range and
     // wobble radii.
+    const easeOut = resolveEasing('easeOutCubic')
     const easePos =
       gcfg.easing === 'outBack'
         ? easeOutBack(typeof gcfg.overshoot === 'number' ? gcfg.overshoot : 1.70158)
         : gcfg.easing === 'inOutCubic'
-          ? easeInOutCubic
-          : easeOutCubic
+          ? resolveEasing('easeInOutCubic')
+          : easeOut
 
     // draw() already cancelled the previous render's loop.
     const start = performance.now()
@@ -3168,7 +3436,7 @@ export default class Unit {
         const d = dots[k]
         const elapsed = now - start - d.delay
         const t = Math.max(0, Math.min(1, elapsed / speed))
-        const ec = easeOutCubic(t)
+        const ec = easeOut(t)
         let cx, cy
         if (d.sx && d.sy) {
           // Hold at the start value until the dot's stagger delay elapses,
@@ -3200,12 +3468,7 @@ export default class Unit {
         // Entering dots fade in over the first stretch; moving dots stay solid.
         if (d.isEnter) d.node.style.opacity = String(Math.min(1, t * 2.5))
         // Cross-fade the fill for dots that changed group colour.
-        if (d._c0 && d._c1) {
-          const cr = Math.round(d._c0[0] + (d._c1[0] - d._c0[0]) * ec)
-          const cg = Math.round(d._c0[1] + (d._c1[1] - d._c0[1]) * ec)
-          const cb = Math.round(d._c0[2] + (d._c1[2] - d._c0[2]) * ec)
-          d.node.setAttribute('fill', `rgb(${cr},${cg},${cb})`)
-        }
+        if (d._c0 && d._c1) d.node.setAttribute('fill', lerpRGBA(d._c0, d._c1, ec))
         if (t < 1) done = false
       }
       if (done) {
@@ -3223,7 +3486,10 @@ export default class Unit {
         // The gather is the unit chart's animation, so its completion is what
         // "the chart has settled" means here. Raised only when the loop reaches
         // rest, so a snapshot taken on this signal catches the final layout.
-        this.w.globals.animationEnded = true
+        // Through animationCompleted, as every other chart type finishes, so
+        // `chart.events.animationEnd` fires once for the whole gather; it
+        // raises `animationEnded` and is a no-op once that is already set.
+        new Animations(this.w, this.ctx).animationCompleted(this._root)
       } else {
         this.w.globals.unitGatherRAF = BrowserAPIs.requestAnimationFrame(stepFn)
       }
@@ -3263,8 +3529,9 @@ export default class Unit {
    * blob / bar layouts keep the gentle inward collapse so a removal reads as
    * motion rather than a pop.
    * @param {any} group @param {{x:number,y:number,fill:string,r?:number,spec?:any}[]} exits @param {any} opts
+   * @param {number} speed tween length, in ms (see _speed)
    */
-  _runExits(group, exits, opts) {
+  _runExits(group, exits, opts, speed) {
     const w = this.w
     const graphics = new Graphics(w, this.ctx)
     const dotR = this._lastDotR
@@ -3296,14 +3563,9 @@ export default class Unit {
       ghosts.push({ node: el.node, x0: slot.x, y0: slot.y, spec })
     })
 
-    if (!this._shouldAnimate()) {
-      // No animation: just drop them (they belong to the old data).
-      ghosts.forEach((g) => g.node.remove())
-      return
-    }
-
-    const speed = Math.max(1, w.config.chart.animations.speed || 800)
+    // Only an animated update has exits (draw collects none otherwise).
     const start = performance.now()
+    const easeOut = resolveEasing('easeOutCubic')
 
     /** @param {number} now */
     const stepFn = (now) => {
@@ -3313,7 +3575,7 @@ export default class Unit {
         return
       }
       const t = Math.max(0, Math.min(1, (now - start) / speed))
-      const e = easeOutCubic(t)
+      const e = easeOut(t)
       for (let k = 0; k < ghosts.length; k++) {
         const g = ghosts[k]
         // Drift a little toward the centre while fading (no drift for a grid:
@@ -3564,6 +3826,24 @@ export default class Unit {
   }
 
   /**
+   * One cluster label's text, as lines. A `clusterLabels.formatter` may return
+   * "\n"-separated text to split the label, as it may for an outer label.
+   * @param {number} i @param {number} value @param {number} total @param {any} opts
+   * @returns {string[]}
+   */
+  _clusterLabelLines(i, value, total, opts) {
+    const w = this.w
+    const name = w.seriesData.seriesNames[i] || `series-${i + 1}`
+    const percent = total > 0 ? (value / total) * 100 : 0
+    const cfg = opts.clusterLabels
+    const text =
+      typeof cfg.formatter === 'function'
+        ? cfg.formatter(name, { seriesIndex: i, value, percent, w })
+        : `${name} (${percent.toFixed(1)}%)`
+    return String(text).split('\n')
+  }
+
+  /**
    * A cluster label placed above (default) or below the cluster/bar. A TOP label
    * over a wide grouped/packed blob rides a curved arc (invisible arc path +
    * <textPath>, centred at 50% offset); a bottom label, a 'columns' bar, or a
@@ -3579,24 +3859,10 @@ export default class Unit {
     if (!Environment.isBrowser()) return
     const NS = 'http://www.w3.org/2000/svg'
 
-    const name = w.seriesData.seriesNames[cluster.i] || `series-${cluster.i + 1}`
-    const percent = total > 0 ? (value / total) * 100 : 0
     const cfg = opts.clusterLabels
     const fontSize = parseFloat(cfg.fontSize) || 13
-
-    let text
-    if (typeof cfg.formatter === 'function') {
-      text = cfg.formatter(name, {
-        seriesIndex: cluster.i,
-        value,
-        percent,
-        w,
-      })
-    } else {
-      text = `${name} (${percent.toFixed(1)}%)`
-    }
-
-    const str = typeof text === 'string' ? text : String(text)
+    const lines = this._clusterLabelLines(cluster.i, value, total, opts)
+    const str = lines.join('\n')
 
     const textEl = BrowserAPIs.createElementNS(NS, 'text')
     textEl.setAttribute('class', 'apexcharts-unit-label')
@@ -3617,10 +3883,12 @@ export default class Unit {
     // Curve only a TOP label over a grouped/packed blob wide enough to carry it.
     // A bottom label, a 'columns' bar (cluster.flat), or a tiny cluster takes a
     // straight label instead.
+    // An arc carries one line, so a label split over several is straight.
     const curved =
       !bottom &&
       !cluster.flat &&
       cfg.curved !== false &&
+      lines.length === 1 &&
       estWidth <= Math.PI * R * 0.95
 
     if (curved) {
@@ -3653,8 +3921,24 @@ export default class Unit {
       const y = bottom
         ? cluster.cy + cluster.outerR + fontSize + 6 + (cfg.offsetY || 0)
         : cluster.cy - cluster.outerR - 6 - (cfg.offsetY || 0)
-      textEl.setAttribute('y', String(y))
-      textEl.textContent = str
+      if (lines.length === 1) {
+        textEl.setAttribute('y', String(y))
+        textEl.textContent = str
+      } else {
+        // One tspan per line, as the outer labels draw them. The line nearest
+        // the cluster stays where a one-line label sits, and the block grows
+        // away from it: upward for a top label, downward for a bottom one.
+        const lh = Math.round(fontSize * 1.35)
+        const y0 = bottom ? y : y - (lines.length - 1) * lh
+        textEl.setAttribute('y', String(y0))
+        lines.forEach((line, k) => {
+          const ts = BrowserAPIs.createElementNS(NS, 'tspan')
+          ts.setAttribute('x', String(cluster.cx))
+          ts.setAttribute('dy', k === 0 ? '0' : String(lh))
+          ts.textContent = line
+          textEl.appendChild(ts)
+        })
+      }
     }
 
     elSeries.node.appendChild(textEl)

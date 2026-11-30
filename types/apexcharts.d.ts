@@ -40,7 +40,29 @@ type ApexChartEventOpts = {
   seriesIndex: number
   dataPointIndex: number
   w: ApexChartContext
+  /**
+   * `markerClick` and `dataPointSelection` on a point drawn as a marker
+   * (line, area, scatter, bubble, radar), and `click` on such a marker with
+   * the SVG renderer: every visible series' point whose marker is drawn at
+   * the same spot, this one included, in series order. Only the marker
+   * drawn last at a spot can be clicked, so `seriesIndex` / `dataPointIndex`
+   * name that one and this names the points under it as well. A single
+   * entry where no other series shares the spot; absent when the point has
+   * no marker. With the canvas renderer `click` does not carry it (the
+   * event target is the canvas, not a marker); use `markerClick` there.
+   * `dataPointSelection` fires on the SVG renderer only.
+   */
+  coincident?: ApexCoincidentPoint[]
   [key: string]: any
+}
+
+/**
+ * A data point, as `coincident` on the marker events and in
+ * `tooltip.custom` names the points drawn at one spot.
+ */
+type ApexCoincidentPoint = {
+  seriesIndex: number
+  dataPointIndex: number
 }
 
 /**
@@ -115,6 +137,13 @@ type ApexTooltipCustomOpts = {
   y1?: number
   y2?: number
   w: ApexChartContext
+  /**
+   * An intersect tooltip (`tooltip.intersect`, `shared: false`) on a marker
+   * other series' markers are drawn under: the points of the series it
+   * lists, in the order it lists them (`seriesIndex` / `dataPointIndex` stay
+   * the hovered one). Absent when the hovered point is alone at its spot.
+   */
+  coincident?: ApexCoincidentPoint[]
   /**
    * `sunburst` / `icicle` / treemap branch only: the hovered tree node
    * (`name`, `value`, and `children` for a branch; a sunburst or icicle
@@ -263,7 +292,7 @@ declare class ApexCharts {
    * Switches the active locale, updating all locale-dependent labels.
    * @param localeName Must match a name defined in chart.locales.
    */
-  setLocale(localeName: string): void
+  setLocale(localeName: string): Promise<any>
 
   /**
    * Subscribes to a chart event by name.
@@ -756,7 +785,18 @@ interface ApexViewState {
   collapsed: number[]
   ancillaryCollapsed: number[]
   selectedDataPoints: number[][]
-  theme: { mode: string | null; palette: string | null } | null
+  theme: {
+    mode: string | null
+    palette: string | null
+    /**
+     * Whether the page named `palette` (in its options, window.Apex or an
+     * updateOptions payload). When false the palette is only the mode's
+     * default, and once the view is applied it keeps following the mode.
+     * Absent from views captured before this field existed: such a palette
+     * counts as named unless it is the default of the chart's mode.
+     */
+    paletteExplicit?: boolean
+  } | null
   locale: string | null
   annotations: {
     static: any
@@ -1705,6 +1745,7 @@ declare namespace ApexCharts {
   export type { ApexDropShadow }
   export type { ApexChartContext }
   export type { ApexChartEventOpts }
+  export type { ApexCoincidentPoint }
   export type { ApexFormatterOpts }
   export type { ApexDataLabelsFormatterOpts }
   export type { ApexLegendFormatterOpts }
@@ -4290,7 +4331,13 @@ type ApexPlotOptions = {
       /** Defaults to the cluster's own colour when undefined. */
       color?: string
       offsetY?: number
-      /** Return "\n"-separated text to split an outer label over several lines. */
+      /**
+       * Return "\n"-separated text to split the label over several lines, for
+       * an outer label and for a straight cluster label alike. A split
+       * cluster label is always straight (an arc carries one line); a top
+       * label grows upward and a bottom one downward, so the line nearest the
+       * cluster stays where a one-line label sits.
+       */
       formatter?(
         name: string,
         opts: { seriesIndex: number; value: number; percent: number; w: any }
@@ -5673,16 +5720,39 @@ type ApexGrid = {
 type ApexTheme = {
   /** '' (the default) inherits / auto-resolves; 'light' | 'dark' force a mode. */
   mode?: 'light' | 'dark' | ''
+  /**
+   * A built-in palette, 'palette1' to 'palette10'. Once set (here, in
+   * window.Apex or through updateOptions) it is kept whatever the mode. Left
+   * unset, the palette follows the mode: 'palette4' in dark mode, 'palette1'
+   * otherwise, switching with it when the mode changes.
+   */
   palette?: string
   /**
    * Facet (#13): read `--apx-*` CSS design tokens from the cascade
    * (`--apx-accent`, `--apx-fore`, `--apx-grid`, `--apx-surface`,
-   * `--apx-series-1..N`). They top the resolution chain, below explicit config.
-   * true (default) reads any present (absence is a no-op); false disables.
+   * `--apx-series-1..N`, `--apx-font-family`, `--apx-radius-factor`). They top
+   * the resolution chain, below explicit config.
+   * true (default) reads any present (absence is a no-op); false disables
+   * them and the design-system layer (`designSystem`).
    * Tokens are re-read on each render; use `chart.refreshTokens()` after a
-   * runtime CSS change that does not itself trigger a render.
+   * runtime CSS change that does not itself trigger a render. A font that
+   * came from a token and is still loading is read again once it has loaded.
    */
   tokens?: boolean
+  /**
+   * Follow a design system's stylesheet on the page. Has an effect only while
+   * the Ignite UI add-on is loaded (`import 'apexcharts/features/ignite-ui'`,
+   * or `dist/features/ignite-ui.js` after apexcharts.js); without it the
+   * `--ig-*` tokens are ignored and this option does nothing. With the add-on
+   * and an Ignite UI theme on the page, its `--ig-*` tokens supply the series
+   * colours, the text, grid and overlay colours, the font, and an unset
+   * `mode` (from `--ig-theme-variant`). It ranks below everything else:
+   * explicit options, the chart's own CSS variables, `--apx-*` tokens, a
+   * named theme and an explicit `palette` all win. `colorBlindMode` and
+   * `monochrome` keep their own colours. Default true; false turns this layer
+   * off for this chart and keeps the `--apx-*` tokens.
+   */
+  designSystem?: boolean
   /**
    * Facet (#13): 'os' follows the operating system's `prefers-color-scheme`
    * (light/dark) and `prefers-contrast` reactively, with no JS. SSR-safe.
@@ -5706,8 +5776,18 @@ interface ApexThemeDef {
   mode?: 'light' | 'dark'
   /** Series palette (overrides the built-in palette). */
   palette?: string[]
-  /** Design-token values applied as chrome + palette seed. */
-  tokens?: { accent?: string; fore?: string; grid?: string; surface?: string; series?: string[] }
+  /**
+   * Design-token values applied as chrome + palette seed. `font` sets
+   * `chart.fontFamily` unless the page passed one.
+   */
+  tokens?: {
+    accent?: string
+    fore?: string
+    grid?: string
+    surface?: string
+    series?: string[]
+    font?: string
+  }
   monochrome?: ApexTheme['monochrome']
   accessibility?: ApexTheme['accessibility']
 }
@@ -5765,8 +5845,14 @@ interface ApexUnitMarkDef {
   name?: string
   /** Outline path data, in `viewBox` units. */
   path: string
-  /** Defaults to `[0, 0, 100, 100]`, the catalog's convention. */
-  viewBox?: [number, number, number, number]
+  /**
+   * `[minX, minY, width, height]`, or the string form an SVG's own `viewBox`
+   * attribute uses (`'0 0 24 24'`, space or comma separated), so an icon's
+   * attribute can be pasted as it is. Defaults to `[0, 0, 100, 100]`, the
+   * catalog's convention. A viewBox that is not 4 numbers with a positive
+   * width and height warns once and draws `pictogram.fallback` instead.
+   */
+  viewBox?: [number, number, number, number] | string
   fillRule?: 'nonzero' | 'evenodd'
 }
 

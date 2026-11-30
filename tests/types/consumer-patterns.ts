@@ -248,6 +248,13 @@ void _xaxis; void _series
 const _themeAuto: ApexCharts.ApexTheme = { mode: '' }
 void _themeAuto
 
+// the design-system switch (plan 36) and a named theme's font token
+const _themeDs: ApexCharts.ApexTheme = { designSystem: false, tokens: true }
+const _themeDef: Parameters<typeof ApexCharts.registerTheme>[1] = {
+  tokens: { font: 'Inter, sans-serif' },
+}
+void _themeDs; void _themeDef
+
 // xaxis.axisBorder.width
 const _xb: ApexCharts.ApexXAxis = { axisBorder: { width: '100%' } }
 void _xb
@@ -553,3 +560,43 @@ const headlessHover: ApexCharts.ApexOptions = {
 // @ts-expect-error visible is a boolean
 const badVisible: ApexCharts.ApexTooltip = { visible: 'hidden' }
 void headlessHover; void badVisible
+
+// Markers of several series drawn at one spot (apexcharts.js#4778): the
+// events name the topmost point and list every one drawn there.
+const coincidentClicks: ApexCharts.ApexOptions = {
+  chart: {
+    type: 'line',
+    events: {
+      markerClick: (_e, _chart, opts) => {
+        const all: ApexCharts.ApexCoincidentPoint[] = opts?.coincident ?? []
+        void all.map((p) => p.seriesIndex + p.dataPointIndex)
+      },
+      dataPointSelection: (_e, _chart, opts) =>
+        void opts?.coincident?.[0]?.dataPointIndex,
+    },
+  },
+  tooltip: {
+    intersect: true,
+    shared: false,
+    custom: (opts) => String(opts.coincident?.length ?? 1),
+  },
+}
+// @ts-expect-error a coincident point's indexes are numbers
+const badPoint: ApexCharts.ApexCoincidentPoint = { seriesIndex: '0', dataPointIndex: 1 }
+void coincidentClicks; void badPoint
+
+// Named type imports (#5077). The d.ts ends with `export = ApexCharts`, a
+// class merged with a namespace, so named imports resolve through the
+// namespace's exported members. The header comment promises that spelling,
+// and the series types are what wrapper props consume, so they must import
+// by name — not only as ApexCharts.*.
+import type {
+  ApexOptions,
+  ApexAxisChartSeries,
+  ApexNonAxisChartSeries,
+} from '../../types/apexcharts'
+
+const namedSeries: ApexAxisChartSeries = [{ name: 'a', data: [1, 2, 3] }]
+const namedNonAxis: ApexNonAxisChartSeries = [1, 2, 3]
+const namedOptions: ApexOptions = { series: namedSeries }
+void namedNonAxis; void namedOptions

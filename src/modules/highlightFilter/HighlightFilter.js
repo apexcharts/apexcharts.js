@@ -31,6 +31,7 @@ import Graphics from '../Graphics'
 import CoreUtils from '../CoreUtils'
 import Series from '../Series'
 import Utils from '../../utils/Utils'
+import Theme from '../Theme'
 import { prefersReducedMotion } from '../Animations'
 import DataLabels from '../DataLabels'
 import {
@@ -790,19 +791,13 @@ export default class HighlightFilter {
    * it. `others: 'plain'` (the default) does, for every such series: a
    * column or bar under a line that has parts, an overlay line, a stacked
    * line or area. `others: 'fade'` gives it the highlighted look of a whole
-   * instead. A record already plain (no part path, full strength) still
-   * counts: the series was only visited, not picked, so the next render
-   * must not fade or dash it. A part that was here and left does not.
+   * instead, regardless of whether this series carried parts before.
    * @param {boolean} has whether this series carries any part
-   * @param {any} prev the previous record for this series or datum
    */
-  _leavePlain(has, prev) {
-    const plainPrev =
-      !prev || (!prev.d && (prev.o ?? 0) <= 0 && (prev.f ?? 1) >= 1)
+  _leavePlain(has) {
     return (
       !!this.w.globals.comboCharts &&
       !has &&
-      plainPrev &&
       this.cfg.others !== 'fade'
     )
   }
@@ -839,7 +834,7 @@ export default class HighlightFilter {
     // the points that have none. A series that carries none stays plain.
     const has =
       !!active && (hd.parts[realIndex] || []).some((v) => v != null)
-    const leavePlain = this._leavePlain(has, prev)
+    const leavePlain = this._leavePlain(has)
     const fadeTo = active && !leavePlain ? (cfg.fadeOpacity ?? 0.2) : 1
     const whole = w.seriesData.series[realIndex]?.[j]
     const stacked = !!w.config.chart.stacked
@@ -1284,7 +1279,7 @@ export default class HighlightFilter {
     const raw = active ? hd.parts[realIndex] || [] : []
     const has = raw.some((v) => v != null)
     // A combo series that carries no parts stays as drawn, stacked or not.
-    const leavePlain = this._leavePlain(has, prev)
+    const leavePlain = this._leavePlain(has)
     // A legend-hidden series is drawn flat, and its part (gone with its
     // data) flattens with it; the renderer clears both once they land.
     const flat = active && ln._shapeOnly
@@ -2645,6 +2640,7 @@ export default class HighlightFilter {
           : null,
         lane ? (cfg.radialBar?.lanes?.opacity ?? LANE) : cfg.fadeOpacity,
         lane,
+        Theme.radius(w, 3),
       )
     }
     if (!on) return
@@ -3031,8 +3027,9 @@ function overflows(p, whole) {
  * @param {string | null} c
  * @param {number} [fade]
  * @param {'part' | 'whole'} [lane]
+ * @param {number} [radius] its corners, in px (the radius factor applied)
  */
-function swatch(m, c, fade = 0.2, lane) {
+function swatch(m, c, fade = 0.2, lane, radius = 3) {
   const st = m.style
   const shape = m.firstElementChild
   if (!c) {
@@ -3054,7 +3051,7 @@ function swatch(m, c, fade = 0.2, lane) {
         ? tint
         : `linear-gradient(90deg, ${c} 50%, ${tint} 50%)`
   st.boxShadow = `inset 0 0 0 1px ${c}`
-  st.borderRadius = '3px'
+  st.borderRadius = `${radius}px`
   if (shape) shape.style.display = 'none'
 }
 

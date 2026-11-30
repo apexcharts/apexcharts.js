@@ -18,39 +18,44 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.5.0
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-function pe(e) {
-  const t = e.getRootNode ? e.getRootNode() : null;
-  return t && (9 === t.nodeType || 11 === t.nodeType && "host" in t) ? t : e.ownerDocument || document;
+function pt(t) {
+  const e = t.getRootNode ? t.getRootNode() : null;
+  return e && (9 === e.nodeType || 11 === e.nodeType && "host" in e) ? e : t.ownerDocument || document;
 }
-function me(e) {
-  const t = "function" == typeof e.composedPath ? e.composedPath() : null;
-  return (null == t ? void 0 : t.length) ? t[0] : e.target;
+function gt(t) {
+  const e = "function" == typeof t.composedPath ? t.composedPath() : null;
+  return (null == e ? void 0 : e.length) ? e[0] : t.target;
 }
-function Me(e) {
-  const t = [];
-  let s = e;
-  for (; s; ) {
-    const e2 = pe(s);
-    t.unshift(e2), s = 11 === e2.nodeType ? e2.host : null;
+function St(t) {
+  const e = [];
+  let n = t;
+  for (; n; ) {
+    const t2 = pt(n);
+    e.unshift(t2), n = 11 === t2.nodeType ? t2.host : null;
   }
-  const n = [];
-  for (const e2 of t) {
-    for (const t3 of Array.from(e2.styleSheets || [])) n.push(t3);
-    const t2 = e2.adoptedStyleSheets;
-    if (t2) for (const e3 of t2) n.push(e3);
+  const r = [];
+  for (const t2 of e) {
+    for (const e3 of Array.from(t2.styleSheets || [])) r.push(e3);
+    const e2 = t2.adoptedStyleSheets;
+    if (e2) for (const t3 of e2) r.push(t3);
   }
-  return n;
+  return r;
+}
+function ge({ background: t, dark: e, designSystemPaper: n, fromVariant: r, light: s, mode: i }) {
+  return t && "transparent" !== t ? t : "dark" === i ? r && n || e : s || "#fff";
 }
 const Graphics = _core.__apex_Graphics;
 const AxesUtils = _core.__apex_axes_AxesUtils;
+const Defaults = _core.__apex_Defaults;
 const Series = _core.__apex_Series;
 const Utils = _core.__apex_Utils;
+const DateTime = _core.__apex_DateTime;
 const Environment = _core.__apex_Environment_Environment;
 const BrowserAPIs = _core.__apex_BrowserAPIs_BrowserAPIs;
 const SVGNS = _core.__apex_math_SVGNS;
@@ -75,8 +80,10 @@ class Exports {
    * @param {string} svgString
    */
   svgStringToNode(svgString) {
-    const parser = new DOMParser();
-    const svgDoc = parser.parseFromString(svgString, "image/svg+xml");
+    const svgDoc = BrowserAPIs.getDOMParser().parseFromString(
+      svgString,
+      "image/svg+xml"
+    );
     return svgDoc.documentElement;
   }
   /**
@@ -116,7 +123,7 @@ class Exports {
         continue;
       }
       const fo = clonedFOs[i];
-      const img = document.createElementNS(SVGNS, "image");
+      const img = BrowserAPIs.createElementNS(SVGNS, "image");
       img.setAttribute("x", fo.getAttribute("x") || "0");
       img.setAttribute("y", fo.getAttribute("y") || "0");
       img.setAttribute("width", fo.getAttribute("width") || "0");
@@ -354,13 +361,24 @@ class Exports {
    * An explicit non-transparent `chart.background` still wins, including one
    * written by the Facet `--apx-surface` token (Theme assigns it into the same
    * field).
+   *
+   * A dark mode the design system's variant filled leaves the paper
+   * transparent on screen, over the page's own surface, so its raster base is
+   * that surface when the sheet declares one (Ignite UI `--ig-surface-base`,
+   * else `--ig-surface-500`), and the dark paper otherwise.
    * @returns {string}
    */
   resolveExportBackground() {
+    var _a, _b, _c;
     const w = this.w;
-    const bg = w.config.chart.background;
-    if (bg && bg !== "transparent") return bg;
-    return w.config.theme.mode === "dark" ? "#343A3F" : "#fff";
+    return ge({
+      background: w.config.chart.background,
+      mode: w.config.theme.mode,
+      fromVariant: !!w.globals.variantModeApplied,
+      designSystemPaper: (_c = (_b = (_a = this.ctx) == null ? void 0 : _a.theme) == null ? void 0 : _b.designSystem) == null ? void 0 : _c.paperCheck,
+      dark: "#343A3F",
+      light: "#fff"
+    });
   }
   /**
    * Font families the rendered chart actually paints with.
@@ -454,7 +472,7 @@ class Exports {
       }
     };
     const el = this.w.dom.elWrap;
-    (el ? Me(el) : Array.from(document.styleSheets || [])).forEach(
+    (el ? St(el) : Array.from(document.styleSheets || [])).forEach(
       walkSheet
     );
     return Promise.all(remote).then(() => found);
@@ -495,7 +513,7 @@ class Exports {
     }).then((cssBlocks) => {
       const css = (cssBlocks || []).filter(Boolean).join("\n");
       if (!css) return;
-      const style = document.createElementNS(SVGNS, "style");
+      const style = BrowserAPIs.createElementNS(SVGNS, "style");
       style.textContent = css;
       svgNode.insertBefore(style, svgNode.firstChild);
     }).catch(() => {
@@ -564,6 +582,9 @@ class Exports {
     });
   }
   /**
+   * Browser only: it reads the live chart's computed styles, fonts and
+   * stylesheets. Parsing and serializing go through BrowserAPIs like the
+   * rest of its DOM access.
    * @param {number} [_scale]
    */
   getSvgString(_scale) {
@@ -585,11 +606,18 @@ class Exports {
         w.dom.elWrap.cloneNode(true)
       );
       this.resolveCssVars(w.dom.elWrap, clonedNode);
+      if (w.globals.variantModeApplied) {
+        const paper = (
+          /** @type {HTMLElement | null} */
+          clonedNode.querySelector(".apexcharts-svg")
+        );
+        if (paper) paper.style.background = this.resolveExportBackground();
+      }
       clonedNode.style.width = width + "px";
       clonedNode.style.height = height + "px";
       this.inlineCanvasLayers(clonedNode);
       this.applyExportStyles(clonedNode);
-      const serializedNode = new XMLSerializer().serializeToString(clonedNode);
+      const serializedNode = BrowserAPIs.getXMLSerializer().serializeToString(clonedNode);
       let svgString = `
         <svg xmlns="http://www.w3.org/2000/svg"
           version="1.1"
@@ -613,7 +641,7 @@ class Exports {
         this.convertImagesToBase64(svgNode),
         this.embedFonts(svgNode)
       ]).then(() => {
-        svgString = new XMLSerializer().serializeToString(svgNode);
+        svgString = BrowserAPIs.getXMLSerializer().serializeToString(svgNode);
         resolve(svgString.replace(/&nbsp;/g, "&#160;"));
       });
     });
@@ -807,6 +835,27 @@ class Exports {
       theme: this.ctx.theme,
       timeScale: this.ctx.timeScale
     });
+    const xFromScale = w.axisFlags.isXNumeric && !w.labelData.timescaleLabels.length;
+    const xFormatter = w.config.xaxis.labels.formatter;
+    const formatScaleX = typeof xFormatter === "function" && !Defaults.isFloorXLabelFormatter(w.config.xaxis);
+    const dateFormatter = new DateTime(w).formatDate;
+    const rowX = (i) => {
+      if (!w.axisFlags.dataFormatXNumeric) return i + 1;
+      const d = series.map((s) => {
+        var _a;
+        return (_a = s.data) == null ? void 0 : _a[i];
+      }).find((d2) => d2 != null && typeof d2 === "object");
+      const x = d == null ? void 0 : Array.isArray(d) ? d[0] : d.x;
+      return x instanceof Date ? x.getTime() : x;
+    };
+    const scaleCat = (i) => {
+      const x = rowX(i);
+      if (x == null) return "";
+      if (!formatScaleX) return String(x);
+      const label = xFormatter(x, x, { i, dateFormatter, w });
+      if (label == null) return "";
+      return Array.isArray(label) ? label : String(label);
+    };
     const getCat = (i) => {
       let cat = "";
       if (!gl.axisCharts) {
@@ -822,6 +871,8 @@ class Exports {
               dataPointIndex: i,
               w
             });
+          } else if (xFromScale) {
+            cat = scaleCat(i);
           } else {
             cat = axesUtils.getLabel(
               w.labelData.labels,
@@ -1655,7 +1706,7 @@ class Toolbar {
       var _a2, _b;
       const origin = (
         /** @type {Node} */
-        me(e)
+        gt(e)
       );
       if (((_a2 = this.elMenu) == null ? void 0 : _a2.contains(origin)) || ((_b = this.elMenuIcon) == null ? void 0 : _b.contains(origin))) {
         return;
@@ -1876,7 +1927,7 @@ class ZoomPanSelection extends Toolbar {
   /** @param {{xyRatios: any}} opts */
   init({ xyRatios }) {
     const w = this.w;
-    const me2 = this;
+    const me = this;
     this.xyRatios = xyRatios;
     this.zoomRect = this.graphics.drawRect(0, 0, 0, 0);
     this.selectionRect = this.graphics.drawRect(0, 0, 0, 0);
@@ -1907,22 +1958,18 @@ class ZoomPanSelection extends Toolbar {
     this.hoverArea.classList.add("apexcharts-zoomable");
     this.eventList.forEach((event) => {
       var _a;
-      (_a = this.hoverArea) == null ? void 0 : _a.addEventListener(
-        event,
-        me2.svgMouseEvents.bind(me2, xyRatios),
-        {
-          capture: false,
-          passive: true
-        }
-      );
+      (_a = this.hoverArea) == null ? void 0 : _a.addEventListener(event, me.svgMouseEvents.bind(me), {
+        capture: false,
+        passive: true
+      });
     });
     if (this._wheelZoomEnabled()) {
-      this.hoverArea.addEventListener("wheel", me2.mouseWheelEvent.bind(me2), {
+      this.hoverArea.addEventListener("wheel", me.mouseWheelEvent.bind(me), {
         capture: false,
         passive: false
       });
     }
-    this.hoverArea.addEventListener("keydown", me2.escapeResetEvent.bind(me2), {
+    this.hoverArea.addEventListener("keydown", me.escapeResetEvent.bind(me), {
       capture: false,
       passive: true
     });
@@ -1930,7 +1977,7 @@ class ZoomPanSelection extends Toolbar {
       ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(
         (event) => {
           var _a;
-          (_a = this.hoverArea) == null ? void 0 : _a.addEventListener(event, me2.momentumTouch.bind(me2), {
+          (_a = this.hoverArea) == null ? void 0 : _a.addEventListener(event, me.momentumTouch.bind(me), {
             capture: false,
             passive: false
           });
@@ -1940,6 +1987,15 @@ class ZoomPanSelection extends Toolbar {
   }
   // remove the event listeners which were previously added on hover area
   destroy() {
+    if (this.w.globals.isDestroyed) {
+      const it = this.w.interact;
+      const st = this._wheel();
+      BrowserAPIs.cancelAnimationFrame(st.rafId);
+      clearTimeout(st.endTimer);
+      this._hideWheelHint();
+      this._cancelInertia();
+      it.wheel = it.momentum = void 0;
+    }
     if (this.slDraggableRect) {
       this.slDraggableRect.draggable(false);
       this.slDraggableRect.off();
@@ -1949,10 +2005,9 @@ class ZoomPanSelection extends Toolbar {
     this.zoomRect = null;
   }
   /**
-   * @param {import('../types/internal').XYRatios} xyRatios
    * @param {any} e
    */
-  svgMouseEvents(xyRatios, e) {
+  svgMouseEvents(e) {
     const w = this.w;
     const toolbar = this.ctx.toolbar;
     if (w.interact.momentum && w.interact.momentum.busy) return;
@@ -2426,12 +2481,22 @@ class ZoomPanSelection extends Toolbar {
     if (!(maxPx > PLOT_ORIGIN_PX)) return;
     const x = parseFloat(rect.node.getAttribute("x")) || 0;
     const width = parseFloat(rect.node.getAttribute("width")) || 0;
-    const clamp = (px) => Math.min(Math.max(px, PLOT_ORIGIN_PX), maxPx);
-    const left = clamp(x);
-    const right = clamp(x + width);
+    const left = this._clampPlotPx(x, maxPx);
+    const right = this._clampPlotPx(x + width, maxPx);
     if (left === x && right === x + width) return;
     rect.attr({ x: left, width: right - left });
     if (rect._updateSelectPositions) rect._updateSelectPositions();
+  }
+  /**
+   * Clamp one plot-origin pixel to the span the plot occupies, `[0, maxPx]`.
+   * A plot with no pixel size (pre-layout) collapses to the origin.
+   * @param {number} px
+   * @param {number} maxPx
+   * @returns {number}
+   */
+  _clampPlotPx(px, maxPx) {
+    if (!(maxPx > PLOT_ORIGIN_PX)) return PLOT_ORIGIN_PX;
+    return Math.min(Math.max(px, PLOT_ORIGIN_PX), maxPx);
   }
   /**
    * @param {any} rect
@@ -2448,61 +2513,35 @@ class ZoomPanSelection extends Toolbar {
   }
   selectionDrawing({ context, zoomtype }) {
     const w = this.w;
-    const me2 = context;
+    const me = context;
     if (!this._hasPlot()) return;
-    const startX = me2.startX;
-    const startY = me2.startY;
-    let inversedX = false;
-    let inversedY = false;
-    const left = this._screenXToPlotPx(me2.clientX);
-    const top = this._screenYToPlotPx(me2.clientY);
-    let selectionWidth = left - startX;
-    let selectionHeight = top - startY;
-    let selectionRect = {
+    const plotW = w.layout.gridWidth;
+    const plotH = w.layout.gridHeight;
+    const startX = this._clampPlotPx(me.startX, plotW);
+    const startY = this._clampPlotPx(me.startY, plotH);
+    const endX = this._clampPlotPx(this._screenXToPlotPx(me.clientX), plotW);
+    const endY = this._clampPlotPx(this._screenYToPlotPx(me.clientY), plotH);
+    let x = Math.min(startX, endX);
+    let y = Math.min(startY, endY);
+    let width = Math.abs(endX - startX);
+    let height = Math.abs(endY - startY);
+    if (zoomtype === "x") {
+      y = 0;
+      height = plotH;
+    } else if (zoomtype === "y") {
+      x = 0;
+      width = plotW;
+    }
+    const selectionRect = {
+      x,
+      y,
+      width,
+      height,
       translateX: w.layout.translateX,
       translateY: w.layout.translateY
     };
-    if (Math.abs(selectionWidth + startX) > w.layout.gridWidth) {
-      selectionWidth = w.layout.gridWidth - startX;
-    } else if (left < 0) {
-      selectionWidth = startX;
-    }
-    if (startX > left) {
-      inversedX = true;
-      selectionWidth = Math.abs(selectionWidth);
-    }
-    if (startY > top) {
-      inversedY = true;
-      selectionHeight = Math.abs(selectionHeight);
-    }
-    if (zoomtype === "x") {
-      selectionRect = {
-        x: inversedX ? startX - selectionWidth : startX,
-        y: 0,
-        width: selectionWidth,
-        height: w.layout.gridHeight
-      };
-    } else if (zoomtype === "y") {
-      selectionRect = {
-        x: 0,
-        y: inversedY ? startY - selectionHeight : startY,
-        width: w.layout.gridWidth,
-        height: selectionHeight
-      };
-    } else {
-      selectionRect = {
-        x: inversedX ? startX - selectionWidth : startX,
-        y: inversedY ? startY - selectionHeight : startY,
-        width: selectionWidth,
-        height: selectionHeight
-      };
-    }
-    selectionRect = __spreadProps(__spreadValues({}, selectionRect), {
-      translateX: w.layout.translateX,
-      translateY: w.layout.translateY
-    });
-    me2.drawSelectionRect(selectionRect);
-    me2.selectionDragging("resizing");
+    me.drawSelectionRect(selectionRect);
+    me.selectionDragging("resizing");
     return selectionRect;
   }
   /**
@@ -2609,11 +2648,11 @@ class ZoomPanSelection extends Toolbar {
   selectionDrawn({ context, zoomtype }) {
     var _a;
     const w = this.w;
-    const me2 = context;
+    const me = context;
     const xyRatios = this.xyRatios;
     const toolbar = this.ctx.toolbar;
-    const selRect = w.interact.zoomEnabled ? me2.zoomRect.node.getBoundingClientRect() : me2.selectionRect.node.getBoundingClientRect();
-    if (!me2._hasPlot()) return;
+    const selRect = w.interact.zoomEnabled ? me.zoomRect.node.getBoundingClientRect() : me.selectionRect.node.getBoundingClientRect();
+    if (!me._hasPlot()) return;
     const localStartX = this._screenXToPlotPx(selRect.left);
     const localEndX = this._screenXToPlotPx(selRect.right);
     const localStartY = this._screenYToPlotPx(selRect.top);
@@ -2628,14 +2667,14 @@ class ZoomPanSelection extends Toolbar {
     }
     const yHighestValue = [];
     const yLowestValue = [];
-    w.config.yaxis.forEach((yaxe, index) => {
+    w.config.yaxis.forEach((_, index) => {
       const seriesIndex = w.globals.seriesYAxisMap[index][0];
       const highestVal = w.globals.yAxisScale[index].niceMax - xyRatios.yRatio[seriesIndex] * localStartY;
       const lowestVal = w.globals.yAxisScale[index].niceMax - xyRatios.yRatio[seriesIndex] * localEndY;
       yHighestValue.push(highestVal);
       yLowestValue.push(lowestVal);
     });
-    if (me2.dragged && (me2.dragX > 10 || me2.dragY > 10) && xLowestValue !== xHighestValue) {
+    if (me.dragged && (me.dragX > 10 || me.dragY > 10) && xLowestValue !== xHighestValue) {
       if (w.interact.zoomEnabled) {
         if (!w.globals.initialConfig) return;
         let yaxis = Utils.clone(w.globals.initialConfig.yaxis);
@@ -2660,8 +2699,8 @@ class ZoomPanSelection extends Toolbar {
         }
         if (zoomtype === "xy" || zoomtype === "y") {
           yaxis.forEach((yaxe, index) => {
-            yaxis[index].min = yLowestValue[index];
-            yaxis[index].max = yHighestValue[index];
+            yaxe.min = yLowestValue[index];
+            yaxe.max = yHighestValue[index];
           });
         }
         if (toolbar) {
@@ -2677,15 +2716,15 @@ class ZoomPanSelection extends Toolbar {
         if (!w.config.chart.group) {
           options.yaxis = yaxis;
         }
-        const applied = me2.ctx.updateHelpers._updateOptions(
+        const applied = me.ctx.updateHelpers._updateOptions(
           options,
           false,
-          me2.w.config.chart.animations.dynamicAnimation.enabled
+          me.w.config.chart.animations.dynamicAnimation.enabled
         );
         if (applied && typeof applied.then === "function") {
-          applied.then(() => me2._focusForKeyboard());
+          applied.then(() => me._focusForKeyboard());
         } else {
-          me2._focusForKeyboard();
+          me._focusForKeyboard();
         }
         if (typeof w.config.chart.events.zoomed === "function") {
           toolbar.zoomCallback(xaxis, yaxis);
@@ -2704,18 +2743,18 @@ class ZoomPanSelection extends Toolbar {
           );
           yaxis = yaxisCopy;
           yaxisCopy.forEach((yaxe, index) => {
-            yaxisCopy[index].min = yLowestValue[index];
-            yaxisCopy[index].max = yHighestValue[index];
+            yaxe.min = yLowestValue[index];
+            yaxe.max = yHighestValue[index];
           });
         }
-        w.interact.selection = me2.selection;
+        w.interact.selection = me.selection;
         if (typeof w.config.chart.events.selection === "function") {
-          w.config.chart.events.selection(me2.ctx, {
+          w.config.chart.events.selection(me.ctx, {
             xaxis,
             yaxis
           });
         }
-        (_a = me2.ctx.linkedViews) == null ? void 0 : _a.onSourceSelection(xaxis);
+        (_a = me.ctx.linkedViews) == null ? void 0 : _a.onSourceSelection(xaxis);
       }
     }
   }
@@ -2723,10 +2762,10 @@ class ZoomPanSelection extends Toolbar {
   panDragging({ context }) {
     var _a;
     const w = this.w;
-    const me2 = context;
+    const me = context;
     if (typeof w.interact.lastClientPosition.x !== "undefined") {
-      const deltaX = w.interact.lastClientPosition.x - me2.clientX;
-      const deltaY = ((_a = w.interact.lastClientPosition.y) != null ? _a : 0) - me2.clientY;
+      const deltaX = w.interact.lastClientPosition.x - me.clientX;
+      const deltaY = ((_a = w.interact.lastClientPosition.y) != null ? _a : 0) - me.clientY;
       if (Math.abs(deltaX) > Math.abs(deltaY) && deltaX > 0) {
         this.moveDirection = "left";
       } else if (Math.abs(deltaX) > Math.abs(deltaY) && deltaX < 0) {
@@ -2738,33 +2777,13 @@ class ZoomPanSelection extends Toolbar {
       }
     }
     w.interact.lastClientPosition = {
-      x: me2.clientX,
-      y: me2.clientY
+      x: me.clientX,
+      y: me.clientY
     };
     const xLowestValue = w.axisFlags.isRangeBar ? w.globals.minY : w.globals.minX;
     const xHighestValue = w.axisFlags.isRangeBar ? w.globals.maxY : w.globals.maxX;
-    me2.panScrolled(xLowestValue, xHighestValue);
+    me.panScrolled(xLowestValue, xHighestValue);
   }
-  // delayedPanScrolled() {
-  //   const w = this.w
-  //   let newMinX = w.globals.minX
-  //   let newMaxX = w.globals.maxX
-  //   const centerX = (w.globals.maxX - w.globals.minX) / 2
-  //   if (this.moveDirection === 'left') {
-  //     newMinX = w.globals.minX + centerX
-  //     newMaxX = w.globals.maxX + centerX
-  //   } else if (this.moveDirection === 'right') {
-  //     newMinX = w.globals.minX - centerX
-  //     newMaxX = w.globals.maxX - centerX
-  //   }
-  //   newMinX = Math.floor(newMinX)
-  //   newMaxX = Math.floor(newMaxX)
-  //   this.updateScrolledChart(
-  //     { xaxis: { min: newMinX, max: newMaxX } },
-  //     newMinX,
-  //     newMaxX
-  //   )
-  // }
   /**
    * @param {number} xLowestValue
    * @param {number} xHighestValue
@@ -2839,8 +2858,7 @@ class ZoomPanSelection extends Toolbar {
   // interaction slice that persists across re-renders, like the crude pan's
   // lastClientPosition). The instance that received touchstart keeps driving
   // the gesture off the persistent state; inertia is a self-contained rAF loop
-  // that stops on w.globals.isDestroyed (a real destroy) rather than being
-  // cancelled by the per-update destroy().
+  // that only a real destroy cancels (see destroy()).
   // ---------------------------------------------------------------------------
   _momentumEnabled() {
     return this._pinchEnabled() || this._panInertiaEnabled();

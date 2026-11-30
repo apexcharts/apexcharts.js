@@ -307,11 +307,12 @@ class Range {
       ) {
         const val = series[i][j]
         if (val !== null && Utils.isNumber(val)) {
-          if (typeof seriesMax[i]?.[j] !== 'undefined') {
+          // != null: an OHLC gap holds null, and Math.min(x, null) is 0
+          if (seriesMax[i]?.[j] != null) {
             maxY = Math.max(maxY, seriesMax[i][j])
             lowestY = Math.min(lowestY, seriesMax[i][j])
           }
-          if (typeof seriesMin[i]?.[j] !== 'undefined') {
+          if (seriesMin[i]?.[j] != null) {
             lowestY = Math.min(lowestY, seriesMin[i][j])
             highestY = Math.max(highestY, seriesMin[i][j])
           }
@@ -323,9 +324,7 @@ class Range {
           switch (seriesType) {
             case 'candlestick':
               {
-                if (
-                  typeof this.w.candleData.seriesCandleC[i][j] !== 'undefined'
-                ) {
+                if (this.w.candleData.seriesCandleC[i]?.[j] != null) {
                   maxY = Math.max(maxY, this.w.candleData.seriesCandleH[i][j])
                   lowestY = Math.min(
                     lowestY,
@@ -336,9 +335,7 @@ class Range {
               break
             case 'boxPlot':
               {
-                if (
-                  typeof this.w.candleData.seriesCandleC[i][j] !== 'undefined'
-                ) {
+                if (this.w.candleData.seriesCandleC[i]?.[j] != null) {
                   maxY = Math.max(maxY, this.w.candleData.seriesCandleC[i][j])
                   lowestY = Math.min(
                     lowestY,
@@ -769,10 +766,25 @@ class Range {
           ticks = gl.dataPoints - 1
         }
       } else if (cnf.xaxis.tickAmount === 'dataPoints') {
-        ticks = Math.max(
-          1,
-          (this.w.seriesData.series[gl.maxValsInArrayIndex] || []).length - 1,
-        )
+        // A chart that set no xaxis.type or tickAmount is converted to a
+        // numeric axis, and the conversion writes 'dataPoints' as its default.
+        // On a single series of numeric x values that default always meant
+        // the default count (a tick per point only on a short range, below),
+        // so it keeps meaning that: taken literally it drew a label for every
+        // one of hundreds of points. Only a 'dataPoints' the user asked for
+        // gives a single series one tick per point.
+        const keepDefaultCount =
+          cnf.xaxis.convertedCatToNumeric &&
+          cnf.xaxis.autoDataPointsTicks &&
+          this.w.axisFlags.dataFormatXNumeric &&
+          this.w.seriesData.series.length < 2
+        if (!keepDefaultCount) {
+          ticks = Math.max(
+            1,
+            (this.w.seriesData.series[gl.maxValsInArrayIndex] || []).length -
+              1,
+          )
+        }
         if (this.w.axisFlags.isXNumeric) {
           const diff = Math.round(gl.maxX - gl.minX)
           if (diff < 30) {

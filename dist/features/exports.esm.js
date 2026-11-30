@@ -1,32 +1,37 @@
 /*!
- * ApexCharts v8.5.0
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-function pe(e) {
-  const t = e.getRootNode ? e.getRootNode() : null;
-  return t && (9 === t.nodeType || 11 === t.nodeType && "host" in t) ? t : e.ownerDocument || document;
+function pt(t) {
+  const e = t.getRootNode ? t.getRootNode() : null;
+  return e && (9 === e.nodeType || 11 === e.nodeType && "host" in e) ? e : t.ownerDocument || document;
 }
-function Me(e) {
-  const t = [];
-  let s = e;
-  for (; s; ) {
-    const e2 = pe(s);
-    t.unshift(e2), s = 11 === e2.nodeType ? e2.host : null;
+function St(t) {
+  const e = [];
+  let n = t;
+  for (; n; ) {
+    const t2 = pt(n);
+    e.unshift(t2), n = 11 === t2.nodeType ? t2.host : null;
   }
-  const n = [];
-  for (const e2 of t) {
-    for (const t3 of Array.from(e2.styleSheets || [])) n.push(t3);
-    const t2 = e2.adoptedStyleSheets;
-    if (t2) for (const e3 of t2) n.push(e3);
+  const r = [];
+  for (const t2 of e) {
+    for (const e3 of Array.from(t2.styleSheets || [])) r.push(e3);
+    const e2 = t2.adoptedStyleSheets;
+    if (e2) for (const t3 of e2) r.push(t3);
   }
-  return n;
+  return r;
+}
+function ge({ background: t, dark: e, designSystemPaper: n, fromVariant: r, light: s, mode: i }) {
+  return t && "transparent" !== t ? t : "dark" === i ? r && n || e : s || "#fff";
 }
 const AxesUtils = _core.__apex_axes_AxesUtils;
+const Defaults = _core.__apex_Defaults;
 const Series = _core.__apex_Series;
 const Utils = _core.__apex_Utils;
+const DateTime = _core.__apex_DateTime;
 const Environment = _core.__apex_Environment_Environment;
 const BrowserAPIs = _core.__apex_BrowserAPIs_BrowserAPIs;
 const SVGNS = _core.__apex_math_SVGNS;
@@ -51,8 +56,10 @@ class Exports {
    * @param {string} svgString
    */
   svgStringToNode(svgString) {
-    const parser = new DOMParser();
-    const svgDoc = parser.parseFromString(svgString, "image/svg+xml");
+    const svgDoc = BrowserAPIs.getDOMParser().parseFromString(
+      svgString,
+      "image/svg+xml"
+    );
     return svgDoc.documentElement;
   }
   /**
@@ -92,7 +99,7 @@ class Exports {
         continue;
       }
       const fo = clonedFOs[i];
-      const img = document.createElementNS(SVGNS, "image");
+      const img = BrowserAPIs.createElementNS(SVGNS, "image");
       img.setAttribute("x", fo.getAttribute("x") || "0");
       img.setAttribute("y", fo.getAttribute("y") || "0");
       img.setAttribute("width", fo.getAttribute("width") || "0");
@@ -330,13 +337,24 @@ class Exports {
    * An explicit non-transparent `chart.background` still wins, including one
    * written by the Facet `--apx-surface` token (Theme assigns it into the same
    * field).
+   *
+   * A dark mode the design system's variant filled leaves the paper
+   * transparent on screen, over the page's own surface, so its raster base is
+   * that surface when the sheet declares one (Ignite UI `--ig-surface-base`,
+   * else `--ig-surface-500`), and the dark paper otherwise.
    * @returns {string}
    */
   resolveExportBackground() {
+    var _a, _b, _c;
     const w = this.w;
-    const bg = w.config.chart.background;
-    if (bg && bg !== "transparent") return bg;
-    return w.config.theme.mode === "dark" ? "#343A3F" : "#fff";
+    return ge({
+      background: w.config.chart.background,
+      mode: w.config.theme.mode,
+      fromVariant: !!w.globals.variantModeApplied,
+      designSystemPaper: (_c = (_b = (_a = this.ctx) == null ? void 0 : _a.theme) == null ? void 0 : _b.designSystem) == null ? void 0 : _c.paperCheck,
+      dark: "#343A3F",
+      light: "#fff"
+    });
   }
   /**
    * Font families the rendered chart actually paints with.
@@ -430,7 +448,7 @@ class Exports {
       }
     };
     const el = this.w.dom.elWrap;
-    (el ? Me(el) : Array.from(document.styleSheets || [])).forEach(
+    (el ? St(el) : Array.from(document.styleSheets || [])).forEach(
       walkSheet
     );
     return Promise.all(remote).then(() => found);
@@ -471,7 +489,7 @@ class Exports {
     }).then((cssBlocks) => {
       const css = (cssBlocks || []).filter(Boolean).join("\n");
       if (!css) return;
-      const style = document.createElementNS(SVGNS, "style");
+      const style = BrowserAPIs.createElementNS(SVGNS, "style");
       style.textContent = css;
       svgNode.insertBefore(style, svgNode.firstChild);
     }).catch(() => {
@@ -540,6 +558,9 @@ class Exports {
     });
   }
   /**
+   * Browser only: it reads the live chart's computed styles, fonts and
+   * stylesheets. Parsing and serializing go through BrowserAPIs like the
+   * rest of its DOM access.
    * @param {number} [_scale]
    */
   getSvgString(_scale) {
@@ -561,11 +582,18 @@ class Exports {
         w.dom.elWrap.cloneNode(true)
       );
       this.resolveCssVars(w.dom.elWrap, clonedNode);
+      if (w.globals.variantModeApplied) {
+        const paper = (
+          /** @type {HTMLElement | null} */
+          clonedNode.querySelector(".apexcharts-svg")
+        );
+        if (paper) paper.style.background = this.resolveExportBackground();
+      }
       clonedNode.style.width = width + "px";
       clonedNode.style.height = height + "px";
       this.inlineCanvasLayers(clonedNode);
       this.applyExportStyles(clonedNode);
-      const serializedNode = new XMLSerializer().serializeToString(clonedNode);
+      const serializedNode = BrowserAPIs.getXMLSerializer().serializeToString(clonedNode);
       let svgString = `
         <svg xmlns="http://www.w3.org/2000/svg"
           version="1.1"
@@ -589,7 +617,7 @@ class Exports {
         this.convertImagesToBase64(svgNode),
         this.embedFonts(svgNode)
       ]).then(() => {
-        svgString = new XMLSerializer().serializeToString(svgNode);
+        svgString = BrowserAPIs.getXMLSerializer().serializeToString(svgNode);
         resolve(svgString.replace(/&nbsp;/g, "&#160;"));
       });
     });
@@ -783,6 +811,27 @@ class Exports {
       theme: this.ctx.theme,
       timeScale: this.ctx.timeScale
     });
+    const xFromScale = w.axisFlags.isXNumeric && !w.labelData.timescaleLabels.length;
+    const xFormatter = w.config.xaxis.labels.formatter;
+    const formatScaleX = typeof xFormatter === "function" && !Defaults.isFloorXLabelFormatter(w.config.xaxis);
+    const dateFormatter = new DateTime(w).formatDate;
+    const rowX = (i) => {
+      if (!w.axisFlags.dataFormatXNumeric) return i + 1;
+      const d = series.map((s) => {
+        var _a;
+        return (_a = s.data) == null ? void 0 : _a[i];
+      }).find((d2) => d2 != null && typeof d2 === "object");
+      const x = d == null ? void 0 : Array.isArray(d) ? d[0] : d.x;
+      return x instanceof Date ? x.getTime() : x;
+    };
+    const scaleCat = (i) => {
+      const x = rowX(i);
+      if (x == null) return "";
+      if (!formatScaleX) return String(x);
+      const label = xFormatter(x, x, { i, dateFormatter, w });
+      if (label == null) return "";
+      return Array.isArray(label) ? label : String(label);
+    };
     const getCat = (i) => {
       let cat = "";
       if (!gl.axisCharts) {
@@ -798,6 +847,8 @@ class Exports {
               dataPointIndex: i,
               w
             });
+          } else if (xFromScale) {
+            cat = scaleCat(i);
           } else {
             cat = axesUtils.getLabel(
               w.labelData.labels,

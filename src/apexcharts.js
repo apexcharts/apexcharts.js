@@ -25,7 +25,6 @@ import {
   getChartClass,
   unregister,
 } from './modules/ChartFactory'
-import { registerTheme, unregisterTheme } from './modules/ThemeRegistry'
 import {
   registerUnitLayout,
   unregisterUnitLayout,
@@ -60,7 +59,13 @@ import apexCSS from './assets/apexcharts.css'
 import { Environment } from './utils/Environment.js'
 import warnMissingFeature from './utils/MissingFeature.js'
 import { BrowserAPIs } from './ssr/BrowserAPIs.js'
-import { injectStyle, LicenseManager } from 'apex-commons'
+import {
+  injectStyle,
+  LicenseManager,
+  registerTheme,
+  registeredThemes,
+  unregisterTheme,
+} from 'apex-commons'
 import {
   enforceLicense,
   teardownWatermark,
@@ -72,6 +77,12 @@ import {
  *
  * @module ApexCharts
  **/
+
+// Facet (#13): named themes live in the family registry on
+// `globalThis.__apexcharts_themes__`, shared with every other product and
+// every module copy on the page. Touch it once so the key exists from import,
+// as it always has.
+registeredThemes()
 
 /**
  * The rejection for an update that names a built-in type this page never
@@ -168,10 +179,16 @@ export default class ApexCharts {
   /** @type {string[]} */ eventList = []
   /** @type {Promise<any> | null} */ _renderPromise = null
   /** @type {number | null} */ _parentResizeWaiter = null
-  /** @type {{width: any, viewBoxAdded?: boolean, minHeight?: string} | null} */
+  /** @type {{ el: number[] } | null} */
+  _heldDimensions = null
+  /** @type {{ from: { w: number, h: number, iw?: number } | null, heightChanged: boolean, at: number, returns: number, growth: number, win: number[] } | null} */
+  _lastResizeRedraw = null
+  /** @type {{width: any, viewBoxAdded?: boolean} | null} */
   _printRestore = null
   /** @type {any} */ beforePrintHandler
   /** @type {any} */ afterPrintHandler
+  // The token font a re-read on load is armed for (see _watchTokenFont).
+  /** @type {string | undefined} */ _tokenFontWatched = undefined
   /** @type {any} */ config
   /** @type {any} */ perspectives
   /** @type {any} */ storyboard
@@ -279,10 +296,12 @@ export default class ApexCharts {
           })
         }
 
-        // destroy() released the modules; setLocale below needs them
+        // destroy() released the modules; Localization below needs them
         if (!this.core) new InitCtxVariables(this).initModules()
         // set the locale here
-        this.setLocale(this.w.config.chart.defaultLocale)
+        this.localization.setCurrentLocaleValues(
+          this.w.config.chart.defaultLocale,
+        )
         const beforeMount = this.w.config.chart.events.beforeMount
         if (typeof beforeMount === 'function') {
           beforeMount(this, this.w)
@@ -513,6 +532,9 @@ export default class ApexCharts {
 
     gl.noData = false
     gl.animationEnded = false
+    // This render's tweens, on a set of its own: those of the render it
+    // replaces, running or held back, no longer count (stillMoving).
+    gl.liveTweens = new Set()
 
     if (!Utils.elementExists(this.el)) {
       gl.animationEnded = true
@@ -647,6 +669,8 @@ export default class ApexCharts {
 
     // this is a good time to set theme colors first
     this.theme.init()
+    this._injectDesignSystemCss()
+    this._watchTokenFont()
 
     // as markers accepts array, we need to setup global markers for easier access
     const markers = new Markers(this.w, this)
@@ -947,6 +971,10 @@ export default class ApexCharts {
     this._renderPromise = null
     // remove event listeners and the Apex._chartInstances entry
     this._detachHost()
+    // Destroyed between beforeprint and afterprint: the afterprint hook is gone
+    // now, so drop the print state or a later render() could never print again
+    // (_beforePrint bails while it is set).
+    this._printRestore = null
     // cancel any pending resize redraw so a queued update() can't run against
     // a torn-down chart after destroy(). See react-apexcharts#602.
     clearTimeout(this.w.globals.resizeTimer ?? undefined)
@@ -963,6 +991,10 @@ export default class ApexCharts {
     if (this._releaseCss) {
       this._releaseCss()
       this._releaseCss = null
+    }
+    if (this._releaseDsCss) {
+      this._releaseDsCss()
+      this._releaseDsCss = null
     }
     new Destroy(this.ctx).clear({ isUpdating: false })
   }
@@ -1040,6 +1072,19 @@ export default class ApexCharts {
     if (this.trellis && (this.trellis._mounted || this.trellis._rendering)) {
       const inPlace = this.trellis.canApplyInPlace(options)
       this.opts = Utils.extend(this.opts || {}, options || {})
+      // Panels count a foreColor in these options as the page's, and keep it
+      // in either mode. A mode-only change used to swap a built-in default
+      // ('#373d3f', '#f6f7f8') left from the old mode; drop it instead, so
+      // the panels take the new mode's default. Other colours stay, as before.
+      const fore = this.opts.chart?.foreColor
+      if (
+        options?.theme?.mode &&
+        !options.chart?.foreColor &&
+        (fore === '#373d3f' || fore === '#f6f7f8')
+      ) {
+        this.opts.chart = { ...this.opts.chart }
+        delete this.opts.chart.foreColor
+      }
       this.w.config = Utils.extend(w.config, options || {})
       const settled = this.trellis._rendering
         ? this.trellis.whenSettled()
@@ -1111,6 +1156,13 @@ export default class ApexCharts {
         this.updateHelpers.revertZoom()
       }
     }
+    // Still zoomed (no new series): new y axes keep the zoomed y range, as an
+    // xaxis without bounds keeps the zoomed x range. A wrapper re-sending its
+    // options on every render otherwise undid half of an xy zoom.
+    const zoomedY =
+      options.yaxis && w.interact.zoomed
+        ? this.updateHelpers.zoomedYBounds()
+        : null
     // user has set x-axis min/max externally - hence we need to forcefully set the xaxis min/max
     if (options.xaxis) {
       options = this.updateHelpers.forceXAxisUpdate(options)
@@ -1123,7 +1175,7 @@ export default class ApexCharts {
     }
     /* update theme mode#459 */
     if (options.theme) {
-      options = this.theme.updateThemeOptions(options)
+      options = this.theme.updateThemeOptions(options, !!this.history?.applying)
     }
     return this.updateHelpers._updateOptions(
       options,
@@ -1131,6 +1183,7 @@ export default class ApexCharts {
       animate,
       updateSyncedCharts,
       overwriteInitialConfig,
+      zoomedY,
     )
   }
 
@@ -1675,6 +1728,7 @@ export default class ApexCharts {
         gl.shouldAnimate = animate
         gl.dataChanged = true
         gl.animationEnded = false
+        gl.liveTweens = new Set() // as in create()
 
         // Invalidate per-render selector cache (PerformanceCache uses TTL + render invalidation)
         PerformanceCache.invalidateSelectors(w)
@@ -2213,7 +2267,15 @@ export default class ApexCharts {
    * @returns {typeof ApexCharts}
    */
   static registerTheme(name, def) {
-    registerTheme(name, def)
+    if (!name || typeof name !== 'string') {
+      console.warn('ApexCharts: registerTheme requires a non-empty name.')
+    } else if (def != null && (typeof def !== 'object' || Array.isArray(def))) {
+      console.warn(
+        `ApexCharts: registerTheme("${name}") expects an object like { mode, palette, tokens, monochrome, accessibility }.`,
+      )
+    } else {
+      registerTheme(name, def)
+    }
     return ApexCharts
   }
 
@@ -2295,7 +2357,8 @@ export default class ApexCharts {
    *
    * @param {string} name  the mark name, e.g. 'person'
    * @param {string|any} def path data in a 0..100 box, or
-   *   `{path, viewBox?, fillRule?}`
+   *   `{path, viewBox?, fillRule?}`, the viewBox as `[minX, minY, w, h]` or
+   *   the SVG string form `'0 0 24 24'`
    * @returns {typeof ApexCharts}
    */
   static registerUnitMark(name, def) {
@@ -2800,9 +2863,13 @@ export default class ApexCharts {
    * Switches the active locale, updating all locale-dependent labels (toolbar tooltips, month names, etc.).
    *
    * @param {string} localeName - Must match a locale name defined in `chart.locales`.
+   * @returns {Promise<any>}
    */
   setLocale(localeName) {
     this.localization.setCurrentLocaleValues(localeName)
+    if (!this.w.dom.Paper) return Promise.resolve(this)
+    this.lastUpdateOptions = null
+    return this.update()
   }
 
   /**
@@ -2913,6 +2980,86 @@ export default class ApexCharts {
   refreshTokens() {
     this.lastUpdateOptions = null
     return this.update()
+  }
+
+  /**
+   * Plan 36: the design-system add-on's stylesheet (`features/ignite-ui`
+   * registers it with its adapter), once per chart and only while Theme
+   * read a layer. It goes right after the main sheet in the same root and
+   * under the same rule (always in a shadow root, otherwise unless
+   * `chart.injectStyleSheet` is false), so its twins win by order alone and
+   * a page rule still beats them. Here rather than with the main sheet in
+   * render(), so a chart rendered before the add-on loaded picks it up on
+   * its next render. A chart that later loses its layer keeps its use of the
+   * sheet until destroy(); without the gate classes the twins match nothing.
+   * @private
+   */
+  _injectDesignSystemCss() {
+    if (this._releaseDsCss || !this.theme.designSystem) return
+    const styles = /** @type {any} */ (
+      InitCtxVariables._featureRegistry.get('designSystemStyles')
+    )
+    if (!styles) return
+    const rootNode = /** @type {any} */ (
+      this.el.getRootNode && this.el.getRootNode()
+    )
+    if (
+      !Utils.is('ShadowRoot', rootNode) &&
+      this.w.config.chart.injectStyleSheet === false
+    )
+      return
+    this._releaseDsCss = injectStyle(
+      this.el,
+      `apexcharts-${styles.name}-css`,
+      styles.css,
+      {
+        nonce: this.opts.chart?.nonce || this.w.config.chart.nonce,
+        after: 'apexcharts-css',
+      },
+    )
+  }
+
+  /**
+   * Plan 36 (1F): a font that came from a token (`--apx-font-family`, Ignite
+   * UI's `--ig-font-family`) is usually a web font, and design-system sheets
+   * ship no `@font-face` to have it ready. Labels measured while it loads
+   * keep the fallback font's widths, so the tokens are read again once the
+   * font has loaded: once per font, and only while it is not in place, so a
+   * loaded font costs no second render. This runs before the first label is
+   * drawn, when nothing is loading yet and `fonts.ready` has already settled,
+   * so `fonts.load()` starts the fetch and is what is waited on. Never for a
+   * font the page passed, server side, or without `document.fonts`.
+   * @private
+   */
+  _watchTokenFont() {
+    const g = this.w.globals
+    const font = g.tokenChrome && g.tokenChrome.font
+    if (
+      !font ||
+      g.themeFontFamilyExplicit ||
+      this.w.config.chart.fontFamily !== font ||
+      this._tokenFontWatched === font
+    )
+      return
+    const doc = BrowserAPIs.getDocument()
+    const fonts = /** @type {any} */ (doc && doc.fonts)
+    if (!fonts || !fonts.load) return
+    let loading
+    try {
+      if (fonts.check(`1em ${font}`)) return
+      loading = fonts.load(`1em ${font}`)
+    } catch (e) {
+      // A family list the font shorthand cannot parse: nothing to wait on.
+      return
+    }
+    this._tokenFontWatched = font
+    // A font that fails to load leaves the fallback, which the labels have.
+    Promise.resolve(loading).then(
+      () => {
+        if (!this.w.globals.isDestroyed) this.refreshTokens()
+      },
+      () => {},
+    )
   }
 
   /**
@@ -3108,17 +3255,9 @@ export default class ApexCharts {
       )
       this._printRestore.viewBoxAdded = true
       // The stylesheet's shrink-to-fit rules key off this class, so they can
-      // never apply to an SVG that has no viewBox to scale by.
+      // never apply to an SVG that has no viewBox to scale by. They also
+      // release the height Core reserves on elWrap; the host is never touched.
       w.dom?.elWrap?.classList.add('apexcharts-printing')
-      // Core reserves the chart's height on the host as an inline min-height
-      // (parentHeightOffset), which no stylesheet can override. Left in place, a
-      // chart scaled down to fit a narrow column prints above a white gap the
-      // size of the height it gave up.
-      const host = /** @type {HTMLElement} */ (this.el)
-      if (host && host.style) {
-        this._printRestore.minHeight = host.style.minHeight
-        host.style.minHeight = '0'
-      }
     }
   }
 
@@ -3133,10 +3272,6 @@ export default class ApexCharts {
     if (restore.viewBoxAdded) {
       w.dom?.Paper?.node?.removeAttribute('viewBox')
       w.dom?.elWrap?.classList.remove('apexcharts-printing')
-      const host = /** @type {HTMLElement} */ (this.el)
-      if (host && host.style) {
-        host.style.minHeight = restore.minHeight ?? ''
-      }
     }
     if (w.config.chart.width !== restore.width) {
       this.updateHelpers._updateOptions(
@@ -3171,23 +3306,129 @@ export default class ApexCharts {
       // instantly and cancels any running entrance animation. The signature
       // captures only the container inputs that feed the size, so a pixel-sized
       // chart never redraws on resize while a percentage-sized one still does.
+      let returns = 0
+      let growth = 0
       if (this.core && gl.lastResizeSignature) {
+        const cur = gl.lastResizeSignature
         const sig = this.core.getResizeSignature()
-        if (
-          sig.w === gl.lastResizeSignature.w &&
-          sig.h === gl.lastResizeSignature.h &&
-          sig.iw === gl.lastResizeSignature.iw
-        ) {
+        if (sig.w === cur.w && sig.h === cur.h && sig.iw === cur.iw) {
           return
         }
+        // The chart and the page answering each other (see _resizeReturns).
+        returns = this._resizeReturns(sig)
+        if (returns > 1 && sig.w >= cur.w && sig.h >= cur.h) return
+        // A parent that grows with the chart itself (see _parentGrowth).
+        growth = this._parentGrowth(sig, cur)
+        if (growth > 1) return
       }
 
       gl.resized = true
       gl.dataChanged = false
+      const from = gl.lastResizeSignature
+      const fromHeight = gl.svgHeight
 
+      // Measure the container now, while the old chart still holds the page's
+      // height, and size the new one from that. The redraw clears the old chart
+      // before it measures, and a page that needed a scrollbar only because of
+      // the chart loses it for that instant: the chart was sized for a
+      // scrollbar-free page, drawn into one that has a scrollbar again, and the
+      // page settled back where it started, so no observer ever reported the
+      // mismatch (react-apexcharts#187). Resize redraws only; an update the
+      // caller asked for measures the page as before. The width only: a
+      // percentage height resolves against the parent after the clear, since
+      // a parent sized by its content holds the old chart's height too.
+      this._heldDimensions = { el: Utils.getDimensions(this.el) }
       // we need to redraw the whole chart on window resize (with a small delay).
-      this.ctx.update()
+      try {
+        this.ctx.update()
+      } finally {
+        // update() consumes it synchronously; never let it reach a later render
+        this._heldDimensions = null
+      }
+      this._lastResizeRedraw = {
+        from,
+        heightChanged: this.w.globals.svgHeight !== fromHeight,
+        at: Date.now(),
+        returns,
+        growth: this.w.globals.svgHeight > fromHeight ? growth : 0,
+        win: [window.innerWidth, window.innerHeight],
+      }
     }, 150)
+  }
+
+  /**
+   * How many times in a row, counting this one, a resize sends the chart
+   * straight back to the size its last resize redraw left. 0 when it does not.
+   *
+   * Counted because the page can answer the chart's own redraw. An auto-height
+   * chart near the point where the page needs a scrollbar: drawn wide it is
+   * tall enough to bring the scrollbar in, which narrows its container; drawn
+   * narrower it is short enough to send the scrollbar away, which widens it
+   * again. Each redraw is a correct answer to the size it was given, and
+   * together they rebuild the chart several times a second, forever.
+   *
+   * A return counts only when the last redraw changed the chart's height (the
+   * only way a redraw can move the page), it was moments ago, and the window
+   * is the size it was then: a window resize is never the page answering the
+   * chart. The caller refuses only a second return in a row, and only to a
+   * larger box, so one quick move back (a sidebar opened and closed at once)
+   * always redraws, and the chart settles on the narrower size, where it can
+   * be a little short of its box but never hang out of it.
+   *
+   * @param {{ w: number, h: number, iw?: number }} sig
+   * @returns {number}
+   */
+  _resizeReturns(sig) {
+    const last = this._lastResizeRedraw
+    if (!last || !last.from || !last.heightChanged) return 0
+    if (Date.now() - last.at > 500) return 0
+    if (last.win[0] !== window.innerWidth || last.win[1] !== window.innerHeight) {
+      return 0
+    }
+    const back =
+      sig.w === last.from.w && sig.h === last.from.h && sig.iw === last.from.iw
+    return back ? last.returns + 1 : 0
+  }
+
+  /**
+   * How many height-only redraws in a row, counting this one, a percentage
+   * height chart takes to follow a parent that keeps growing with it. 0 when
+   * this resize is not one.
+   *
+   * A percentage height resolves against the parent with the chart cleared,
+   * which settles after one redraw when the chart is the parent's only
+   * content of its own size. Two such charts in one parent sized by its
+   * content (a card holding both) each size from a parent that holds the
+   * other: each redraw makes the parent taller, which is the other chart's
+   * next resize, and the two grow without end. CSS itself treats a percentage
+   * of a parent sized by its content as auto for this reason.
+   *
+   * Counted only when the parent is known to follow the chart (its height
+   * after the last draw differs from the one the chart was sized from, which
+   * never happens to a parent with a height of its own), only the parent's
+   * height grew, the last redraw also grew the chart moments ago, and the
+   * window is the size it was then. The caller refuses the second in a row,
+   * the same bound _resizeReturns keeps, so a parent that grows once (a
+   * heading that wraps, a font loading) is still followed, and a width change
+   * always redraws and starts the count again.
+   *
+   * @param {{ w: number, h: number, iw?: number }} sig
+   * @param {{ w: number, h: number, iw?: number, ph?: number }} cur
+   * @returns {number}
+   */
+  _parentGrowth(sig, cur) {
+    if (cur.ph === undefined || cur.ph === cur.h) return 0
+    if (sig.w !== cur.w || sig.iw !== cur.iw || !(sig.h > cur.h)) return 0
+    const last = this._lastResizeRedraw
+    const streak =
+      last &&
+      last.growth &&
+      Date.now() - last.at <= 1000 &&
+      last.win[0] === window.innerWidth &&
+      last.win[1] === window.innerHeight
+        ? last.growth
+        : 0
+    return streak + 1
   }
 
   _windowResizeHandler() {

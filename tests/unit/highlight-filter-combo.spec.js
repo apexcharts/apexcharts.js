@@ -62,6 +62,36 @@ const hasPrefix = (list, prefix) => list.some((k) => String(k).indexOf(prefix) =
 afterEach(() => vi.restoreAllMocks())
 
 describe('combo charts draw parts on the series that carry them', () => {
+  test.each(['column', 'area'])(
+    'moving the animated pick away from a %s restores its plain look',
+    async (mark) => {
+      const c = combo({ mark })
+      c.w.config.chart.animations.enabled = true
+      const hf = c.highlightFilter
+      vi.spyOn(hf, '_tween').mockImplementation((delay, speed, frame, done) => {
+        frame(1)
+        done?.()
+      })
+      await hf.set([PARTS, null])
+      expect(hf._prev().size).toBeGreaterThan(0)
+      await hf.set([null, PARTS])
+      const wholes = mark === 'column'
+        ? bars(c)
+        : q(c, '.apexcharts-series > .apexcharts-area')
+      expect(wholes.length).toBeGreaterThan(0)
+      for (const el of wholes) {
+        expect(Number(el.getAttribute('fill-opacity') ?? 1)).toBeGreaterThan(0.2)
+      }
+      await hf.set([PARTS, null])
+      expect(lineStrokes(c).length).toBeGreaterThan(0)
+      for (const el of lineStrokes(c)) {
+        expect(el.getAttribute('stroke-dasharray')).not.toBe('4')
+        expect(el.getAttribute('stroke-opacity')).not.toBe('0.2')
+      }
+      c.destroy()
+    },
+  )
+
   test('columns keep their parts and the overlay line stays plain', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const c = combo()

@@ -18,7 +18,7 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.5.0
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -299,6 +299,36 @@ function seriesEmitter(ctx, graphics) {
   const r = ctx && ctx.renderer;
   return r && r.kind && r.kind !== "svg" ? r : graphics;
 }
+const CMD_RE = /([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g;
+const NUM_RE = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;
+function mapPathAffine(d, ax, bx, ay, by, rk = 1) {
+  const out = [];
+  const x = (v) => ax * v + bx;
+  const y = (v) => ay * v + by;
+  CMD_RE.lastIndex = 0;
+  let match;
+  while ((match = CMD_RE.exec(d)) !== null) {
+    const cmd = match[1].toUpperCase();
+    const nums = (match[2].match(NUM_RE) || []).map(parseFloat);
+    if (cmd === "Z") out.push("Z");
+    else if (cmd === "H") for (const v of nums) out.push(`H ${x(v)}`);
+    else if (cmd === "V") for (const v of nums) out.push(`V ${y(v)}`);
+    else if (cmd === "A") {
+      for (let i = 0; i + 6 < nums.length; i += 7) {
+        out.push(
+          `A ${nums[i] * rk} ${nums[i + 1] * rk} ${nums[i + 2]} ${nums[i + 3]} ${nums[i + 4]} ${x(nums[i + 5])} ${y(nums[i + 6])}`
+        );
+      }
+    } else {
+      const coords = [];
+      for (let i = 0; i + 1 < nums.length; i += 2) {
+        coords.push(`${x(nums[i])} ${y(nums[i + 1])}`);
+      }
+      if (coords.length) out.push(`${cmd} ${coords.join(" ")}`);
+    }
+  }
+  return out.join(" ");
+}
 function detectStreamScroll(w, realIndex, newXPixels, newYPixels) {
   var _a;
   const gl = w.globals;
@@ -414,42 +444,8 @@ function detectStreamScroll(w, realIndex, newXPixels, newYPixels) {
   gl.streamScrolled = true;
   return { ax, bx, ay, by };
 }
-const NUM_RE = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;
 function projectPathToPrevFrame(d, t) {
-  const { ax, bx, ay, by } = t;
-  const out = [];
-  const re = /([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g;
-  let match;
-  while ((match = re.exec(d)) !== null) {
-    const cmd = match[1].toUpperCase();
-    const nums = (match[2].match(NUM_RE) || []).map(parseFloat);
-    if (cmd === "Z") {
-      out.push("z");
-      continue;
-    }
-    if (cmd === "H") {
-      for (const x of nums) out.push(`H ${ax * x + bx}`);
-      continue;
-    }
-    if (cmd === "V") {
-      for (const y of nums) out.push(`V ${ay * y + by}`);
-      continue;
-    }
-    if (cmd === "A") {
-      for (let i = 0; i + 6 < nums.length; i += 7) {
-        out.push(
-          `A ${nums[i]} ${nums[i + 1]} ${nums[i + 2]} ${nums[i + 3]} ${nums[i + 4]} ${ax * nums[i + 5] + bx} ${ay * nums[i + 6] + by}`
-        );
-      }
-      continue;
-    }
-    const coords = [];
-    for (let i = 0; i + 1 < nums.length; i += 2) {
-      coords.push(`${ax * nums[i] + bx} ${ay * nums[i + 1] + by}`);
-    }
-    if (coords.length) out.push(`${cmd} ${coords.join(" ")}`);
-  }
-  return out.join(" ");
+  return mapPathAffine(d, t.ax, t.bx, t.ay, t.by);
 }
 const Animations = _core.__apex_Animations;
 const BrowserAPIs = _core.__apex_BrowserAPIs_BrowserAPIs;
@@ -697,14 +693,22 @@ function morphEasing(w) {
   return resolveEasing((_b = (_a = anim.dynamicAnimation) == null ? void 0 : _a.easing) != null ? _b : anim.easing);
 }
 function rafTween(w, duration, ease, onFrame, onDone, alive, startAt = performance.now()) {
+  var _a;
+  const live = (_a = w.globals).liveTweens || (_a.liveTweens = /* @__PURE__ */ new Set());
+  const self = {};
+  live.add(self);
   const step = (now) => {
-    if (w.globals.isDestroyed || alive && !alive()) return;
+    if (w.globals.isDestroyed || alive && !alive()) {
+      live.delete(self);
+      return;
+    }
     const raw = Math.max(0, Math.min(1, (now - startAt) / duration));
     onFrame(ease(raw), raw);
     if (raw < 1) {
       BrowserAPIs.requestAnimationFrame(step);
-    } else if (onDone) {
-      onDone();
+    } else {
+      live.delete(self);
+      if (onDone) onDone();
     }
   };
   BrowserAPIs.requestAnimationFrame(step);
@@ -1098,7 +1102,12 @@ class Line {
       pY2 = prevY2;
       y2Arrj.push(yArrj[0] !== null ? prevY2 : null);
     }
-    const pathsFrom = this._calculatePathsFrom(realIndex, prevY);
+    const pathsFrom = this._calculatePathsFrom(
+      realIndex,
+      prevY,
+      pX,
+      type === "rangeArea"
+    );
     const rYArrj = [yArrj[0]];
     const rY2Arrj = [y2Arrj[0]];
     const iteratingOpts = {
@@ -1126,7 +1135,7 @@ class Line {
       isRangeStart: true
     }));
     if (type === "rangeArea") {
-      const pathsFrom2 = this._calculatePathsFrom(realIndex, prevY2);
+      const pathsFrom2 = this._calculatePathsFrom(realIndex, prevY2, pX);
       const rangePaths = this._iterateOverDataPoints(__spreadProps(__spreadValues({}, iteratingOpts), {
         series: seriesRangeEnd,
         xArrj: [x],
@@ -1146,6 +1155,14 @@ class Line {
       const prevBand = paths.linePaths.length === 1 ? this.lineHelpers.previousRangeAreaPath(realIndex) : null;
       paths.pathFromLine = prevBand != null ? prevBand : rangePaths.pathFromLine + paths.pathFromLine;
     } else if (!/z\s*$/i.test(paths.pathFromArea)) {
+      if (this.appendPathFrom && !w.globals.hasNullValues && paths.xArrj.length >= 2) {
+        const x0 = paths.xArrj[0];
+        const xLast = paths.xArrj[paths.xArrj.length - 1];
+        if (typeof x0 === "number" && typeof xLast === "number") {
+          const graphics = new Graphics(this.w);
+          paths.pathFromArea += graphics.line(xLast, this.areaBottomY) + graphics.line(x0, this.areaBottomY);
+        }
+      }
       paths.pathFromArea += "z";
     }
     return paths;
@@ -1252,12 +1269,29 @@ class Line {
    * The baseline pathFrom a series grows from on mount, or the previous
    * render's paths when there are any. `prevY` rides along for the first
    * point's marker.
+   *
+   * The opening anchor sits at the first point's x, on the baseline. The
+   * per-point walk then adds one `L x baseline` per later point (two for a
+   * step curve, which emits two commands per point), so each from-anchor
+   * shares its destination's x and the morph rises vertically. An opening
+   * segment at x = 0 (and a second copy of it) shifted every later anchor
+   * onto the previous point, and the line slid diagonally (#4994).
+   *
+   * RangeArea's lower edge is the exception: it opens `M x0 yHigh L x0 yLow`,
+   * so it still needs that second anchor, now at x0 rather than at x = 0.
    * @param {number} realIndex
    * @param {number} prevY
+   * @param {number} originX first point's x — the same x `pathTo` starts at
+   * @param {boolean} [duplicateOpening] second anchor at x0, for the range
+   *   area lower edge only
    */
-  _calculatePathsFrom(realIndex, prevY) {
+  _calculatePathsFrom(realIndex, prevY, originX, duplicateOpening = false) {
     const graphics = new Graphics(this.w);
-    let pathFromLine = graphics.move(0, this.areaBottomY) + graphics.line(0, this.areaBottomY);
+    const x0 = typeof originX === "number" ? originX : 0;
+    let pathFromLine = graphics.move(x0, this.areaBottomY);
+    if (duplicateOpening) {
+      pathFromLine += graphics.line(x0, this.areaBottomY);
+    }
     let pathFromArea = pathFromLine;
     if (this.w.globals.previousPaths.length > 0) {
       const pathFrom = this.lineHelpers.checkPreviousPaths({
@@ -1768,8 +1802,21 @@ class Line {
       areaPath = calculatedPaths.areaPath;
       linePath = calculatedPaths.linePath;
       if (this.appendPathFrom && !w.globals.hasNullValues && !(curve === "monotoneCubic" && type === "rangeArea")) {
-        pathFromLine += graphics.line(x, this.areaBottomY);
-        pathFromArea += graphics.line(x, this.areaBottomY);
+        const bottom = this.areaBottomY;
+        let fromXs;
+        if (curve === "stepline") {
+          fromXs = [x, x];
+        } else if (curve === "linestep") {
+          const prevX = xArrj[xArrj.length - 2];
+          fromXs = [typeof prevX === "number" ? prevX : x, x];
+        } else {
+          fromXs = [x];
+        }
+        for (let k = 0; k < fromXs.length; k++) {
+          const seg = graphics.line(fromXs[k], bottom);
+          pathFromLine += seg;
+          pathFromArea += seg;
+        }
       }
       if (!this._shapeOnly) {
         this.handleNullDataPoints(series, pointsPos, i, j, realIndex);
@@ -2131,7 +2178,7 @@ class Line {
           const l = (bx - ax) * 0.35;
           return graphics.curve(ax + l, ay, bx - l, by, bx, by);
         };
-        if (series[i][j] === null) {
+        if (series[i][j] === null || series[i][j] === void 0) {
           pathState = 0;
         } else {
           switch (pathState) {
@@ -2204,7 +2251,7 @@ class Line {
           }
           return path;
         };
-        if (series[i][j] === null) {
+        if (series[i][j] === null || series[i][j] === void 0) {
           pathState = 0;
         } else {
           switch (pathState) {

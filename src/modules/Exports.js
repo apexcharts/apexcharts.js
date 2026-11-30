@@ -1,8 +1,10 @@
 // @ts-check
-import { styleSheetsFor } from 'apex-commons'
+import { rasterPaper, styleSheetsFor } from 'apex-commons'
 import AxesUtils from '../modules/axes/AxesUtils'
+import Defaults from '../modules/settings/Defaults'
 import Series from '../modules/Series'
 import Utils from '../utils/Utils'
+import DateTime from '../utils/DateTime'
 import { Environment } from '../utils/Environment.js'
 import { BrowserAPIs } from '../ssr/BrowserAPIs'
 import { SVGNS } from '../svg/math'
@@ -40,8 +42,10 @@ class Exports {
    * @param {string} svgString
    */
   svgStringToNode(svgString) {
-    const parser = new DOMParser()
-    const svgDoc = parser.parseFromString(svgString, 'image/svg+xml')
+    const svgDoc = BrowserAPIs.getDOMParser().parseFromString(
+      svgString,
+      'image/svg+xml',
+    )
     return svgDoc.documentElement
   }
 
@@ -86,7 +90,7 @@ class Exports {
         continue
       }
       const fo = clonedFOs[i]
-      const img = document.createElementNS(SVGNS, 'image')
+      const img = BrowserAPIs.createElementNS(SVGNS, 'image')
       img.setAttribute('x', fo.getAttribute('x') || '0')
       img.setAttribute('y', fo.getAttribute('y') || '0')
       img.setAttribute('width', fo.getAttribute('width') || '0')
@@ -363,15 +367,25 @@ class Exports {
    * An explicit non-transparent `chart.background` still wins, including one
    * written by the Facet `--apx-surface` token (Theme assigns it into the same
    * field).
+   *
+   * A dark mode the design system's variant filled leaves the paper
+   * transparent on screen, over the page's own surface, so its raster base is
+   * that surface when the sheet declares one (Ignite UI `--ig-surface-base`,
+   * else `--ig-surface-500`), and the dark paper otherwise.
    * @returns {string}
    */
   resolveExportBackground() {
     const w = this.w
-    const bg = w.config.chart.background
-    if (bg && bg !== 'transparent') return bg
     // Same dark surface Core.setupElements gives the paper, so a transparent
     // dark chart rasterizes to the surface it would have had by default.
-    return w.config.theme.mode === 'dark' ? '#343A3F' : '#fff'
+    return rasterPaper({
+      background: w.config.chart.background,
+      mode: w.config.theme.mode,
+      fromVariant: !!w.globals.variantModeApplied,
+      designSystemPaper: this.ctx?.theme?.designSystem?.paperCheck,
+      dark: '#343A3F',
+      light: '#fff',
+    })
   }
 
   /**
@@ -544,7 +558,7 @@ class Exports {
       .then((cssBlocks) => {
         const css = (cssBlocks || []).filter(Boolean).join('\n')
         if (!css) return
-        const style = document.createElementNS(SVGNS, 'style')
+        const style = BrowserAPIs.createElementNS(SVGNS, 'style')
         style.textContent = css
         // First child: @font-face must be parsed before the text that uses it.
         svgNode.insertBefore(style, svgNode.firstChild)
@@ -624,6 +638,9 @@ class Exports {
   }
 
   /**
+   * Browser only: it reads the live chart's computed styles, fonts and
+   * stylesheets. Parsing and serializing go through BrowserAPIs like the
+   * rest of its DOM access.
    * @param {number} [_scale]
    */
   getSvgString(_scale) {
@@ -659,6 +676,15 @@ class Exports {
         w.dom.elWrap.cloneNode(true)
       )
       this.resolveCssVars(w.dom.elWrap, clonedNode)
+      // A dark mode the design system's variant filled leaves the paper
+      // transparent over the page's surface, which a saved file does not
+      // have: the file gets the raster base, so its light text stays legible.
+      if (w.globals.variantModeApplied) {
+        const paper = /** @type {HTMLElement | null} */ (
+          clonedNode.querySelector('.apexcharts-svg')
+        )
+        if (paper) paper.style.background = this.resolveExportBackground()
+      }
       clonedNode.style.width = width + 'px'
       clonedNode.style.height = height + 'px'
       // Strata: replace any series-canvas with an <image> before serialization.
@@ -666,7 +692,8 @@ class Exports {
 
       this.applyExportStyles(clonedNode)
 
-      const serializedNode = new XMLSerializer().serializeToString(clonedNode)
+      const serializedNode =
+        BrowserAPIs.getXMLSerializer().serializeToString(clonedNode)
 
       let svgString = `
         <svg xmlns="http://www.w3.org/2000/svg"
@@ -695,7 +722,7 @@ class Exports {
         this.convertImagesToBase64(svgNode),
         this.embedFonts(svgNode),
       ]).then(() => {
-        svgString = new XMLSerializer().serializeToString(svgNode)
+        svgString = BrowserAPIs.getXMLSerializer().serializeToString(svgNode)
         resolve(svgString.replace(/&nbsp;/g, '&#160;'))
       })
     })
@@ -978,6 +1005,50 @@ class Exports {
       theme: this.ctx.theme,
       timeScale: this.ctx.timeScale,
     })
+
+    // On a numeric x scale (numeric x values, or a category axis converted to
+    // positions) labelData.labels holds the axis TICKS: one per tick in view,
+    // not one per data point, so its ith entry is not the ith row's category.
+    // Each row reads its own x instead: the point's x when the data carries
+    // one, else the position 1..n the chart plots the ith category at.
+    const xFromScale =
+      w.axisFlags.isXNumeric && !w.labelData.timescaleLabels.length
+    // The axis formatter turns a position back into its category name, and a
+    // page formatter is the text the page asked for. Without either, the x is
+    // written as given: the floor default a converted axis gets, and the
+    // built-in tick formatter, would round decimals off the data.
+    const xFormatter = w.config.xaxis.labels.formatter
+    const formatScaleX =
+      typeof xFormatter === 'function' &&
+      !Defaults.isFloorXLabelFormatter(w.config.xaxis)
+    const dateFormatter = new DateTime(w).formatDate
+    /** @param {number} i */
+    const rowX = (i) => {
+      if (!w.axisFlags.dataFormatXNumeric) return i + 1
+      const d = series
+        .map((/** @type {any} */ s) => s.data?.[i])
+        .find((/** @type {any} */ d) => d != null && typeof d === 'object')
+      const x = d == null ? undefined : Array.isArray(d) ? d[0] : d.x
+      // The chart plots a Date x at its epoch (Data.js), so that is its x.
+      return x instanceof Date ? x.getTime() : x
+    }
+    // The row's category as text, the type the tick labels this replaces gave
+    // csv.categoryFormatter. The page formatter is called the way the axis
+    // calls it (AxesUtils.getLabel), without the text measurement getLabel
+    // also does, which the CSV has no use for.
+    /**
+     * @param {number} i
+     * @returns {any}
+     */
+    const scaleCat = (i) => {
+      const x = rowX(i)
+      if (x == null) return ''
+      if (!formatScaleX) return String(x)
+      const label = xFormatter(x, x, { i, dateFormatter, w })
+      if (label == null) return ''
+      return Array.isArray(label) ? label : String(label)
+    }
+
     /**
      * @param {number} i
      */
@@ -1005,6 +1076,8 @@ class Exports {
               dataPointIndex: i,
               w,
             })
+          } else if (xFromScale) {
+            cat = scaleCat(i)
           } else {
             cat = axesUtils.getLabel(
               w.labelData.labels,

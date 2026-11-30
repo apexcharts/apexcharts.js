@@ -50,10 +50,10 @@ const typeOwned = (fn) => {
  *
  * The line drawn here is between what a chart DOES and how it is PAINTED. A
  * leaf that decides what is read, what is said, or what is hit-tested belongs
- * to the type and hands over. A leaf that decides colour, opacity, stroke,
- * spacing or legend placement stays put, so that changing type re-reads the
- * data without also restyling the chart out from under a morph in flight, and
- * so that a palette chosen for a bar survives its becoming a line.
+ * to the type and hands over. A leaf that decides colour, opacity, stroke
+ * colour, spacing or legend placement stays put, so that changing type
+ * re-reads the data without also restyling the chart out from under a morph in
+ * flight, and so that a palette chosen for a bar survives its becoming a line.
  *
  * A leaf only hands over when it still holds exactly what the outgoing type
  * chose for it. Anything the user set, then or in this same update, is theirs
@@ -73,6 +73,10 @@ const TYPE_OWNED_PATHS = [
   'plotOptions.bar.dataLabels.position',
   // A box plot's outlier markers are hit targets; a violin draws none.
   'markers.size',
+  // A bar's 0 width draws a line as nothing at all (#5435).
+  'stroke.width',
+  'stroke.curve',
+  'stroke.lineCap',
   // The violin layers a raincloud rearranges: which side the density is on,
   // whether the box lane exists and how its whiskers are computed, and where
   // the jitter sits. All decide what is drawn, so they hand over when the
@@ -318,6 +322,24 @@ const getRangeValues = ({
 
   return { start, end, startVal, endVal, ylabel, color, seriesName }
 }
+
+/**
+ * The opts `tooltip.y.formatter` is documented to receive. Same shape as
+ * TooltipLabels.formatYValue. Range, dumbbell and streamgraph tooltips build
+ * their own HTML and used to call the formatter with the value alone, so the
+ * context was undefined on those charts (#4951).
+ * @param {any} series
+ * @param {number} seriesIndex
+ * @param {number} dataPointIndex
+ * @param {any} w
+ */
+const yFormatterCtx = (series, seriesIndex, dataPointIndex, w) => ({
+  series,
+  seriesIndex,
+  dataPointIndex,
+  w,
+})
+
 /**
  * @param {Record<string, any>} opts
  */
@@ -327,11 +349,14 @@ const buildRangeTooltipHTML = (opts) => {
 
   const formatter =
     opts.w.globals.tooltip.tooltipLabels.getFormatters(seriesIndex)
+  const ctx = (/** @type {any} */ series) =>
+    yFormatterCtx(series, seriesIndex, dataPointIndex, opts.w)
 
-  start = formatter.yLbFormatter(start)
-  end = formatter.yLbFormatter(end)
+  start = formatter.yLbFormatter(start, ctx(opts.w.rangeData.seriesRangeStart))
+  end = formatter.yLbFormatter(end, ctx(opts.w.rangeData.seriesRangeEnd))
   const val = formatter.yLbFormatter(
     opts.w.seriesData.series[seriesIndex][dataPointIndex],
+    ctx(opts.w.seriesData.series),
   )
 
   let valueHTML = ''
@@ -432,6 +457,25 @@ export default class Defaults {
   }
 
   /**
+   * Add to `named` every type-owned path that one of `sources` (constructor
+   * options, global Apex options, an update payload) names. Comparing by value
+   * cannot tell a user's curve: 'straight' from a line's own, so the ask is
+   * remembered instead.
+   *
+   * @param {Set<string>} named
+   * @param {...(Record<string, any> | undefined)} sources
+   */
+  static noteAskedTypeOwned(named, ...sources) {
+    for (const src of sources) {
+      if (!src) continue
+      for (const path of TYPE_OWNED_PATHS) {
+        if (readPath(src, path) !== undefined) named.add(path)
+      }
+    }
+    return named
+  }
+
+  /**
    * Re-choose the type-owned leaves (see TYPE_OWNED_PATHS) after
    * `updateOptions({ chart: { type } })` moved the chart from one type to
    * another, so the chart behaves as the type it now is.
@@ -440,13 +484,17 @@ export default class Defaults {
    * chose for it. That single test covers every way a value can be the user's
    * instead of ours: set at construction, set by an earlier update, or set by
    * this very update. `options` is consulted too, so an explicit ask in the
-   * same call wins even when it happens to equal the outgoing default.
+   * same call wins even when it happens to equal the outgoing default, and so
+   * is `named`, for an earlier ask that happens to equal it (a line set to
+   * curve: 'straight' stays straight as an area).
    *
    * @param {Record<string, any>} config the merged w.config, mutated in place
    * @param {string} fromType the type (or requested alias) before this update
    * @param {Record<string, any>} [options] this update's payload
+   * @param {Set<string>} [named] type-owned paths the user named before, see
+   *   Defaults.noteAskedTypeOwned
    */
-  static handOverTypeDefaults(config, fromType, options) {
+  static handOverTypeDefaults(config, fromType, options, named) {
     // Every update can reach a combination construction settles, whether or
     // not it changes the type.
     Defaults.reconcile(config, true)
@@ -513,6 +561,7 @@ export default class Defaults {
         ]
       : TYPE_OWNED_PATHS) {
       if (options && readPath(options, path) !== undefined) continue
+      if (named?.has(path)) continue
       const fromDefault = readPath(from, path)
       const toDefault = readPath(to, path)
       if (fromDefault === undefined && toDefault === undefined) continue
@@ -541,7 +590,9 @@ export default class Defaults {
    * Put on or take off the sparkline preset when an update turns
    * `chart.sparkline.enabled` on or off; construction is the only other place
    * it is applied. A leaf moves only while it still holds what the outgoing
-   * mode chose, and never when this update names it.
+   * mode chose, and never when this update names it. The one exception is the
+   * y-axis of a sparkline: any update that passes yaxis hides it again, as
+   * construction does whatever the axis asks for.
    *
    * @param {Record<string, any>} config the merged w.config, mutated in place
    * @param {boolean} was whether the sparkline was on before the update
@@ -549,6 +600,9 @@ export default class Defaults {
    */
   static syncSparkline(config, was, options) {
     const now = !!config.chart.sparkline?.enabled
+    // A yaxis in the payload arrives filled with the plain axis defaults,
+    // show: true included, so the axis is hidden again here (#5434).
+    if (now && options?.yaxis) new Defaults(config).hideYAxis()
     if (now === !!was) return
     const d = new Defaults({ yaxis: [{ title: {}, axisBorder: {}, axisTicks: {} }] })
     const plain = plainFor(config)
@@ -609,6 +663,36 @@ export default class Defaults {
         writePath(config, p, readPath(plain, p))
       }
     }
+  }
+
+  /**
+   * A sparkline with no tooltip has nothing for the keyboard to reach, so
+   * unless the user set accessibility.keyboard.enabled it is no tab stop and
+   * reads as an image (#5431). Every other chart keeps the keyboard on. Runs
+   * on a new chart and after every update, so a sparkline that gains a tooltip
+   * gains its tab stop back.
+   *
+   * @param {Record<string, any>} config the merged config, mutated in place
+   * @param {boolean} named whether the user set keyboard.enabled anywhere
+   */
+  static syncSparklineKeyboard(config, named) {
+    const keyboard = config.chart.accessibility?.keyboard
+    if (named || !keyboard) return
+    keyboard.enabled = !(
+      config.chart.sparkline?.enabled && config.tooltip?.enabled === false
+    )
+  }
+
+  /**
+   * Does any of `sources` (constructor options, global Apex options, an update
+   * payload) set accessibility.keyboard.enabled?
+   *
+   * @param {...(Record<string, any> | undefined)} sources
+   */
+  static namesKeyboard(...sources) {
+    return sources.some(
+      (src) => src?.chart?.accessibility?.keyboard?.enabled !== undefined,
+    )
   }
 
   /**
@@ -1527,7 +1611,10 @@ export default class Defaults {
         rows += endpointRow(
           dumbbell.names[k],
           w.globals.colors[k],
-          formatter.yLbFormatter(values[k]),
+          formatter.yLbFormatter(
+            values[k],
+            yFormatterCtx(w.seriesData.series, k, dataPointIndex, w),
+          ),
         )
       }
 
@@ -1540,7 +1627,10 @@ export default class Defaults {
             '<span class="category">' +
             w.config.plotOptions.bar.dumbbell.tooltip.differenceLabel +
             ': </span><span class="value">' +
-            formatter.yLbFormatter(Math.abs(shown[1] - shown[0])) +
+            formatter.yLbFormatter(
+              Math.abs(shown[1] - shown[0]),
+              yFormatterCtx(w.seriesData.series, seriesIndex, dataPointIndex, w),
+            ) +
             '</span></div>'
           : ''
 
@@ -1789,7 +1879,12 @@ export default class Defaults {
       const bandValue = (k, v) => {
         if (configured) {
           const f = w.globals.tooltip.tooltipLabels.getFormatters(k)
-          if (typeof f.yLbFormatter === 'function') return f.yLbFormatter(v)
+          if (typeof f.yLbFormatter === 'function') {
+            return f.yLbFormatter(
+              v,
+              yFormatterCtx(data.values, k, dataPointIndex, w),
+            )
+          }
         }
         if (Number.isInteger(v)) return String(v)
         // Six places is past anything a part-to-whole reading needs, and it
@@ -2079,6 +2174,15 @@ export default class Defaults {
   }
 
   /**
+   * Whether the x label formatter is only the floor default a converted axis
+   * gets when the page has none, which turns a value into its integer part.
+   * @param {Record<string, any>} xaxis
+   */
+  static isFloorXLabelFormatter(xaxis) {
+    return xaxis.labels?.formatter === floorLabel
+  }
+
+  /**
    * Re-decide the conversion after an update merged into the config: a type
    * or orientation change can move the chart to the other side of it. When it
    * turns off, the axis gets back what the conversion took (its names, type,
@@ -2089,6 +2193,16 @@ export default class Defaults {
    */
   static syncCatToNumeric(config, options) {
     const x = config.xaxis
+    // An update that names a tickAmount is the user's choice, even when it is
+    // the 'dataPoints' the conversion wrote before. A payload converted on the
+    // way in (new categories) already carries its own mark.
+    const payload = options?.xaxis
+    if (
+      payload?.tickAmount !== undefined &&
+      payload.autoDataPointsTicks === undefined
+    ) {
+      x.autoDataPointsTicks = false
+    }
     const was = !!x.convertedCatToNumeric
     // A converted axis reads 'numeric' because the conversion wrote it.
     let asked = options?.xaxis?.type
@@ -2110,6 +2224,7 @@ export default class Defaults {
     if (x.tickAmount === 'dataPoints' && !options?.xaxis?.tickAmount) {
       x.tickAmount = undefined
     }
+    x.autoDataPointsTicks = false
   }
 
   /**
@@ -2166,7 +2281,18 @@ export default class Defaults {
 
     opts.xaxis.categories = []
     opts.labels = []
-    opts.xaxis.tickAmount = opts.xaxis.tickAmount || 'dataPoints'
+    // Remember whether 'dataPoints' is the conversion's default or the
+    // user's choice: Range keeps the default count on numeric x values for
+    // the first, and honours the second. Every parse converts again, so a
+    // 'dataPoints' this function wrote earlier stays marked as its own.
+    const x = opts.xaxis
+    if (!x.tickAmount) {
+      x.tickAmount = 'dataPoints'
+      x.autoDataPointsTicks = true
+    } else {
+      x.autoDataPointsTicks =
+        x.tickAmount === 'dataPoints' && x.autoDataPointsTicks === true
+    }
     return opts
   }
 

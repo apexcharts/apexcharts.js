@@ -17,6 +17,7 @@ import '../../src/entries/unit.js'
 import '../../src/features/perspectives.js'
 import ApexCharts from '../../src/entries/standard.js'
 import Unit from '../../src/charts/Unit.js'
+import Utils from '../../src/utils/Utils.js'
 import { LicenseManager } from 'apex-commons'
 import { installTestSigningKey, signedKey } from './utils/license-keys.js'
 import {
@@ -813,6 +814,35 @@ describe('Unit chart - scatter (beeswarm) layout', () => {
       chart.w.dom.baseEl.querySelectorAll('.apexcharts-unit-lane-label').length,
     ).toBe(2)
     chart.destroy()
+  })
+
+  it('packs one fixture the same way in both orientations, transposed', () => {
+    // One layout serves both orientations: the pack runs on the value axis
+    // and the spread axis, whichever screen axes those are. Equal values make
+    // the pack independent of the plot's aspect, so the offsets must match.
+    const swarm = (orientation) => {
+      const chart = unitChart({
+        series: [{ name: 'A', data: new Array(9).fill(50) }],
+        plotOptions: {
+          unit: { layout: 'scatter', size: 4, scatter: { orientation, xMin: 0, xMax: 100 } },
+        },
+      })
+      const pts = centers(laneGroup(chart, 0))
+      chart.destroy()
+      return pts
+    }
+    const h = swarm('horizontal')
+    const v = swarm('vertical')
+    expect(h).toHaveLength(9)
+    expect(v).toHaveLength(9)
+    // The value coordinate is shared by every dot; the spread is the other.
+    expect(new Set(h.map((p) => p.x.toFixed(6))).size).toBe(1)
+    expect(new Set(v.map((p) => p.y.toFixed(6))).size).toBe(1)
+    const offsets = (vals) => {
+      const mid = (Math.max(...vals) + Math.min(...vals)) / 2
+      return vals.map((s) => +(s - mid).toFixed(6)).sort((a, b) => a - b)
+    }
+    expect(offsets(v.map((p) => p.x))).toEqual(offsets(h.map((p) => p.y)))
   })
 
   it('vertical swarm packing keeps equal-value dots from overlapping', () => {
@@ -1874,18 +1904,6 @@ describe('Unit chart — hidden (empty) category re-flow', () => {
   })
 })
 
-describe('Unit chart — colour parsing (_rgb)', () => {
-  const u = new Unit({ globals: {}, config: {}, layout: {} }, {})
-
-  it('parses #rrggbb, #rgb, rgb() and rgba(); null on garbage', () => {
-    expect(u._rgb('#ff0000')).toEqual([255, 0, 0])
-    expect(u._rgb('#0f0')).toEqual([0, 255, 0])
-    expect(u._rgb('rgb(1, 2, 3)')).toEqual([1, 2, 3])
-    expect(u._rgb('rgba(10,20,30,0.5)')).toEqual([10, 20, 30])
-    expect(u._rgb('not-a-color')).toBeNull()
-  })
-})
-
 describe('Unit chart — bar->unit morph (explode)', () => {
   let warnSpy
   beforeEach(() => {
@@ -2199,6 +2217,193 @@ describe('Unit chart — gather motion', () => {
     }
   })
 
+  it('times an update on dynamicAnimation.speed, not animations.speed', () => {
+    document.body.innerHTML = '<div id="chart"></div>'
+    const clock = installFrameClock()
+    const chart = new ApexCharts(document.querySelector('#chart'), {
+      chart: {
+        type: 'unit',
+        width: 500,
+        height: 360,
+        animations: { enabled: true, speed: 2000, dynamicAnimation: { speed: 200 } },
+      },
+      series: [40, 40],
+      labels: ['A', 'B'],
+      plotOptions: { unit: { clusterLabels: { show: false }, gather: { motion: 'tween' } } },
+    })
+    try {
+      chart.render()
+      // The mount gather runs on animations.speed: still in flight at 400 ms.
+      for (let i = 0; i < 25; i++) clock.frame(16)
+      expect(chart.w.globals.unitGatherRAF).not.toBe(null)
+      for (let i = 0; i < 200; i++) clock.frame(16)
+      expect(chart.w.globals.unitGatherRAF).toBe(null)
+
+      chart.updateSeries([10, 70])
+      expect(chart.w.globals.unitGatherRAF).not.toBe(null)
+      // 200 ms plus its 120 ms stagger, and the exit ghosts on the same clock.
+      for (let i = 0; i < 25; i++) clock.frame(16)
+      expect(chart.w.globals.unitGatherRAF).toBe(null)
+      expect(chart.w.globals.unitExitRAF).toBe(null)
+      expect(chart.w.dom.baseEl.querySelector('.apexcharts-unit-exits')).toBe(null)
+    } finally {
+      clock.restore()
+      chart.destroy()
+    }
+  })
+
+  /**
+   * A flow regroup with two group colours: keys 10..19 change group on the
+   * update (A shrinks 20 -> 10), so those dots cross-fade from A's colour to
+   * B's. Returns the chart and the regrouping dots, one frame in.
+   */
+  function regroupMidFlight(colors, clock) {
+    document.body.innerHTML = '<div id="chart"></div>'
+    const chart = new ApexCharts(document.querySelector('#chart'), {
+      chart: { type: 'unit', width: 500, height: 360, animations: { enabled: true, speed: 400 } },
+      colors,
+      series: [20, 20],
+      labels: ['A', 'B'],
+      plotOptions: { unit: { transition: 'flow', clusterLabels: { show: false } } },
+    })
+    chart.render()
+    for (let i = 0; i < 200; i++) clock.frame(16)
+    chart.updateSeries([10, 30])
+    // Past every dot's stagger delay (210 ms at 350 ms), short of landing.
+    for (let i = 0; i < 16; i++) clock.frame(16)
+    expect(chart.w.globals.unitGatherRAF).not.toBe(null)
+    const moving = [...chart.w.dom.baseEl.querySelectorAll('.apexcharts-unit-area')].filter(
+      (d) => !colors.includes(d.getAttribute('fill')),
+    )
+    return { chart, moving }
+  }
+
+  it('keeps the alpha of rgba() group colours through a regroup cross-fade', () => {
+    const clock = installFrameClock()
+    const colors = ['rgba(255, 0, 0, 0.6)', 'rgba(0, 0, 255, 0.6)']
+    const { chart, moving } = regroupMidFlight(colors, clock)
+    try {
+      // Mid-flight the fill is a blend of the two, at the groups' own 0.6
+      // (a 3-channel blend would paint it opaque and drop to 0.6 at the end).
+      expect(moving.length).toBeGreaterThan(0)
+      moving.forEach((d) => {
+        const m = /^rgba\((\d+),0,(\d+),([\d.]+)\)$/.exec(d.getAttribute('fill'))
+        expect(m).not.toBe(null)
+        expect(+m[3]).toBeCloseTo(0.6, 10)
+        expect(+m[1] + +m[2]).toBeGreaterThanOrEqual(254)
+      })
+    } finally {
+      clock.restore()
+      chart.destroy()
+    }
+  })
+
+  it('resolves a regroup colour it cannot parse inside the chart, not in body', () => {
+    // A var() scoped to the chart's container (or a shadow root) only
+    // resolves there; jsdom has no var(), so the resolver is stubbed.
+    const named = { 'var(--a)': 'rgb(255, 0, 0)', 'var(--b)': 'rgb(0, 0, 255)' }
+    const spy = vi.spyOn(Utils, 'resolveColor').mockImplementation((c) => named[c] || c)
+    const clock = installFrameClock()
+    const { chart, moving } = regroupMidFlight(['var(--a)', 'var(--b)'], clock)
+    try {
+      expect(moving.length).toBeGreaterThan(0)
+      moving.forEach((d) => expect(d.getAttribute('fill')).toMatch(/^rgb\(\d+,0,\d+\)$/))
+      const calls = spy.mock.calls.filter((c) => c[0] in named)
+      expect(calls.length).toBeGreaterThan(0)
+      calls.forEach((c) => expect(c[1]).toBe(chart.w.dom.elWrap))
+    } finally {
+      spy.mockRestore()
+      clock.restore()
+      chart.destroy()
+    }
+  })
+
+  it('finishes an update that cuts a piece morph short on the morph clock', () => {
+    // retire() hands a piece morph's layer over as ctx._unitPieces when an
+    // update lands mid-flight. Those dots carry on from the pieces at the
+    // morph's pace (chartTypeMorph.speed) and are not dropped when
+    // dynamicAnimation is off; a plain update after it is.
+    document.body.innerHTML = '<div id="chart"></div>'
+    const clock = installFrameClock()
+    const chart = new ApexCharts(document.querySelector('#chart'), {
+      chart: {
+        type: 'unit',
+        width: 500,
+        height: 360,
+        animations: {
+          enabled: true,
+          speed: 400,
+          dynamicAnimation: { enabled: false },
+          chartTypeMorph: { enabled: true, speed: 1000 },
+        },
+      },
+      series: [40, 40],
+      labels: ['A', 'B'],
+      plotOptions: { unit: { clusterLabels: { show: false }, gather: { motion: 'tween' } } },
+    })
+    try {
+      chart.render()
+      for (let i = 0; i < 200; i++) clock.frame(16)
+      expect(chart.morphTypeChange).toBeTruthy()
+
+      chart._unitPieces = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+      chart.updateSeries([10, 70])
+      expect(chart._unitPieces).toBe(null)
+      // 1000 ms plus its stagger: still in flight well past 400 ms.
+      for (let i = 0; i < 50; i++) clock.frame(16)
+      expect(chart.w.globals.unitGatherRAF).not.toBe(null)
+      for (let i = 0; i < 100; i++) clock.frame(16)
+      expect(chart.w.globals.unitGatherRAF).toBe(null)
+
+      chart.updateSeries([40, 40])
+      expect(chart.w.globals.unitGatherRAF).toBe(null)
+    } finally {
+      clock.restore()
+      chart.destroy()
+    }
+  })
+
+  it('places an update outright when dynamicAnimation is off', () => {
+    document.body.innerHTML = '<div id="chart"></div>'
+    const clock = installFrameClock()
+    const chart = new ApexCharts(document.querySelector('#chart'), {
+      chart: {
+        type: 'unit',
+        width: 500,
+        height: 360,
+        animations: { enabled: true, speed: 400, dynamicAnimation: { enabled: false } },
+      },
+      series: [40, 40],
+      labels: ['A', 'B'],
+      plotOptions: { unit: { clusterLabels: { show: false } } },
+    })
+    try {
+      chart.render()
+      // The first gather still plays.
+      expect(chart.w.globals.unitGatherRAF).not.toBe(null)
+      for (let i = 0; i < 200; i++) clock.frame(16)
+
+      chart.updateSeries([10, 20])
+      expect(chart.w.globals.unitGatherRAF).toBe(null)
+      expect(chart.w.globals.unitExitRAF).toBe(null)
+      expect(chart._unitSprings).toBe(null)
+      // No exit ghosts: the removed dots are simply gone.
+      expect(chart.w.dom.baseEl.querySelector('.apexcharts-unit-exit')).toBe(null)
+      expect(chart.w.globals.animationEnded).toBe(true)
+      // Every dot already sits on its slot.
+      const dots = [...chart.w.dom.baseEl.querySelectorAll('circle.apexcharts-unit-area')]
+      expect(dots.length).toBe(30)
+      const at = (x, y) => (+x).toFixed(3) + ',' + (+y).toFixed(3)
+      const slots = new Set([...chart._unitPrevDots.values()].map((s) => at(s.x, s.y)))
+      dots.forEach((c) => {
+        expect(slots.has(at(c.getAttribute('cx'), c.getAttribute('cy')))).toBe(true)
+      })
+    } finally {
+      clock.restore()
+      chart.destroy()
+    }
+  })
+
   it('gather.motion "tween" opts out of springs', () => {
     const chart = animatedUnitChart({ gather: { motion: 'tween' } })
     const clock = installFrameClock()
@@ -2237,14 +2442,16 @@ describe('Unit chart — gather motion', () => {
     }
   })
 
-  it('a slower chart.animations.speed makes a softer spring, not a bouncier one', () => {
+  it('a slower update speed makes a softer spring, not a bouncier one', () => {
     // Damping ratio c / (2 * sqrt(k)) is what decides overshoot; `speed` must
-    // rescale the spring in time and leave that alone.
+    // rescale the spring in time and leave that alone. An update runs on
+    // dynamicAnimation.speed, so the mount speed is held fixed.
     const ratio = (s) => s.damping / (2 * Math.sqrt(s.stiffness))
+    const anim = (speed) => ({ enabled: true, speed: 800, dynamicAnimation: { speed } })
 
     document.body.innerHTML = '<div id="chart"></div>'
     const fast = new ApexCharts(document.querySelector('#chart'), {
-      chart: { type: 'unit', width: 500, height: 360, animations: { enabled: true, speed: 400 } },
+      chart: { type: 'unit', width: 500, height: 360, animations: anim(400) },
       series: [40, 40],
       labels: ['A', 'B'],
       plotOptions: { unit: { clusterLabels: { show: false } } },
@@ -2258,7 +2465,7 @@ describe('Unit chart — gather motion', () => {
 
       document.body.innerHTML = '<div id="chart"></div>'
       const slow = new ApexCharts(document.querySelector('#chart'), {
-        chart: { type: 'unit', width: 500, height: 360, animations: { enabled: true, speed: 1600 } },
+        chart: { type: 'unit', width: 500, height: 360, animations: anim(1600) },
         series: [40, 40],
         labels: ['A', 'B'],
         plotOptions: { unit: { clusterLabels: { show: false } } },

@@ -123,14 +123,10 @@ export default class ZoomPanSelection extends Toolbar {
     this.hoverArea.classList.add('apexcharts-zoomable')
 
     this.eventList.forEach((event) => {
-      this.hoverArea?.addEventListener(
-        event,
-        me.svgMouseEvents.bind(me, xyRatios),
-        {
-          capture: false,
-          passive: true,
-        },
-      )
+      this.hoverArea?.addEventListener(event, me.svgMouseEvents.bind(me), {
+        capture: false,
+        passive: true,
+      })
     })
 
     if (this._wheelZoomEnabled()) {
@@ -174,11 +170,22 @@ export default class ZoomPanSelection extends Toolbar {
 
   // remove the event listeners which were previously added on hover area
   destroy() {
-    // Momentum: no teardown here. destroy() runs on every update (isUpdating),
-    // not only on a real destroy, so cancelling inertia here would kill a glide
-    // on its first frame. The inertia loop self-terminates on
-    // w.globals.isDestroyed (set only on a full destroy), and the gesture state
-    // on w.interact is discarded with w when the chart is truly destroyed.
+    // The wheel, inertia and wheel-hint frames and timers live on w.interact.
+    // destroy() runs on every update (isUpdating), not only on a real destroy,
+    // and each gesture frame is an update, so cancelling them per update would
+    // kill a glide on its first frame. Only a real destroy
+    // (w.globals.isDestroyed, set before this runs) ends them, and drops the
+    // state so a later render() starts clean: a stale rafId or busy flag
+    // would block every gesture after it.
+    if (this.w.globals.isDestroyed) {
+      const it = this.w.interact
+      const st = this._wheel()
+      BrowserAPIs.cancelAnimationFrame(st.rafId)
+      clearTimeout(st.endTimer)
+      this._hideWheelHint()
+      this._cancelInertia()
+      it.wheel = it.momentum = undefined
+    }
     if (this.slDraggableRect) {
       this.slDraggableRect.draggable(false)
       this.slDraggableRect.off()
@@ -190,10 +197,9 @@ export default class ZoomPanSelection extends Toolbar {
   }
 
   /**
-   * @param {import('../types/internal').XYRatios} xyRatios
    * @param {any} e
    */
-  svgMouseEvents(xyRatios, e) {
+  svgMouseEvents(e) {
     const w = this.w
     const toolbar = this.ctx.toolbar
 
@@ -338,10 +344,6 @@ export default class ZoomPanSelection extends Toolbar {
           zoomtype,
         })
       }
-
-      // if (w.interact.panEnabled && w.config.xaxis.convertedCatToNumeric) {
-      //   this.delayedPanScrolled()
-      // }
     }
 
     if (w.interact.zoomEnabled) {
@@ -855,15 +857,25 @@ export default class ZoomPanSelection extends Toolbar {
     const x = parseFloat(rect.node.getAttribute('x')) || 0
     const width = parseFloat(rect.node.getAttribute('width')) || 0
 
-    const clamp = (/** @type {number} */ px) =>
-      Math.min(Math.max(px, PLOT_ORIGIN_PX), maxPx)
-    const left = clamp(x)
-    const right = clamp(x + width)
+    const left = this._clampPlotPx(x, maxPx)
+    const right = this._clampPlotPx(x + width, maxPx)
 
     if (left === x && right === x + width) return
 
     rect.attr({ x: left, width: right - left })
     if (rect._updateSelectPositions) rect._updateSelectPositions()
+  }
+
+  /**
+   * Clamp one plot-origin pixel to the span the plot occupies, `[0, maxPx]`.
+   * A plot with no pixel size (pre-layout) collapses to the origin.
+   * @param {number} px
+   * @param {number} maxPx
+   * @returns {number}
+   */
+  _clampPlotPx(px, maxPx) {
+    if (!(maxPx > PLOT_ORIGIN_PX)) return PLOT_ORIGIN_PX
+    return Math.min(Math.max(px, PLOT_ORIGIN_PX), maxPx)
   }
 
   /**
@@ -886,71 +898,39 @@ export default class ZoomPanSelection extends Toolbar {
 
     if (!this._hasPlot()) return
 
-    // The rect's corner is the pixel the drag started on, in both axes. (x
-    // used to start a pixel left of it: an offset that once came paired with
-    // a matching one on the width, and outlived it.)
-    const startX = me.startX
-    const startY = me.startY
-    let inversedX = false
-    let inversedY = false
+    const plotW = w.layout.gridWidth
+    const plotH = w.layout.gridHeight
 
-    const left = this._screenXToPlotPx(me.clientX)
-    const top = this._screenYToPlotPx(me.clientY)
+    // Both ends of the drag, in plot-origin pixels. A brush (or zoom) gesture
+    // often starts on the y-axis, which sits left of the plot, or runs past
+    // the far edge. Clamp each end to the plot before measuring the rect.
+    // The old guards only rewrote the width and assumed the drag had started
+    // inside, so a negative startX was kept and the rect (and the range pushed
+    // onto a brush target) extended past the chart edge (#4934). Handle
+    // resizes are clamped separately in _clampSelectionRectToPlot.
+    const startX = this._clampPlotPx(me.startX, plotW)
+    const startY = this._clampPlotPx(me.startY, plotH)
+    const endX = this._clampPlotPx(this._screenXToPlotPx(me.clientX), plotW)
+    const endY = this._clampPlotPx(this._screenYToPlotPx(me.clientY), plotH)
 
-    let selectionWidth = left - startX
-    let selectionHeight = top - startY
-
-    /** @type {any} */
-    let selectionRect = {
-      translateX: w.layout.translateX,
-      translateY: w.layout.translateY,
-    }
-
-    if (Math.abs(selectionWidth + startX) > w.layout.gridWidth) {
-      // user dragged the mouse outside drawing area to the right
-      selectionWidth = w.layout.gridWidth - startX
-    } else if (left < 0) {
-      // user dragged the mouse outside drawing area to the left
-      selectionWidth = startX
-    }
-
-    // inverse selection X
-    if (startX > left) {
-      inversedX = true
-      selectionWidth = Math.abs(selectionWidth)
-    }
-
-    // inverse selection Y
-    if (startY > top) {
-      inversedY = true
-      selectionHeight = Math.abs(selectionHeight)
-    }
+    let x = Math.min(startX, endX)
+    let y = Math.min(startY, endY)
+    let width = Math.abs(endX - startX)
+    let height = Math.abs(endY - startY)
 
     if (zoomtype === 'x') {
-      selectionRect = {
-        x: inversedX ? startX - selectionWidth : startX,
-        y: 0,
-        width: selectionWidth,
-        height: w.layout.gridHeight,
-      }
+      y = 0
+      height = plotH
     } else if (zoomtype === 'y') {
-      selectionRect = {
-        x: 0,
-        y: inversedY ? startY - selectionHeight : startY,
-        width: w.layout.gridWidth,
-        height: selectionHeight,
-      }
-    } else {
-      selectionRect = {
-        x: inversedX ? startX - selectionWidth : startX,
-        y: inversedY ? startY - selectionHeight : startY,
-        width: selectionWidth,
-        height: selectionHeight,
-      }
+      x = 0
+      width = plotW
     }
 
-    selectionRect = {
-      ...selectionRect,
+    const selectionRect = {
+      x,
+      y,
+      width,
+      height,
       translateX: w.layout.translateX,
       translateY: w.layout.translateY,
     }
@@ -1153,11 +1133,7 @@ export default class ZoomPanSelection extends Toolbar {
     /** @type {any[]} */
     const yLowestValue = []
 
-    /**
-     * @param {ApexYAxis} yaxe
-     * @param {number} index
-     */
-    w.config.yaxis.forEach((yaxe, index) => {
+    w.config.yaxis.forEach((_, index) => {
       // pick whichever series is mapped to this y-axis
       const seriesIndex = w.globals.seriesYAxisMap[index][0]
       const highestVal =
@@ -1206,13 +1182,9 @@ export default class ZoomPanSelection extends Toolbar {
         }
 
         if (zoomtype === 'xy' || zoomtype === 'y') {
-          /**
-           * @param {ApexYAxis} yaxe
-           * @param {number} index
-           */
           yaxis.forEach((/** @type {any} */ yaxe, /** @type {any} */ index) => {
-            yaxis[index].min = yLowestValue[index]
-            yaxis[index].max = yHighestValue[index]
+            yaxe.min = yLowestValue[index]
+            yaxe.max = yHighestValue[index]
           })
         }
 
@@ -1266,8 +1238,8 @@ export default class ZoomPanSelection extends Toolbar {
           )
           yaxis = yaxisCopy
           yaxisCopy.forEach((yaxe, index) => {
-            yaxisCopy[index].min = yLowestValue[index]
-            yaxisCopy[index].max = yHighestValue[index]
+            yaxe.min = yLowestValue[index]
+            yaxe.max = yHighestValue[index]
           })
         }
 
@@ -1323,35 +1295,8 @@ export default class ZoomPanSelection extends Toolbar {
       ? w.globals.maxY
       : w.globals.maxX
 
-    // removed delayedPanScrolled as it doesn't seem to cause bugs anymore in convertedCatToNumeric
-    // if (!w.config.xaxis.convertedCatToNumeric) {
     me.panScrolled(xLowestValue, xHighestValue)
-    // }
   }
-
-  // delayedPanScrolled() {
-  //   const w = this.w
-
-  //   let newMinX = w.globals.minX
-  //   let newMaxX = w.globals.maxX
-  //   const centerX = (w.globals.maxX - w.globals.minX) / 2
-
-  //   if (this.moveDirection === 'left') {
-  //     newMinX = w.globals.minX + centerX
-  //     newMaxX = w.globals.maxX + centerX
-  //   } else if (this.moveDirection === 'right') {
-  //     newMinX = w.globals.minX - centerX
-  //     newMaxX = w.globals.maxX - centerX
-  //   }
-
-  //   newMinX = Math.floor(newMinX)
-  //   newMaxX = Math.floor(newMaxX)
-  //   this.updateScrolledChart(
-  //     { xaxis: { min: newMinX, max: newMaxX } },
-  //     newMinX,
-  //     newMaxX
-  //   )
-  // }
 
   /**
    * @param {number} xLowestValue
@@ -1444,8 +1389,7 @@ export default class ZoomPanSelection extends Toolbar {
   // interaction slice that persists across re-renders, like the crude pan's
   // lastClientPosition). The instance that received touchstart keeps driving
   // the gesture off the persistent state; inertia is a self-contained rAF loop
-  // that stops on w.globals.isDestroyed (a real destroy) rather than being
-  // cancelled by the per-update destroy().
+  // that only a real destroy cancels (see destroy()).
   // ---------------------------------------------------------------------------
 
   _momentumEnabled() {
