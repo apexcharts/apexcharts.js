@@ -797,7 +797,7 @@ export default class Helpers {
       y2 = a + len - insetCenter
       x1 = v1 + 0.001 + baseCenter * direction
       tip = v2 + 0.001 - strokeCenter * direction
-      x2 = empty ? x1 : tip
+      x2 = empty || (tip - x1) * (v2 - v1) < 0 ? x1 : tip
       sl = graphics.line(x1, y2)
       squarePathTo =
         graphics.move(x1, y1) +
@@ -810,7 +810,7 @@ export default class Helpers {
       x2 = a + len - insetCenter
       y1 = v1 + 0.001 - baseCenter * direction
       tip = v2 + 0.001 + strokeCenter * direction
-      y2 = empty ? y1 : tip
+      y2 = empty || (tip - y1) * (v2 - v1) < 0 ? y1 : tip
       sl = graphics.line(x2, y1)
       squarePathTo =
         graphics.move(x1, y1) +
@@ -951,7 +951,8 @@ export default class Helpers {
       const _ctx = this.barCtx.groupCtx
       // (the value's own y, which the layer above stacks on)
       _ctx.yArrj.push(r.tip - strokeCenter * direction)
-      _ctx.yArrjF.push(Math.abs(y1 - y2 + r.strokeWidth * direction))
+      const tip = strokeWidth < insetWidth ? y2 : r.tip
+      _ctx.yArrjF.push(Math.abs(y1 - tip + r.strokeWidth * direction))
       _ctx.yArrjVal.push(this.barCtx.series[i][j] ?? null)
     }
 
@@ -1241,8 +1242,8 @@ export default class Helpers {
 
     if (w.config.chart.stacked) {
       const _ctx = this.barCtx.groupCtx
-      _ctx.xArrj.push(x2 + strokeCenter * direction)
-      _ctx.xArrjF.push(Math.abs(x1 - x2 - r.strokeWidth * direction))
+      _ctx.xArrj.push(r.tip + strokeCenter * direction)
+      _ctx.xArrjF.push(Math.abs(x1 - r.tip - r.strokeWidth * direction))
       _ctx.xArrjVal.push(this.barCtx.series[i][j] ?? null)
     }
     return {

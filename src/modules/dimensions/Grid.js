@@ -55,12 +55,15 @@ export default class DimGrid {
     }
 
     const barsPresent = hasBar(type) || gl.comboBarCount > 0
-    // The window the user set with xaxis.min / max, else the data's. Taken
+    // The wider of the user-set xaxis.min / max window and the data's. Taken
     // from the initial config, not the zoomed one, to keep the base pad stable.
     const { min: userMin, max: userMax } = gl.initialConfig?.xaxis || {}
     const lo = typeof userMin === 'number' ? userMin : gl.initialMinX
     const hi = typeof userMax === 'number' ? userMax : gl.initialMaxX
-    const span = Math.abs(hi - lo)
+    const span = Math.max(
+      Math.abs(hi - lo),
+      Math.abs(gl.initialMaxX - gl.initialMinX),
+    )
     let xRange = span
 
     if (

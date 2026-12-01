@@ -69,3 +69,19 @@ describe('y-axis tooltip with no node for the axis', () => {
     ).not.toThrow()
   })
 })
+
+describe('y-axis tooltip near the bottom of the plot', () => {
+  it('stays visible while the crosshair is inside the grid', () => {
+    const chart = createChartWithOptions({
+      chart: { type: 'line', height: 300, width: 600 },
+      yaxis: { tooltip: { enabled: true } },
+      series: [{ name: 'A', data: [1, 2, 3] }],
+    })
+    const w = chart.w
+    const ttCtx = chart.ctx.tooltip
+    const el = ttCtx.getYaxisTTEls()[0]
+    ttCtx.ycrosshairsHidden.setAttribute('y1', String(w.layout.gridHeight - 2))
+    ttCtx.tooltipPosition.moveYAxisTooltip(0)
+    expect(el.classList.contains('apexcharts-active')).toBe(true)
+  })
+})

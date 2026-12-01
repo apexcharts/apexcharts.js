@@ -475,7 +475,9 @@ export default class Labels {
   getFormatters(i) {
     const w = this.w
 
-    let yLbFormatter = w.formatters.yLabelFormatters[i]
+    // The y-axis a series is mapped to (through seriesName), else the same index
+    const yAxisIndex = w.globals.seriesYAxisReverseMap?.[i] ?? i
+    let yLbFormatter = w.formatters.yLabelFormatters[yAxisIndex]
     let yLbTitleFormatter
 
     if (w.formatters.ttVal !== undefined) {
