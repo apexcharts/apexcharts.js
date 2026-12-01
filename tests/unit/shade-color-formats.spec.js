@@ -210,6 +210,11 @@ describe('getOpacityFromRGBA', () => {
     expect(Utils.getOpacityFromRGBA('rgba(228, 87, 46, .5)')).toBe(0.5)
   })
 
+  it('reads a percentage comma alpha and a comma rgb() without one', () => {
+    expect(Utils.getOpacityFromRGBA('rgba(228, 87, 46, 40%)')).toBe(0.4)
+    expect(Utils.getOpacityFromRGBA('rgb(228, 87, 46)')).toBe(1)
+  })
+
   it('reads the slash alpha, a number or a percentage', () => {
     expect(Utils.getOpacityFromRGBA('rgba(228 87 46 / 0.5)')).toBe(0.5)
     expect(Utils.getOpacityFromRGBA('rgba(228 87 46 / 40%)')).toBe(0.4)
