@@ -1195,7 +1195,7 @@ class Exports {
                   }
                 : null
       const name =
-        String(s.name || `series-${sI}`)
+        String(s.name ?? `series-${sI}`)
           .split(columnDelimiter)
           .join('') || `series-${sI}`
       const keys = fields ? Object.keys(fields) : [name]
@@ -1301,7 +1301,7 @@ class Exports {
           let cat = getCat(i)
           // a null category is a gap in inconsistent time series data
           if (cat === null) continue
-          if (!cat) {
+          if (cat === undefined || cat === '') {
             const d = series
               .map((/** @type {any} */ s) => s.data?.[i])
               .find((/** @type {any} */ d) => d != null)

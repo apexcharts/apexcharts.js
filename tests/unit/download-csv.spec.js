@@ -1401,4 +1401,36 @@ describe('Export Csv: each row writes its own point, not an axis tick', () => {
     expect(spy).not.toHaveBeenCalled()
     spy.mockRestore()
   })
+
+  it('preserves numeric series name 0 in CSV header', () => {
+    const csv = csvOf({
+      chart: { type: 'bar' },
+      xaxis: { categories: ['A', 'B'] },
+      series: [
+        { name: 0, data: [1, 2] },
+        { name: 1, data: [3, 4] },
+      ],
+    })
+    expect(csv).toBe('category,0,1\nA,1,3\nB,2,4')
+  })
+
+  it('preserves category 0 on a horizontal bar chart when y-axis formatter returns a number', () => {
+    const csv = csvOf({
+      chart: { type: 'bar' },
+      plotOptions: { bar: { horizontal: true } },
+      xaxis: { categories: [0, 1, 2] },
+      yaxis: { labels: { formatter: (v) => v } },
+      series: [{ name: 'A', data: [10, 20, 30] }],
+    })
+    expect(csv).toBe('category,A\n0,10\n1,20\n2,30')
+  })
+
+  it('preserves epoch 0 category on a datetime axis', () => {
+    const csv = csvOf({
+      chart: { type: 'line' },
+      xaxis: { type: 'datetime', categories: [0, 86400000] },
+      series: [{ name: 'A', data: [10, 20] }],
+    })
+    expect(csv).toBe('category,A\n0,10\n86400000,20')
+  })
 })
