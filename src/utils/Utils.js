@@ -489,18 +489,6 @@ class Utils {
    * @param {any} rgb
    */
   static rgb2hex(rgb) {
-    const m = rgb.match(
-      /^rgba?[\s+]?\([\s+]?(\d+)[\s+]?,[\s+]?(\d+)[\s+]?,[\s+]?(\d+)[\s+]?/i,
-    )
-    if (m && m.length === 4) {
-      return (
-        '#' +
-        ('0' + parseInt(m[1], 10).toString(16)).slice(-2) +
-        ('0' + parseInt(m[2], 10).toString(16)).slice(-2) +
-        ('0' + parseInt(m[3], 10).toString(16)).slice(-2)
-      )
-    }
-    // The space syntax, decimal and percentage channels (CSS Color 4).
     const c = /^\s*rgba?\(/i.test(rgb) ? Utils.parseColor(rgb) : null
     return c
       ? '#' +
