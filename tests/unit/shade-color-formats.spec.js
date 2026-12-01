@@ -189,6 +189,8 @@ describe('parseColor and rgb2hex read every rgb() syntax', () => {
     expect(Utils.rgb2hex('rgb(228 87 46)')).toBe('#e4572e')
     expect(Utils.rgb2hex('rgb(100%, 0%, 0%)')).toBe('#ff0000')
     expect(Utils.rgb2hex('rgb(228.5, 87, 46)')).toBe('#e5572e')
+    expect(Utils.rgb2hex('rgb(228, 87, 46.6)')).toBe('#e4572f')
+    expect(Utils.rgb2hex('rgb(300, 87, 46)')).toBe('#ff572e')
     expect(Utils.rgb2hex('rgba(228 87 46 / 0.5)')).toBe('#e4572e')
   })
 
