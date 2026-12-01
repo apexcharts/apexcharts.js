@@ -51,7 +51,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.9.2
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 import ApexCharts from "apexcharts";
