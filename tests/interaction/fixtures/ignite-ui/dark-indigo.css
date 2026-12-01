@@ -35,4 +35,12 @@
   --ig-error-seed: #cf1a2b;
   --ig-surface-500: #1e1f24;
   --ig-font-family: Nunito Sans, sans-serif;
+  /* the Fluent and Indigo series lists (apex-commons 0.11.1) */
+  --ig-info-400: #bc34d3;
+  --ig-primary-100: #a3aff6;
+  --ig-info-200: #e89eff;
+  --ig-primary-200: #8293f8;
+  --ig-warn-200: #ffad67;
+  --ig-primary-400: #5468d9;
+  --ig-error-800: #ae0111;
 }
