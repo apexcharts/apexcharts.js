@@ -425,10 +425,10 @@ class Utils {
    * @param {string} rgba
    */
   static getOpacityFromRGBA(rgba) {
-    const a = parseFloat(rgba.replace(/^.*,(.+)\)/, '$1'))
-    if (Number.isFinite(a)) return a
     const c = Utils.parseColor(rgba)
-    return c ? c[3] : NaN
+    if (c) return c[3]
+    const a = parseFloat(rgba.replace(/^.*,(.+)\)/, '$1'))
+    return Number.isFinite(a) ? a : NaN
   }
 
   /**
