@@ -2,6 +2,7 @@
 import DateTime from '../utils/DateTime'
 import Dimensions from './dimensions/Dimensions'
 import Graphics from './Graphics'
+import { BAR_PATHWAY_TYPES } from './settings/TypeAliases'
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND
@@ -127,11 +128,40 @@ class TimeScale {
       ? /** @type {number} */ (w.config.xaxis.tickAmount)
       : DEFAULT_TICK_COUNT
 
-    this.tickInterval = pickInterval(span, targetCount)
+    this.tickInterval = pickInterval(
+      span,
+      targetCount,
+      this._minBarTickMs(span),
+    )
 
     const ticks = this.generateBaseTicks(minX, maxX, this.tickInterval)
     this.timeScaleArray = ticks
     return ticks
+  }
+
+  /**
+   * The finest tick interval a bar-like chart should get: the gap between
+   * its bars. A tick between two bars labels no bar (#4837: three daily
+   * columns got a tick every six hours). 0 means no limit: lines and areas,
+   * an explicit tickAmount, and a zoom narrower than one gap keep the finer
+   * ticks. The 10% slack lets a gap a little longer than the picker's
+   * rounded interval (Jan to Jul is 181 days, the half year 180) still
+   * qualify for it.
+   *
+   * @param {number} span
+   * @returns {number}
+   */
+  _minBarTickMs(span) {
+    const w = this.w
+    const gl = w.globals
+    if (Number.isFinite(w.config.xaxis.tickAmount) || gl.isBarHorizontal) {
+      return 0
+    }
+    const hasBar =
+      BAR_PATHWAY_TYPES.includes(w.config.chart.type) || gl.comboBarCount > 0
+    const gap = gl.minXDiff
+    if (!hasBar || !(gap >= SECOND) || gap > span) return 0
+    return gap * 0.9
   }
 
   /**
@@ -381,17 +411,20 @@ class TimeScale {
  *
  * @param {number} span  in milliseconds
  * @param {number} targetCount
+ * @param {number} [minMs]  skip intervals shorter than this (0: none)
  * @returns {{ unit: string, step: number, approxMs: number }}
  */
-function pickInterval(span, targetCount) {
+function pickInterval(span, targetCount, minMs = 0) {
   if (!Number.isFinite(targetCount) || targetCount <= 0) {
     targetCount = DEFAULT_TICK_COUNT
   }
   if (span <= 0) return TICK_LADDER[0]
   const targetMs = span / targetCount
-  let best = TICK_LADDER[0]
+  const allowed = TICK_LADDER.filter((interval) => interval.approxMs >= minMs)
+  const ladder = allowed.length ? allowed : TICK_LADDER
+  let best = ladder[0]
   let bestDist = Infinity
-  for (const interval of TICK_LADDER) {
+  for (const interval of ladder) {
     const dist = Math.abs(Math.log(interval.approxMs / targetMs))
     if (dist < bestDist) {
       bestDist = dist
