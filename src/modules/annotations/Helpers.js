@@ -27,12 +27,13 @@ export default class Helpers {
 
       if (xAnno !== null) {
         const xAnnoCoord = /** @type {SVGGraphicsElement} */ (xAnno).getBBox()
-        xAnno.setAttribute(
-          'x',
-          String(
-            parseFloat(xAnno.getAttribute('x') ?? '0') - xAnnoCoord.height + 4,
-          ),
+        const textX = String(
+          parseFloat(xAnno.getAttribute('x') ?? '0') - xAnnoCoord.height + 4,
         )
+        xAnno.setAttribute('x', textX)
+        xAnno.querySelectorAll('tspan[x]').forEach((line) => {
+          line.setAttribute('x', textX)
+        })
 
         const yOffset =
           anno.label.position === 'top' ? xAnnoCoord.width : -xAnnoCoord.width
