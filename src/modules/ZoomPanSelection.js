@@ -1507,14 +1507,7 @@ export default class ZoomPanSelection extends Toolbar {
     if (!bounds) return { min, max }
 
     const span = bounds.max - bounds.min
-    // niceScale strips a non-integer tick to 7 significant digits. On a
-    // timestamp axis that quantum is far wider than a millionth of the data
-    // span, and a window that falls inside one quantum comes back as a single
-    // tick. Two quanta cannot strip to the same value.
-    const resolution =
-      Math.max(this._scaleResolution(bounds.min), this._scaleResolution(bounds.max)) *
-      2
-    let minRange = Math.max(this._zoomMinRange(bounds, !rangeBar), resolution)
+    let minRange = this._zoomMinRange(bounds, !rangeBar)
     if (!(minRange > 0)) return { min, max }
     if (minRange > span) minRange = span
     if (max - min >= minRange) return { min, max }
@@ -1532,19 +1525,6 @@ export default class ZoomPanSelection extends Toolbar {
     }
     if (lo < bounds.min) lo = bounds.min
     return { min: lo, max: hi }
-  }
-
-  /**
-   * Quantization of `Utils.stripNumber(n, 7)` at this magnitude. Integers skip
-   * the strip, but a selection edge is not an integer.
-   * @param {number} value
-   * @returns {number}
-   */
-  _scaleResolution(value) {
-    const mag = Math.abs(value)
-    if (!(mag > 0) || !isFinite(mag)) return 0
-    const step = 10 ** (Math.floor(Math.log10(mag)) - 6)
-    return isFinite(step) ? step : 0
   }
 
   /**

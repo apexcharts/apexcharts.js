@@ -101,19 +101,8 @@ function rangeBarBounds(c) {
   return { min: Math.min(...vals), max: Math.max(...vals) }
 }
 
-// niceScale strips non-integers to 7 significant digits. The selection floor
-// keeps two of those quanta, which a millionth of a short bar span does not.
-function scaleResolution(value) {
-  const mag = Math.abs(value)
-  if (!(mag > 0)) return 0
-  return 10 ** (Math.floor(Math.log10(mag)) - 6)
-}
-
 function selectionFloor(bounds) {
-  const span = bounds.max - bounds.min
-  const resolution =
-    Math.max(scaleResolution(bounds.min), scaleResolution(bounds.max)) * 2
-  return Math.min(span, Math.max(span * 1e-6, resolution))
+  return (bounds.max - bounds.min) * 1e-6
 }
 
 describe('rangeBar reset zoom after an extreme zoom (#4986)', () => {
@@ -162,14 +151,12 @@ describe('rangeBar reset zoom after an extreme zoom (#4986)', () => {
     expect(barCount(c)).toBe(barsBefore)
   })
 
-  it('floors a tiny selection above the scale resolution', async () => {
+  it('floors a tiny selection at the shared minimum range', async () => {
     const c = render()
     expect(c.w.interact.zoomEnabled).toBe(true)
     const full = c.w.globals.maxY - c.w.globals.minY
     const minRange = selectionFloor(rangeBarBounds(c))
 
-    // A real drag still narrows the chart. The floor only catches a window
-    // that would otherwise fall through the datetime resolution.
     const wide = await selectionZoom(c, c.w.layout.gridWidth * 0.4)
     const wideSpan = wide.xaxis.max - wide.xaxis.min
     expect(wideSpan).toBeGreaterThan(minRange * 10)
@@ -182,6 +169,13 @@ describe('rangeBar reset zoom after an extreme zoom (#4986)', () => {
     expect(span).toBeLessThan(full / 2)
     expect(c.w.globals.maxY).toBeGreaterThan(c.w.globals.minY)
     expect(barCount(c)).toBe(6)
+  })
+
+  it('does not widen a ten-minute rangeBar selection', async () => {
+    const c = render()
+    const full = c.w.globals.maxY - c.w.globals.minY
+    const applied = await selectionZoom(c, c.w.layout.gridWidth * 600000 / full)
+    expect(applied.xaxis.max - applied.xaxis.min).toBeCloseTo(600000, 0)
   })
 
   it('keeps the window above the floor across repeated 10px drags', async () => {
@@ -230,8 +224,8 @@ describe('selection zoom minimum range', () => {
       xaxis: { type: 'datetime' },
       series: [
         {
-          data: Array.from({ length: 8 }, (_, i) => ({
-            x: t0 + i * DAY,
+          data: Array.from({ length: 601 }, (_, i) => ({
+            x: t0 + i * 1000,
             y: i + 1,
           })),
         },
@@ -239,14 +233,17 @@ describe('selection zoom minimum range', () => {
     })
     const c = chart
     const domain = c.w.globals.initialMaxX - c.w.globals.initialMinX
-    expect(c.w.globals.minXDiff).toBe(DAY)
-    const minRange = Math.min(domain, Math.max(DAY * 2, domain * 1e-6))
+    expect(c.w.globals.minXDiff).toBe(1000)
+    const minRange = Math.min(domain, Math.max(2000, domain * 1e-6))
     const full = c.w.globals.maxX - c.w.globals.minX
 
-    const wide = await selectionZoom(c, c.w.layout.gridWidth * 0.4)
+    const wide = await selectionZoom(c, c.w.layout.gridWidth * 300000 / full)
     const wideSpan = wide.xaxis.max - wide.xaxis.min
-    expect(wideSpan).toBeGreaterThan(minRange)
-    expect(wideSpan).toBeLessThan(full)
+    expect(wideSpan).toBeCloseTo(300000, 0)
+
+    await c.zoomX(t0 + 100000, t0 + 160000)
+    const zoomed = await selectionZoom(c, c.w.layout.gridWidth / 4)
+    expect(zoomed.xaxis.max - zoomed.xaxis.min).toBeCloseTo(15000, 0)
 
     const tiny = await selectionZoom(c, 0.0001)
     expect(tiny.xaxis.max - tiny.xaxis.min).toBeCloseTo(minRange, 0)
