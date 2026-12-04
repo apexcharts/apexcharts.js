@@ -128,13 +128,16 @@ class TimeScale {
       ? /** @type {number} */ (w.config.xaxis.tickAmount)
       : DEFAULT_TICK_COUNT
 
-    this.tickInterval = pickInterval(
-      span,
-      targetCount,
-      this._minBarTickMs(span),
-    )
+    const minBarTickMs = this._minBarTickMs(span)
+    this.tickInterval = pickInterval(span, targetCount, minBarTickMs)
 
-    const ticks = this.generateBaseTicks(minX, maxX, this.tickInterval)
+    let ticks = this.generateBaseTicks(minX, maxX, this.tickInterval)
+    if (minBarTickMs > 0 && ticks.length < 2) {
+      // A window only a little wider than one gap holds a single bar
+      // boundary; the finer ticks label it better than one lone tick.
+      this.tickInterval = pickInterval(span, targetCount)
+      ticks = this.generateBaseTicks(minX, maxX, this.tickInterval)
+    }
     this.timeScaleArray = ticks
     return ticks
   }
@@ -144,7 +147,8 @@ class TimeScale {
    * its bars. A tick between two bars labels no bar (#4837: three daily
    * columns got a tick every six hours). 0 means no limit: lines and areas,
    * an explicit tickAmount, and a zoom narrower than one gap keep the finer
-   * ticks. The 10% slack lets a gap a little longer than the picker's
+   * ticks (a zoom that the limit would leave with a single tick falls back
+   * to them in calculateTimeScaleTicks). The 10% slack lets a gap a little longer than the picker's
    * rounded interval (Jan to Jul is 181 days, the half year 180) still
    * qualify for it.
    *

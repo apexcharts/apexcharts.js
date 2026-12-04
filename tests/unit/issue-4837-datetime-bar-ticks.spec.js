@@ -125,4 +125,31 @@ describe('Issue 4837: datetime ticks on a bar chart', () => {
     expect(zoomed.ctx.timeScale.tickInterval.unit).not.toBe('day')
     expect(labels(zoomed).length).toBeGreaterThan(1)
   })
+
+  it('keeps more than one label on a window just wider than one gap', async () => {
+    // A window of about 1.1 gaps holds a single day boundary, so daily ticks
+    // would leave one label where main shows several.
+    const tenDays = Array.from({ length: 10 }, (_, i) => [
+      Date.UTC(2011, 0, 1 + i),
+      10 + i,
+    ])
+    const from = Date.UTC(2011, 0, 3, 6)
+    const to = Date.UTC(2011, 0, 4, 8, 24)
+
+    const zoomed = await mount({
+      chart: { type: 'bar', zoom: { enabled: true } },
+      series: [{ data: tenDays }],
+      xaxis: { type: 'datetime' },
+    })
+    zoomed.zoomX(from, to)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(labels(zoomed).length).toBeGreaterThan(1)
+
+    const windowed = await mount({
+      chart: { type: 'bar' },
+      series: [{ data: tenDays }],
+      xaxis: { type: 'datetime', min: from, max: to },
+    })
+    expect(labels(windowed).length).toBeGreaterThan(1)
+  })
 })
