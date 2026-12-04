@@ -433,6 +433,8 @@ export default class Scales {
 
     // build Y label array.
 
+    const preservePrecision =
+      Math.max(Math.abs(yMin), Math.abs(yMax)) / stepSize > 1e6
     let val = yMin - stepSize
     // Ensure we don't under/over shoot due to JS precision errors.
     // This also fixes (amongst others):
@@ -440,7 +442,7 @@ export default class Scales {
     const err = stepSize * jsPrecision
     do {
       val += stepSize
-      result.push(Utils.stripNumber(val, 7))
+      result.push(preservePrecision ? val : Utils.stripNumber(val, 7))
     } while (yMax - val > err)
 
     return {

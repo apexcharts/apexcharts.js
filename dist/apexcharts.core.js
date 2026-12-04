@@ -55,7 +55,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.9.1
+ * ApexCharts v8.10.0
  * (c) 2018-2026 ApexCharts
  */
 
@@ -10593,7 +10593,7 @@ var __async = (__this, __arguments, generator) => {
         const root = el.node && el.node.ownerSVGElement;
         const easing = this._easing || root && root.__apexEase || _defaultEasing;
         const tick = (now) => {
-          const elapsed = now - start;
+          const elapsed = Math.max(0, now - start);
           const rawPos = Math.min(elapsed / duration, 1);
           const pos = easing(rawPos);
           if (this._attrTarget) {
@@ -19999,6 +19999,7 @@ var __async = (__this, __arguments, generator) => {
   const WEEK = 7 * DAY;
   const APPROX_MONTH = 30 * DAY;
   const APPROX_YEAR = 365 * DAY;
+  const FIXED_MS = { second: SECOND, minute: MINUTE, hour: HOUR };
   const MIN_ZOOM_DAYS = 10 / (24 * 60 * 60);
   const TICK_LADDER = [
     { unit: "second", step: 1, approxMs: SECOND },
@@ -20118,13 +20119,13 @@ var __async = (__this, __arguments, generator) => {
           second: f2.second,
           value: t2
         });
-        t2 = dt.addInterval(
-          t2,
+        const unit = (
           /** @type {any} */
-          interval.unit,
-          interval.step,
-          isUTC
+          interval.unit
         );
+        const fixedMs = isUTC ? 0 : FIXED_MS[unit] || 0;
+        const elapsed = t2 + interval.step * fixedMs;
+        t2 = fixedMs && dt.ceilToBoundary(elapsed, unit, interval.step, false) === elapsed ? elapsed : dt.addInterval(t2, unit, interval.step, isUTC);
         iter++;
       }
       return ticks;
@@ -21135,32 +21136,39 @@ var __async = (__this, __arguments, generator) => {
     setupBrushHandler() {
       const { ctx, w } = this;
       if (!w.config.chart.brush.enabled) return;
-      if (typeof w.config.chart.events.selection !== "function") {
-        const targets = Array.isArray(w.config.chart.brush.targets) ? w.config.chart.brush.targets : [w.config.chart.brush.target];
-        targets.forEach((target) => {
-          const targetChart = (
-            /** @type {any} */
-            ctx.constructor.getChartByID(
-              target
-            )
+      const targets = Array.isArray(w.config.chart.brush.targets) ? w.config.chart.brush.targets : [w.config.chart.brush.target];
+      const ev = w.config.chart.events;
+      const installed = (
+        /** @type {any} */
+        ev.selection
+      );
+      if ((installed == null ? void 0 : installed.__apexBrush) === ctx) return;
+      ctx._brushUser = typeof installed === "function" && !installed.__apexBrush ? installed : null;
+      targets.forEach((target) => {
+        const targetChart = (
+          /** @type {any} */
+          ctx.constructor.getChartByID(
+            target
+          )
+        );
+        if (!targetChart) {
+          console.warn(
+            `ApexCharts: brush target "${target}" was not found. Ensure the target chart is rendered (and its chart.id matches) before the brush chart.`
           );
-          if (!targetChart) {
-            console.warn(
-              `ApexCharts: brush target "${target}" was not found. Ensure the target chart is rendered (and its chart.id matches) before the brush chart.`
-            );
-            return;
+          return;
+        }
+        targetChart.w.globals.brushSource = this.ctx;
+        const tev = targetChart.w.config.chart.events;
+        for (const k of ["zoomed", "scrolled"]) {
+          if (typeof tev[k] !== "function" || tev[k].__apexBrush) {
+            tev[k] = Object.assign(() => this.updateSourceChart(targetChart), {
+              __apexBrush: ctx
+            });
           }
-          targetChart.w.globals.brushSource = this.ctx;
-          const ev = targetChart.w.config.chart.events;
-          for (const k of ["zoomed", "scrolled"]) {
-            if (typeof ev[k] !== "function" || ev[k].__apexBrush) {
-              ev[k] = Object.assign(() => this.updateSourceChart(targetChart), {
-                __apexBrush: ctx
-              });
-            }
-          }
-        });
-        w.config.chart.events.selection = (chart, e2) => {
+        }
+      });
+      ev.selection = Object.assign(
+        (chart, e2) => {
           targets.forEach((target) => {
             const targetChart = (
               /** @type {any} */
@@ -21182,8 +21190,10 @@ var __async = (__this, __arguments, generator) => {
               false
             );
           });
-        };
-      }
+          if (ctx._brushUser) ctx._brushUser(chart, e2);
+        },
+        { __apexBrush: ctx }
+      );
     }
     /**
      * On a real destroy, take this brush's handlers and brushSource back off its
@@ -28245,8 +28255,10 @@ var __async = (__this, __arguments, generator) => {
       if (isNaN(y2)) {
         y2 = w.globals.svgHeight - ttCtx.tooltipRect.ttHeight;
       }
-      if (x + ttCtx.tooltipRect.ttWidth > w.layout.gridWidth) {
-        x = x - ttCtx.tooltipRect.ttWidth;
+      const ttW = ttCtx.tooltipRect.ttWidth || 0;
+      if (x + ttW > w.layout.gridWidth) {
+        x = x - ttW;
+        if (x < 0) x = Math.max(0, w.layout.gridWidth - ttW);
       } else if (x < 0) {
         x = 0;
       }
@@ -28260,7 +28272,7 @@ var __async = (__this, __arguments, generator) => {
       }
       if (!ttCtx.fixedTooltip && (!w.config.tooltip.shared || w.globals.isBarHorizontal && ttCtx.tooltipUtil.hasBars())) {
         if (tooltipEl) {
-          const ttW = ttCtx.tooltipRect.ttWidth || 0;
+          const ttW2 = ttCtx.tooltipRect.ttWidth || 0;
           const ttH = ttCtx.tooltipRect.ttHeight || 0;
           const arrowEnabled = !!w.config.tooltip.arrow;
           const { barAnchorXInGrid, barAnchorYInGrid, barRectInGrid } = barXY;
@@ -28300,9 +28312,9 @@ var __async = (__this, __arguments, generator) => {
             const barLeftInElWrap = ((_b = barRectInGrid == null ? void 0 : barRectInGrid.left) != null ? _b : barAnchorXInGrid) + gridOffsetXInElWrap;
             const barRightInElWrap = ((_c = barRectInGrid == null ? void 0 : barRectInGrid.right) != null ? _c : barAnchorXInGrid) + gridOffsetXInElWrap;
             const rightX = barRightInElWrap + ARROW_TIP_OVERHANG;
-            const leftX = barLeftInElWrap - ttW - ARROW_TIP_OVERHANG;
+            const leftX = barLeftInElWrap - ttW2 - ARROW_TIP_OVERHANG;
             const sides = barCenterXInElWrap < gridCenterXInElWrap - 0.5 ? ["right", "left"] : ["left", "right"];
-            const fits = this._fitsBesideColumn(ttW);
+            const fits = this._fitsBesideColumn(ttW2);
             const side = sides.find((s2) => fits(s2 === "right" ? rightX : leftX));
             if (side || !barInElWrap) {
               placement = side != null ? side : sides[0];
@@ -35046,13 +35058,13 @@ var __async = (__this, __arguments, generator) => {
     if (apex && apex.license) return apex.license;
     return null;
   }
-  const PREMIUM_PLANS = /* @__PURE__ */ new Set(["premium", "enterprise"]);
+  const PREMIUM_PLANS = /* @__PURE__ */ new Set(["premium", "embedded", "oem"]);
   function licensedForPremium(key) {
     if (!key) return false;
     const result = m.validateKey(key);
     if (!result.valid) return false;
-    const plan = result.data && result.data.plan;
-    return typeof plan === "string" && PREMIUM_PLANS.has(plan.toLowerCase());
+    const plan = l(result.data && result.data.plan);
+    return plan !== null && PREMIUM_PLANS.has(plan);
   }
   function reinstateWatermark(ctx, elWrap) {
     const node = T.add(elWrap, { manage: false });
@@ -35114,7 +35126,7 @@ var __async = (__this, __arguments, generator) => {
     if (result.valid) {
       const plan = result.data && result.data.plan || "current";
       console.warn(
-        `[ApexCharts] Premium feature${many ? "s" : ""} in use (${features.join(", ")}) require a Premium or Enterprise license; the ${plan} plan does not include ${many ? "them" : "it"}. Running in trial mode with a watermark. Upgrade: ${PRICING_URL}`
+        `[ApexCharts] Premium feature${many ? "s" : ""} in use (${features.join(", ")}) require a Premium or OEM license; the ${plan} plan does not include ${many ? "them" : "it"}. Running in trial mode with a watermark. Upgrade: ${PRICING_URL}`
       );
       return;
     }
@@ -35387,7 +35399,9 @@ var __async = (__this, __arguments, generator) => {
             });
           }
           if (!this.core) new InitCtxVariables(this).initModules();
-          this.setLocale(this.w.config.chart.defaultLocale);
+          this.localization.setCurrentLocaleValues(
+            this.w.config.chart.defaultLocale
+          );
           const beforeMount = this.w.config.chart.events.beforeMount;
           if (typeof beforeMount === "function") {
             beforeMount(this, this.w);
@@ -37235,9 +37249,13 @@ var __async = (__this, __arguments, generator) => {
      * Switches the active locale, updating all locale-dependent labels (toolbar tooltips, month names, etc.).
      *
      * @param {string} localeName - Must match a locale name defined in `chart.locales`.
+     * @returns {Promise<any>}
      */
     setLocale(localeName) {
       this.localization.setCurrentLocaleValues(localeName);
+      if (!this.w.dom.Paper) return Promise.resolve(this);
+      this.lastUpdateOptions = null;
+      return this.update();
     }
     /**
      * Exports the chart to a PNG or SVG data URI.

@@ -292,7 +292,7 @@ declare class ApexCharts {
    * Switches the active locale, updating all locale-dependent labels.
    * @param localeName Must match a name defined in chart.locales.
    */
-  setLocale(localeName: string): void
+  setLocale(localeName: string): Promise<any>
 
   /**
    * Subscribes to a chart event by name.
@@ -5581,6 +5581,13 @@ type ApexHighlightFilter = {
    * px) at full strength instead of faded, with the part solid over it.
    */
   line?: { dashArray?: ApexDashPattern }
+  /**
+   * A combo series that carries no parts: a trend line over columns, bars
+   * or an area, or those series under a line that has parts, stacked or
+   * not. 'plain' (default) draws it as it is drawn with no pick. 'fade'
+   * gives it the highlighted look of a whole.
+   */
+  others?: 'plain' | 'fade'
   /**
    * Pie and donut: how a part's share sets its radius, from the centre or
    * the hole. 'radius' is linear in the radius; 'area' makes the part's area

@@ -555,8 +555,8 @@ export default class Position {
 
       if (
         w.globals.ignoreYAxisIndexes.indexOf(index) === -1 &&
-        cy > 0 &&
-        cy < w.layout.gridHeight
+        ycrosshairsHiddenRectY1 >= 0 &&
+        ycrosshairsHiddenRectY1 <= w.layout.gridHeight
       ) {
         el.classList.add('apexcharts-active')
         el.style.top = cy + 'px'
