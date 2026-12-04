@@ -101,6 +101,64 @@ const pickCustomer = (page, c) =>
   page.evaluate((c) => window.pickCustomer(window.chart, c), c)
 const pickSource = (page, s) => page.evaluate((s) => window.pickSource(s), s)
 
+test.describe('Combo highlight moves the pick between series', () => {
+  for (const mark of ['column', 'area']) {
+    test(`${mark}: the outgoing series returns to plain`, async ({ page }) => {
+      const part = [10, 5, 4]
+      const options = {
+        chart: { type: 'line', width: 720, height: 340 },
+        series: [
+          { name: 'S', type: mark, data: [30, 20, 15], highlightData: part },
+          { name: 'T', type: 'line', data: [25, 18, 12] },
+        ],
+        xaxis: { categories: ['A', 'B', 'C'] },
+        stroke: { width: [2, 3] },
+        dataLabels: { enabled: false },
+      }
+      const errors = await mount(page, options)
+      for (const data of [[null, part], [part, null]]) {
+        const rec = await recordTransition(
+          page,
+          () => page.evaluate((d) => {
+            window.chart.highlightFilter.set(d)
+          }, data),
+          {
+            probe: () => [...document.querySelectorAll('.apexcharts-series')]
+              .map((g) => ({
+                name: g.getAttribute('seriesName'),
+                own: [...g.children]
+                  .filter((n) => n.matches('path.apexcharts-bar-area, path.apexcharts-area, path.apexcharts-line'))
+                  .map((n) => ({
+                    fo: n.getAttribute('fill-opacity'),
+                    da: n.getAttribute('stroke-dasharray'),
+                    so: n.getAttribute('stroke-opacity'),
+                  })),
+              })),
+          },
+        )
+        expectNoViolations(finite(rec))
+        expectNoViolations(noJump(rec))
+        const last = rec.probes[rec.probes.length - 1]
+        const plain = last.find((s) => s.name === (data[0] ? 'T' : 'S'))
+        expect(plain.own.length).toBeGreaterThan(0)
+        for (const p of plain.own) {
+          expect(Number(p.fo ?? 1)).toBeGreaterThan(0.2)
+          expect(p.da).not.toBe('4')
+          expect(p.so).not.toBe('0.2')
+        }
+        await page.evaluate((o) => {
+          window.__opts0 = window.__frameLib.clone(o)
+        }, {
+          ...options,
+          series: options.series.map((s, i) => ({ ...s, highlightData: data[i] })),
+        })
+        expectNoViolations(await settles(page, rec))
+      }
+      expect(errors).toEqual([])
+    })
+  }
+})
+
 test.describe('Line highlight: pick, re-pick, clear', () => {
   test('a pick starts each part as its whole, which is hidden under it, then dashes it', async ({
     page,
