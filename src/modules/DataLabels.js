@@ -279,20 +279,25 @@ class DataLabels {
       // index, so per-point offsets take these explicit indices when supplied
       seriesIndex = i,
       dataPointIndex = j,
+      // radar's category labels come through here too; they belong to no
+      // series, so `dataLabels.enabledOnSeries` must not drop them
+      ignoreEnabledOnSeries = false,
     } = opts
 
     let dataLabelText = null
     // The caller's answer for this series, then the plugin's if one claimed it.
     // A claim is a boolean rather than a restatement of the caller's list
     // shape, because "does THIS series print labels" is the question here.
-    const labelsOn = resolveClaimed(
-      w,
-      'dataLabels.enabledOnSeries',
-      i,
-      Array.isArray(w.config.dataLabels.enabledOnSeries)
-        ? w.config.dataLabels.enabledOnSeries.indexOf(i) >= 0
-        : true,
-    )
+    const labelsOn =
+      ignoreEnabledOnSeries ||
+      resolveClaimed(
+        w,
+        'dataLabels.enabledOnSeries',
+        i,
+        Array.isArray(w.config.dataLabels.enabledOnSeries)
+          ? w.config.dataLabels.enabledOnSeries.indexOf(i) >= 0
+          : true,
+      )
     if (!labelsOn) {
       return dataLabelText
     }

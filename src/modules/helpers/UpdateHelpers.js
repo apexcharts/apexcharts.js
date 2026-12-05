@@ -934,11 +934,11 @@ export default class UpdateHelpers {
    * @param {Record<string, any>} options
    */
   forceYAxisUpdate(options) {
-    if (
-      options.chart &&
-      options.chart.stacked &&
-      options.chart.stackType === '100%'
-    ) {
+    // A yaxis payload replaces the 0 to 100 bounds 100% stacking set, so they
+    // are put back whenever the chart stays 100% stacked, not only when the
+    // payload itself names the stacking.
+    const chart = { ...this.w.config.chart, ...options.chart }
+    if (chart.stacked && chart.stackType === '100%') {
       if (Array.isArray(options.yaxis)) {
         /**
          * @param {ApexYAxis} yaxe
