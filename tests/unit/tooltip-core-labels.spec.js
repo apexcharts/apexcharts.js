@@ -570,6 +570,28 @@ describe('marker hover enlargement', () => {
     expect(marker.newPointSize(1, pts[2])).toBeUndefined()
     chart.destroy()
   })
+
+  it('grows a hover-only marker of a series with discrete markers', async () => {
+    const chart = createChartWithOptions({
+      chart: { type: 'line', width: 400, height: 300 },
+      series: [{ name: 'a', data: [1, 2, 3] }],
+      markers: {
+        size: 0,
+        discrete: [{ seriesIndex: 0, dataPointIndex: 2, size: 5 }],
+      },
+    })
+    await tick()
+    const tt = chart.w.globals.tooltip
+    const pts = chart.w.dom.baseEl.querySelectorAll('.apexcharts-marker[rel]')
+    expect(pts[1].getAttribute('default-marker-size')).toBe('0')
+    // shared hover on the second point
+    tt.marker.enlargePoints(1)
+    // the dot a markers.size: 0 line shows on hover: (0 + sizeOffset 6) * 1.5
+    expect(pts[1].getAttribute('d')).toContain('a 9,9')
+    tt.marker.resetPointsSize()
+    expect(pts[1].getAttribute('d')).toContain('a 0,0')
+    chart.destroy()
+  })
 })
 
 describe('a fixed tooltip is not first placed at the hovered marker', () => {
