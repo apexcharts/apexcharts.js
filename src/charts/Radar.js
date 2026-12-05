@@ -584,6 +584,7 @@ class Radar {
             ...xaxisLabelsConfig,
           },
           offsetCorrection: false,
+          ignoreEnabledOnSeries: true,
         })
 
         /**
