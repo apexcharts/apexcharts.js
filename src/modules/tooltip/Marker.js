@@ -409,11 +409,20 @@ export default class Marker {
     const w = this.w
     let newSize = w.config.markers.hover.size
 
+    const index = parseInt(point.getAttribute('index'), 10)
+    const unsized = point.getAttribute('default-marker-size') === '0'
+    // A series with `markers.size: 0` shows its markers only on hover.
+    // `markers.discrete` gives it a node per point, sized 0 bar the discrete
+    // ones, so the hovered one grows into the dot the series shows without
+    // them (moveDynamicPointOnHover).
+    const hoverOnly = unsized && w.globals.markers.size[index] === 0
+
     // The hovered marker's own size, not a sibling's: a series' markers share
     // one group, and its first or last one is sized 0 when clipped.
-    if (point.getAttribute('default-marker-size') !== '0') {
-      const index = parseInt(point.getAttribute('index'), 10)
-      if (newSize === undefined) {
+    if (!unsized || hoverOnly) {
+      if (hoverOnly) {
+        newSize = this.ttCtx.tooltipUtil.getHoverMarkerSize(index) * 1.5
+      } else if (newSize === undefined) {
         newSize =
           w.globals.markers.size[index] + w.config.markers.hover.sizeOffset
       }
