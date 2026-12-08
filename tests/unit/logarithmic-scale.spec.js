@@ -369,9 +369,10 @@ describe('log scales on exact powers of the base', () => {
     expect(s.logarithmicScaleNice(1, 15625, 5).result).toEqual([
       1, 5, 25, 125, 625, 3125, 15625,
     ])
-    expect(s.logarithmicScaleNice(1e-4, 0.01, 10).result).toEqual([
-      1e-4, 1e-3, 0.01,
-    ])
+    // Powers of 10 below 1 can be off in the last digit, depending on the platform
+    const small = s.logarithmicScaleNice(1e-4, 0.01, 10).result
+    expect(small).toHaveLength(3)
+    ;[1e-4, 1e-3, 0.01].forEach((v, i) => expect(small[i]).toBeCloseTo(v, 12))
   })
 
   it('starts and ends logarithmicScale on the exact bounds', () => {
