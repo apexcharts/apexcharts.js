@@ -884,13 +884,8 @@ export default class Toolbar {
 
   /**
    * Take down whatever the zoom alone put on screen.
-   *
-   * By hand, and not left to the next render, because of the order in
-   * {@link Toolbar#handleZoomReset}: the re-render happens while
-   * `interact.zoomed` is still true, so the control is drawn once more and then
-   * the flag clears with no further pass to notice. Reversing that order would
-   * change what every listener downstream of the update sees, which is a much
-   * larger promise than this control is worth.
+   * A hidden toolbar gains a temporary reset control while zoomed; restoring
+   * the data window removes that control without replacing the full toolbar.
    */
   clearZoomAffordance() {
     const drawn = this._drawnForZoom
@@ -946,12 +941,13 @@ export default class Toolbar {
         Utils.clone(w.globals._initialSeriesPeek),
       )
 
+      // The restored axes should render as an unzoomed window, including
+      // xaxis.range on a chart that follows incoming data.
+      w.interact.zoomed = false
       ch.updateHelpers._updateSeries(
         series,
         w.config.chart.animations.dynamicAnimation.enabled,
       )
-
-      w.interact.zoomed = false
       ch.ctx.toolbar?.clearZoomAffordance()
     })
   }
