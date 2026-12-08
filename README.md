@@ -342,6 +342,7 @@ ApexCharts uses a **$2M threshold license**:
 - **Free** for individuals, and organizations with **under $2M USD in annual revenue, operating budget, funding, or equivalent financial resources**, including commercial and internal use. No registration required.
 - **Commercial license required** once you, your parent company, affiliates, or any entity under common control reach $2M USD or more on any of those measures.
 - **OEM license required**, whatever your size, to ship ApexCharts inside a product you distribute to customers, or inside a hosted product where users build, customize, or configure charts. A hosted app that only shows predefined charts does not need one.
+- **Free for open-source projects**: a free project under an OSI-approved license, with no paid edition and maintained by individuals or an organization under $2M, can bundle and redistribute ApexCharts without an OEM license. Anyone using the project in their own app or product still follows the terms above. See [Open-Source Projects](https://apexcharts.com/license/#open-source).
 
 Full terms: [apexcharts.com/license](https://apexcharts.com/license)
 
