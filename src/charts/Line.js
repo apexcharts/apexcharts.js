@@ -10,6 +10,7 @@ import Utils from '../utils/Utils'
 import Helpers from './common/line/Helpers'
 import { hash01 } from './common/Jitter'
 import { svgPath, spline } from '../libs/monotone-cubic'
+import { parsePath } from '../svg/PathMorphing'
 import { seriesEmitter } from '../renderers/Renderer'
 import {
   detectStreamScroll,
@@ -22,6 +23,71 @@ import {
   growRisingMarkers,
   shrinkCollapsingMarkers,
 } from '../modules/animations/LengthTransition'
+
+/**
+ * A one-subpath line drawn backwards, as the commands that follow its last
+ * point, or null when the path is not one plain subpath.
+ * @param {string} d
+ * @returns {{ start: number[], end: number[], reversed: string } | null}
+ */
+function reverseLinePath(d) {
+  const commands = /** @type {[string, ...number[]][]} */ (parsePath(d))
+  if (commands[0][0] !== 'M') return null
+  let point = commands[0].slice(1)
+  /** @type {number[] | null} */
+  let control = null
+  const back = []
+  for (const [letter, ...v] of commands.slice(1)) {
+    /** @type {number[] | undefined} */
+    let c1
+    /** @type {number[] | undefined} */
+    let c2
+    let to = v
+    if (letter === 'H') to = [v[0], point[1]]
+    else if (letter === 'V') to = [point[0], v[0]]
+    else if (letter === 'C' || letter === 'S') {
+      c1 =
+        letter === 'C'
+          ? v.splice(0, 2)
+          : control
+            ? [2 * point[0] - control[0], 2 * point[1] - control[1]]
+            : point
+      c2 = v.slice(0, 2)
+      to = v.slice(2, 4)
+    } else if (letter !== 'L') return null
+    if (!to.every(Number.isFinite)) return null
+    back.unshift(
+      c1 && c2
+        ? ` C ${c2.join(' ')} ${c1.join(' ')} ${point.join(' ')}`
+        : ` L ${point.join(' ')}`,
+    )
+    control = c2 || null
+    point = to
+  }
+  return { start: commands[0].slice(1), end: point, reversed: back.join('') }
+}
+
+/**
+ * An area path closed down onto the line below it instead of the baseline, so
+ * a stacked layer fills only its own band. Null when the two lines do not span
+ * the same x, so the caller keeps its baseline closing.
+ * @param {string} line the top edge, one subpath
+ * @param {string} below the line of the series below, one subpath
+ * @returns {string | null}
+ */
+function closeOnLineBelow(line, below) {
+  const top = reverseLinePath(line)
+  const bottom = reverseLinePath(below)
+  if (!top || !bottom) return null
+  if (
+    Math.abs(top.start[0] - bottom.start[0]) > 0.5 ||
+    Math.abs(top.end[0] - bottom.end[0]) > 0.5
+  ) {
+    return null
+  }
+  return `${line} L ${bottom.end.join(' ')}${bottom.reversed} z`
+}
+
 /**
  * ApexCharts Line Class responsible for drawing Line / Area / RangeArea Charts.
  * This class is also responsible for generating values for Bubble/Scatter charts, so need to rename it to Axis Charts to avoid confusions
@@ -67,6 +133,12 @@ class Line {
      * @type {Map<any, number>}
      */
     this.prevSeriesYByX = new Map()
+    /**
+     * The line, and its pathFrom, of the last stacked series drawn: the edge
+     * the next stacked area closes on (_closeOnLineBelow).
+     * @type {{ line: string[], from: string } | null}
+     */
+    this._lineBelow = null
     this.categoryAxisCorrection = 0
     this.yaxisIndex = 0
     /** @type {number} */ this.xDivision = 0
@@ -112,6 +184,7 @@ class Line {
     // We call draw() for each series group
     this.prevSeriesY = []
     this.prevSeriesYByX = new Map()
+    this._lineBelow = null
     // Ragged stacked x: the sorted union of the shown series' x, so each edge
     // can pass through the stack at an x it lacks (see _iterateOverDataPoints)
     /** @type {any[] | null} */
@@ -181,6 +254,12 @@ class Line {
       // _buildSeriesPaths from the part row and drawn solid over the dashed
       // or faded whole, before the markers and labels are appended.
       hf?.line(this, type, series, i, realIndex, translationsIndex, paths)
+
+      // After the highlight filter: its part of this series still closes on
+      // the series below, not on this one.
+      if (this.isStackedSeries(realIndex)) {
+        this._lineBelow = { line: paths.linePaths, from: paths.pathFromLine }
+      }
 
       // Batched markers accumulate across the j loop above and become one path
       // element here, at the end of the series.
@@ -405,7 +484,38 @@ class Line {
       paths.pathFromArea += 'z'
     }
 
+    if (type === 'area' && this._lineBelow && this.isStackedSeries(realIndex)) {
+      this._closeOnLineBelow(paths)
+    }
+
     return paths
+  }
+
+  /**
+   * Close a stacked area on the line of the series below it rather than on
+   * the baseline, so each layer fills only its own band and a see-through
+   * fill does not show the layers above it. The pathFrom gets the same shape
+   * from the series below's pathFrom, so the entrance morph pairs the same
+   * commands. A fill split by nulls, or one that does not span the same x as
+   * the line below, keeps its baseline closing.
+   * @param {any} paths
+   */
+  _closeOnLineBelow(paths) {
+    const below = /** @type {{ line: string[], from: string }} */ (
+      this._lineBelow
+    )
+    if (
+      paths.linePaths.length !== 1 ||
+      paths.areaPaths.length !== 1 ||
+      below.line.length !== 1
+    ) {
+      return
+    }
+    const area = closeOnLineBelow(paths.linePaths[0], below.line[0])
+    if (!area) return
+    paths.areaPaths[0] = area
+    const from = closeOnLineBelow(paths.pathFromLine, below.from)
+    if (from) paths.pathFromArea = from
   }
 
   /**
