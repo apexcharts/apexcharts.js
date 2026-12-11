@@ -232,6 +232,8 @@ describe('TimeScale.formatDates', () => {
     ['ddd', 'yyyy HH:mm', 'Sun 2023 22:00', 'Mon 2024 06:00'],
     ['ddd', 'dd HH:mm', '31 22:00', '01 06:00'],
     ['ddd', 'HH:mm \\d', 'Sun 2023 22:00 d', 'Mon 2024 06:00 d'],
+    ['ddd\\', 'HH:mm', 'Sun\\ 2023 22:00', 'Mon\\ 2024 06:00'],
+    ['ddd\\\\', 'HH:mm', 'Sun\\ 2023 22:00', 'Mon\\ 2024 06:00'],
   ])(
     'uses day format %s for the date context of %s',
     (day, hour, first, last) => {

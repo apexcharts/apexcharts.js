@@ -309,7 +309,9 @@ class TimeScale {
         const dayFormat = dtFmt.day || 'dd MMM'
         const needsYear =
           spansYears && !hasYearToken && !/(^|[^\\])y/.test(dayFormat)
-        return needsYear ? dayFormat + ' yyyy ' + base : dayFormat + ' ' + base
+        // Preserve a trailing literal backslash when joining the formats.
+        const prefix = dayFormat.replace(/(^|[^\\])((?:\\\\)*\\)$/, '$1$2\\')
+        return needsYear ? prefix + ' yyyy ' + base : prefix + ' ' + base
       }
       return base
     }
