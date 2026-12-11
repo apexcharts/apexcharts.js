@@ -226,6 +226,57 @@ describe('TimeScale.formatDates', () => {
     })
   })
 
+  it.each([
+    ['ddd', 'HH:mm', 'Sun 2023 22:00', 'Mon 2024 06:00'],
+    ['yyyy-MM-dd', 'HH:mm', '2023-12-31 22:00', '2024-01-01 06:00'],
+    ['ddd', 'yyyy HH:mm', 'Sun 2023 22:00', 'Mon 2024 06:00'],
+    ['ddd', 'dd HH:mm', '31 22:00', '01 06:00'],
+    ['ddd', 'HH:mm \\d', 'Sun 2023 22:00 d', 'Mon 2024 06:00 d'],
+    ['ddd\\', 'HH:mm', 'Sun\\ 2023 22:00', 'Mon\\ 2024 06:00'],
+    ['ddd\\\\', 'HH:mm', 'Sun\\ 2023 22:00', 'Mon\\ 2024 06:00'],
+  ])(
+    'uses day format %s for the date context of %s',
+    (day, hour, first, last) => {
+      const ts = makeTS({ datetimeFormatter: { day, hour } })
+      const ticks = ts.calculateTimeScaleTicks(
+        Date.UTC(2023, 11, 31, 22),
+        Date.UTC(2024, 0, 1, 6),
+      )
+      expect(ts.tickInterval.unit).toBe('hour')
+      const values = ts.formatDates(ticks).map((tick) => tick.value)
+      expect(values[0]).toBe(first)
+      expect(values.at(-1)).toBe(last)
+    },
+  )
+
+  it('keeps time-only labels when ticks stay within one day', () => {
+    const ts = makeTS({ datetimeFormatter: { day: 'ddd', hour: 'HH:mm' } })
+    const ticks = ts.calculateTimeScaleTicks(
+      Date.UTC(2024, 0, 1, 8),
+      Date.UTC(2024, 0, 1, 16),
+    )
+    expect(ts.tickInterval.unit).toBe('hour')
+    expect(ts.formatDates(ticks)[0].value).toBe('08:00')
+  })
+
+  it.each([
+    ['minute', 60_000, 'HH:mm', 'Mon 23:59', 'Tue 00:01'],
+    ['second', 1_000, 'HH:mm:ss', 'Mon 23:59:59', 'Tue 00:00:01'],
+  ])(
+    'adds custom day context for %s ticks across midnight',
+    (unit, offset, time, first, last) => {
+      const ts = makeTS({ datetimeFormatter: { day: 'ddd', [unit]: time } })
+      const midnight = Date.UTC(2024, 0, 2)
+      const ticks = ts.generateBaseTicks(midnight - offset, midnight + offset, {
+        unit,
+        step: 1,
+      })
+      const values = ts.formatDates(ticks).map((tick) => tick.value)
+      expect(values[0]).toBe(first)
+      expect(values.at(-1)).toBe(last)
+    },
+  )
+
   it('preserves position from the input tick', () => {
     const ts = makeTS()
     const ticks = ts.calculateTimeScaleTicks(range.hours[0], range.hours[1])
