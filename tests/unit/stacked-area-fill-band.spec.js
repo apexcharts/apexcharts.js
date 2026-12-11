@@ -1,4 +1,5 @@
 import { createChartWithOptions } from './utils/utils.js'
+import ApexCharts from '../../src/entries/standard.js'
 import { parsePath } from '../../src/svg/PathMorphing.js'
 
 const A = [20, 22, 21, 23, 20]
@@ -107,8 +108,19 @@ describe('stacked area fill', () => {
     expect(lowest(areaC)).toBeCloseTo(lowest(lineB), 1)
   })
 
-  it('starts the entrance from a band of the same shape', () => {
-    const chart = stackedArea()
+  it('starts the entrance from a band of the same shape', async () => {
+    document.body.innerHTML = '<div id="chart" />'
+    const chart = new ApexCharts(document.querySelector('#chart'), {
+      chart: { type: 'area', stacked: true, width: 600, height: 300 },
+      stroke: { curve: 'straight', width: 1 },
+      dataLabels: { enabled: false },
+      series: [
+        { name: 'A', data: A },
+        { name: 'B', data: B },
+      ],
+      xaxis: { categories: ['a', 'b', 'c', 'd', 'e'] },
+    })
+    await chart.render()
     const area = areaEl(chart, 'B')
     const from = parsePath(area.getAttribute('pathFrom'))
     const to = parsePath(area.getAttribute('pathTo'))

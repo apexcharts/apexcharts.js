@@ -363,6 +363,29 @@ describe('stacked area', () => {
     plain.destroy()
   })
 
+  test('a part fill closes its band on the part line below it', () => {
+    const c = chart({
+      chart: { type: 'area', stacked: true },
+      series: [
+        { name: 'A', data: [12, 18, 9, 22, 15], highlightData: [6, 9, 3, 10, 7] },
+        { name: 'B', data: [5, 9, 14, 8, 11], highlightData: [2, 4, 5, 3, 5] },
+      ],
+      options: { stroke: { curve: 'straight' } },
+    })
+    const pathTo = (n) => n.getAttribute('pathTo')
+    const fillB = partsOf(c, 1).find((n) => /z\s*$/i.test(pathTo(n)))
+    const lineA = partsOf(c, 0).find((n) => !/z\s*$/i.test(pathTo(n)))
+    // The lowest edge of B's part fill at each x is A's part line there.
+    const bottom = new Map()
+    for (const [x, y] of points(pathTo(fillB))) {
+      const k = x.toFixed(1)
+      bottom.set(k, Math.max(bottom.get(k) ?? -Infinity, y))
+    }
+    for (const [x, y] of points(pathTo(lineA))) {
+      expect(bottom.get(x.toFixed(1))).toBeCloseTo(y, 1)
+    }
+  })
+
   test('a null part adds nothing to the part stack below a negative axis', () => {
     // A straight curve parks a null at the axis minimum; the part above must
     // stand on the parts below, exactly as if the null part were 0.

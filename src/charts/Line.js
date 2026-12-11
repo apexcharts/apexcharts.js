@@ -33,7 +33,8 @@ import {
 function reverseLinePath(d) {
   const commands = /** @type {[string, ...number[]][]} */ (parsePath(d))
   if (commands[0][0] !== 'M') return null
-  let point = commands[0].slice(1)
+  const start = /** @type {number[]} */ (commands[0].slice(1))
+  let point = start
   /** @type {number[] | null} */
   let control = null
   const back = []
@@ -56,7 +57,7 @@ function reverseLinePath(d) {
       to = v.slice(2, 4)
     } else if (letter !== 'L') return null
     if (!to.every(Number.isFinite)) return null
-    back.unshift(
+    back.push(
       c1 && c2
         ? ` C ${c2.join(' ')} ${c1.join(' ')} ${point.join(' ')}`
         : ` L ${point.join(' ')}`,
@@ -64,7 +65,11 @@ function reverseLinePath(d) {
     control = c2 || null
     point = to
   }
-  return { start: commands[0].slice(1), end: point, reversed: back.join('') }
+  return {
+    start,
+    end: point,
+    reversed: back.reverse().join(''),
+  }
 }
 
 /**
@@ -72,12 +77,12 @@ function reverseLinePath(d) {
  * a stacked layer fills only its own band. Null when the two lines do not span
  * the same x, so the caller keeps its baseline closing.
  * @param {string} line the top edge, one subpath
- * @param {string} below the line of the series below, one subpath
+ * @param {ReturnType<typeof reverseLinePath>} top `line`, reversed
+ * @param {ReturnType<typeof reverseLinePath>} bottom the line of the series
+ *   below, reversed
  * @returns {string | null}
  */
-function closeOnLineBelow(line, below) {
-  const top = reverseLinePath(line)
-  const bottom = reverseLinePath(below)
+function closeOnLineBelow(line, top, bottom) {
   if (!top || !bottom) return null
   if (
     Math.abs(top.start[0] - bottom.start[0]) > 0.5 ||
@@ -135,8 +140,10 @@ class Line {
     this.prevSeriesYByX = new Map()
     /**
      * The line, and its pathFrom, of the last stacked series drawn: the edge
-     * the next stacked area closes on (_closeOnLineBelow).
-     * @type {{ line: string[], from: string } | null}
+     * the next stacked area closes on (_closeOnLineBelow). `lineRev` and
+     * `fromRev` cache their parsed reversals, and `reconciled` is the line's
+     * length-change morph pair, which the band above builds its own from.
+     * @type {{ line: string[], from: string, lineRev?: any, fromRev?: any, reconciled?: any } | null}
      */
     this._lineBelow = null
     this.categoryAxisCorrection = 0
@@ -258,7 +265,13 @@ class Line {
       // After the highlight filter: its part of this series still closes on
       // the series below, not on this one.
       if (this.isStackedSeries(realIndex)) {
-        this._lineBelow = { line: paths.linePaths, from: paths.pathFromLine }
+        this._lineBelow = {
+          line: paths.linePaths,
+          from: paths.pathFromLine,
+          lineRev: paths.lineRev,
+          fromRev: paths.fromRev,
+          reconciled: paths.reconciledLine,
+        }
       }
 
       // Batched markers accumulate across the j loop above and become one path
@@ -501,9 +514,7 @@ class Line {
    * @param {any} paths
    */
   _closeOnLineBelow(paths) {
-    const below = /** @type {{ line: string[], from: string }} */ (
-      this._lineBelow
-    )
+    const below = /** @type {any} */ (this._lineBelow)
     if (
       paths.linePaths.length !== 1 ||
       paths.areaPaths.length !== 1 ||
@@ -511,10 +522,27 @@ class Line {
     ) {
       return
     }
-    const area = closeOnLineBelow(paths.linePaths[0], below.line[0])
+    // Each line is parsed once: the series above reuses this one's reversal.
+    paths.lineRev = reverseLinePath(paths.linePaths[0])
+    below.lineRev ??= reverseLinePath(below.line[0])
+    const area = closeOnLineBelow(
+      paths.linePaths[0],
+      paths.lineRev,
+      below.lineRev,
+    )
     if (!area) return
     paths.areaPaths[0] = area
-    const from = closeOnLineBelow(paths.pathFromLine, below.from)
+    paths.bandClosed = true
+    // Nothing reads the pathFrom when the chart does not animate: skip the
+    // second parse then.
+    if (!new Graphics(this.w).revealPlan('apexcharts-area').animate) return
+    paths.fromRev = reverseLinePath(paths.pathFromLine)
+    below.fromRev ??= reverseLinePath(below.from)
+    const from = closeOnLineBelow(
+      paths.pathFromLine,
+      paths.fromRev,
+      below.fromRev,
+    )
     if (from) paths.pathFromArea = from
   }
 
@@ -894,6 +922,26 @@ class Line {
         areaPaths: paths.areaPaths,
         join,
       })
+    }
+    // A band closes on the series below, which PathReconcile does not read as
+    // an area: build its morph pair from the reconciled lines instead, so the
+    // band's edges move with the two lines it sits between.
+    paths.reconciledLine = reconcile?.line ?? null
+    const lineBelow = /** @type {any} */ (this._lineBelow)
+    if (paths.bandClosed && reconcile?.line && lineBelow?.reconciled) {
+      const { line } = reconcile
+      const below = lineBelow.reconciled
+      const from = closeOnLineBelow(
+        line.from,
+        reverseLinePath(line.from),
+        reverseLinePath(below.from),
+      )
+      const toInterp = closeOnLineBelow(
+        line.toInterp,
+        reverseLinePath(line.toInterp),
+        reverseLinePath(below.toInterp),
+      )
+      if (from && toInterp) reconcile.area = { from, toInterp }
     }
 
     // push all x val arrays into main xArr

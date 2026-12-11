@@ -182,6 +182,12 @@ export default class HighlightFilter {
      * @type {any[]}
      */
     this._stkPrev = []
+    /**
+     * The line of the last part on the part stack, which the next stacked
+     * area part closes its band on, as the renderer keeps `_lineBelow`.
+     * @type {any}
+     */
+    this._stkLine = null
     /** The parts' corner states this render (stacked), and whether a part
      * holds a mirror across it. @type {string[][] | null} */
     this._br = null
@@ -920,6 +926,7 @@ export default class HighlightFilter {
     // group and category, stacked lines and areas by x.
     this._stk = new Map()
     this._stkPrev = []
+    this._stkLine = null
     this._br = null
     this._held = false
     // Datums that left with this update are not drawn by it. Once the
@@ -1355,6 +1362,7 @@ export default class HighlightFilter {
     if (pp && w.config.chart.stacked) {
       this._swap(ln, () => ln._recordStackTops(realIndex, pp.yArrj, pp.S[i]))
       this._stkPrev.push(pp.yArrj)
+      this._stkLine = { line: pp.linePaths, from: pp.pathFromLine }
     }
     if (exit) {
       to = active
@@ -1614,7 +1622,8 @@ export default class HighlightFilter {
   }
 
   /**
-   * Run `fn` with the renderer's stack (the tops by x, and the rows so far)
+   * Run `fn` with the renderer's stack (the tops by x, the rows so far, and
+   * the line below)
    * swapped for the part stack, in a stacked chart; the renderer's own is
    * handed back after. Returns what `fn` returns.
    * @template T
@@ -1623,13 +1632,14 @@ export default class HighlightFilter {
    */
   _swap(ln, fn) {
     if (!this.w.config.chart.stacked) return fn()
-    const keep = [ln.prevSeriesYByX, ln.prevSeriesY]
+    const keep = [ln.prevSeriesYByX, ln.prevSeriesY, ln._lineBelow]
     ln.prevSeriesYByX = this._stk
     ln.prevSeriesY = this._stkPrev
+    ln._lineBelow = this._stkLine
     try {
       return fn()
     } finally {
-      ;[ln.prevSeriesYByX, ln.prevSeriesY] = keep
+      ;[ln.prevSeriesYByX, ln.prevSeriesY, ln._lineBelow] = keep
     }
   }
 
