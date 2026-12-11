@@ -47,21 +47,19 @@ describe('Multiple Y-axis Scales', () => {
     // the log generators and the count fell out of Math.round(logRange)
     // instead, disagreeing with the linear axis in the same chart (#4873).
     // Consecutive log ticks are in a constant ratio of 500^(1/4) = 4.7287.
-    expect(yAxisScale).toEqual([
-      {
-        niceMax: 500000000,
-        niceMin: 1000000,
-        result: [
-          999999.9999999979, 4728708.04501587, 22360679.77499785,
-          105737126.3440564, 499999999.99999994,
-        ],
-      },
-      {
-        niceMax: 500000000,
-        niceMin: 1000000,
-        result: [1000000, 125750000, 250500000, 375250000, 500000000],
-      },
-    ])
+    // The inner log ticks can differ in the last digit across platforms.
+    expect(yAxisScale[0].niceMin).toBe(1000000)
+    expect(yAxisScale[0].niceMax).toBe(500000000)
+    expect(yAxisScale[0].result).toHaveLength(5)
+    expect(yAxisScale[0].result[0]).toBe(1000000)
+    ;[
+      4728708.045015879, 22360679.774997894, 105737126.3440564, 500000000,
+    ].forEach((v, i) => expect(yAxisScale[0].result[i + 1]).toBeCloseTo(v, 0))
+    expect(yAxisScale[1]).toEqual({
+      niceMax: 500000000,
+      niceMin: 1000000,
+      result: [1000000, 125750000, 250500000, 375250000, 500000000],
+    })
   })
 
   it('should return correct scales for log and linear yaxis scales when logarithmic base is 20', () => {
