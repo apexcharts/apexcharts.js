@@ -241,6 +241,105 @@ test.describe('Dynamic updates with changing data length', () => {
     expect(worst).toBeLessThan(1.5)
   })
 
+  for (const curve of ['straight', 'smooth'])
+    for (const [label, count] of [
+      ['cut', 16],
+      ['added', 24],
+    ]) {
+      test(`stacked area bands stay joined while points are ${label} (${curve})`, async ({
+        page,
+        loadChart,
+      }) => {
+        await loadChart('area', 'stacked-area')
+        // The length-change morph reconciles straight and smooth paths.
+        await page.evaluate(
+          (curve) =>
+            window.chart.updateOptions({ stroke: { curve } }, false, false),
+          curve,
+        )
+
+        const day = 86400000
+        const t0 = Date.UTC(2025, 5, 1)
+        const row = (base, phase) =>
+          Array.from({ length: count }, (_, i) => [
+            t0 + i * day,
+            Math.round(base + 6 * Math.sin(i / 2 + phase)),
+          ])
+        const samples = await sampleDuringUpdate(
+          page,
+          {
+            series: [
+              { data: row(40, 0) },
+              { data: row(25, 1) },
+              { data: row(15, 2) },
+            ],
+          },
+          () => {
+            const out = []
+            for (const g of document.querySelectorAll(
+              '.apexcharts-area-series .apexcharts-series',
+            )) {
+              const paths = [...g.querySelectorAll('path.apexcharts-area')]
+              out[Number(g.getAttribute('data:realIndex'))] = {
+                line: paths
+                  .find((p) => p.getAttribute('fill') === 'none')
+                  ?.getAttribute('d'),
+                fill: paths
+                  .find((p) => p.getAttribute('fill') !== 'none')
+                  ?.getAttribute('d'),
+              }
+            }
+            return { series: out }
+          },
+          600,
+        )
+
+        // On-curve points of a path: the end point of every segment.
+        const onCurve = (d) => {
+          const pts = []
+          const re = /([MLHVCSZmlhvcsz])([^MLHVCSZmlhvcsz]*)/g
+          const size = { M: 2, L: 2, C: 6, S: 4, H: 1, V: 1 }
+          let m
+          let last = [0, 0]
+          while ((m = re.exec(d)) !== null) {
+            const c = m[1].toUpperCase()
+            if (c === 'Z') continue
+            const n = (
+              m[2].match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi) || []
+            ).map(parseFloat)
+            for (let i = 0; i + size[c] <= n.length; i += size[c]) {
+              const seg = n.slice(i, i + size[c])
+              if (c === 'H') last = [seg[0], last[1]]
+              else if (c === 'V') last = [last[0], seg[0]]
+              else last = seg.slice(-2)
+              pts.push(last)
+            }
+          }
+          return pts
+        }
+        // Each band's fill must pass through every point of the line below it,
+        // in every frame: a gap or an overlap moves its lower edge off that line.
+        let worst = 0
+        let frames = 0
+        for (const s of samples.filter(
+          (x) => !x.error && x.series?.length === 3,
+        )) {
+          frames++
+          for (let k = 1; k < 3; k++) {
+            const fill = onCurve(s.series[k].fill || '')
+            for (const [x, y] of onCurve(s.series[k - 1].line || '')) {
+              const near = Math.min(
+                ...fill.map(([fx, fy]) => Math.hypot(fx - x, fy - y)),
+              )
+              worst = Math.max(worst, near)
+            }
+          }
+        }
+        expect(frames).toBeGreaterThan(5)
+        expect(worst).toBeLessThan(1.5)
+      })
+    }
+
   test('markers ride the morphing line; data labels hold until it settles', async ({
     page,
     loadChart,
