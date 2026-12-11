@@ -284,19 +284,17 @@ class TimeScale {
 
     const unit =
       (this.tickInterval && this.tickInterval.unit) || rawTicks[0].unit
-    const base =
-      dtFmt[unit === 'week' ? 'day' : unit] || dtFmt.day || 'dd MMM'
+    const base = dtFmt[unit === 'week' ? 'day' : unit] || dtFmt.day || 'dd MMM'
 
     const first = rawTicks[0]
     const last = rawTicks[rawTicks.length - 1]
     const spansYears = first.year !== last.year
-    const spansMonths =
-      spansYears || first.month !== last.month
+    const spansMonths = spansYears || first.month !== last.month
     const spansDays = spansMonths || first.day !== last.day
 
-    const hasYearToken = /y/i.test(base)
-    const hasMonthToken = /M/.test(base)
-    const hasDayToken = /d/i.test(base)
+    const hasYearToken = /(^|[^\\])y/.test(base)
+    const hasMonthToken = /(^|[^\\])M/.test(base)
+    const hasDayToken = /(^|[^\\])d/.test(base)
 
     if (unit === 'month' || unit === 'week') {
       if (spansYears && !hasYearToken) return base + ' yyyy'
@@ -308,8 +306,10 @@ class TimeScale {
     }
     if (unit === 'hour' || unit === 'minute' || unit === 'second') {
       if (spansDays && !hasDayToken && !hasMonthToken) {
-        const prefix = spansYears ? 'dd MMM yyyy' : 'dd MMM'
-        return prefix + ' ' + base
+        const dayFormat = dtFmt.day || 'dd MMM'
+        const needsYear =
+          spansYears && !hasYearToken && !/(^|[^\\])y/.test(dayFormat)
+        return needsYear ? dayFormat + ' yyyy ' + base : dayFormat + ' ' + base
       }
       return base
     }
