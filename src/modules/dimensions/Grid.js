@@ -66,10 +66,11 @@ export default class DimGrid {
     )
     let xRange = span
     // A lone point has no gap to measure (minXDiff is a 0.5 sentinel): on a
-    // datetime axis its bar is a day wide at most (BarHelpers.barSlotXSpan).
+    // datetime axis its slot is a day, or a 31st of a longer window
+    // (BarHelpers.barSlotXSpan).
     const minXDiff =
       gl.dataPoints <= 1 && cnf.xaxis.type === 'datetime'
-        ? Math.min(span / 4, 86400000)
+        ? Math.min(span / 4, Math.max(86400000, span / 31))
         : gl.minXDiff
 
     if (

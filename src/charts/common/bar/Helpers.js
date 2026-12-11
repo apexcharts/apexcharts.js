@@ -104,7 +104,8 @@ export default class Helpers {
    *    the axis by ±2 units around a lone point (2 days for datetime, 2 for
    *    numeric), so one unit is a quarter of the resulting span. A user-set
    *    xaxis.min / max is not padded and can be a month wide, so a datetime
-   *    slot is never over a day, as on a daily chart over the same window.
+   *    slot is a day, as on a daily chart over the same window, or a 31st of
+   *    a longer window, so one bar of monthly data still shows on a year.
    *
    * Cached: the merge below is O(points × series) and every series in a draw
    * pass asks the same question.
@@ -120,7 +121,9 @@ export default class Helpers {
     if (w.globals.dataPoints <= 1) {
       const span = w.globals.maxX - w.globals.minX
       slot = span > 0 ? span / 4 : 0
-      if (w.config.xaxis.type === 'datetime') slot = Math.min(slot, 86400000)
+      if (w.config.xaxis.type === 'datetime') {
+        slot = Math.min(slot, Math.max(86400000, span / 31))
+      }
     } else {
       slot = this._unionMinXGap()
       if (!(slot > 0) || !isFinite(slot)) {

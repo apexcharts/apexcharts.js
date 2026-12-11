@@ -62,6 +62,20 @@ describe('single datetime bar in an xaxis.min / max window', () => {
     }
   })
 
+  it('is a 31st of a window longer than a month', () => {
+    // one monthly bar on a year: a day there is 1px and the bar vanished
+    const y0 = Date.UTC(2026, 0, 1)
+    const y1 = Date.UTC(2026, 11, 1)
+    const chart = column([{ name: 'a', data: [[y0, 10]] }], {
+      xaxis: { type: 'datetime', min: y0, max: y1 },
+    })
+    const { barWidth, pad, grid } = layout(chart)
+    expect(barWidth).toBeCloseTo(((grid + 2 * pad) / 31) * 0.7, 0)
+    const [[left, right]] = edges(chart)
+    expect(left).toBeGreaterThanOrEqual(-pad)
+    expect(right).toBeLessThanOrEqual(grid + pad)
+  })
+
   it('is never wider than a window narrower than four days', () => {
     // one day of a two day window would be half the plot
     const chart = column([{ name: 'a', data: [[min + DAY, 10]] }], {
