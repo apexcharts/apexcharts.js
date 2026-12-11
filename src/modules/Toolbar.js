@@ -947,6 +947,8 @@ export default class Toolbar {
       ch.updateHelpers._updateSeries(
         series,
         w.config.chart.animations.dynamicAnimation.enabled,
+        false,
+        true,
       )
       ch.ctx.toolbar?.clearZoomAffordance()
     })
