@@ -27,18 +27,30 @@ export default class Helpers {
 
       if (xAnno !== null) {
         const xAnnoCoord = /** @type {SVGGraphicsElement} */ (xAnno).getBBox()
-        xAnno.setAttribute(
-          'x',
-          String(
-            parseFloat(xAnno.getAttribute('x') ?? '0') - xAnnoCoord.height + 4,
-          ),
+        const firstLine = xAnno.querySelector('tspan')
+        const firstLineHeight = firstLine
+          ? firstLine.getBBox().height
+          : xAnnoCoord.height
+        const multilineOffset = (xAnnoCoord.height - firstLineHeight) / 2
+        const textX = String(
+          parseFloat(xAnno.getAttribute('x') ?? '0') -
+            (xAnnoCoord.height + firstLineHeight) / 2 +
+            4,
         )
+        xAnno.setAttribute('x', textX)
+        xAnno.querySelectorAll('tspan[x]').forEach((line) => {
+          line.setAttribute('x', textX)
+        })
 
         const yOffset =
           anno.label.position === 'top' ? xAnnoCoord.width : -xAnnoCoord.width
         xAnno.setAttribute(
           'y',
-          String(parseFloat(xAnno.getAttribute('y') ?? '0') + yOffset),
+          String(
+            parseFloat(xAnno.getAttribute('y') ?? '0') +
+              yOffset -
+              multilineOffset,
+          ),
         )
 
         const { x, y } = this.annoCtx.graphics.rotateAroundCenter(xAnno)

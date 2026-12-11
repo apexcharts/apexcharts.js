@@ -38,6 +38,60 @@ describe('Annotation Helpers', () => {
   })
 
   describe('setOrientations', () => {
+    for (const position of ['top', 'center', 'bottom']) {
+      for (const textAnchor of ['start', 'middle', 'end']) {
+        it(`aligns every vertical line at ${position} with anchor ${textAnchor}`, () => {
+          const text = ['First line', 'A longer second line', 'Third line']
+          chart.addXaxisAnnotation({
+            x: 'C',
+            label: {
+              text,
+              position,
+              textAnchor,
+              orientation: 'vertical',
+              offsetX: 15,
+            },
+          })
+          const label = chart.el.querySelector('.apexcharts-xaxis-annotation-label')
+          const lines = [...label.querySelectorAll('tspan')]
+          expect(lines.map((line) => line.textContent)).toEqual(text)
+          expect(label.getAttribute('text-anchor')).toBe(textAnchor)
+          expect(label.getAttribute('transform')).toContain('rotate(-90')
+          for (const line of lines) {
+            expect(line.getAttribute('x') ?? label.getAttribute('x')).toBe(
+              label.getAttribute('x'),
+            )
+          }
+          for (const line of lines.slice(1)) {
+            expect(parseFloat(line.getAttribute('dy'))).toBeGreaterThan(0)
+          }
+        })
+      }
+    }
+
+    it('keeps horizontal annotation lines aligned', () => {
+      chart.addXaxisAnnotation({
+        x: 'C',
+        label: { text: ['First line', 'Second line'], orientation: 'horizontal' },
+      })
+      const label = chart.el.querySelector('.apexcharts-xaxis-annotation-label')
+      expect(label.getAttribute('transform')).toBeNull()
+      for (const line of label.querySelectorAll('tspan')) {
+        expect(line.getAttribute('x') ?? label.getAttribute('x')).toBe(
+          label.getAttribute('x'),
+        )
+      }
+    })
+
+    it('handles an empty vertical annotation', () => {
+      expect(() => chart.addXaxisAnnotation({
+        x: 'C',
+        label: { text: [], orientation: 'vertical' },
+      })).not.toThrow()
+      const label = chart.el.querySelector('.apexcharts-xaxis-annotation-label')
+      expect(label.textContent).toBe('')
+    })
+
     it('should handle vertical orientation for xaxis annotations', () => {
       chart = createChartWithOptions({
         chart: { type: 'line' },
