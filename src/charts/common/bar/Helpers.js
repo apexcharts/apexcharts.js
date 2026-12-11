@@ -102,7 +102,9 @@ export default class Helpers {
    *    to a 0.5 sentinel, so the slot fell back to the whole grid width and a
    *    single bar covered most of the chart. Range._handleSingleDataPoint pads
    *    the axis by ±2 units around a lone point (2 days for datetime, 2 for
-   *    numeric), so one unit is a quarter of the resulting span.
+   *    numeric), so one unit is a quarter of the resulting span. A user-set
+   *    xaxis.min / max is not padded and can be a month wide, so a datetime
+   *    slot is never over a day, as on a daily chart over the same window.
    *
    * Cached: the merge below is O(points × series) and every series in a draw
    * pass asks the same question.
@@ -118,6 +120,7 @@ export default class Helpers {
     if (w.globals.dataPoints <= 1) {
       const span = w.globals.maxX - w.globals.minX
       slot = span > 0 ? span / 4 : 0
+      if (w.config.xaxis.type === 'datetime') slot = Math.min(slot, 86400000)
     } else {
       slot = this._unionMinXGap()
       if (!(slot > 0) || !isFinite(slot)) {
