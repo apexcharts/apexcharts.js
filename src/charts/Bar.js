@@ -1120,7 +1120,9 @@ class Bar {
   /** @param {{x: any, barWidth: any, realIndex: any, j: any}} opts */
   getBarXForNumericXAxis({ x, barWidth, realIndex, j }) {
     const w = this.w
-    const overlay = isHistogramOverlay(w)
+    // Overlaid histogram bins and grouped rangeBar rows put every series in
+    // ONE slot, so the slot holds one bar and no series steps across it.
+    const overlay = isHistogramOverlay(w) || !!this.isVerticalGroupedRangeBar
     let sxI = realIndex
     if (!w.seriesData.seriesX[realIndex].length) {
       sxI = w.globals.maxValsInArrayIndex
