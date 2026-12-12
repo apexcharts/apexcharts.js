@@ -8,6 +8,14 @@ import { isCustom } from '../ChartFactory'
 import { Environment } from '../../utils/Environment.js'
 
 /**
+ * Option keys dropEmptyOptions never writes. Assigning "__proto__" (an
+ * ordinary own key once JSON.parse made it) replaces the copy's prototype,
+ * and "constructor" and "prototype" lead from an object to its prototype.
+ * Utils.extend and Utils.clone skip "__proto__".
+ */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/**
  * ApexCharts Config Class for extending user options with pre-defined ApexCharts config.
  *
  * @module Config
@@ -695,6 +703,10 @@ export default class Config {
       else out[key] = value
     }
     for (const key of Object.keys(opts)) {
+      // Left as given and never written: writing "__proto__" back would set
+      // the copy's prototype (and defaults.__proto__ is an object, so a null
+      // value would otherwise reach write()). Utils.extend drops "__proto__".
+      if (UNSAFE_KEYS.has(key)) continue
       const v = opts[key]
       const d = defaults[key]
       if (v == null) {

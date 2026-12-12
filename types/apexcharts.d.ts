@@ -2337,6 +2337,12 @@ type ApexChart = {
   locales?: ApexLocale[]
   defaultLocale?: string
   perspectives?: {
+    /**
+     * Top-level option paths a perspective token records, and the only paths
+     * apply() accepts from a token. A token can come from a URL, so chart,
+     * series, tooltip and responsive are never carried by one; pass those
+     * through apply(token, { mergeOptions }) instead.
+     */
     serializeOptions?: string[]
   }
   history?: {
@@ -2430,7 +2436,19 @@ type ApexChart = {
         columnDelimiter?: string
         headerCategory?: string
         headerValue?: string
+        /**
+         * For a number (or numeric string) the result is written as is; for
+         * text data a result starting with = + - @ or a tab gets a leading
+         * apostrophe so spreadsheets do not run it as a formula. A lone - or
+         * + is left alone.
+         */
         categoryFormatter?(value?: string | number): string
+        /**
+         * For a number (or numeric string) the result is written as is; for
+         * text data a result starting with = + - @ or a tab gets a leading
+         * apostrophe so spreadsheets do not run it as a formula. A lone - or
+         * + is left alone.
+         */
         valueFormatter?(value?: string | number): string
       },
       svg?: {
@@ -3986,10 +4004,14 @@ type ApexPlotOptions = {
       tooltip?: {
         /**
          * The whole branch tooltip, as markup or an Element. When set it wins
-         * over `tooltip.custom` for branches (custom still serves the
-         * leaves); a `null`/`undefined`/`false` return keeps the built-in
-         * rows. Also handed the `tooltip.custom` fields (`series`,
-         * `seriesIndex`, `dataPointIndex: -1`, `ctx`).
+         * over `tooltip.custom` for branches (custom still serves the leaves);
+         * a `null`/`undefined`/`false` return keeps the built-in rows. Also
+         * handed the `tooltip.custom` fields (`series`, `seriesIndex`,
+         * `dataPointIndex: -1`, `ctx`). `name` arrives as given. If a name that
+         * can write markup (a '<' opening a tag, or a quote and then an event
+         * handler, style or URL attribute) changes the markup returned, the
+         * formatter runs again on the escaped name and that result is shown, so
+         * it can be called twice.
          */
         formatter?(opts: {
           name: string
@@ -4373,9 +4395,15 @@ type ApexPlotOptions = {
     tooltip?: {
       /**
        * Return the tooltip body for a single hovered dot. The dot's category is
-       * `seriesIndex` and its index within that category is `dataPointIndex`, so
-       * the formatter can index into per-unit data. Return a string or HTML.
-       * Defaults to `"#<dataPointIndex+1> of <count>"`.
+       * `seriesIndex` and its index within that category is `dataPointIndex`,
+       * so the formatter can index into per-unit data. Return a string or HTML.
+       * Defaults to `"#<dataPointIndex+1> of <count>"`. `seriesName` and the
+       * datum's text fields (`name`, `label`, `x` and the rest) arrive as
+       * given. If one that can write markup (a '<' opening a tag, or a quote
+       * and then an event handler, style or URL attribute) changes the markup
+       * returned (a cut or recased label opening a tag or closing an
+       * attribute), the formatter runs again with those labels escaped and that
+       * result is shown, so it can be called twice.
        */
       formatter?(opts: {
         seriesName: string
@@ -4388,7 +4416,11 @@ type ApexPlotOptions = {
         unitValue: number
         /**
          * This dot's own datum when the per-unit object form was supplied
-         * (`series: [{ name, data: [...] }]`); otherwise undefined.
+         * (`series: [{ name, data: [...] }]`); otherwise undefined. Its
+         * `value` and `y` (or the datum itself when it is a primitive) arrive
+         * HTML-escaped when they are a string that is not a number, or an
+         * array; a number arrives as is. Its text fields follow the label
+         * rule above.
          */
         datum: any
         color: string
@@ -4938,12 +4970,18 @@ type ApexLegend = {
   offsetX?: number
   offsetY?: number
   /**
-   * Returns the item's HTML. `legendName` is the raw name, not escaped:
-   * escape it before adding markup if names can come from untrusted data.
-   * Returned unchanged, the name is shown as text.
+   * Returns the item's HTML. `legendName` arrives as given. If a name that can
+   * write markup (a '<' opening a tag, or a quote and then an event handler,
+   * style or URL attribute) changes the markup returned (a cut or recased name
+   * opening a tag or closing an attribute), the formatter runs again on the
+   * escaped name and that result is shown, so it can be called twice. Returned
+   * unchanged, the name is shown as text.
    */
   formatter?(legendName: string, opts?: ApexLegendFormatterOpts): string
-  /** As `formatter`, applied on hover; `legendName` is the raw name. */
+  /**
+   * As `formatter`, applied on hover, with the same rule for a name that can
+   * write markup.
+   */
   tooltipHoverFormatter?(legendName: string, opts?: ApexLegendFormatterOpts): string
   /** Item labels, shown as text. */
   customLegendItems?: string[]
@@ -5174,6 +5212,13 @@ type ApexResponsive = {
 
 type ApexTooltipY = {
   title?: {
+    /**
+     * `seriesName` arrives as given. If a name that can write markup (a '<'
+     * opening a tag, or a quote and then an event handler, style or URL
+     * attribute) changes the markup returned (a cut or recased name opening a
+     * tag or closing an attribute), the formatter runs again on the escaped
+     * name and that result is shown, so it can be called twice.
+     */
     formatter?(seriesName: string, opts?: ApexFormatterOpts): string
   }
   /**
@@ -5252,6 +5297,13 @@ type ApexTooltip = {
   x?: {
     show?: boolean
     format?: string
+    /**
+     * A category arrives as given. If one that can write markup (a '<' opening
+     * a tag, or a quote and then an event handler, style or URL attribute)
+     * changes the markup returned (a cut or recased category opening a tag or
+     * closing an attribute), the formatter runs again on the escaped category
+     * and that result is shown, so it can be called twice.
+     */
     formatter?(val: string | number, opts?: ApexFormatterOpts): string
   }
   y?: ApexTooltipY | ApexTooltipY[]
@@ -5407,6 +5459,13 @@ type ApexXAxis = {
   tooltip?: {
     enabled?: boolean
     offsetY?: number
+    /**
+     * A category arrives as given. If one that can write markup (a '<' opening
+     * a tag, or a quote and then an event handler, style or URL attribute)
+     * changes the markup returned (a cut or recased category opening a tag or
+     * closing an attribute), the formatter runs again on the escaped category
+     * and that result is shown, so it can be called twice.
+     */
     formatter?(value: string | number, opts?: ApexFormatterOpts): string
     style?: {
       fontSize?: string

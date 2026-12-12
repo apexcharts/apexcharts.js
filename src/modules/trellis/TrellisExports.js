@@ -264,11 +264,19 @@ export default class TrellisExports {
       w.config.chart.toolbar?.export?.csv?.columnDelimiter ||
       ','
     const isDatetime = w.config.xaxis && w.config.xaxis.type === 'datetime'
-    /** @param {any} v */
-    const cell = (v) => {
+    const lineDelimiter = options.lineDelimiter || '\n'
+    // Names, facet keys, categories and values are data and are written as
+    // text: the formula guard first, then quoting so a delimiter or line break
+    // inside a cell cannot start a new cell or row past that guard. A cell
+    // holding a ',', ';' or tab is quoted whatever the delimiter, so a reader
+    // using another common list separator keeps it whole too.
+    /** @param {any} v @param {boolean} [first] the cell starts its row */
+    const cell = (v, first) => {
       if (v === null || v === undefined) return ''
-      const s = String(v)
-      return /[",\n]/.test(s) || s.indexOf(delimiter) !== -1
+      const s = csvSafe(v, first)
+      return /[",;\t\r\n]/.test(s) ||
+        s.indexOf(delimiter) !== -1 ||
+        s.indexOf(lineDelimiter) !== -1
         ? `"${s.replace(/"/g, '""')}"`
         : s
     }
@@ -289,7 +297,7 @@ export default class TrellisExports {
 
     const names = split.seriesNames
     const lines = [
-      ['x', 'facet', ...names].map(cell).join(delimiter),
+      ['x', 'facet', ...names].map((v) => cell(v)).join(delimiter),
     ]
     split.panels.forEach((slice) => {
       split.unionX.forEach((x, i) => {
@@ -307,10 +315,10 @@ export default class TrellisExports {
           else if (d && typeof d === 'object') y = d.y
           row.push(Array.isArray(y) ? y.join('|') : y)
         })
-        lines.push(row.map(cell).join(delimiter))
+        lines.push(row.map((v, i) => cell(v, i === 0)).join(delimiter))
       })
     })
-    return lines.join(options.lineDelimiter || '\n')
+    return lines.join(lineDelimiter)
   }
 
   /**
@@ -367,6 +375,30 @@ function triggerDownload(href, filename, ext) {
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)
+}
+
+/**
+ * CSV formula-injection guard: a spreadsheet runs a cell that begins with
+ * = + - @ (or tab / CR) as a formula, so such a text cell gets a leading
+ * single quote and reads as text. Numbers, even negative ones given as text,
+ * and a cell that is only a sign are left as they are. A reader whose list
+ * separator is not the export's splits a cell at a ',', ';' or tab inside it,
+ * and one that loses the cell's quotes starts a new row at a line break
+ * inside it, so text after such a character that begins with = + - @ (after
+ * any tabs, CRs or double quotes, which a reader may drop) gets the same
+ * leading quote.
+ * @param {any} v
+ * @param {boolean} [first] the cell starts its row
+ * @returns {string}
+ */
+function csvSafe(v, first) {
+  const s = String(v)
+  if (typeof v === 'number') return s
+  // A lone sign is not a formula, except at the start of a row, where a
+  // reader using another list separator starts a field that runs on.
+  if (!isNaN(+s) || (!first && /^\s*[+-]\s*$/.test(s))) return s
+  const t = s.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'")
+  return /^[=+\-@\t\r]/.test(t) ? `'${t}` : t
 }
 
 /** @param {string} s */

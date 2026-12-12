@@ -12,15 +12,15 @@
   },
   "files": {
     "dist/apexcharts.min.js": {
-      "gzip": 285500,
+      "gzip": 292500,
       "minifiedFrom": "dist/apexcharts.js"
     },
     "dist/apexcharts.core.min.js": {
-      "gzip": 171500,
+      "gzip": 177000,
       "minifiedFrom": "dist/apexcharts.core.js"
     },
     "dist/apexcharts.full.min.js": {
-      "gzip": 413500,
+      "gzip": 427000,
       "minifiedFrom": "dist/apexcharts.full.js",
       "slack": "full",
       "largerThan": "dist/apexcharts.min.js"

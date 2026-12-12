@@ -6,7 +6,32 @@ import Data from '../Data'
 import { renderMarkerSVG } from './Marker'
 import { isCustom } from '../ChartFactory'
 import { TYPE_ALIASES } from '../settings/TypeAliases'
-import { nameAsHtml } from '../../utils/nameAsHtml.js'
+import {
+  nameAsHtml,
+  textAsHtml,
+  cssColor,
+  formatLabel,
+} from '../../utils/nameAsHtml.js'
+
+/**
+ * The title a row gets when no tooltip.y.title.formatter is set: the name
+ * followed by ': '. Kept as one function so getSeriesName can tell it from a
+ * formatter the page supplied.
+ * @param {string} label
+ */
+const defaultTitleFormatter = (label) => (label ? label + ': ' : '')
+
+/**
+ * Whether a data value (a goal, a range end, a z) is one that cannot carry
+ * markup: nothing, a boolean, a number, or a string that reads as a finite
+ * number. A formatter's output for such a value is written as it returned it.
+ * @param {any} v
+ */
+const cannotCarryMarkup = (v) =>
+  v == null ||
+  typeof v === 'number' ||
+  typeof v === 'boolean' ||
+  (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)))
 
 /**
  * ApexCharts Tooltip.Labels Class to draw texts on the tooltip.
@@ -320,7 +345,7 @@ export default class Labels {
       j,
       leaf:
         w.config.chart.type === 'treemap'
-          ? String(/** @type {any} */ (w.config.series[i]).data[j].x)
+          ? /** @type {any} */ (w.config.series[i]).data[j]
           : null,
     })
 
@@ -382,15 +407,16 @@ export default class Labels {
     }
 
     if (this.isRangeSeries(index)) {
+      // A range end is kept as the data gave it, so a string end is data.
       return (
-        f.yLbFormatter(w.rangeData.seriesRangeStart?.[index]?.[j], {
+        this.formatYData(f, w.rangeData.seriesRangeStart?.[index]?.[j], {
           series: w.rangeData.seriesRangeStart,
           seriesIndex: index,
           dataPointIndex: j,
           w,
         }) +
         ' - ' +
-        f.yLbFormatter(w.rangeData.seriesRangeEnd?.[index]?.[j], {
+        this.formatYData(f, w.rangeData.seriesRangeEnd?.[index]?.[j], {
           series: w.rangeData.seriesRangeEnd,
           seriesIndex: index,
           dataPointIndex: j,
@@ -435,12 +461,39 @@ export default class Labels {
     if (!Array.isArray(goals)) return []
     return goals.map((/** @type {any} */ goal) => ({
       attrs: goal,
-      val: f.yLbFormatter(goal.value, {
+      // A goal value is stored as given, so a string one is data.
+      val: this.formatYData(f, goal.value, {
         seriesIndex: index,
         dataPointIndex: j,
         w,
       }),
     }))
+  }
+
+  /**
+   * A goal value or range end through its y formatter, written as HTML. A
+   * value that cannot carry markup (a number, or a string that reads as one)
+   * shows as its formatter made it, entities and markup included. Any other
+   * value is data. A tooltip.y.formatter (documented to return HTML) is given
+   * it already escaped, so markup the formatter adds stays and the data
+   * inside cannot become markup. With no such formatter (an axis label
+   * formatter draws SVG text, not HTML) the result shows as text.
+   * @param {{yLbFormatter: Function}} f
+   * @param {any} raw the data value
+   * @param {any} opts the formatter's options
+   */
+  formatYData(f, raw, opts) {
+    const fn = f.yLbFormatter
+    if (cannotCarryMarkup(raw)) return fn(raw, opts)
+    const tt = /** @type {any} */ (this.w.formatters.ttVal)
+    const user = Array.isArray(tt)
+      ? tt.some((/** @type {any} */ t) => t?.formatter === fn)
+      : tt?.formatter === fn
+    // A formatter that reads the raw value back out of the config and
+    // returns it unchanged is handing back data, which nameAsHtml escapes.
+    return user
+      ? nameAsHtml(raw, fn(textAsHtml(raw), opts))
+      : textAsHtml(fn(raw, opts))
   }
 
   /**
@@ -517,13 +570,7 @@ export default class Labels {
     }
 
     if (typeof yLbTitleFormatter !== 'function') {
-      /**
-       * @param {string} label
-       */
-      yLbTitleFormatter = function (label) {
-        // refrence used from line: 966 in Options.js
-        return label ? label + ': ' : ''
-      }
+      yLbTitleFormatter = defaultTitleFormatter
     }
 
     return {
@@ -533,19 +580,37 @@ export default class Labels {
   }
 
   /**
-   * A treemap row is named by its leaf, not its series.
-   * @param {{fn: any, index: any, seriesIndex: any, j: any, leaf?: string | null}} opts
+   * A treemap row is named by its leaf (the hovered datum, whose x names it),
+   * not its series. The formatter is given the name as a string. The name as
+   * the data holds it (a multi-line one is an array) goes to nameAsHtml, so a
+   * formatter that returns that array back out of the config, by reference
+   * or in either string spelling, is handing back data too. A formatter
+   * builds its markup as a string, so an array it returns is data (a name
+   * read from somewhere else) and shows as text. A tooltip.y.title.formatter
+   * is given the name as a string, as before. A name it hands back is
+   * escaped as before; for any other result, formatLabel also runs it on the
+   * escaped name when the name can write markup, and keeps that run's
+   * result if the name changed the markup (cut, wrapped or recased into a
+   * tag or an attribute).
+   * @param {{fn: any, index: any, seriesIndex: any, j: any, leaf?: {x?: any} | null}} opts
    */
   getSeriesName({ fn, index, seriesIndex, j, leaf }) {
     const w = this.w
-    const name = leaf ?? String(w.seriesData.seriesNames[index])
-    const s = fn(name, {
-      series: w.seriesData.series,
-      seriesIndex,
-      dataPointIndex: j,
-      w,
-    })
-    return nameAsHtml(name, s)
+    const raw = leaf == null ? w.seriesData.seriesNames[index] : leaf.x
+    const name = String(raw)
+    const run = (/** @type {any} */ n) =>
+      fn(n, {
+        series: w.seriesData.series,
+        seriesIndex,
+        dataPointIndex: j,
+        w,
+      })
+    const out = run(name)
+    if (Array.isArray(out)) return nameAsHtml(out)
+    const handBack = nameAsHtml(raw, out)
+    if (fn === defaultTitleFormatter || handBack !== out) return handBack
+    const s = formatLabel(name, run, { out })
+    return Array.isArray(s) ? nameAsHtml(s) : nameAsHtml(raw, s)
   }
 
   /**
@@ -651,7 +716,7 @@ export default class Labels {
          * @param {any} goal
          */
         goalVals.forEach((/** @type {any} */ goal) => {
-          gLabels += ` <div style="display: flex"><span class="apexcharts-tooltip-marker" style="background-color: ${String(goal.attrs.strokeColor).replace(/["<]/g, '')}; height: 3px; border-radius: 0; top: 5px;"></span> ${nameAsHtml(String(goal.attrs.name))}</div>`
+          gLabels += ` <div style="display: flex"><span class="apexcharts-tooltip-marker" style="background-color: ${cssColor(goal.attrs.strokeColor)}; height: 3px; border-radius: 0; top: 5px;"></span> ${nameAsHtml(String(goal.attrs.name))}</div>`
           gVals += `<div>${goal.val}</div>`
         })
         ttGLabel.innerHTML = gLabels + `</div>`
@@ -839,11 +904,51 @@ export default class Labels {
       }
     }
 
+    const plain = (/** @type {any} */ v) => (Array.isArray(v) ? v.join(' ') : v)
+    // A category is data, and so is what an axis label formatter (the
+    // library's or the page's, which draws SVG text) makes of it: the title
+    // and the x-axis label show it as text. Only tooltip.x.formatter and
+    // xaxis.tooltip.formatter return HTML; their markup stays, and a
+    // category they hand back unchanged is still text. The category goes to
+    // nameAsHtml unjoined, so a multi-line one handed back in either of its
+    // string spellings (String(v) or v.join(' ')) is caught. On an axis the
+    // library numbered, the slot's category comes from the first series, so
+    // the hovered datum's own x counts as a hand-back too.
+    const rawX = this.categoryAt(bufferXVal) ?? bufferXVal
+    const datum =
+      j == null ? null : /** @type {any} */ (w.config.series[i])?.data?.[j]
+    const ownX =
+      datum !== null && typeof datum === 'object'
+        ? Array.isArray(datum)
+          ? datum[0]
+          : datum.x
+        : undefined
+    const userHtml = (/** @type {any} */ v) => {
+      const out = plain(v)
+      const html = nameAsHtml(rawX, out)
+      return html === out && ownX !== undefined ? nameAsHtml(ownX, out) : html
+    }
+
+    // tooltip.x.formatter and xaxis.tooltip.formatter write only into the
+    // tooltip, and are given the x as before. A category they hand back is
+    // escaped below; for any other result, formatLabel also runs them on the
+    // escaped category when it can write markup, and keeps that run's
+    // result if the category changed the markup (cut, joined or recased into
+    // a tag or an attribute). An axis label formatter also draws SVG text, so
+    // it keeps the raw category and its result is written as text below.
+    const userX = typeof w.config.tooltip.x.formatter === 'function'
+    const xLabel = (/** @type {(v: any) => any} */ run) => {
+      const out = run(bufferXVal)
+      return out == null || userHtml(out) !== plain(out)
+        ? out
+        : formatLabel(bufferXVal, run, { out })
+    }
+
     // override default x-axis formatter with tooltip formatter
     if (w.config.tooltip.x.formatter !== undefined) {
-      xVal =
-        w.formatters.ttKeyFormatter?.(bufferXVal, customFormatterOpts) ??
-        bufferXVal
+      const run = (/** @type {any} */ v) =>
+        w.formatters.ttKeyFormatter?.(v, customFormatterOpts)
+      xVal = (userX ? xLabel(run) : run(bufferXVal)) ?? bufferXVal
     }
 
     // The "Size" row belongs to a chart that HAS a third dimension. Asking
@@ -857,28 +962,61 @@ export default class Labels {
       w.seriesData.seriesZ.length > 0 &&
       w.seriesData.seriesZ[i]?.length > 0
     ) {
-      zVal = zFormatter?.(w.seriesData.seriesZ[i][j] ?? null, w)
+      const rawZ = w.seriesData.seriesZ[i][j] ?? null
+      // A z is kept as given. A number shows as its formatter made it. Any
+      // other z is data: a tooltip.z.formatter is given it escaped, so its
+      // markup stays and the data cannot become markup, and with no such
+      // formatter it shows as text.
+      if (cannotCarryMarkup(rawZ)) {
+        zVal = zFormatter?.(rawZ, w)
+      } else if (
+        typeof zFormatter === 'function' &&
+        zFormatter === w.config.tooltip.z.formatter
+      ) {
+        const z = zFormatter?.(textAsHtml(rawZ), w)
+        zVal = z == null ? z : nameAsHtml(rawZ, z)
+      } else {
+        const z = zFormatter?.(rawZ, w)
+        zVal = z == null ? z : textAsHtml(z)
+      }
     }
 
-    if (typeof w.config.xaxis.tooltip.formatter === 'function') {
-      xAxisTTVal = w.formatters.xaxisTooltipFormatter?.(
-        bufferXVal,
-        customFormatterOpts,
+    const userAxisTT = typeof w.config.xaxis.tooltip.formatter === 'function'
+    if (userAxisTT) {
+      xAxisTTVal = xLabel((/** @type {any} */ v) =>
+        w.formatters.xaxisTooltipFormatter?.(v, customFormatterOpts),
       )
-    } else {
-      xAxisTTVal = xVal
     }
 
-    const plain = (/** @type {any} */ v) => (Array.isArray(v) ? v.join(' ') : v)
-    // A category is data: the title and the x-axis label show it as text
-    // unless a formatter turned it into markup.
-    const rawX = plain(bufferXVal)
+    // An x that is a number (a numeric or datetime axis, not a category the
+    // library numbered) cannot carry markup, so any formatter's label for it,
+    // the axis label formatter's included, is written as it returned it:
+    // '1 &deg;' reads as the sign. The datum's own x read back out of the
+    // config is still a hand-back.
+    const title =
+      userX || (rawX != null && cannotCarryMarkup(rawX))
+        ? userHtml(xVal)
+        : nameAsHtml(String(plain(xVal) ?? ''))
     return {
       val: plain(val),
-      xVal: nameAsHtml(rawX, plain(xVal)),
-      xAxisTTVal: nameAsHtml(rawX, plain(xAxisTTVal)),
+      xVal: title,
+      xAxisTTVal: userAxisTT ? userHtml(xAxisTTVal) : title,
       zVal,
     }
+  }
+
+  /**
+   * The category behind x on an axis the library numbered (a category axis
+   * converted to numbers, or a jitter band axis), where x is only the slot.
+   * A formatter that hands that category back is handing back data.
+   * @param {any} x
+   */
+  categoryAt(x) {
+    const xa = /** @type {any} */ (this.w.config.xaxis)
+    const f = xa.labels?.formatter
+    if (typeof x !== 'number' || typeof f !== 'function') return undefined
+    if (f._scatterBand) return xa._scatterBandLabels?.[Math.round(x)]
+    return f.categoryNames?.[Math.floor(x) - 1]
   }
 
   /** @param {{i: any, j: any, y1: any, y2: any, w: any, coincident?: any[]}} opts */

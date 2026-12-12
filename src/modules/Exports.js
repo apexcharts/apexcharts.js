@@ -943,18 +943,87 @@ class Exports {
     // with = + - @ (or tab / CR) as a formula, so a category/value from
     // user-generated content (e.g. "=HYPERLINK(...)") would execute on open.
     // Prefix such non-numeric string cells with a single quote so they are read
-    // as text. Numbers are untouched (a negative number is not a formula).
+    // as text. Numbers are untouched (a negative number is not a formula), and
+    // so is a cell that is only a sign, such as a '-' placeholder.
+    // A reader whose list separator is not the export's splits a cell at a
+    // ',', ';' or tab inside it, and one that loses the cell's quotes starts a
+    // new row at a line break inside it. Either way a field starts there and
+    // runs on past this cell, so text after such a character that begins with
+    // = + - @ (after any tabs, CRs or double quotes, which a reader may drop)
+    // gets the same leading quote.
     /**
      * @param {any} val
+     * @param {boolean} [first] the cell starts its row
      */
-    const csvSafe = (val) => {
+    const csvSafe = (val, first) => {
       // Leave null/undefined (empty cells) and numbers untouched; only guard
       // non-numeric string cells so we don't stringify an empty cell to
       // "undefined" or prefix a negative number, even one given as text.
       if (val == null || Utils.isNumber(val)) return val
       const s = String(val)
-      return /^[=+\-@\t\r]/.test(s) && isNaN(+s) ? `'${s}` : s
+      // A lone sign is not a formula, except at the start of a row: a reader
+      // whose list separator is not the export's reads the whole row as one
+      // field that starts there and runs into the next cell.
+      if (!isNaN(+s) || (!first && /^\s*[+-]\s*$/.test(s))) return s
+      const t = s.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'")
+      return /^[=+\-@\t\r]/.test(t) ? `'${t}` : t
     }
+
+    // A delimiter, quote or line break inside a cell would start a new cell or
+    // row that the guard above never saw, so such a cell is quoted (RFC 4180).
+    // A data cell is also quoted when it holds a ',', ';' or tab, whatever the
+    // export's delimiter, so a reader using either common list separator (or
+    // a tab) keeps it whole when it is the first field on its line. A plain
+    // cell is written as before; null and undefined are empty cells.
+    /**
+     * @param {any} val
+     * @param {boolean} [anySeparator] quote on ',', ';' and tab as well
+     * @returns {string}
+     */
+    const quote = (val, anySeparator) => {
+      if (val == null) return ''
+      const s = String(val)
+      return /["\r\n]/.test(s) ||
+        (anySeparator && /[,;\t]/.test(s)) ||
+        (columnDelimiter && s.includes(columnDelimiter)) ||
+        (lineDelimiter && s.includes(lineDelimiter))
+        ? `"${s.replace(/"/g, '""')}"`
+        : s
+    }
+    // Every header, category and value cell is data and is written as text.
+    /** @param {any} val @param {boolean} [first] */
+    const cell = (val, first) => quote(csvSafe(val, first), true)
+
+    // A raw value that cannot carry a formula: an empty cell, a boolean, a
+    // number, a Date, or a string that is numeric or blank. Anything else
+    // (text, an array, an object) is data that may hold one.
+    /** @param {any} v */
+    const formulaFree = (v) =>
+      v == null ||
+      typeof v === 'number' ||
+      typeof v === 'boolean' ||
+      v instanceof Date ||
+      (typeof v === 'string' &&
+        (v.trim() === '' || Number.isFinite(Number(v))))
+
+    // What a csv formatter returns for a value that cannot carry a formula is
+    // the developer's own output ('-1.234,5', '+12%', a '-' placeholder) and
+    // is written as is. For text data it gets the formula guard, since a
+    // formatter that trims or recases can turn '\t=1+1' into '=1+1'. Both are
+    // still quoted when they must be; the developer's own output only on the
+    // export's own delimiters, so a localised '-1.234,5' in a ';' export
+    // stays as written.
+    /**
+     * @param {any} raw
+     * @param {any} out
+     * @param {boolean} [first] the cell starts its row
+     */
+    const formatterCell = (raw, out, first) =>
+      // A lone sign starting a row is guarded whatever the raw value was:
+      // a reader using another list separator reads the row as one field.
+      formulaFree(raw) && !(first && /^\s*[+-]\s*$/.test(String(out ?? '')))
+        ? quote(out)
+        : cell(out, first)
 
     // A datetime category: an epoch, a Date, or a date string. Date.parse is
     // not that test — it accepts "Endpoint 1" as 1 Jan 2001 — so a name with
@@ -1000,13 +1069,11 @@ class Exports {
      */
     const getFormattedCategory = (cat, withTime) => {
       if (typeof csvCfg.categoryFormatter === 'function') {
-        return csvCfg.categoryFormatter(cat)
+        return formatterCell(cat, csvCfg.categoryFormatter(cat), true)
       }
       if (cat == null) return ''
-      if (isDateCat(cat)) return datetimeText(cat, withTime)
-      return Utils.isNumber(cat)
-        ? cat
-        : csvSafe(String(cat).split(columnDelimiter).join(''))
+      if (isDateCat(cat)) return cell(datetimeText(cat, withTime), true)
+      return cell(cat, true)
     }
 
     /**
@@ -1014,8 +1081,8 @@ class Exports {
      */
     const getFormattedValue = (value) => {
       return typeof csvCfg.valueFormatter === 'function'
-        ? csvCfg.valueFormatter(value)
-        : csvSafe(value)
+        ? formatterCell(value, csvCfg.valueFormatter(value))
+        : cell(value)
     }
 
     // The chart's datetime formatter. xaxis.labels.format is the format the
@@ -1194,13 +1261,13 @@ class Exports {
                     observations: vd.seriesViolinPoints,
                   }
                 : null
-      const name =
-        String(s.name ?? `series-${sI}`)
-          .split(columnDelimiter)
-          .join('') || `series-${sI}`
+      // The series name is data: it gets the same guard and quoting as a cell.
+      const name = String(s.name ?? `series-${sI}`) || `series-${sI}`
       const keys = fields ? Object.keys(fields) : [name]
       return {
-        head: fields && multi ? keys.map((k) => `${name} ${k}`) : keys,
+        head: (fields && multi ? keys.map((k) => `${name} ${k}`) : keys).map(
+          (v) => cell(v),
+        ),
         /** @param {number} i */
         cells: (i) => {
           const off = hidden.has(sI)
@@ -1224,7 +1291,7 @@ class Exports {
             // a violin cell counts its observations
             if (Array.isArray(v)) return getFormattedValue(v.length)
             if (rangeDatetime(type, x, v)) {
-              return csvSafe(formatChartDatetime(v))
+              return cell(formatChartDatetime(v))
             }
             return getFormattedValue(v)
           })
@@ -1234,7 +1301,9 @@ class Exports {
 
     if (!gl.axisCharts) {
       rows.push(
-        [csvCfg.headerCategory, csvCfg.headerValue].join(columnDelimiter),
+        [csvCfg.headerCategory, csvCfg.headerValue]
+          .map((v) => cell(v))
+          .join(columnDelimiter),
       )
       series.forEach((/** @type {any} */ _, /** @type {number} */ sI) => {
         rows.push(
@@ -1246,7 +1315,7 @@ class Exports {
       })
     } else {
       rows.push(
-        [csvCfg.headerCategory, ...cols.flatMap((c) => c.head)].join(
+        [cell(csvCfg.headerCategory), ...cols.flatMap((c) => c.head)].join(
           columnDelimiter,
         ),
       )

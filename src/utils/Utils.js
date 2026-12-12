@@ -22,6 +22,36 @@ let fnSeq = 0
  */
 const colorVerdicts = new Map()
 
+/**
+ * The key extend() and clone() never copy. JSON.parse turns "__proto__" into
+ * an ordinary own key, and writing that key back through [[Set]] (bracket
+ * assignment or Object.assign) replaces the copy's prototype instead of
+ * adding a key. "constructor" and "prototype" stay: both only ever write
+ * into a fresh copy, where they are plain data keys (a data point may well
+ * carry a "constructor" field).
+ */
+const UNSAFE_KEYS = new Set(['__proto__'])
+const hasOwn = Object.prototype.hasOwnProperty
+
+/**
+ * extend()'s shallow copy of its target. Object.assign is the fast path, but
+ * a target that carries an unsafe own key (the caller's own options object
+ * can, when it came from JSON.parse) is copied key by key without it, so the
+ * copy keeps Object.prototype.
+ * @param {any} target
+ */
+function copyTarget(target) {
+  if (!Utils.isObject(target) || !hasOwn.call(target, '__proto__')) {
+    return Object.assign({}, target)
+  }
+  /** @type {Record<string, any>} */
+  const out = {}
+  for (const key of Object.keys(target)) {
+    if (!UNSAFE_KEYS.has(key)) out[key] = target[key]
+  }
+  return out
+}
+
 class Utils {
   /**
    * @param {*} item
@@ -61,9 +91,12 @@ class Utils {
       // `bins: { width: N }`). Clone the source so the user config survives.
       return this.clone(source)
     }
-    const output = Object.assign({}, target)
+    const output = copyTarget(target)
     if (this.isObject(target) && this.isObject(source)) {
       Object.keys(source).forEach((key) => {
+        // Skipped before either branch: both write through [[Set]], and a
+        // non-object value ("__proto__": null) reaches the setter too.
+        if (UNSAFE_KEYS.has(key)) return
         if (this.isObject(source[key])) {
           if (!(key in target)) {
             Object.assign(output, {
@@ -145,7 +178,10 @@ class Utils {
       cloneResult = {}
       visited.set(source, cloneResult)
       for (const prop in source) {
-        if (Object.prototype.hasOwnProperty.call(source, prop)) {
+        // See UNSAFE_KEYS: assigning "__proto__" would set the copy's
+        // prototype rather than copy a key.
+        if (UNSAFE_KEYS.has(prop)) continue
+        if (hasOwn.call(source, prop)) {
           cloneResult[prop] = this.clone(
             /** @type {Record<string,any>} */ (source)[prop],
             visited,

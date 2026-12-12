@@ -9,7 +9,12 @@ import Series from '../modules/Series'
 import Theme from '../modules/Theme'
 
 import Utils from '../utils/Utils'
-import { nameAsHtml } from '../utils/nameAsHtml.js'
+import {
+  nameAsHtml,
+  formatLabel,
+  nodeAsInput,
+  cssColor,
+} from '../utils/nameAsHtml.js'
 import { Environment } from '../utils/Environment.js'
 import { getTreemapRoots } from './common/treemap/Nested'
 import { morphKey } from './common/Hierarchy'
@@ -457,8 +462,12 @@ export default class TreemapChart {
               // defs, which are gone.
               const plain = (/** @type {any} */ c) =>
                 typeof c === 'string' && /^(#|rgb)/i.test(c)
-              if (plain(prev.fill) && plain(pathFill) && prev.fill !== pathFill) {
-                /** @type {Record<string, any>} */ (fromRect).fill = prev.fill
+              if (
+                plain(prev.fill) &&
+                plain(pathFill) &&
+                prev.fill !== pathFill
+              ) {
+                /** @type {Record<string, any>} */ ;(fromRect).fill = prev.fill
                 to.fill = pathFill
               }
             }
@@ -1876,23 +1885,36 @@ export default class TreemapChart {
     // A custom written for leaf rows sees dataPointIndex -1 here and should
     // check `node` (or the chart sets parents.tooltip.formatter).
     let fn = cfg && cfg.tooltip && cfg.tooltip.formatter
-    if (typeof fn !== 'function') fn = w.config.tooltip.custom
-    let html = (Array.isArray(fn) ? fn[node._si] : fn)?.({
-      name: node.name,
-      value: node._area,
-      depth: node.depth || 0,
-      leafCount,
-      percentOfParent: +pctParent,
-      percentOfTotal: +pctTotal,
-      node,
-      w,
-      series: w.seriesData.series,
-      seriesIndex: node._si,
-      dataPointIndex: -1,
-      ctx: this.ctx,
-    })
+    // parents.tooltip.formatter writes only into this HTML tooltip. It gets
+    // the branch name and the node as given (with clean colours); when its
+    // result holds harmful markup and the node's names can write markup, it
+    // runs again on a copy with those characters held, and that result is
+    // used when the names changed the markup (formatLabel). A hand-back of
+    // the raw name is escaped below. tooltip.custom keeps the raw name it
+    // gets everywhere else.
+    const own = typeof fn === 'function'
+    if (!own) fn = w.config.tooltip.custom
+    const call = Array.isArray(fn) ? fn[node._si] : fn
+    const run = (/** @type {any} */ n) =>
+      call?.({
+        name: n.name,
+        value: node._area,
+        depth: node.depth || 0,
+        leafCount,
+        percentOfParent: +pctParent,
+        percentOfTotal: +pctTotal,
+        node: n,
+        w,
+        series: w.seriesData.series,
+        seriesIndex: node._si,
+        dataPointIndex: -1,
+        ctx: this.ctx,
+      })
+    let html = own ? formatLabel(nodeAsInput(node), run) : run(node)
     if (html == null || html === false) {
-      const marker = this._parentChrome(node.depth || 0).headerBg
+      // The header colour is concatenated into a style attribute, so it
+      // keeps only what a CSS colour is written with.
+      const marker = cssColor(this._parentChrome(node.depth || 0).headerBg)
       const groupBg = w.config.tooltip.fillSeriesColor
         ? `background-color:${marker};`
         : ''
@@ -1913,6 +1935,8 @@ export default class TreemapChart {
         `<span class="apexcharts-tooltip-text-y-value">${pctParent}% of parent, ${pctTotal}% of total</span>` +
         `</div>` +
         `</div></div>`
+    } else if (own) {
+      html = nameAsHtml(node.name, html)
     }
 
     if (html?.nodeName) t.replaceChildren(html.cloneNode(true))
@@ -2149,7 +2173,8 @@ export default class TreemapChart {
       // start: +width/2, end: -width/2, middle: 0
       const cx =
         +t.getAttribute('x') +
-        ((/** @type {any} */ (a === 'start') - /** @type {any} */ (a === 'end')) *
+        (/** @type {any} */ ((a === 'start') -
+          /** @type {any} */ (a === 'end')) *
           textRect.width) /
           2
       const cy = +t.getAttribute('y') + textRect.centerOffset
