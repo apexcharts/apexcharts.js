@@ -55,7 +55,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 
@@ -701,6 +701,18 @@ var __async = (__this, __arguments, generator) => {
   const fnIds = /* @__PURE__ */ new WeakMap();
   let fnSeq = 0;
   const colorVerdicts = /* @__PURE__ */ new Map();
+  const UNSAFE_KEYS$3 = /* @__PURE__ */ new Set(["__proto__"]);
+  const hasOwn = Object.prototype.hasOwnProperty;
+  function copyTarget(target2) {
+    if (!Utils$1.isObject(target2) || !hasOwn.call(target2, "__proto__")) {
+      return Object.assign({}, target2);
+    }
+    const out = {};
+    for (const key of Object.keys(target2)) {
+      if (!UNSAFE_KEYS$3.has(key)) out[key] = target2[key];
+    }
+    return out;
+  }
   let Utils$1 = class Utils2 {
     /**
      * @param {*} item
@@ -729,9 +741,10 @@ var __async = (__this, __arguments, generator) => {
       if (!this.isObject(target2) && this.isObject(source)) {
         return this.clone(source);
       }
-      const output = Object.assign({}, target2);
+      const output = copyTarget(target2);
       if (this.isObject(target2) && this.isObject(source)) {
         Object.keys(source).forEach((key) => {
+          if (UNSAFE_KEYS$3.has(key)) return;
           if (this.isObject(source[key])) {
             if (!(key in target2)) {
               Object.assign(output, {
@@ -800,7 +813,8 @@ var __async = (__this, __arguments, generator) => {
         cloneResult = {};
         visited.set(source, cloneResult);
         for (const prop in source) {
-          if (Object.prototype.hasOwnProperty.call(source, prop)) {
+          if (UNSAFE_KEYS$3.has(prop)) continue;
+          if (hasOwn.call(source, prop)) {
             cloneResult[prop] = this.clone(
               /** @type {Record<string,any>} */
               source[prop],
@@ -4445,6 +4459,11 @@ var __async = (__this, __arguments, generator) => {
           dataLabels: { value: "part", total: "part" },
           tooltip: { show: true, share: false, formatter: void 0 },
           line: { dashArray: 4 },
+          // A combo series that carries no parts (a trend line over columns,
+          // or a column, bar or area under a line, stacked or not): 'plain'
+          // draws it as without a pick, 'fade' gives it the highlighted
+          // whole's look.
+          others: "plain",
           pie: { encoding: "radius" },
           // indicator unset: 'arc' on every ring (the whole faded on its
           // track, the part solid in front from the same start), or 'needle'
@@ -5658,8 +5677,245 @@ var __async = (__this, __arguments, generator) => {
   const SOLO_TYPES = [...AXIS_ONLY_TYPES, ...NON_AXIS_TYPES];
   function nameAsHtml(name2, out = name2) {
     const s2 = String(name2 != null ? name2 : "");
-    const tail = out === s2 ? "" : out === s2 + ": " ? ": " : null;
-    return tail === null ? out : s2.replace(/&/g, "&amp;").replace(/</g, "&lt;") + tail;
+    let text = out === name2 ? s2 : null;
+    let tail = "";
+    if (text === null) {
+      const spellings = Array.isArray(name2) ? [s2, name2.join(" ")] : [s2];
+      for (const sp of spellings) {
+        if (out === sp || out === sp + ": ") {
+          text = sp;
+          tail = out === sp ? "" : ": ";
+          break;
+        }
+      }
+    }
+    return text === null ? out : text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + tail;
+  }
+  function textAsHtml(value) {
+    return String(value != null ? value : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  const fold = (s2) => /[\u0080-\uffff]/.test(s2) ? s2.normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "") : s2;
+  const HARMFUL_ATTRS = new Set(
+    "style href xlinkhref src srcset srcdoc action formaction data background poster ping codebase dynsrc lowsrc".split(
+      " "
+    )
+  );
+  const ATTR_EQ = /([^\s"'>/=]+)\s*=/g;
+  function canWriteMarkup(s2) {
+    if (typeof s2 !== "string") return false;
+    const f2 = fold(s2);
+    if (/<[\p{L}!/?]/u.test(f2)) return true;
+    const q = f2.search(/["']/);
+    if (q < 0) return false;
+    for (const m2 of f2.slice(q + 1).matchAll(ATTR_EQ)) {
+      const n2 = m2[1].toUpperCase().toLowerCase().replace(/[^a-z]/g, "");
+      if (n2.startsWith("on") || HARMFUL_ATTRS.has(n2)) return true;
+    }
+    return false;
+  }
+  function inputCanWriteMarkup(input) {
+    const strings = [];
+    const seen = /* @__PURE__ */ new WeakSet();
+    const walk = (v) => {
+      if (typeof v === "string") {
+        strings.push(v);
+        return;
+      }
+      if (!isPlain(v) || seen.has(v)) return;
+      seen.add(v);
+      for (const k2 of Object.keys(v)) {
+        if (k2 === "_parent") continue;
+        if (!Array.isArray(v)) strings.push(k2);
+        walk(v[k2]);
+      }
+    };
+    walk(input);
+    return canWriteMarkup(strings.join(""));
+  }
+  const isPlain = (v) => {
+    if (!v || typeof v !== "object") return false;
+    if (Array.isArray(v)) return true;
+    const p2 = Object.getPrototypeOf(v);
+    return p2 === Object.prototype || p2 === null;
+  };
+  const HOLD = 64976;
+  const HELD$1 = /[﷐-﷯]/g;
+  function heldInput(input) {
+    const hold = /* @__PURE__ */ new Map();
+    const refs = /* @__PURE__ */ new Map();
+    const ref = (ch) => "&#" + ch.codePointAt(0) + ";";
+    const sub = (ch) => {
+      const known = hold.get(ch);
+      if (known) return known;
+      if (hold.size >= 32) return ref(ch);
+      const p2 = String.fromCharCode(HOLD + hold.size);
+      hold.set(ch, p2);
+      refs.set(p2, ref(ch));
+      return p2;
+    };
+    const str = (s2) => s2.replace(
+      /[<>"'&]|[\u0080-\u{10ffff}]/gu,
+      (ch) => ch < "" || /[﷐-﷯]/.test(ch) || /[<>"'&]/.test(fold(ch)) ? sub(ch) : ch
+    );
+    const seen = /* @__PURE__ */ new WeakMap();
+    const copy = (v) => {
+      if (typeof v === "string") return str(v);
+      if (!isPlain(v)) return v;
+      if (seen.has(v)) return seen.get(v);
+      const arr = Array.isArray(v);
+      const c2 = arr ? [] : Object.create(Object.getPrototypeOf(v));
+      seen.set(v, c2);
+      for (const k2 of Object.keys(v)) {
+        const val = k2 === "_parent" ? v[k2] : copy(v[k2]);
+        if (arr) c2[k2] = val;
+        else {
+          Object.defineProperty(c2, str(k2), {
+            value: val,
+            enumerable: true,
+            writable: true,
+            configurable: true
+          });
+        }
+      }
+      return c2;
+    };
+    const back = (out) => {
+      if (Array.isArray(out)) return out.map(back);
+      if (typeof out !== "string") return out;
+      return out.replace(HELD$1, (p2) => {
+        var _a;
+        return (_a = refs.get(p2)) != null ? _a : ref(p2);
+      });
+    };
+    return { input: copy(input), back };
+  }
+  function nodeAsInput(node) {
+    if (!node || typeof node !== "object") return node;
+    const changed = {};
+    const c2 = node.color;
+    if (typeof c2 === "string" || Array.isArray(c2)) {
+      const clean = Array.isArray(c2) ? c2.map(
+        (x2) => typeof x2 === "string" ? cssColor(x2) : x2
+      ) : cssColor(c2);
+      if (Array.isArray(clean) ? clean.some((x2, i2) => x2 !== c2[i2]) : clean !== c2) {
+        changed.color = clean;
+      }
+    }
+    if (Array.isArray(node.children)) {
+      const kids2 = node.children.map(nodeAsInput);
+      if (kids2.some(
+        (k2, i2) => k2 !== node.children[i2]
+      )) {
+        changed.children = kids2;
+      }
+    }
+    return Object.keys(changed).length ? Object.assign(Object.create(Object.getPrototypeOf(node)), node, changed) : node;
+  }
+  const SPACE = /[\t\n\f\r ]/;
+  const ALPHA = /[a-zA-Z]/;
+  function markupShape(html) {
+    var _a;
+    const s2 = String((_a = Array.isArray(html) ? html.join(" ") : html) != null ? _a : "");
+    const n2 = s2.length;
+    const parts = [];
+    let i2 = 0;
+    while (i2 < n2) {
+      const lt = s2.indexOf("<", i2);
+      if (lt < 0) break;
+      const c2 = s2[lt + 1] || "";
+      if (s2.startsWith("<!--", lt)) {
+        parts.push("!--");
+        const j = lt + 4;
+        if (s2[j] === ">") i2 = j + 1;
+        else if (s2.startsWith("->", j)) i2 = j + 2;
+        else {
+          const a2 = s2.indexOf("-->", j);
+          const b = s2.indexOf("--!>", j);
+          i2 = a2 < 0 && b < 0 ? n2 : a2 < 0 || b >= 0 && b < a2 ? b + 4 : a2 + 3;
+        }
+        continue;
+      }
+      if (c2 === "/" && s2[lt + 2] === ">") {
+        i2 = lt + 3;
+        continue;
+      }
+      if (c2 === "!" || c2 === "?" || c2 === "/" && !ALPHA.test(s2[lt + 2] || "")) {
+        parts.push(c2);
+        const end = s2.indexOf(">", lt + 2);
+        i2 = end < 0 ? n2 : end + 1;
+        continue;
+      }
+      const close = c2 === "/";
+      if (!close && !ALPHA.test(c2)) {
+        i2 = lt + 1;
+        continue;
+      }
+      let k2 = lt + (close ? 2 : 1);
+      const nameStart = k2;
+      while (k2 < n2 && !SPACE.test(s2[k2]) && s2[k2] !== "/" && s2[k2] !== ">") k2++;
+      parts.push((close ? "/" : "") + s2.slice(nameStart, k2).toLowerCase());
+      while (k2 < n2) {
+        const ch = s2[k2];
+        if (SPACE.test(ch) || ch === "/") {
+          k2++;
+          continue;
+        }
+        if (ch === ">") {
+          k2++;
+          break;
+        }
+        let a2 = ch === "=" ? k2 + 1 : k2;
+        while (a2 < n2 && !SPACE.test(s2[a2]) && !"/>=".includes(s2[a2])) a2++;
+        parts.push("@" + s2.slice(k2, a2).toLowerCase());
+        k2 = a2;
+        while (k2 < n2 && SPACE.test(s2[k2])) k2++;
+        if (s2[k2] !== "=") continue;
+        k2++;
+        while (k2 < n2 && SPACE.test(s2[k2])) k2++;
+        const q = s2[k2];
+        if (q === '"' || q === "'") {
+          const end = s2.indexOf(q, k2 + 1);
+          k2 = end < 0 ? n2 : end + 1;
+        } else {
+          while (k2 < n2 && !SPACE.test(s2[k2]) && s2[k2] !== ">") k2++;
+        }
+      }
+      i2 = k2;
+    }
+    return parts.join(" ");
+  }
+  const INERT_TAGS = new Set(
+    "a abbr address b bdi bdo big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd label li mark nobr ol p pre q rp rt ruby s samp small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr".split(
+      " "
+    )
+  );
+  const INERT_ATTRS = new Set(
+    "abbr align alt bgcolor border cellpadding cellspacing class color colspan datetime dir face headers height hidden lang nowrap open reversed role rowspan scope size span start tabindex title translate valign width".split(
+      " "
+    )
+  );
+  function hasRiskyMarkup(out) {
+    return markupShape(out).split(" ").some((p2) => {
+      if (!p2 || p2[0] === "/" || p2[0] === "!" || p2[0] === "?") return false;
+      if (p2[0] !== "@") return !INERT_TAGS.has(p2);
+      const name2 = p2.slice(1);
+      return !INERT_ATTRS.has(name2) && !name2.startsWith("aria-");
+    });
+  }
+  function formatLabel(raw, run, opts = {}) {
+    const out = "out" in opts ? opts.out : run(raw);
+    if (!hasRiskyMarkup(out) || !inputCanWriteMarkup(raw)) return out;
+    const held = heldInput(raw);
+    let safe;
+    try {
+      safe = held.back(run(held.input));
+    } catch (e2) {
+      return textAsHtml(Array.isArray(out) ? out.join(" ") : out);
+    }
+    return markupShape(out) === markupShape(safe) ? out : safe;
+  }
+  function cssColor(color) {
+    return String(color != null ? color : "").replace(/[^#\w\s(),.%+\-/*]/g, "");
   }
   const TYPE_OWNED = "_apexOwnedByType";
   const STACKED_100 = "_apexStacked100";
@@ -5795,6 +6051,19 @@ var __async = (__this, __arguments, generator) => {
       return false;
     }
   };
+  const plainLabel = (v) => Array.isArray(v) ? v.join(" ") : v;
+  const markupFree = (v) => v == null || typeof v === "number" || typeof v === "boolean" || typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v));
+  const hasUserYFormatter = (w, i2) => {
+    var _a;
+    const tt = w.formatters.ttVal;
+    const f2 = Array.isArray(tt) ? (_a = tt[i2]) == null ? void 0 : _a.formatter : tt == null ? void 0 : tt.formatter;
+    return typeof f2 === "function";
+  };
+  const valueAsHtml = (raw, input, format, user, escaped = false) => {
+    if (markupFree(raw)) return format(input);
+    if (!user) return textAsHtml(format(input));
+    return format(escaped ? input : textAsHtml(input));
+  };
   const getRangeValues = ({
     isTimeline,
     seriesIndex,
@@ -5803,7 +6072,7 @@ var __async = (__this, __arguments, generator) => {
     y2,
     w
   }) => {
-    var _a;
+    var _a, _b, _c;
     let start = w.rangeData.seriesRangeStart[seriesIndex][dataPointIndex];
     let end = w.rangeData.seriesRangeEnd[seriesIndex][dataPointIndex];
     let ylabel = w.labelData.labels[dataPointIndex];
@@ -5817,31 +6086,45 @@ var __async = (__this, __arguments, generator) => {
       start,
       end
     };
-    seriesName = nameAsHtml(
-      seriesName,
-      typeof yLbTitleFormatter === "function" ? yLbTitleFormatter(seriesName, opts) : seriesName
-    );
+    if (typeof yLbTitleFormatter === "function") {
+      const rawName = seriesName;
+      const run = (n2) => yLbTitleFormatter(n2, opts);
+      const titleOut = run(rawName);
+      seriesName = nameAsHtml(rawName, titleOut);
+      if (seriesName === titleOut) {
+        seriesName = nameAsHtml(
+          rawName,
+          formatLabel(rawName, run, { out: titleOut })
+        );
+      }
+    } else {
+      seriesName = nameAsHtml(seriesName);
+    }
     if ((_a = w.config.series[seriesIndex].data[dataPointIndex]) == null ? void 0 : _a.x) {
       ylabel = w.config.series[seriesIndex].data[dataPointIndex].x;
     }
-    if (!isTimeline) {
-      if (w.config.xaxis.type === "datetime") {
+    const xf = (
+      /** @type {any} */
+      (_b = w.config.xaxis.labels) == null ? void 0 : _b.formatter
+    );
+    const category = typeof ylabel === "number" ? (_c = xf == null ? void 0 : xf.categoryNames) == null ? void 0 : _c[Math.floor(ylabel) - 1] : void 0;
+    const rawLabel = category != null ? category : ylabel;
+    const userX = typeof w.config.tooltip.x.formatter === "function";
+    const formatX = (v) => {
+      let label2 = v;
+      if (!isTimeline && w.config.xaxis.type === "datetime") {
         const xFormat = new Formatters(w);
-        ylabel = xFormat.xLabelFormat(
-          w.formatters.ttKeyFormatter,
-          ylabel,
-          ylabel,
-          {
-            i: void 0,
-            dateFormatter: new DateTime(w).formatDate,
-            w
-          }
-        );
+        label2 = xFormat.xLabelFormat(w.formatters.ttKeyFormatter, label2, label2, {
+          i: void 0,
+          dateFormatter: new DateTime(w).formatDate,
+          w
+        });
       }
-    }
-    if (typeof yLbFormatter === "function") {
-      ylabel = yLbFormatter(ylabel, opts);
-    }
+      return typeof yLbFormatter === "function" ? yLbFormatter(label2, opts) : label2;
+    };
+    const xOut = formatX(ylabel);
+    ylabel = userX && nameAsHtml(rawLabel, plainLabel(xOut)) === plainLabel(xOut) ? formatLabel(ylabel, formatX, { out: xOut }) : xOut;
+    ylabel = userX ? nameAsHtml(rawLabel, plainLabel(ylabel)) : rawLabel != null && markupFree(rawLabel) ? plainLabel(ylabel) : textAsHtml(plainLabel(ylabel));
     if (Number.isFinite(y1) && Number.isFinite(y2)) {
       start = y1;
       end = y2;
@@ -5865,8 +6148,9 @@ var __async = (__this, __arguments, generator) => {
         endVal = end;
       }
     } else {
-      startVal = w.config.tooltip.x.formatter(start);
-      endVal = w.config.tooltip.x.formatter(end);
+      const xIn = (v) => markupFree(v) ? v : textAsHtml(v);
+      startVal = w.config.tooltip.x.formatter(xIn(start));
+      endVal = w.config.tooltip.x.formatter(xIn(end));
     }
     return { start, end, startVal, endVal, ylabel, color, seriesName };
   };
@@ -5880,11 +6164,30 @@ var __async = (__this, __arguments, generator) => {
     let { color, seriesName, ylabel, start, end, seriesIndex, dataPointIndex } = opts;
     const formatter = opts.w.globals.tooltip.tooltipLabels.getFormatters(seriesIndex);
     const ctx = (series) => yFormatterCtx(series, seriesIndex, dataPointIndex, opts.w);
-    start = formatter.yLbFormatter(start, ctx(opts.w.rangeData.seriesRangeStart));
-    end = formatter.yLbFormatter(end, ctx(opts.w.rangeData.seriesRangeEnd));
-    const val = formatter.yLbFormatter(
-      opts.w.seriesData.series[seriesIndex][dataPointIndex],
-      ctx(opts.w.seriesData.series)
+    const timeline = "rawStart" in opts;
+    const xUser = timeline && typeof opts.w.config.tooltip.x.formatter === "function";
+    const user = xUser || hasUserYFormatter(opts.w, seriesIndex);
+    const y2 = (series) => (v) => formatter.yLbFormatter(v, ctx(series));
+    start = valueAsHtml(
+      timeline ? opts.rawStart : start,
+      start,
+      y2(opts.w.rangeData.seriesRangeStart),
+      user,
+      xUser
+    );
+    end = valueAsHtml(
+      timeline ? opts.rawEnd : end,
+      end,
+      y2(opts.w.rangeData.seriesRangeEnd),
+      user,
+      xUser
+    );
+    const rawVal = opts.w.seriesData.series[seriesIndex][dataPointIndex];
+    const val = valueAsHtml(
+      rawVal,
+      rawVal,
+      y2(opts.w.seriesData.series),
+      hasUserYFormatter(opts.w, seriesIndex)
     );
     let valueHTML = "";
     const rangeValues = `<span class="value start-value">
@@ -5901,7 +6204,7 @@ var __async = (__this, __arguments, generator) => {
     } else {
       valueHTML = rangeValues;
     }
-    return '<div class="apexcharts-tooltip-rangebar"><div> <span class="series-name" style="color: ' + color + '">' + (seriesName ? seriesName : "") + '</span></div><div> <span class="category">' + ylabel + ": </span> " + valueHTML + " </div></div>";
+    return '<div class="apexcharts-tooltip-rangebar"><div> <span class="series-name" style="color: ' + cssColor(color) + '">' + (seriesName ? seriesName : "") + '</span></div><div> <span class="category">' + ylabel + ": </span> " + valueHTML + " </div></div>";
   };
   class Defaults {
     /**
@@ -6830,7 +7133,7 @@ var __async = (__this, __arguments, generator) => {
     }
     rangeBar() {
       const handleTimelineTooltip = (opts) => {
-        const { color, seriesName, ylabel, startVal, endVal } = getRangeValues(__spreadProps(__spreadValues({}, opts), {
+        const { color, seriesName, ylabel, start, end, startVal, endVal } = getRangeValues(__spreadProps(__spreadValues({}, opts), {
           isTimeline: true
         }));
         return buildRangeTooltipHTML(__spreadProps(__spreadValues({}, opts), {
@@ -6838,7 +7141,9 @@ var __async = (__this, __arguments, generator) => {
           seriesName,
           ylabel,
           start: startVal,
-          end: endVal
+          end: endVal,
+          rawStart: start,
+          rawEnd: end
         }));
       };
       const handleRangeColumnTooltip = (opts) => {
@@ -6931,7 +7236,7 @@ var __async = (__this, __arguments, generator) => {
     }
     dumbbell() {
       const range = this.rangeBar();
-      const endpointRow = (name2, color, value) => '<div class="apexcharts-tooltip-dumbbell-endpoint"><span class="series-name" style="color: ' + color + '">' + name2 + '</span> <span class="value">' + value + "</span></div>";
+      const endpointRow = (name2, color, value) => '<div class="apexcharts-tooltip-dumbbell-endpoint"><span class="series-name" style="color: ' + cssColor(color) + '">' + textAsHtml(name2) + '</span> <span class="value">' + value + "</span></div>";
       const handleDumbbellTooltip = (opts) => {
         var _a;
         const { w, dataPointIndex, seriesIndex } = opts;
@@ -6948,7 +7253,9 @@ var __async = (__this, __arguments, generator) => {
         }
         const values = dumbbell.values[dataPointIndex] || [];
         const formatter = w.globals.tooltip.tooltipLabels.getFormatters(seriesIndex);
-        const ylabel = (_a = w.labelData.labels[dataPointIndex]) != null ? _a : "";
+        const ylabel = textAsHtml(
+          plainLabel((_a = w.labelData.labels[dataPointIndex]) != null ? _a : "")
+        );
         let rows = "";
         const shown = [];
         for (let k2 = 0; k2 < values.length; k2++) {
@@ -6957,9 +7264,14 @@ var __async = (__this, __arguments, generator) => {
           rows += endpointRow(
             dumbbell.names[k2],
             w.globals.colors[k2],
-            formatter.yLbFormatter(
+            valueAsHtml(
               values[k2],
-              yFormatterCtx(w.seriesData.series, k2, dataPointIndex, w)
+              values[k2],
+              (v) => formatter.yLbFormatter(
+                v,
+                yFormatterCtx(w.seriesData.series, k2, dataPointIndex, w)
+              ),
+              hasUserYFormatter(w, seriesIndex)
             )
           );
         }
@@ -7171,7 +7483,7 @@ var __async = (__this, __arguments, generator) => {
           var _a;
           const v = (_a = data.values[k2]) == null ? void 0 : _a[dataPointIndex];
           if (v == null || !isFinite(v)) return 0;
-          rows += '<div class="apexcharts-tooltip-stream-band' + (k2 === active ? " apexcharts-active" : "") + '"><span class="apexcharts-tooltip-marker" style="background-color: ' + w.globals.colors[k2] + '"></span><span class="series-name">' + data.names[k2] + '</span> <span class="value">' + bandValue(k2, v) + "</span></div>";
+          rows += '<div class="apexcharts-tooltip-stream-band' + (k2 === active ? " apexcharts-active" : "") + '"><span class="apexcharts-tooltip-marker" style="background-color: ' + cssColor(w.globals.colors[k2]) + '"></span><span class="series-name">' + textAsHtml(data.names[k2]) + '</span> <span class="value">' + bandValue(k2, v) + "</span></div>";
           return v;
         };
         let total = 0;
@@ -7960,12 +8272,12 @@ var __async = (__this, __arguments, generator) => {
       );
       if (_si.type && _si.type !== chartType) {
         return `<div class="apexcharts-custom-tooltip">
-          ${_si.name ? nameAsHtml(_si.name) : "series-" + (seriesIndex + 1)}: <strong>${w.seriesData.series[seriesIndex][dataPointIndex]}</strong>
+          ${_si.name ? textAsHtml(_si.name) : "series-" + (seriesIndex + 1)}: <strong>${textAsHtml(w.seriesData.series[seriesIndex][dataPointIndex])}</strong>
         </div>`;
       } else {
-        return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div>${labels[0]}: <span class="value">` + o2 + `</span></div><div>${labels[1]}: <span class="value">` + h2 + "</span></div>" + // A median of 0 is a median: zero-centred data (residuals, deltas)
+        return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div>${labels[0]}: <span class="value">` + textAsHtml(o2) + `</span></div><div>${labels[1]}: <span class="value">` + textAsHtml(h2) + "</span></div>" + // A median of 0 is a median: zero-centred data (residuals, deltas)
         // lost the row to a truthiness test. Candlesticks name no third row.
-        (labels[2] && m2 != null && !Number.isNaN(m2) ? `<div>${labels[2]}:<span class="value">` + m2 + "</span></div>" : "") + `<div>${labels[3]}: <span class="value">` + l2 + `</span></div><div>${labels[4]}: <span class="value">` + c2 + "</span></div></div>";
+        (labels[2] && m2 != null && !Number.isNaN(m2) ? `<div>${labels[2]}:<span class="value">` + textAsHtml(m2) + "</span></div>" : "") + `<div>${labels[3]}: <span class="value">` + textAsHtml(l2) + `</span></div><div>${labels[4]}: <span class="value">` + textAsHtml(c2) + "</span></div></div>";
       }
     }
     /**
@@ -7986,7 +8298,7 @@ var __async = (__this, __arguments, generator) => {
         /** @type {Record<string,any>} */
         w.config.series[seriesIndex].name || "series-" + (seriesIndex + 1)
       );
-      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${nameAsHtml(name2)}</div><div>Min: <span class="value">${minV}</span></div><div>Max: <span class="value">${maxV}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
+      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${textAsHtml(name2)}</div><div>Min: <span class="value">${minV}</span></div><div>Max: <span class="value">${maxV}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
     }
     /**
      * Shared tooltip for a raincloud: the five-number summary its box draws,
@@ -8014,7 +8326,7 @@ var __async = (__this, __arguments, generator) => {
         return Math.abs(v - r2) < 1e-6 ? String(r2) : String(Number(v.toFixed(2)));
       };
       const [lo, q1, med, q3, hi] = summary;
-      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${nameAsHtml(name2)}</div><div>Whisker high: <span class="value">${fmt(hi)}</span></div><div>Q3: <span class="value">${fmt(q3)}</span></div><div>Median: <span class="value">${fmt(med)}</span></div><div>Q1: <span class="value">${fmt(q1)}</span></div><div>Whisker low: <span class="value">${fmt(lo)}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
+      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${textAsHtml(name2)}</div><div>Whisker high: <span class="value">${fmt(hi)}</span></div><div>Q3: <span class="value">${fmt(q3)}</span></div><div>Median: <span class="value">${fmt(med)}</span></div><div>Q1: <span class="value">${fmt(q1)}</span></div><div>Whisker low: <span class="value">${fmt(lo)}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
     }
   }
   const REGISTRY_KEY$1 = "__apexcharts_registry__";
@@ -8085,6 +8397,7 @@ var __async = (__this, __arguments, generator) => {
     }
     return Cls;
   }
+  const UNSAFE_KEYS$2 = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
   const _Config = class _Config {
     /**
      * @param {Record<string, any>} opts
@@ -8543,6 +8856,7 @@ var __async = (__this, __arguments, generator) => {
         else out[key] = value;
       };
       for (const key of Object.keys(opts)) {
+        if (UNSAFE_KEYS$2.has(key)) continue;
         const v = opts[key];
         const d2 = defaults[key];
         if (v == null) {
@@ -13506,12 +13820,14 @@ var __async = (__this, __arguments, generator) => {
       }
     }
   }
+  const UNSAFE_KEYS$1 = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
   function mergeYaxisOverride(base, override) {
     if (!Utils$1.isObject(base) || !Utils$1.isObject(override)) {
       return override !== void 0 ? override : base;
     }
     const out = __spreadValues({}, base);
     for (const key of Object.keys(override)) {
+      if (UNSAFE_KEYS$1.has(key)) continue;
       const v = override[key];
       if (v === void 0) continue;
       if (Utils$1.isObject(v) && Utils$1.isObject(base[key])) {
@@ -13524,6 +13840,7 @@ var __async = (__this, __arguments, generator) => {
   }
   function collectPaths(layer, base, prefix, out) {
     for (const key of Object.keys(layer)) {
+      if (UNSAFE_KEYS$1.has(key)) continue;
       const path = [...prefix, key];
       const v = layer[key];
       const b = Utils$1.isObject(base) ? base[key] : void 0;
@@ -13544,6 +13861,7 @@ var __async = (__this, __arguments, generator) => {
     return { found: true, value: o2 };
   }
   function setPath(obj, path, value) {
+    if (path.some((k2) => UNSAFE_KEYS$1.has(k2))) return;
     let o2 = obj;
     for (let i2 = 0; i2 < path.length - 1; i2++) {
       if (!Utils$1.isObject(o2[path[i2]])) return;
@@ -19070,6 +19388,7 @@ var __async = (__this, __arguments, generator) => {
      * @param {number} gridWidth
      */
     gridPadForColumnsInNumericAxis(gridWidth) {
+      var _a;
       const { w } = this;
       const { config: cnf, globals: gl } = w;
       if (gl.noData || gl.collapsedSeries.length + gl.ancillaryCollapsedSeries.length === cnf.series.length) {
@@ -19091,7 +19410,13 @@ var __async = (__this, __arguments, generator) => {
         seriesLen = 1;
       }
       const barsPresent = hasBar(type) || gl.comboBarCount > 0;
-      const span = Math.abs(gl.initialMaxX - gl.initialMinX);
+      const { min: userMin, max: userMax } = ((_a = gl.initialConfig) == null ? void 0 : _a.xaxis) || {};
+      const lo = typeof userMin === "number" ? userMin : gl.initialMinX;
+      const hi = typeof userMax === "number" ? userMax : gl.initialMaxX;
+      const span = Math.max(
+        Math.abs(hi - lo),
+        Math.abs(gl.initialMaxX - gl.initialMinX)
+      );
       let xRange = span;
       if (barsPresent && w.axisFlags.isXNumeric && !gl.isBarHorizontal && seriesLen > 0 && xRange !== 0) {
         if (xRange <= 3) {
@@ -19112,7 +19437,7 @@ var __async = (__this, __arguments, generator) => {
         barWidth = Math.min(barWidth, Math.max(need, gridWidth / 8));
         barWidth = Math.max(
           barWidth,
-          this._edgeNeedInWindow(cw, gridWidth, barWidth)
+          this._edgeNeedInWindow(cw, gridWidth, barWidth, span)
         );
         gl.barPadForNumericAxis = barWidth;
       }
@@ -19134,10 +19459,14 @@ var __async = (__this, __arguments, generator) => {
      * @param {number} cw column width as a fraction of the slot
      * @param {number} gridWidth the grid width before the pad comes off
      * @param {number} pad the pad sized from the full data range
+     * @param {number} initialSpan the initial axis window's span
      */
-    _edgeNeedInWindow(cw, gridWidth, pad) {
+    _edgeNeedInWindow(cw, gridWidth, pad, initialSpan) {
       const gl = this.w.globals;
-      const fullSpan = Math.abs(gl.initialMaxX - gl.initialMinX);
+      const fullSpan = Math.max(
+        initialSpan,
+        Math.abs(gl.initialMaxX - gl.initialMinX)
+      );
       const visibleSpan = Math.abs(gl.maxX - gl.minX);
       if (!(visibleSpan > 0 && visibleSpan < fullSpan) || !(gl.minXDiff > 0) || // a px columnWidth is the same width at any zoom
       String(this.w.config.plotOptions.bar.columnWidth).indexOf("%") === -1) {
@@ -20003,11 +20332,12 @@ var __async = (__this, __arguments, generator) => {
       if (gl.isMultipleYAxis && gl.multiAxisTickAmount == 0 && gl.ignoreYAxisIndexes.indexOf(index) < 0) {
         gl.multiAxisTickAmount = tiks;
       }
+      const preservePrecision = Math.max(Math.abs(yMin), Math.abs(yMax)) / stepSize > 1e6;
       let val = yMin - stepSize;
       const err = stepSize * jsPrecision;
       do {
         val += stepSize;
-        result.push(Utils$1.stripNumber(val, 7));
+        result.push(preservePrecision ? val : Utils$1.stripNumber(val, 7));
       } while (yMax - val > err);
       return {
         result,
@@ -20109,6 +20439,20 @@ var __async = (__this, __arguments, generator) => {
       return out;
     }
     /**
+     * Logarithm of `value` to `base`, snapped to the nearest integer when it is
+     * within rounding error of one. Math.log(1000) / Math.log(10) is
+     * 2.9999999999999996 (also 1e6, 1e-3, 27 in base 3, ...), so Math.floor()
+     * and Math.ceil() of the plain quotient land one power off.
+     * @param {number} value
+     * @param {number} base
+     * @returns {number}
+     */
+    _logOf(value, base) {
+      const l2 = Math.log(value) / Math.log(base);
+      const r2 = Math.round(l2);
+      return Math.abs(l2 - r2) < 1e-9 ? r2 : l2;
+    }
+    /**
      * @param {number} yMin
      * @param {number} yMax
      * @param {number} base
@@ -20118,8 +20462,8 @@ var __async = (__this, __arguments, generator) => {
       if (yMax <= 0) yMax = Math.max(yMin, base);
       if (yMin <= 0) yMin = Math.min(yMax, base);
       const logs = [];
-      const logMax = Math.ceil(Math.log(yMax) / Math.log(base) + 1);
-      const logMin = Math.floor(Math.log(yMin) / Math.log(base));
+      const logMax = Math.ceil(this._logOf(yMax, base) + 1);
+      const logMin = Math.floor(this._logOf(yMin, base));
       for (let i2 = logMin; i2 < logMax; i2++) {
         logs.push(Math.pow(base, i2));
       }
@@ -20144,9 +20488,7 @@ var __async = (__this, __arguments, generator) => {
       if (yMax <= 0) yMax = Math.max(yMin, base);
       if (yMin <= 0) yMin = Math.min(yMax, base);
       if (yMin <= 0 || yMax <= 0) return 0;
-      return Math.abs(
-        Math.log(yMax) / Math.log(base) - Math.log(yMin) / Math.log(base)
-      );
+      return Math.abs(this._logOf(yMax, base) - this._logOf(yMin, base));
     }
     /**
      * @param {number} yMin
@@ -20158,8 +20500,8 @@ var __async = (__this, __arguments, generator) => {
       if (yMax <= 0) yMax = Math.max(yMin, base);
       if (yMin <= 0) yMin = Math.min(yMax, base);
       const logs = [];
-      const logMax = Math.log(yMax) / Math.log(base);
-      const logMin = Math.log(yMin) / Math.log(base);
+      const logMax = this._logOf(yMax, base);
+      const logMin = this._logOf(yMin, base);
       const logRange = logMax - logMin;
       const ticks = tickAmount !== null ? tickAmount : Math.max(1, Math.round(logRange));
       const logTickSpacing = logRange / ticks;
@@ -20190,7 +20532,7 @@ var __async = (__this, __arguments, generator) => {
         const map = gl.isMultipleYAxis && gl.seriesYAxisMap[index];
         const b = y2.logBase || 10;
         const m2 = (map ? map.map((i2) => s2[i2]) : s2).flat().reduce((a2, v) => v > 0 && (!a2 || v < a2) ? v : a2, 0);
-        minY = m2 && Math.min(b, __pow(b, Math.floor(Math.log(m2) / Math.log(b))));
+        minY = m2 && Math.min(b, __pow(b, Math.floor(this._logOf(m2, b))));
       }
       const range = Math.abs(maxY - minY);
       const spansABase = y2.logarithmic && this._logDomainSpan(minY, maxY, y2.logBase) >= 1;
@@ -21676,7 +22018,9 @@ var __async = (__this, __arguments, generator) => {
      * @param {import('../types/internal').XYRatios} xyRatios
      */
     plotChartType(ser, xyRatios) {
+      var _a;
       const { w, ctx } = this;
+      (_a = ctx.highlightFilter) == null ? void 0 : _a.beginPass();
       const canvasMode = ctx.renderer && ctx.renderer.kind === "canvas";
       if (canvasMode) {
         ctx.renderer.beginSeries();
@@ -25412,7 +25756,8 @@ var __async = (__this, __arguments, generator) => {
      * @param {Record<string, any>} options
      */
     forceYAxisUpdate(options2) {
-      if (options2.chart && options2.chart.stacked && options2.chart.stackType === "100%") {
+      const chart = __spreadValues(__spreadValues({}, this.w.config.chart), options2.chart);
+      if (chart.stacked && chart.stackType === "100%") {
         if (Array.isArray(options2.yaxis)) {
           options2.yaxis.forEach(
             (yaxe, index) => {
@@ -26834,7 +27179,7 @@ var __async = (__this, __arguments, generator) => {
           cx = w.config.yaxis[index].opposite ? w.globals.translateYAxisX[index] + GAP : w.globals.translateYAxisX[index] - yAxisTTRect.width - GAP;
         }
         cy = cy - yAxisTTHeight / 2;
-        if (w.globals.ignoreYAxisIndexes.indexOf(index) === -1 && cy > 0 && cy < w.layout.gridHeight) {
+        if (w.globals.ignoreYAxisIndexes.indexOf(index) === -1 && ycrosshairsHiddenRectY1 >= 0 && ycrosshairsHiddenRectY1 <= w.layout.gridHeight) {
           el.classList.add("apexcharts-active");
           el.style.top = cy + "px";
           el.style.left = cx + w.config.yaxis[index].tooltip.offsetX + "px";
@@ -28357,9 +28702,13 @@ var __async = (__this, __arguments, generator) => {
     newPointSize(rel, point) {
       const w = this.w;
       let newSize = w.config.markers.hover.size;
-      if (point.getAttribute("default-marker-size") !== "0") {
-        const index = parseInt(point.getAttribute("index"), 10);
-        if (newSize === void 0) {
+      const index = parseInt(point.getAttribute("index"), 10);
+      const unsized = point.getAttribute("default-marker-size") === "0";
+      const hoverOnly = unsized && w.globals.markers.size[index] === 0;
+      if (!unsized || hoverOnly) {
+        if (hoverOnly) {
+          newSize = this.ttCtx.tooltipUtil.getHoverMarkerSize(index) * 1.5;
+        } else if (newSize === void 0) {
           newSize = w.globals.markers.size[index] + w.config.markers.hover.sizeOffset;
         }
         if (newSize < 0) {
@@ -28405,6 +28754,8 @@ var __async = (__this, __arguments, generator) => {
       });
     }
   }
+  const defaultTitleFormatter = (label2) => label2 ? label2 + ": " : "";
+  const cannotCarryMarkup = (v) => v == null || typeof v === "number" || typeof v === "boolean" || typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v));
   class Labels {
     /**
      * @param {import('./Tooltip').default} tooltipContext
@@ -28663,9 +29014,9 @@ var __async = (__this, __arguments, generator) => {
         index: own,
         seriesIndex: i2,
         j,
-        leaf: w.config.chart.type === "treemap" ? String(
+        leaf: w.config.chart.type === "treemap" ? (
           /** @type {any} */
-          w.config.series[i2].data[j].x
+          w.config.series[i2].data[j]
         ) : null
       });
       if (w.globals.axisCharts) {
@@ -28709,12 +29060,12 @@ var __async = (__this, __arguments, generator) => {
         });
       }
       if (this.isRangeSeries(index)) {
-        return f2.yLbFormatter((_b = (_a = w.rangeData.seriesRangeStart) == null ? void 0 : _a[index]) == null ? void 0 : _b[j], {
+        return this.formatYData(f2, (_b = (_a = w.rangeData.seriesRangeStart) == null ? void 0 : _a[index]) == null ? void 0 : _b[j], {
           series: w.rangeData.seriesRangeStart,
           seriesIndex: index,
           dataPointIndex: j,
           w
-        }) + " - " + f2.yLbFormatter((_d = (_c = w.rangeData.seriesRangeEnd) == null ? void 0 : _c[index]) == null ? void 0 : _d[j], {
+        }) + " - " + this.formatYData(f2, (_d = (_c = w.rangeData.seriesRangeEnd) == null ? void 0 : _c[index]) == null ? void 0 : _d[j], {
           series: w.rangeData.seriesRangeEnd,
           seriesIndex: index,
           dataPointIndex: j,
@@ -28757,12 +29108,35 @@ var __async = (__this, __arguments, generator) => {
       if (!Array.isArray(goals)) return [];
       return goals.map((goal) => ({
         attrs: goal,
-        val: f2.yLbFormatter(goal.value, {
+        // A goal value is stored as given, so a string one is data.
+        val: this.formatYData(f2, goal.value, {
           seriesIndex: index,
           dataPointIndex: j,
           w
         })
       }));
+    }
+    /**
+     * A goal value or range end through its y formatter, written as HTML. A
+     * value that cannot carry markup (a number, or a string that reads as one)
+     * shows as its formatter made it, entities and markup included. Any other
+     * value is data. A tooltip.y.formatter (documented to return HTML) is given
+     * it already escaped, so markup the formatter adds stays and the data
+     * inside cannot become markup. With no such formatter (an axis label
+     * formatter draws SVG text, not HTML) the result shows as text.
+     * @param {{yLbFormatter: Function}} f
+     * @param {any} raw the data value
+     * @param {any} opts the formatter's options
+     */
+    formatYData(f2, raw, opts) {
+      const fn = f2.yLbFormatter;
+      if (cannotCarryMarkup(raw)) return fn(raw, opts);
+      const tt = (
+        /** @type {any} */
+        this.w.formatters.ttVal
+      );
+      const user = Array.isArray(tt) ? tt.some((t2) => (t2 == null ? void 0 : t2.formatter) === fn) : (tt == null ? void 0 : tt.formatter) === fn;
+      return user ? nameAsHtml(raw, fn(textAsHtml(raw), opts)) : textAsHtml(fn(raw, opts));
     }
     /**
      * When the hovered element has a pattern fill (url(#…Pattern…)), reach
@@ -28791,8 +29165,10 @@ var __async = (__this, __arguments, generator) => {
      * @param {number} i
      */
     getFormatters(i2) {
+      var _a, _b;
       const w = this.w;
-      let yLbFormatter = w.formatters.yLabelFormatters[i2];
+      const yAxisIndex = (_b = (_a = w.globals.seriesYAxisReverseMap) == null ? void 0 : _a[i2]) != null ? _b : i2;
+      let yLbFormatter = w.formatters.yLabelFormatters[yAxisIndex];
       let yLbTitleFormatter;
       if (w.formatters.ttVal !== void 0) {
         if (Array.isArray(w.formatters.ttVal)) {
@@ -28825,9 +29201,7 @@ var __async = (__this, __arguments, generator) => {
         }
       }
       if (typeof yLbTitleFormatter !== "function") {
-        yLbTitleFormatter = function(label2) {
-          return label2 ? label2 + ": " : "";
-        };
+        yLbTitleFormatter = defaultTitleFormatter;
       }
       return {
         yLbFormatter,
@@ -28835,19 +29209,36 @@ var __async = (__this, __arguments, generator) => {
       };
     }
     /**
-     * A treemap row is named by its leaf, not its series.
-     * @param {{fn: any, index: any, seriesIndex: any, j: any, leaf?: string | null}} opts
+     * A treemap row is named by its leaf (the hovered datum, whose x names it),
+     * not its series. The formatter is given the name as a string. The name as
+     * the data holds it (a multi-line one is an array) goes to nameAsHtml, so a
+     * formatter that returns that array back out of the config, by reference
+     * or in either string spelling, is handing back data too. A formatter
+     * builds its markup as a string, so an array it returns is data (a name
+     * read from somewhere else) and shows as text. A tooltip.y.title.formatter
+     * is given the name as a string, as before. A name it hands back is
+     * escaped as before; for any other result, formatLabel also runs it on the
+     * escaped name when the name can write markup, and keeps that run's
+     * result if the name changed the markup (cut, wrapped or recased into a
+     * tag or an attribute).
+     * @param {{fn: any, index: any, seriesIndex: any, j: any, leaf?: {x?: any} | null}} opts
      */
     getSeriesName({ fn, index, seriesIndex, j, leaf: leaf2 }) {
       const w = this.w;
-      const name2 = leaf2 != null ? leaf2 : String(w.seriesData.seriesNames[index]);
-      const s2 = fn(name2, {
+      const raw = leaf2 == null ? w.seriesData.seriesNames[index] : leaf2.x;
+      const name2 = String(raw);
+      const run = (n2) => fn(n2, {
         series: w.seriesData.series,
         seriesIndex,
         dataPointIndex: j,
         w
       });
-      return nameAsHtml(name2, s2);
+      const out = run(name2);
+      if (Array.isArray(out)) return nameAsHtml(out);
+      const handBack = nameAsHtml(raw, out);
+      if (fn === defaultTitleFormatter || handBack !== out) return handBack;
+      const s2 = formatLabel(name2, run, { out });
+      return Array.isArray(s2) ? nameAsHtml(s2) : nameAsHtml(raw, s2);
     }
     /**
      * The nodes a hover writes into, captured when the row was built in
@@ -28923,7 +29314,7 @@ var __async = (__this, __arguments, generator) => {
           let gLabels = "<div>";
           let gVals = "<div>";
           goalVals.forEach((goal) => {
-            gLabels += ` <div style="display: flex"><span class="apexcharts-tooltip-marker" style="background-color: ${String(goal.attrs.strokeColor).replace(/["<]/g, "")}; height: 3px; border-radius: 0; top: 5px;"></span> ${nameAsHtml(String(goal.attrs.name))}</div>`;
+            gLabels += ` <div style="display: flex"><span class="apexcharts-tooltip-marker" style="background-color: ${cssColor(goal.attrs.strokeColor)}; height: 3px; border-radius: 0; top: 5px;"></span> ${nameAsHtml(String(goal.attrs.name))}</div>`;
             gVals += `<div>${goal.val}</div>`;
           });
           ttGLabel.innerHTML = gLabels + `</div>`;
@@ -29037,11 +29428,11 @@ var __async = (__this, __arguments, generator) => {
             this._isXY = new Data(this.w).isFormatXY();
           }
           if (this._isXY) {
-            const datum = (
+            const datum2 = (
               /** @type {any} */
               w.config.series[i2].data[j]
             );
-            xVal = datum == null ? "" : datum.x;
+            xVal = datum2 == null ? "" : datum2.x;
           } else {
             xVal = typeof w.labelData.labels[j] !== "undefined" ? w.labelData.labels[j] : "";
           }
@@ -29067,29 +29458,75 @@ var __async = (__this, __arguments, generator) => {
           xVal = (_c = (_b = (_a = w.formatters).xLabelFormatter) == null ? void 0 : _b.call(_a, bufferXVal, customFormatterOpts)) != null ? _c : bufferXVal;
         }
       }
-      if (w.config.tooltip.x.formatter !== void 0) {
-        xVal = (_f = (_e = (_d = w.formatters).ttKeyFormatter) == null ? void 0 : _e.call(_d, bufferXVal, customFormatterOpts)) != null ? _f : bufferXVal;
-      }
-      if (w.axisFlags.isDataXYZ && w.seriesData.seriesZ.length > 0 && ((_g = w.seriesData.seriesZ[i2]) == null ? void 0 : _g.length) > 0) {
-        zVal = zFormatter == null ? void 0 : zFormatter((_h = w.seriesData.seriesZ[i2][j]) != null ? _h : null, w);
-      }
-      if (typeof w.config.xaxis.tooltip.formatter === "function") {
-        xAxisTTVal = (_j = (_i = w.formatters).xaxisTooltipFormatter) == null ? void 0 : _j.call(
-          _i,
-          bufferXVal,
-          customFormatterOpts
-        );
-      } else {
-        xAxisTTVal = xVal;
-      }
       const plain = (v) => Array.isArray(v) ? v.join(" ") : v;
-      const rawX = plain(bufferXVal);
+      const rawX = (_d = this.categoryAt(bufferXVal)) != null ? _d : bufferXVal;
+      const datum = j == null ? null : (
+        /** @type {any} */
+        (_f = (_e = w.config.series[i2]) == null ? void 0 : _e.data) == null ? void 0 : _f[j]
+      );
+      const ownX = datum !== null && typeof datum === "object" ? Array.isArray(datum) ? datum[0] : datum.x : void 0;
+      const userHtml = (v) => {
+        const out = plain(v);
+        const html = nameAsHtml(rawX, out);
+        return html === out && ownX !== void 0 ? nameAsHtml(ownX, out) : html;
+      };
+      const userX = typeof w.config.tooltip.x.formatter === "function";
+      const xLabel = (run) => {
+        const out = run(bufferXVal);
+        return out == null || userHtml(out) !== plain(out) ? out : formatLabel(bufferXVal, run, { out });
+      };
+      if (w.config.tooltip.x.formatter !== void 0) {
+        const run = (v) => {
+          var _a2, _b2;
+          return (_b2 = (_a2 = w.formatters).ttKeyFormatter) == null ? void 0 : _b2.call(_a2, v, customFormatterOpts);
+        };
+        xVal = (_g = userX ? xLabel(run) : run(bufferXVal)) != null ? _g : bufferXVal;
+      }
+      if (w.axisFlags.isDataXYZ && w.seriesData.seriesZ.length > 0 && ((_h = w.seriesData.seriesZ[i2]) == null ? void 0 : _h.length) > 0) {
+        const rawZ = (_i = w.seriesData.seriesZ[i2][j]) != null ? _i : null;
+        if (cannotCarryMarkup(rawZ)) {
+          zVal = zFormatter == null ? void 0 : zFormatter(rawZ, w);
+        } else if (typeof zFormatter === "function" && zFormatter === w.config.tooltip.z.formatter) {
+          const z = zFormatter == null ? void 0 : zFormatter(textAsHtml(rawZ), w);
+          zVal = z == null ? z : nameAsHtml(rawZ, z);
+        } else {
+          const z = zFormatter == null ? void 0 : zFormatter(rawZ, w);
+          zVal = z == null ? z : textAsHtml(z);
+        }
+      }
+      const userAxisTT = typeof w.config.xaxis.tooltip.formatter === "function";
+      if (userAxisTT) {
+        xAxisTTVal = xLabel(
+          (v) => {
+            var _a2, _b2;
+            return (_b2 = (_a2 = w.formatters).xaxisTooltipFormatter) == null ? void 0 : _b2.call(_a2, v, customFormatterOpts);
+          }
+        );
+      }
+      const title = userX || rawX != null && cannotCarryMarkup(rawX) ? userHtml(xVal) : nameAsHtml(String((_j = plain(xVal)) != null ? _j : ""));
       return {
         val: plain(val),
-        xVal: nameAsHtml(rawX, plain(xVal)),
-        xAxisTTVal: nameAsHtml(rawX, plain(xAxisTTVal)),
+        xVal: title,
+        xAxisTTVal: userAxisTT ? userHtml(xAxisTTVal) : title,
         zVal
       };
+    }
+    /**
+     * The category behind x on an axis the library numbered (a category axis
+     * converted to numbers, or a jitter band axis), where x is only the slot.
+     * A formatter that hands that category back is handing back data.
+     * @param {any} x
+     */
+    categoryAt(x2) {
+      var _a, _b, _c;
+      const xa = (
+        /** @type {any} */
+        this.w.config.xaxis
+      );
+      const f2 = (_a = xa.labels) == null ? void 0 : _a.formatter;
+      if (typeof x2 !== "number" || typeof f2 !== "function") return void 0;
+      if (f2._scatterBand) return (_b = xa._scatterBandLabels) == null ? void 0 : _b[Math.round(x2)];
+      return (_c = f2.categoryNames) == null ? void 0 : _c[Math.floor(x2) - 1];
     }
     /** @param {{i: any, j: any, y1: any, y2: any, w: any, coincident?: any[]}} opts */
     handleCustomTooltip({ i: i2, j, y1, y2, w, coincident }) {
@@ -30130,10 +30567,79 @@ var __async = (__this, __arguments, generator) => {
       }
     }
   }
+  function legendItemNames(w) {
+    const cnf = w.config;
+    if (cnf.legend.customLegendItems.length) return cnf.legend.customLegendItems;
+    if (cnf.chart.type === "heatmap") {
+      return cnf.plotOptions.heatmap.colorScale.ranges.map(
+        (r2) => r2.name ? r2.name : r2.from + " - " + r2.to
+      );
+    }
+    if (cnf.chart.type === "bar" && cnf.plotOptions.bar.distributed && cnf.series.length === 1) {
+      return w.labelData.labels.slice();
+    }
+    return w.seriesData.seriesNames;
+  }
+  function nameSpellings(name2) {
+    const s2 = String(name2 != null ? name2 : "");
+    const forms = Array.isArray(name2) ? [s2, name2.join(" ")] : [s2];
+    return [...new Set(forms.concat(forms.map((f2) => f2.trim())))].filter((f2) => f2 !== "").sort((a2, b) => b.length - a2.length);
+  }
+  function legendHtml(out, name2, ...more) {
+    var _a;
+    const shown = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
+    const forms = [
+      ...new Set([name2, ...more].flatMap((n2) => nameSpellings(n2)))
+    ].sort((a2, b) => b.length - a2.length);
+    const re2 = forms.length ? new RegExp(
+      forms.map((f2) => f2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+      "g"
+    ) : null;
+    if (!/[<&]/.test(re2 ? shown.replace(re2, "") : shown)) return null;
+    const risky = forms.filter((f2) => /<[a-zA-Z/!?]/.test(f2));
+    if (!risky.length) return shown;
+    const esc = new RegExp(
+      risky.map((f2) => f2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+      "g"
+    );
+    return shown.replace(esc, (m2) => textAsHtml(m2));
+  }
+  function writeLegendText(el, out, name2, ...more) {
+    var _a;
+    const html = legendHtml(out, name2, ...more);
+    if (html === null) {
+      el.textContent = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
+    } else {
+      el.innerHTML = html;
+    }
+    return html;
+  }
+  function legendFormatterHtmlResult(format, raw, text) {
+    if (legendHtml(text, raw) === null) return text;
+    return formatLabel(raw, format, { out: text });
+  }
   const INTERACTIVE_TOOLTIP_HIDE_DELAY = 150;
   const SLOW_POINTER_SPEED = 0.2;
   const INTERACTIVE_TRAVEL_ALLOWANCE_MAX = 600;
   const INTERACTIVE_REACH_SLACK = 24;
+  const valueAsInput = (v) => Array.isArray(v) || typeof v === "string" && (v.trim() === "" || !Number.isFinite(Number(v))) ? textAsHtml(v) : v;
+  function unitDatumAsInput(datum) {
+    if (!datum || typeof datum !== "object" || Array.isArray(datum)) {
+      return valueAsInput(datum);
+    }
+    const given = {};
+    for (const k2 of ["value", "y"]) {
+      const v = valueAsInput(datum[k2]);
+      if (v !== datum[k2]) given[k2] = v;
+    }
+    return Object.keys(given).length ? __spreadValues(__spreadValues({}, datum), given) : datum;
+  }
+  function legendRawNames(w, names) {
+    var _a;
+    return [.../* @__PURE__ */ new Set([...names, ...(_a = w.seriesData.seriesNames) != null ? _a : []])].filter(
+      (v) => v != null
+    );
+  }
   class Tooltip {
     /**
      * @param {import('../../types/internal').ChartStateW} w
@@ -31326,20 +31832,46 @@ var __async = (__this, __arguments, generator) => {
       if (key === this.legendKey) return;
       this.legendKey = key;
       const els = (_a = this.legendLabels) != null ? _a : [];
+      let raws = null;
+      let names = null;
       for (let k2 = 0; k2 < els.length; k2++) {
         const l2 = (
           /** @type {HTMLElement} */
           els[k2]
         );
         const lsIndex = parseInt((_b = l2.getAttribute("i")) != null ? _b : "", 10);
-        const name2 = decodeURIComponent((_c = l2.getAttribute("data:default-text")) != null ? _c : "");
-        const out = (shared ? w.globals.collapsedSeriesIndices.indexOf(lsIndex) < 0 : lsIndex === series) ? w.config.legend.tooltipHoverFormatter(name2, {
+        const stored = decodeURIComponent(
+          (_c = l2.getAttribute("data:default-text")) != null ? _c : ""
+        );
+        const isHtml = l2.hasAttribute("data:html");
+        const hovered = shared ? w.globals.collapsedSeriesIndices.indexOf(lsIndex) < 0 : lsIndex === series;
+        if (!hovered) {
+          if (isHtml) l2.innerHTML = stored;
+          else l2.textContent = stored;
+          continue;
+        }
+        const run = (n2) => w.config.legend.tooltipHoverFormatter(n2, {
           seriesIndex: shared ? lsIndex : series,
           dataPointIndex: j,
           w
-        }) : name2;
-        if (out === name2 && !l2.hasAttribute("data:html")) l2.textContent = name2;
-        else l2.innerHTML = out;
+        });
+        const first = run(stored);
+        const out = isHtml || Array.isArray(first) ? first : formatLabel(stored, run, { out: first });
+        names = names != null ? names : legendItemNames(w);
+        raws = raws != null ? raws : legendRawNames(w, names);
+        if (Array.isArray(out)) {
+          l2.innerHTML = out.map((v) => isHtml && v === stored ? v : textAsHtml(v)).join(" ");
+        } else if (out != null && raws.some((r2) => nameAsHtml(r2, out) !== out)) {
+          l2.textContent = String(out);
+        } else {
+          const own = names[lsIndex];
+          const rest = raws.filter((r2) => r2 !== own);
+          if (isHtml) {
+            writeLegendText(l2, out, own, ...rest);
+          } else {
+            writeLegendText(l2, out, stored, own, ...rest);
+          }
+        }
       }
     }
     /**
@@ -31370,25 +31902,62 @@ var __async = (__this, __arguments, generator) => {
       const catData = w.seriesData.unitData && w.seriesData.unitData[i2];
       const datum = catData ? catData[j] : void 0;
       const datumObj = datum && typeof datum === "object" ? datum : null;
-      const color = datumObj && datumObj.fillColor || w.globals.colors && w.globals.colors[i2] || "#008FFB";
+      const color = cssColor(
+        datumObj && datumObj.fillColor || w.globals.colors && w.globals.colors[i2] || "#008FFB"
+      );
+      const label2 = datumObj ? (_c = (_b = (_a = datumObj.name) != null ? _a : datumObj.label) != null ? _b : datumObj.x) != null ? _c : null : null;
+      const dVal = datumObj ? (_e = (_d = datumObj.value) != null ? _d : datumObj.y) != null ? _e : null : datum;
       let body;
       const fmt = unitOpts.tooltip && unitOpts.tooltip.formatter;
       if (typeof fmt === "function") {
-        body = fmt({
-          seriesName,
+        const rawDatum = unitDatumAsInput(datum);
+        const datumIsObj = !!rawDatum && typeof rawDatum === "object" && !Array.isArray(rawDatum);
+        const rawInput = { datum: rawDatum, seriesName };
+        const withValues = (d2) => {
+          if (d2 === rawDatum) return d2;
+          if (!datumIsObj) return rawDatum;
+          for (const k2 of ["value", "y"]) if (k2 in rawDatum) d2[k2] = rawDatum[k2];
+          return d2;
+        };
+        const run = (input) => fmt({
+          seriesName: input.seriesName,
           seriesIndex: i2,
           dataPointIndex: j,
           count,
           value,
           unitValue,
-          datum,
+          datum: withValues(input.datum),
           color,
           w
         });
+        const first = run(rawInput);
+        if (Array.isArray(first)) {
+          const handed = /* @__PURE__ */ new Set();
+          if (datumIsObj) {
+            for (const k2 of ["value", "y"]) {
+              if (rawDatum[k2] !== datum[k2]) handed.add(rawDatum[k2]);
+            }
+          } else if (rawDatum !== datum) {
+            handed.add(rawDatum);
+          }
+          const shown = (v) => Array.isArray(v) ? v.map(shown).join(",") : handed.has(v) ? String(v) : textAsHtml(v);
+          body = shown(first);
+        } else {
+          const out = formatLabel(rawInput, run, { out: first });
+          const rawCandidates = datumObj ? Object.keys(datumObj).map((k2) => datumObj[k2]).filter((v) => typeof v === "string" || Array.isArray(v)) : [datum];
+          rawCandidates.push(seriesName);
+          body = out;
+          for (const raw of rawCandidates) {
+            if (raw == null || out == null) continue;
+            const asText = nameAsHtml(raw, out);
+            if (asText !== out) {
+              body = asText;
+              break;
+            }
+          }
+        }
       } else if (datum !== void 0 && datum !== null) {
-        const label2 = datumObj ? (_c = (_b = (_a = datumObj.name) != null ? _a : datumObj.label) != null ? _b : datumObj.x) != null ? _c : null : null;
-        const dVal = datumObj ? (_e = (_d = datumObj.value) != null ? _d : datumObj.y) != null ? _e : null : datum;
-        body = label2 != null && dVal != null ? `${label2}: ${dVal}` : label2 != null ? String(label2) : dVal != null ? String(dVal) : `#${(j + 1).toLocaleString()} of ${count.toLocaleString()}`;
+        body = label2 != null && dVal != null ? `${textAsHtml(label2)}: ${textAsHtml(dVal)}` : label2 != null ? textAsHtml(label2) : dVal != null ? textAsHtml(dVal) : `#${(j + 1).toLocaleString()} of ${count.toLocaleString()}`;
       } else {
         body = `#${(j + 1).toLocaleString()} of ${count.toLocaleString()}`;
         if (unitValue !== 1) {
@@ -31398,7 +31967,7 @@ var __async = (__this, __arguments, generator) => {
       const fontFamily = w.config.chart.fontFamily || "inherit";
       const fontSize = w.config.tooltip.style && w.config.tooltip.style.fontSize || "12px";
       const arrowEl = tooltipEl.querySelector(".apexcharts-tooltip-arrow");
-      tooltipEl.innerHTML = `<div class="apexcharts-tooltip-title" style="font-family: ${fontFamily}; font-size: ${fontSize};">${nameAsHtml(seriesName)}</div><div class="apexcharts-tooltip-series-group apexcharts-active" style="display: flex;"><span class="apexcharts-tooltip-marker" style="background-color: ${color};"></span><div class="apexcharts-tooltip-text" style="font-family: ${fontFamily}; font-size: ${fontSize};"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-value">${body}</span></div></div></div>`;
+      tooltipEl.innerHTML = `<div class="apexcharts-tooltip-title" style="font-family: ${fontFamily}; font-size: ${fontSize};">${textAsHtml(seriesName)}</div><div class="apexcharts-tooltip-series-group apexcharts-active" style="display: flex;"><span class="apexcharts-tooltip-marker" style="background-color: ${color};"></span><div class="apexcharts-tooltip-text" style="font-family: ${fontFamily}; font-size: ${fontSize};"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-value">${body}</span></div></div></div>`;
       if (arrowEl) tooltipEl.appendChild(arrowEl);
       const rect = tooltipEl.getBoundingClientRect();
       this.tooltipRect.ttWidth = rect.width;
@@ -35704,10 +36273,13 @@ var __async = (__this, __arguments, generator) => {
         // some callers (radar) reuse `j` for something other than the data point
         // index, so per-point offsets take these explicit indices when supplied
         seriesIndex = i2,
-        dataPointIndex = j
+        dataPointIndex = j,
+        // radar's category labels come through here too; they belong to no
+        // series, so `dataLabels.enabledOnSeries` must not drop them
+        ignoreEnabledOnSeries = false
       } = opts;
       let dataLabelText = null;
-      const labelsOn = resolveClaimed(
+      const labelsOn = ignoreEnabledOnSeries || resolveClaimed(
         w,
         "dataLabels.enabledOnSeries",
         i2,
@@ -39948,12 +40520,35 @@ var __async = (__this, __arguments, generator) => {
       const body = [];
       const isDatetime = w.config.xaxis.type === "datetime";
       const utc = w.config.xaxis.labels.datetimeUTC;
-      const csvSafe = (val) => {
+      const csvSafe2 = (val, first) => {
         if (val == null || Utils$1.isNumber(val)) return val;
         const s2 = String(val);
-        return /^[=+\-@\t\r]/.test(s2) && isNaN(+s2) ? `'${s2}` : s2;
+        if (!isNaN(+s2) || !first && /^\s*[+-]\s*$/.test(s2)) return s2;
+        const t2 = s2.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'");
+        return /^[=+\-@\t\r]/.test(t2) ? `'${t2}` : t2;
       };
-      const isDateCat = (cat) => isDatetime && String(cat).length >= 10 && !isNaN(new Date(cat).getTime());
+      const quote = (val, anySeparator) => {
+        if (val == null) return "";
+        const s2 = String(val);
+        return /["\r\n]/.test(s2) || anySeparator && /[,;\t]/.test(s2) || columnDelimiter && s2.includes(columnDelimiter) || lineDelimiter && s2.includes(lineDelimiter) ? `"${s2.replace(/"/g, '""')}"` : s2;
+      };
+      const cell = (val, first) => quote(csvSafe2(val, first), true);
+      const formulaFree = (v) => v == null || typeof v === "number" || typeof v === "boolean" || v instanceof Date || typeof v === "string" && (v.trim() === "" || Number.isFinite(Number(v)));
+      const formatterCell = (raw2, out, first) => (
+        // A lone sign starting a row is guarded whatever the raw value was:
+        // a reader using another list separator reads the row as one field.
+        formulaFree(raw2) && !(first && /^\s*[+-]\s*$/.test(String(out != null ? out : ""))) ? quote(out) : cell(out, first)
+      );
+      const isDateCat = (cat) => {
+        if (!isDatetime || cat == null || cat === "") return false;
+        if (cat instanceof Date) return !isNaN(cat.getTime());
+        if (typeof cat === "number") {
+          return Number.isFinite(cat) && String(Math.abs(Math.trunc(cat))).length >= 10;
+        }
+        if (typeof cat !== "string") return false;
+        const s2 = cat.trim();
+        return s2.length >= 10 && /\d{4}/.test(s2) && !isNaN(new Date(s2).getTime());
+      };
       const datetimeText = (cat, withTime2) => {
         const d2 = new Date(cat);
         if (!utc) d2.setTime(d2.getTime() - d2.getTimezoneOffset() * 6e4);
@@ -39965,14 +40560,36 @@ var __async = (__this, __arguments, generator) => {
       };
       const getFormattedCategory = (cat, withTime2) => {
         if (typeof csvCfg.categoryFormatter === "function") {
-          return csvCfg.categoryFormatter(cat);
+          return formatterCell(cat, csvCfg.categoryFormatter(cat), true);
         }
         if (cat == null) return "";
-        if (isDateCat(cat)) return datetimeText(cat, withTime2);
-        return Utils$1.isNumber(cat) ? cat : csvSafe(String(cat).split(columnDelimiter).join(""));
+        if (isDateCat(cat)) return cell(datetimeText(cat, withTime2), true);
+        return cell(cat, true);
       };
       const getFormattedValue = (value) => {
-        return typeof csvCfg.valueFormatter === "function" ? csvCfg.valueFormatter(value) : csvSafe(value);
+        return typeof csvCfg.valueFormatter === "function" ? formatterCell(value, csvCfg.valueFormatter(value)) : cell(value);
+      };
+      const dt = new DateTime(w);
+      const formatChartDatetime = (value) => {
+        const date = dt.getDate(value);
+        if (!(date instanceof Date) || isNaN(date.getTime())) return value;
+        const format = w.config.xaxis.labels.format;
+        if (format) return dt.formatDate(date, format);
+        const ms = utc ? date.getUTCMilliseconds() : date.getMilliseconds();
+        return dt.formatDate(
+          date,
+          ms ? "yyyy-MM-dd HH:mm:ss.fff" : "yyyy-MM-dd HH:mm:ss"
+        );
+      };
+      const rangeDatetime = (type, x2, value) => {
+        if (typeof csvCfg.valueFormatter === "function") return false;
+        if (type !== "rangeBar" && type !== "rangeArea") return false;
+        if (!isDatetime || value == null || value === "") return false;
+        if (typeof value !== "number" && !(value instanceof Date)) return false;
+        if (gl.isBarHorizontal) return true;
+        if (isDateCat(x2)) return false;
+        if (value instanceof Date) return true;
+        return Number.isFinite(value) && String(Math.abs(Math.trunc(value))).length >= 10;
       };
       const axesUtils = new AxesUtils(this.w, {
         theme: this.ctx.theme,
@@ -40040,6 +40657,7 @@ var __async = (__this, __arguments, generator) => {
       const vd = w.violinData;
       const multi = series.length > 1;
       const cols = series.map((s2, sI) => {
+        var _a;
         const type = raw ? "" : s2.type || w.config.chart.type;
         const fields = type === "candlestick" ? {
           open: cd.seriesCandleO,
@@ -40057,33 +40675,41 @@ var __async = (__this, __arguments, generator) => {
           maximum: vd.seriesViolinMax,
           observations: vd.seriesViolinPoints
         } : null;
-        const name2 = String(s2.name || `series-${sI}`).split(columnDelimiter).join("") || `series-${sI}`;
+        const name2 = String((_a = s2.name) != null ? _a : `series-${sI}`) || `series-${sI}`;
         const keys = fields ? Object.keys(fields) : [name2];
         return {
-          head: fields && multi ? keys.map((k2) => `${name2} ${k2}`) : keys,
+          head: (fields && multi ? keys.map((k2) => `${name2} ${k2}`) : keys).map(
+            (v) => cell(v)
+          ),
           /** @param {number} i */
           cells: (i2) => {
-            var _a;
+            var _a2, _b;
             const off = hidden.has(sI);
             if (!fields) {
-              const d2 = off ? void 0 : (_a = s2.data) == null ? void 0 : _a[i2];
+              const d2 = off ? void 0 : (_a2 = s2.data) == null ? void 0 : _a2[i2];
               return [
                 getFormattedValue(
                   d2 && typeof d2 === "object" ? Array.isArray(d2) ? d2[1] : d2.y : d2
                 )
               ];
             }
+            const datum = off ? void 0 : (_b = s2.data) == null ? void 0 : _b[i2];
+            const x2 = datum && typeof datum === "object" ? Array.isArray(datum) ? datum[0] : datum.x : void 0;
             return Object.values(fields).map((src) => {
-              var _a2;
-              const v = off ? void 0 : (_a2 = src == null ? void 0 : src[sI]) == null ? void 0 : _a2[i2];
-              return getFormattedValue(Array.isArray(v) ? v.length : v);
+              var _a3;
+              const v = off ? void 0 : (_a3 = src == null ? void 0 : src[sI]) == null ? void 0 : _a3[i2];
+              if (Array.isArray(v)) return getFormattedValue(v.length);
+              if (rangeDatetime(type, x2, v)) {
+                return cell(formatChartDatetime(v));
+              }
+              return getFormattedValue(v);
             });
           }
         };
       });
       if (!gl.axisCharts) {
         rows.push(
-          [csvCfg.headerCategory, csvCfg.headerValue].join(columnDelimiter)
+          [csvCfg.headerCategory, csvCfg.headerValue].map((v) => cell(v)).join(columnDelimiter)
         );
         series.forEach((_, sI) => {
           rows.push(
@@ -40095,7 +40721,7 @@ var __async = (__this, __arguments, generator) => {
         });
       } else {
         rows.push(
-          [csvCfg.headerCategory, ...cols.flatMap((c2) => c2.head)].join(
+          [cell(csvCfg.headerCategory), ...cols.flatMap((c2) => c2.head)].join(
             columnDelimiter
           )
         );
@@ -40138,7 +40764,7 @@ var __async = (__this, __arguments, generator) => {
           for (let i2 = 0; i2 < len; i2++) {
             let cat = getCat(i2);
             if (cat === null) continue;
-            if (!cat) {
+            if (cat === void 0 || cat === "") {
               const d2 = series.map((s2) => {
                 var _a;
                 return (_a = s2.data) == null ? void 0 : _a[i2];
@@ -41525,21 +42151,14 @@ var __async = (__this, __arguments, generator) => {
         w.dom.elLegendWrap
       );
       const fontFamily = w.config.legend.fontFamily;
-      let legendNames = w.seriesData.seriesNames;
+      const legendNames = legendItemNames(w);
       let fillcolor = w.config.legend.markers.fillColors ? w.config.legend.markers.fillColors.slice() : w.globals.colors.slice();
       if (w.config.chart.type === "heatmap") {
         const ranges = w.config.plotOptions.heatmap.colorScale.ranges;
-        legendNames = ranges.map((colorScale) => {
-          return colorScale.name ? colorScale.name : colorScale.from + " - " + colorScale.to;
-        });
         fillcolor = ranges.map((color) => color.color);
-      } else if (this.isBarsDistributed) {
-        legendNames = w.labelData.labels.slice();
-      }
-      if (w.config.legend.customLegendItems.length) {
-        legendNames = w.config.legend.customLegendItems;
       }
       const legendFormatter = w.formatters.legendFormatter;
+      const userFormatter = typeof w.config.legend.formatter === "function";
       const isLegendInversed = w.config.legend.inverseOrder;
       const markers = new Markers(w, this.ctx);
       const legendGroups = [];
@@ -41603,12 +42222,13 @@ var __async = (__this, __arguments, generator) => {
         }
         const elLegendText = BrowserAPIs.createElement("span");
         elLegendText.classList.add("apexcharts-legend-text");
-        const shown = Array.isArray(text) ? text.join(" ") : text;
-        const name2 = legendNames[i2];
-        if (String(shown) === String(Array.isArray(name2) ? name2.join(" ") : name2)) {
-          elLegendText.textContent = shown;
-        } else {
-          elLegendText.innerHTML = shown;
+        const shown = userFormatter ? legendFormatterHtmlResult(
+          (n2) => legendFormatter(n2, { seriesIndex: i2, w }),
+          legendNames[i2],
+          text
+        ) : text;
+        const html = writeLegendText(elLegendText, shown, legendNames[i2]);
+        if (html !== null) {
           elLegendText.setAttribute("data:html", "1");
         }
         let textColor = w.config.legend.labels.useSeriesColors ? w.globals.colors[i2] : Array.isArray(w.config.legend.labels.colors) ? (_b = w.config.legend.labels.colors) == null ? void 0 : _b[i2] : w.config.legend.labels.colors;
@@ -41622,7 +42242,9 @@ var __async = (__this, __arguments, generator) => {
         Graphics.setAttrs(elLegendText, {
           rel: i2 + 1,
           i: i2,
-          "data:default-text": encodeURIComponent(text),
+          // what a hover hands legend.tooltipHoverFormatter and writes back on
+          // reset: the escaped HTML of a marked-up item, never its raw name
+          "data:default-text": encodeURIComponent(html != null ? html : shown),
           "data:collapsed": collapsedSeries || ancillaryCollapsedSeries
         });
         elLegend.appendChild(elMarker);
@@ -43066,8 +43688,7 @@ var __async = (__this, __arguments, generator) => {
       let newRange = range * scale;
       const bounds = this._clampBounds();
       if (bounds) {
-        const minXDiff = w.globals.minXDiff > 0 && isFinite(w.globals.minXDiff) ? w.globals.minXDiff : 0;
-        const minRange = Math.max(minXDiff * 2, (bounds.max - bounds.min) * 1e-6);
+        const minRange = this._zoomMinRange(bounds);
         if (newRange < minRange) newRange = minRange;
         if (newRange > bounds.max - bounds.min) newRange = bounds.max - bounds.min;
       }
@@ -43451,9 +44072,10 @@ var __async = (__this, __arguments, generator) => {
             }
           }
           if (zoomtype === "xy" || zoomtype === "x") {
+            const floored = this._floorSelectionZoom(xLowestValue, xHighestValue);
             xaxis = {
-              min: xLowestValue,
-              max: xHighestValue
+              min: floored.min,
+              max: floored.max
             };
           }
           if (zoomtype === "xy" || zoomtype === "y") {
@@ -43689,6 +44311,81 @@ var __async = (__this, __arguments, generator) => {
       return AxisMapping.screenXToPlotPx(this.w, screenX);
     }
     /**
+     * Smallest zoom-in window over `bounds`. Wheel, pinch and selection zoom
+     * all stop here: two x point-spacings, or a millionth of the domain,
+     * whichever is larger.
+     *
+     * Range bars zoom the value axis. `minXDiff` there is the category gap, not
+     * the time gap, so they pass `false` and keep only the domain term.
+     * @param {{min:number, max:number}} bounds
+     * @param {boolean} [usePointSpacing]
+     * @returns {number}
+     */
+    _zoomMinRange(bounds, usePointSpacing = true) {
+      const span = bounds.max - bounds.min;
+      if (!(span > 0) || !isFinite(span)) return 0;
+      let gap = 0;
+      if (usePointSpacing) {
+        const minXDiff = this.w.globals.minXDiff;
+        gap = minXDiff > 0 && isFinite(minXDiff) ? minXDiff : 0;
+      }
+      return Math.max(gap * 2, span * 1e-6);
+    }
+    /**
+     * Widen a selection-zoom window that is narrower than {@link _zoomMinRange}.
+     * The result stays inside the domain, the way a wheel zoom is clamped after
+     * it hits the same floor. Category axes already have their own minimum.
+     * @param {number} min
+     * @param {number} max
+     * @returns {{min:number, max:number}}
+     */
+    _floorSelectionZoom(min, max) {
+      const w = this.w;
+      if (w.config.xaxis.convertedCatToNumeric) return { min, max };
+      if (!isFinite(min) || !isFinite(max) || !(max > min)) return { min, max };
+      const rangeBar = !!w.axisFlags.isRangeBar;
+      const bounds = rangeBar ? this._rangeBarZoomBounds() : this._clampBounds();
+      if (!bounds) return { min, max };
+      const span = bounds.max - bounds.min;
+      let minRange = this._zoomMinRange(bounds, !rangeBar);
+      if (!(minRange > 0)) return { min, max };
+      if (minRange > span) minRange = span;
+      if (max - min >= minRange) return { min, max };
+      const mid = (min + max) / 2;
+      let lo = mid - minRange / 2;
+      let hi = lo + minRange;
+      if (lo < bounds.min) {
+        lo = bounds.min;
+        hi = lo + minRange;
+      }
+      if (hi > bounds.max) {
+        hi = bounds.max;
+        lo = hi - minRange;
+      }
+      if (lo < bounds.min) lo = bounds.min;
+      return { min: lo, max: hi };
+    }
+    /**
+     * Datetime extent of a range bar. `_clampBounds` is null there: time lives
+     * on the value axis, not in the raw-x stash.
+     * @returns {{min:number, max:number}|null}
+     */
+    _rangeBarZoomBounds() {
+      const r2 = this.w.rangeData;
+      if (!r2) return null;
+      let lo = Infinity;
+      let hi = -Infinity;
+      const rows = (r2.seriesRangeStart || []).concat(r2.seriesRangeEnd || []);
+      rows.flat().forEach((y2) => {
+        if (typeof y2 === "number" && isFinite(y2)) {
+          if (y2 < lo) lo = y2;
+          if (y2 > hi) hi = y2;
+        }
+      });
+      if (!(hi > lo)) return null;
+      return { min: lo, max: hi };
+    }
+    /**
      * Raw data bounds to clamp against. When zoom-aware downsampling is active,
      * the raw stash tracks the full domain; fall back to the initial window.
      * Returns null for rangeBars (no raw-x clamp available).
@@ -43882,7 +44579,6 @@ var __async = (__this, __arguments, generator) => {
     }
     /** @param {any} e */
     _movePinch(e2) {
-      const w = this.w;
       const p2 = this._m().pinch;
       if (!p2 || !this._hasPlot()) return;
       const t0 = e2.touches[0];
@@ -43896,8 +44592,7 @@ var __async = (__this, __arguments, generator) => {
       let newMaxX = newMinX + newRange;
       const bounds = this._clampBounds();
       if (bounds) {
-        const minXDiff = w.globals.minXDiff > 0 && isFinite(w.globals.minXDiff) ? w.globals.minXDiff : 0;
-        const minRange = Math.max(minXDiff * 2, (bounds.max - bounds.min) * 1e-6);
+        const minRange = this._zoomMinRange(bounds);
         if (newMaxX - newMinX < minRange) {
           const mid = (newMinX + newMaxX) / 2;
           newMinX = mid - minRange / 2;
@@ -44047,16 +44742,22 @@ var __async = (__this, __arguments, generator) => {
             /** @type {SVGGraphicsElement} */
             xAnno.getBBox()
           );
-          xAnno.setAttribute(
-            "x",
-            String(
-              parseFloat((_a = xAnno.getAttribute("x")) != null ? _a : "0") - xAnnoCoord.height + 4
-            )
+          const firstLine = xAnno.querySelector("tspan");
+          const firstLineHeight = firstLine ? firstLine.getBBox().height : xAnnoCoord.height;
+          const multilineOffset = (xAnnoCoord.height - firstLineHeight) / 2;
+          const textX = String(
+            parseFloat((_a = xAnno.getAttribute("x")) != null ? _a : "0") - (xAnnoCoord.height + firstLineHeight) / 2 + 4
           );
+          xAnno.setAttribute("x", textX);
+          xAnno.querySelectorAll("tspan[x]").forEach((line) => {
+            line.setAttribute("x", textX);
+          });
           const yOffset = anno.label.position === "top" ? xAnnoCoord.width : -xAnnoCoord.width;
           xAnno.setAttribute(
             "y",
-            String(parseFloat((_b = xAnno.getAttribute("y")) != null ? _b : "0") + yOffset)
+            String(
+              parseFloat((_b = xAnno.getAttribute("y")) != null ? _b : "0") + yOffset - multilineOffset
+            )
           );
           const { x: x2, y: y2 } = this.annoCtx.graphics.rotateAroundCenter(xAnno);
           xAnno.setAttribute("transform", `rotate(-90 ${x2} ${y2})`);
@@ -50862,6 +51563,7 @@ var __async = (__this, __arguments, generator) => {
         textRects,
         dataLabelsX,
         dataLabelsY,
+        dataLabelsConfig,
         barDataLabelsConfig,
         barTotalDataLabelsConfig,
         strokeWidth,
@@ -50979,6 +51681,17 @@ var __async = (__this, __arguments, generator) => {
           dataLabelsY = 0 + strokeWidth;
         } else if (dataLabelsY + textRects.height / 3 > w.layout.gridHeight) {
           dataLabelsY = w.layout.gridHeight - strokeWidth;
+        }
+        const width = textRects.width;
+        if (!vertical && !w.axisFlags.isXNumeric && width + strokeWidth * 2 < w.layout.gridWidth) {
+          const anchorOffset = dataLabelsConfig.textAnchor === "start" ? 0 : dataLabelsConfig.textAnchor === "end" ? width : width / 2;
+          const minX = anchorOffset + strokeWidth;
+          const maxX = w.layout.gridWidth - (width - anchorOffset) - strokeWidth;
+          if (dataLabelsX - offX < minX) {
+            dataLabelsX = minX + offX;
+          } else if (dataLabelsX - offX > maxX) {
+            dataLabelsX = maxX + offX;
+          }
         }
       }
       return {
@@ -51883,7 +52596,7 @@ var __async = (__this, __arguments, generator) => {
         y2 = a2 + len - insetCenter;
         x1 = v1 + 1e-3 + baseCenter * direction;
         tip = v2 + 1e-3 - strokeCenter * direction;
-        x2 = empty ? x1 : tip;
+        x2 = empty || (tip - x1) * (v2 - v1) < 0 ? x1 : tip;
         sl = graphics.line(x1, y2);
         squarePathTo = graphics.move(x1, y1) + graphics.line(x2, y1) + graphics.line(x2, y2) + sl + closing;
       } else {
@@ -51891,7 +52604,7 @@ var __async = (__this, __arguments, generator) => {
         x2 = a2 + len - insetCenter;
         y1 = v1 + 1e-3 - baseCenter * direction;
         tip = v2 + 1e-3 + strokeCenter * direction;
-        y2 = empty ? y1 : tip;
+        y2 = empty || (tip - y1) * (v2 - v1) < 0 ? y1 : tip;
         sl = graphics.line(x2, y1);
         squarePathTo = graphics.move(x1, y1) + graphics.line(x1, y2) + graphics.line(x2, y2) + sl + closing;
       }
@@ -51988,7 +52701,8 @@ var __async = (__this, __arguments, generator) => {
       if (w.config.chart.stacked) {
         const _ctx = this.barCtx.groupCtx;
         _ctx.yArrj.push(r2.tip - strokeCenter * direction);
-        _ctx.yArrjF.push(Math.abs(y1 - y2 + r2.strokeWidth * direction));
+        const tip = strokeWidth < insetWidth ? y2 : r2.tip;
+        _ctx.yArrjF.push(Math.abs(y1 - tip + r2.strokeWidth * direction));
         _ctx.yArrjVal.push((_c = this.barCtx.series[i2][j]) != null ? _c : null);
       }
       return {
@@ -52213,8 +52927,8 @@ var __async = (__this, __arguments, generator) => {
       }
       if (w.config.chart.stacked) {
         const _ctx = this.barCtx.groupCtx;
-        _ctx.xArrj.push(x2 + strokeCenter * direction);
-        _ctx.xArrjF.push(Math.abs(x1 - x2 - r2.strokeWidth * direction));
+        _ctx.xArrj.push(r2.tip + strokeCenter * direction);
+        _ctx.xArrjF.push(Math.abs(x1 - r2.tip - r2.strokeWidth * direction));
         _ctx.xArrjVal.push((_c = this.barCtx.series[i2][j]) != null ? _c : null);
       }
       return {
@@ -59343,7 +60057,8 @@ var __async = (__this, __arguments, generator) => {
               textAnchor: textPos.textAnchor,
               dropShadow: { enabled: false }
             }, xaxisLabelsConfig),
-            offsetCorrection: false
+            offsetCorrection: false,
+            ignoreEnabledOnSeries: true
           });
           dataLabelText.on("click", (e2) => {
             if (typeof w.config.chart.events.xAxisLabelClick === "function") {
@@ -62489,7 +63204,6 @@ var __async = (__this, __arguments, generator) => {
      * @param {any} node
      */
     _showParentTooltip(e2, node) {
-      var _a;
       const w = this.w;
       const t2 = this._tip();
       if (!t2) return;
@@ -62500,28 +63214,33 @@ var __async = (__this, __arguments, generator) => {
       const cfg = this.w.config.plotOptions.treemap.parents;
       const leafCount = this._countLeaves(node);
       let fn = cfg && cfg.tooltip && cfg.tooltip.formatter;
-      if (typeof fn !== "function") fn = w.config.tooltip.custom;
-      let html = (_a = Array.isArray(fn) ? fn[node._si] : fn) == null ? void 0 : _a({
-        name: node.name,
+      const own = typeof fn === "function";
+      if (!own) fn = w.config.tooltip.custom;
+      const call = Array.isArray(fn) ? fn[node._si] : fn;
+      const run = (n2) => call == null ? void 0 : call({
+        name: n2.name,
         value: node._area,
         depth: node.depth || 0,
         leafCount,
         percentOfParent: +pctParent,
         percentOfTotal: +pctTotal,
-        node,
+        node: n2,
         w,
         series: w.seriesData.series,
         seriesIndex: node._si,
         dataPointIndex: -1,
         ctx: this.ctx
       });
+      let html = own ? formatLabel(nodeAsInput(node), run) : run(node);
       if (html == null || html === false) {
-        const marker = this._parentChrome(node.depth || 0).headerBg;
+        const marker = cssColor(this._parentChrome(node.depth || 0).headerBg);
         const groupBg = w.config.tooltip.fillSeriesColor ? `background-color:${marker};` : "";
         html = `<div class="apexcharts-tooltip-series-group apexcharts-active" style="display:flex;${groupBg}"><div class="apexcharts-tooltip-text"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-label">${nameAsHtml(node.name)}: </span><span class="apexcharts-tooltip-text-y-value">${this._formatValue(
           node._area,
           node._si
         )}</span></div><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-label">${leafCount} items, </span><span class="apexcharts-tooltip-text-y-value">${pctParent}% of parent, ${pctTotal}% of total</span></div></div></div>`;
+      } else if (own) {
+        html = nameAsHtml(node.name, html);
       }
       if (html == null ? void 0 : html.nodeName) t2.replaceChildren(html.cloneNode(true));
       else t2.innerHTML = html;
@@ -66752,7 +67471,18 @@ ${percent2.toFixed(1)}%`;
       } else {
         const ty = w.config.tooltip.y;
         const fmt = (_a = Array.isArray(ty) ? ty[0] : ty) == null ? void 0 : _a.formatter;
-        const val = fmt ? fmt(node.value, { seriesIndex: 0, dataPointIndex: -1, w, node }) : +node.value.toPrecision(12);
+        const val = fmt ? nameAsHtml(
+          node.name,
+          formatLabel(
+            nodeAsInput(node),
+            (n2) => fmt(node.value, {
+              seriesIndex: 0,
+              dataPointIndex: -1,
+              w,
+              node: n2
+            })
+          )
+        ) : +node.value.toPrecision(12);
         t2.innerHTML = `<div class="apexcharts-tooltip-series-group apexcharts-active" style="display:flex"><span class="apexcharts-tooltip-marker"></span><div class="apexcharts-tooltip-text"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-label">${escapeHtml$1(node.name)}: </span><span class="apexcharts-tooltip-text-y-value">${val} (${pctParent}% of parent, ${pctTotal}% of total)</span></div></div></div>`;
         const group2 = (
           /** @type {HTMLElement} */
@@ -71117,7 +71847,7 @@ ${percent2.toFixed(1)}%`;
   }
   function stackedYExtent(panels, opts = {}) {
     const ext = { min: Infinity, max: -Infinity };
-    const fold = (v) => {
+    const fold2 = (v) => {
       if (!isFinite(v)) return;
       if (v < ext.min) ext.min = v;
       if (v > ext.max) ext.max = v;
@@ -71160,8 +71890,8 @@ ${percent2.toFixed(1)}%`;
         });
       });
       groups.forEach((acc) => {
-        acc.pos.forEach(fold);
-        acc.neg.forEach(fold);
+        acc.pos.forEach(fold2);
+        acc.neg.forEach(fold2);
       });
     });
     if (!isFinite(ext.min) || !isFinite(ext.max)) return null;
@@ -72949,10 +73679,11 @@ ${percent2.toFixed(1)}%`;
       const w = t2.w;
       const delimiter = options2.columnDelimiter || ((_c = (_b = (_a = w.config.chart.toolbar) == null ? void 0 : _a.export) == null ? void 0 : _b.csv) == null ? void 0 : _c.columnDelimiter) || ",";
       const isDatetime = w.config.xaxis && w.config.xaxis.type === "datetime";
-      const cell = (v) => {
+      const lineDelimiter = options2.lineDelimiter || "\n";
+      const cell = (v, first) => {
         if (v === null || v === void 0) return "";
-        const s2 = String(v);
-        return /[",\n]/.test(s2) || s2.indexOf(delimiter) !== -1 ? `"${s2.replace(/"/g, '""')}"` : s2;
+        const s2 = csvSafe(v, first);
+        return /[",;\t\r\n]/.test(s2) || s2.indexOf(delimiter) !== -1 || s2.indexOf(lineDelimiter) !== -1 ? `"${s2.replace(/"/g, '""')}"` : s2;
       };
       const cats = split2.xForm === "plain" && (((_d = w.config.xaxis.categories) == null ? void 0 : _d.length) ? w.config.xaxis.categories : w.config.labels || []);
       const xOut = (x2) => {
@@ -72963,7 +73694,7 @@ ${percent2.toFixed(1)}%`;
       };
       const names = split2.seriesNames;
       const lines = [
-        ["x", "facet", ...names].map(cell).join(delimiter)
+        ["x", "facet", ...names].map((v) => cell(v)).join(delimiter)
       ];
       split2.panels.forEach((slice) => {
         split2.unionX.forEach((x2, i2) => {
@@ -72980,10 +73711,10 @@ ${percent2.toFixed(1)}%`;
             else if (d2 && typeof d2 === "object") y2 = d2.y;
             row.push(Array.isArray(y2) ? y2.join("|") : y2);
           });
-          lines.push(row.map(cell).join(delimiter));
+          lines.push(row.map((v, i3) => cell(v, i3 === 0)).join(delimiter));
         });
       });
-      return lines.join(options2.lineDelimiter || "\n");
+      return lines.join(lineDelimiter);
     }
     /**
      * @param {'png'|'svg'|'csv'} kind
@@ -73029,6 +73760,13 @@ ${percent2.toFixed(1)}%`;
     document.body.appendChild(a2);
     a2.click();
     document.body.removeChild(a2);
+  }
+  function csvSafe(v, first) {
+    const s2 = String(v);
+    if (typeof v === "number") return s2;
+    if (!isNaN(+s2) || !first && /^\s*[+-]\s*$/.test(s2)) return s2;
+    const t2 = s2.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'");
+    return /^[=+\-@\t\r]/.test(t2) ? `'${t2}` : t2;
   }
   function escapeXml(s2) {
     return String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -76843,7 +77581,9 @@ ${percent2.toFixed(1)}%`;
             view: b.view,
             options: b.options,
             announce: b.announce,
-            onEnter: typeof b.onEnter === "function" ? b.onEnter : void 0
+            onEnter: typeof b.onEnter === "function" ? b.onEnter : void 0,
+            // Set here, never read from the beat: page code built this view.
+            trusted: true
           });
         });
         return beats;
@@ -76856,7 +77596,8 @@ ${percent2.toFixed(1)}%`;
           view: el.getAttribute("data-apex-view") || void 0,
           options: void 0,
           announce: el.getAttribute("data-apex-announce") || void 0,
-          onEnter: void 0
+          onEnter: void 0,
+          trusted: false
         });
       });
       return beats;
@@ -76898,10 +77639,11 @@ ${percent2.toFixed(1)}%`;
         if (this.ctx.perspectives) {
           const v = (_a = beat.view) != null ? _a : {};
           const token = typeof v === "string" || v.view ? v : { view: this._normalizeView(v) };
-          this.ctx.perspectives.apply(token, {
-            animate,
-            mergeOptions: beat.options
-          });
+          this.ctx.perspectives._applyToken(
+            token,
+            { animate, mergeOptions: beat.options },
+            beat.trusted === true
+          );
         } else if (!this._warnedNoPerspectives) {
           this._warnedNoPerspectives = true;
           console.warn(
@@ -76999,6 +77741,9 @@ ${percent2.toFixed(1)}%`;
   }
   const PERSPECTIVE_VERSION = 1;
   const HASH_KEY = "apex";
+  const DEFAULT_SERIALIZE_OPTIONS = ["theme", "xaxis", "yaxis", "title", "subtitle"];
+  const UNSAFE_KEYS = ["__proto__", "constructor", "prototype"];
+  const TOKEN_DENIED_OPTIONS = ["chart", "series", "tooltip", "responsive"];
   function toBase64(str) {
     if (typeof Buffer !== "undefined") {
       return Buffer.from(str, "utf-8").toString("base64");
@@ -77032,6 +77777,104 @@ ${percent2.toFixed(1)}%`;
       return void 0;
     }
   }
+  function copySafe(value, seen = /* @__PURE__ */ new WeakMap()) {
+    if (value === null || typeof value !== "object") return value;
+    if (seen.has(value)) return seen.get(value);
+    if (Array.isArray(value)) {
+      const arr = [];
+      seen.set(value, arr);
+      value.forEach((v, i2) => {
+        arr[i2] = copySafe(v, seen);
+      });
+      return arr;
+    }
+    if (!Utils$1.is("Object", value)) return value;
+    const out = {};
+    seen.set(value, out);
+    Object.keys(value).forEach((k2) => {
+      if (!UNSAFE_KEYS.includes(k2)) out[k2] = copySafe(value[k2], seen);
+    });
+    return out;
+  }
+  function addMarkup(v, set) {
+    const items = Array.isArray(v) ? v : [v];
+    items.forEach((s2) => {
+      if (typeof s2 === "string") set.add(s2);
+    });
+  }
+  function collectPointMarkup(p2, set) {
+    if (!p2 || typeof p2 !== "object") return;
+    if (p2.customSVG && typeof p2.customSVG.SVG === "string") {
+      set.add(p2.customSVG.SVG);
+    }
+    const tip = p2.tooltip;
+    if (!tip || typeof tip !== "object") return;
+    if (tip.text != null) addMarkup(tip.text, set);
+    else if (tip.enabled && p2.label && p2.label.text != null) {
+      addMarkup(p2.label.text, set);
+    }
+  }
+  function collectAnnotationsMarkup(annotations, set) {
+    if (annotations && Array.isArray(annotations.points)) {
+      annotations.points.forEach(
+        (p2) => collectPointMarkup(p2, set)
+      );
+    }
+  }
+  function isTrustedMarkup(v, trusted) {
+    const one = (s2) => typeof s2 === "string" && trusted.has(s2);
+    return Array.isArray(v) ? v.every(one) : one(v);
+  }
+  function markupOrText(v, trusted) {
+    const one = (s2) => {
+      if (typeof s2 === "string" && trusted.has(s2)) return s2;
+      const text = String(s2 != null ? s2 : "");
+      return text.includes("<") ? textAsHtml(text) : text;
+    };
+    return Array.isArray(v) ? v.map(one) : one(v);
+  }
+  function sanitizePoint(p2, trusted) {
+    if (!p2 || typeof p2 !== "object") return;
+    const svg = p2.customSVG;
+    if (svg && typeof svg === "object" && svg.SVG != null && !(typeof svg.SVG === "string" && trusted.has(svg.SVG))) {
+      delete svg.SVG;
+    }
+    const tip = p2.tooltip;
+    if (!tip || typeof tip !== "object") return;
+    if (tip.text != null) {
+      if (!isTrustedMarkup(tip.text, trusted)) {
+        tip.text = markupOrText(tip.text, trusted);
+      }
+    } else if (tip.enabled && p2.label && p2.label.text != null && !isTrustedMarkup(p2.label.text, trusted)) {
+      tip.text = markupOrText(p2.label.text, trusted);
+    }
+  }
+  function sanitizeAnnotations(annotations, trusted) {
+    if (annotations && Array.isArray(annotations.points)) {
+      annotations.points.forEach(
+        (p2) => sanitizePoint(p2, trusted)
+      );
+    }
+  }
+  function dumbbellTooltips(options2) {
+    if (!options2 || typeof options2 !== "object") return [];
+    const plots = [options2.plotOptions];
+    const levels = options2.drilldown && options2.drilldown.series;
+    if (Array.isArray(levels)) {
+      levels.forEach((l2) => plots.push(l2 && l2.plotOptions));
+    }
+    return plots.map((p2) => p2 && p2.bar && p2.bar.dumbbell && p2.bar.dumbbell.tooltip).filter((t2) => t2 && typeof t2 === "object" && t2.differenceLabel != null);
+  }
+  function collectOptionsMarkup(options2, set) {
+    dumbbellTooltips(options2).forEach((t2) => addMarkup(t2.differenceLabel, set));
+  }
+  function sanitizeOptionsMarkup(options2, trusted) {
+    dumbbellTooltips(options2).forEach((t2) => {
+      if (!isTrustedMarkup(t2.differenceLabel, trusted)) {
+        t2.differenceLabel = markupOrText(t2.differenceLabel, trusted);
+      }
+    });
+  }
   class Perspectives {
     /**
      * @param {import('../../types/internal').ChartStateW} w
@@ -77043,6 +77886,7 @@ ${percent2.toFixed(1)}%`;
       this._saved = [];
       this._counter = 0;
       this._used = false;
+      this._seenMarkup = /* @__PURE__ */ new Set();
     }
     /**
      * Capture the current chart view as a Perspective token.
@@ -77056,7 +77900,54 @@ ${percent2.toFixed(1)}%`;
       );
       const options2 = this._serializableDelta();
       if (options2 && Object.keys(options2).length) token.options = options2;
+      const anno = view && view.annotations;
+      if (anno) {
+        collectAnnotationsMarkup(anno.static, this._seenMarkup);
+        const dynamic = anno.dynamic || [];
+        dynamic.forEach(
+          (d2) => collectPointMarkup(d2 && d2.params, this._seenMarkup)
+        );
+      }
+      if (token.options) {
+        collectAnnotationsMarkup(token.options.annotations, this._seenMarkup);
+        collectOptionsMarkup(token.options, this._seenMarkup);
+      }
       return token;
+    }
+    /**
+     * The top-level option paths a token records and accepts: the
+     * serializeOptions whitelist minus the keys a token never carries.
+     * @returns {string[]}
+     * @private
+     */
+    _optionKeys() {
+      const cfg = this.w.config;
+      const list = cfg.chart && cfg.chart.perspectives && cfg.chart.perspectives.serializeOptions;
+      const whitelist = Array.isArray(list) ? list : DEFAULT_SERIALIZE_OPTIONS;
+      return whitelist.filter(
+        (k2) => typeof k2 === "string" && !TOKEN_DENIED_OPTIONS.includes(k2) && !UNSAFE_KEYS.includes(k2)
+      );
+    }
+    /**
+     * The annotation and option markup the page itself renders: its own config
+     * (current and initial), the annotations its code added, and earlier
+     * captures.
+     * @returns {Set<string>}
+     * @private
+     */
+    _trustedMarkup() {
+      const w = this.w;
+      const set = new Set(this._seenMarkup);
+      collectAnnotationsMarkup(w.config.annotations, set);
+      collectOptionsMarkup(w.config, set);
+      const initial = w.globals.initialConfig;
+      collectAnnotationsMarkup(initial && initial.annotations, set);
+      collectOptionsMarkup(initial, set);
+      const mem = w.globals.memory && w.globals.memory.methodsToExec || [];
+      mem.forEach((e2) => {
+        if (e2 && e2.label === "addAnnotation") collectPointMarkup(e2.params, set);
+      });
+      return set;
     }
     /**
      * Build the whitelisted, function-free option override recorded in the token.
@@ -77065,9 +77956,8 @@ ${percent2.toFixed(1)}%`;
      */
     _serializableDelta() {
       const cfg = this.w.config;
-      const whitelist = cfg.chart && cfg.chart.perspectives && cfg.chart.perspectives.serializeOptions || ["theme", "xaxis", "yaxis", "title", "subtitle"];
       const delta = {};
-      whitelist.forEach((path) => {
+      this._optionKeys().forEach((path) => {
         if (cfg[path] !== void 0) {
           const stripped = stripFunctions(cfg[path]);
           if (stripped !== void 0) delta[path] = stripped;
@@ -77118,26 +78008,89 @@ ${percent2.toFixed(1)}%`;
      * deliberate: a second immediate updateOptions would kill the first one's
      * animation mid-flight, and a chart.type change applied this way morphs
      * (morph feature) inside the same re-render instead of being re-rendered
-     * over. Consumed by Storyboard for per-beat option payloads.
+     * over. Storyboard uses the same restore (through _applyToken) for
+     * per-beat option payloads.
+     *
+     * A token may come from a link, so it is untrusted: token.options keeps only
+     * the serializeOptions paths capture() records, and annotation fields and
+     * option strings that reach innerHTML keep only markup the page itself
+     * renders. A token from
+     * capture() passes through unchanged; `opts.mergeOptions` is page code and is
+     * not filtered.
      *
      * @param {any} tokenOrString
      * @param {{ animate?: boolean, mergeOptions?: Record<string, any> }} [opts]
      */
     apply(tokenOrString, opts = {}) {
+      this._applyToken(tokenOrString, opts, false);
+    }
+    /**
+     * Internal restore behind apply(). `trusted` is true only for a token the
+     * page's own code built, such as a storyboard beat passed to bind(): that
+     * token is applied as given, the way apply() did before tokens were
+     * sanitized, so its annotation markup and option overrides render (only
+     * the prototype-reaching keys are dropped). Every other caller passes
+     * false. Only a strict `true` passed as the third argument by internal code
+     * switches sanitizing off.
+     * @param {any} tokenOrString
+     * @param {{ animate?: boolean, mergeOptions?: Record<string, any> }} opts
+     * @param {boolean} trusted
+     * @private
+     */
+    _applyToken(tokenOrString, opts, trusted) {
+      const o2 = opts || {};
       const token = typeof tokenOrString === "string" ? Perspectives.decode(tokenOrString) : tokenOrString;
-      if (!token || !token.view) return;
+      if (!token || !token.view || typeof token.view !== "object") return;
       this._used = true;
       enforceLicense(this.w, this.ctx);
-      const animate = opts.animate !== void 0 ? opts.animate : true;
-      const combined = Utils$1.extend(
-        token.options ? Utils$1.clone(token.options) : {},
-        opts.mergeOptions || {}
-      );
+      const { view, options: options2 } = trusted === true ? {
+        view: copySafe(token.view),
+        options: token.options && typeof token.options === "object" ? copySafe(token.options) : {}
+      } : this._sanitizeToken(token);
+      const animate = o2.animate !== void 0 ? o2.animate : true;
+      const combined = Utils$1.extend(options2, o2.mergeOptions || {});
       const mergeOptions = Object.keys(combined).length ? combined : void 0;
       const targets = this.w.config.chart.group ? this.ctx.getSyncedCharts() : [this.ctx];
       targets.forEach((chart) => {
-        applyViewState(chart, token.view, { animate, mergeOptions });
+        applyViewState(chart, view, { animate, mergeOptions });
       });
+    }
+    /**
+     * Copy the parts of a token that reach updateOptions or the annotation
+     * renderer, keeping only what a captured token can hold. The caller's
+     * token is never mutated.
+     * @param {any} token
+     * @returns {{ view: any, options: Record<string, any> }}
+     * @private
+     */
+    _sanitizeToken(token) {
+      const trusted = this._trustedMarkup();
+      const options2 = {};
+      const src = token.options;
+      if (src && typeof src === "object") {
+        this._optionKeys().forEach((k2) => {
+          if (Object.prototype.hasOwnProperty.call(src, k2)) {
+            options2[k2] = copySafe(src[k2]);
+          }
+        });
+        sanitizeAnnotations(options2.annotations, trusted);
+        sanitizeOptionsMarkup(options2, trusted);
+      }
+      const view = {};
+      Object.keys(token.view).forEach((k2) => {
+        if (!UNSAFE_KEYS.includes(k2)) view[k2] = token.view[k2];
+      });
+      if (view.annotations && typeof view.annotations === "object") {
+        const anno = copySafe(view.annotations);
+        sanitizeAnnotations(anno.static, trusted);
+        if (Array.isArray(anno.dynamic)) {
+          anno.dynamic.forEach((d2) => {
+            if (d2) sanitizePoint(d2.params, trusted);
+          });
+        }
+        view.annotations = anno;
+      }
+      return { view, options: options2 };
     }
     /**
      * Save the current view under a name in the in-memory registry.
@@ -77170,6 +78123,7 @@ ${percent2.toFixed(1)}%`;
     teardown() {
       this._saved = [];
       this._counter = 0;
+      this._seenMarkup = /* @__PURE__ */ new Set();
     }
     // ── static, pure helpers (available once the feature is imported) ─────────
     /**
@@ -77179,7 +78133,10 @@ ${percent2.toFixed(1)}%`;
     static decode(str) {
       if (typeof str !== "string" || !str) return null;
       try {
-        const token = JSON.parse(base64urlDecode(str));
+        const token = JSON.parse(
+          base64urlDecode(str),
+          (k2, v) => UNSAFE_KEYS.includes(k2) ? void 0 : v
+        );
         if (!token || typeof token !== "object") return null;
         if (token.v !== PERSPECTIVE_VERSION) {
           console.warn(
@@ -81816,6 +82773,12 @@ ${percent2.toFixed(1)}%`;
     }
     return false;
   }
+  function axisSeriesType(s2, chartType) {
+    return s2 && s2.type || chartType;
+  }
+  function partAxisType(t2) {
+    return t2 === "bar" || t2 === "column" || t2 === "line" || t2 === "area";
+  }
   function partAt(pt2, hd, j) {
     return isPoint(pt2) && "highlight" in pt2 ? pt2.highlight : hd ? hd[j] : null;
   }
@@ -81830,6 +82793,7 @@ ${percent2.toFixed(1)}%`;
       this.ctx = ctx;
       this._targets = /* @__PURE__ */ new Map();
       this._render = null;
+      this._pass = false;
       this._seen = /* @__PURE__ */ new Set();
       this._cu = null;
       this._stk = /* @__PURE__ */ new Map();
@@ -81885,7 +82849,7 @@ ${percent2.toFixed(1)}%`;
         return CIRCLE.indexOf(type) > -1 || type === "radialBar";
       }
       const nc = cnf.plotOptions.treemap.nested || {};
-      return !w.globals.comboCharts && // Nested: a parse resolves it into treemapRoots. Before the first one
+      return this._drawsAxisParts() && // Nested: a parse resolves it into treemapRoots. Before the first one
       // (a plugin's setup runs at construction) the config is read as Data's
       // isNestedTreemap reads it: nesting not turned off, and a point with
       // children, or a drilldown ref read as a level.
@@ -81894,9 +82858,27 @@ ${percent2.toFixed(1)}%`;
         (s2) => (s2 && Array.isArray(s2.data) ? s2.data : []).some(
           (d2) => d2 && (d2.children && d2.children.length || nc.drilldownAsLevels && d2.drilldown != null)
         )
-      ))) && (type === "bar" || type === "line" || type === "area" || type === "treemap") && !w.rangeData.seriesRange.length && // A histogram's rows are bins built from the observations, so a part
+      ))) && !w.rangeData.seriesRange.length && // A histogram's rows are bins built from the observations, so a part
       // per observation has no bar of its own to sit on.
       cnf.chart.requestedType !== "histogram";
+    }
+    /**
+     * Axis charts this filter draws: bar, line, area and treemap, and a combo
+     * whose every series is bar, column, line or area. A series with no type
+     * of its own takes the chart type. Anything else (a scatter, a candle)
+     * still draws as it always has, with no parts.
+     */
+    _drawsAxisParts() {
+      const w = this.w;
+      const type = w.config.chart.type;
+      if (!w.globals.comboCharts) {
+        return type === "bar" || type === "line" || type === "area" || type === "treemap";
+      }
+      const series = (
+        /** @type {any[]} */
+        w.config.series || []
+      );
+      return series.length > 0 && series.every((s2) => partAxisType(axisSeriesType(s2, type)));
     }
     /**
      * Whether the CALLER is already showing parts of their own.
@@ -81948,7 +82930,10 @@ ${percent2.toFixed(1)}%`;
       if (!w.globals.axisCharts) return this._parseCircle();
       const stacked = !!cnf.chart.stacked;
       const type = cnf.chart.type;
-      const bars = type === "bar";
+      const barLike = (i2) => {
+        const seriesType = axisSeriesType(series[i2], type);
+        return seriesType === "bar" || seriesType === "column";
+      };
       const nested = treeParse(this, type);
       const plugged = hasHighlights(w);
       let present = false;
@@ -82028,12 +83013,10 @@ ${percent2.toFixed(1)}%`;
       }
       const extend = active && cfg.axis !== "clamp" && type !== "treemap" && !cnf.plotOptions.bar.isFunnel && !(stacked && cnf.chart.stackType === "100%");
       let keyOf2 = null;
-      if (stacked && bars) {
-        keyOf2 = (i2, j) => this._barKey(i2, j);
-      } else if (stacked) {
-        keyOf2 = (i2, j) => String(CoreUtils.stackKey(w, i2, j));
+      if (stacked) {
+        keyOf2 = (i2, j) => barLike(i2) ? this._barKey(i2, j) : String(CoreUtils.stackKey(w, i2, j));
       }
-      const ext = extend ? this._runningExt(parts, keyOf2, bars) : null;
+      const ext = extend ? this._runningExt(parts, keyOf2, barLike) : null;
       this._publish(parts, ext);
     }
     /** Warn once that this chart type draws no parts. */
@@ -82269,6 +83252,17 @@ ${percent2.toFixed(1)}%`;
       };
     }
     /**
+     * Whether a combo series that carries no parts stays as the renderer drew
+     * it. `others: 'plain'` (the default) does, for every such series: a
+     * column or bar under a line that has parts, an overlay line, a stacked
+     * line or area. `others: 'fade'` gives it the highlighted look of a whole
+     * instead, regardless of whether this series carried parts before.
+     * @param {boolean} has whether this series carries any part
+     */
+    _leavePlain(has) {
+      return !!this.w.globals.comboCharts && !has && this.cfg.others !== "fade";
+    }
+    /**
      * Bar.draw, once per datum before it is rendered. Returns what renderSeries
      * needs: the label override and a paint step to run once the whole's path
      * exists. Undefined when there is nothing to do here.
@@ -82292,7 +83286,9 @@ ${percent2.toFixed(1)}%`;
       const p2 = active ? (_a = hd.parts[realIndex]) == null ? void 0 : _a[j] : null;
       if (!active && !prev) return void 0;
       const cfg = this.cfg;
-      const fadeTo = active ? (_b = cfg.fadeOpacity) != null ? _b : 0.2 : 1;
+      const has = !!active && (hd.parts[realIndex] || []).some((v) => v != null);
+      const leavePlain = this._leavePlain(has);
+      const fadeTo = active && !leavePlain ? (_b = cfg.fadeOpacity) != null ? _b : 0.2 : 1;
       const whole = (_c = w.seriesData.series[realIndex]) == null ? void 0 : _c[j];
       const stacked = !!w.config.chart.stacked;
       const geo = active && stacked ? this._stackGeometry(bar, o2, p2, whole, prev) : p2 == null ? null : this._barGeometry(bar, o2, p2, whole);
@@ -82309,32 +83305,48 @@ ${percent2.toFixed(1)}%`;
       };
       if (active) {
         const label2 = {};
-        if (((_e = (_d = cfg.dataLabels) == null ? void 0 : _d.value) != null ? _e : "part") === "part") {
+        if (!leavePlain && ((_e = (_d = cfg.dataLabels) == null ? void 0 : _d.value) != null ? _e : "part") === "part") {
           Object.assign(
             label2,
             p2 == null ? { hide: true } : __spreadValues({ val: (_f = geo == null ? void 0 : geo.val) != null ? _f : p2 }, geo == null ? void 0 : geo.label)
           );
         }
         if (stacked && ((_h = (_g = cfg.dataLabels) == null ? void 0 : _g.total) != null ? _h : "part") === "part") {
-          label2.total = geo.total(label2.val != null ? label2.val < 0 : whole < 0);
+          const total = geo.total(
+            label2.val != null ? label2.val < 0 : whole < 0
+          );
+          if (!leavePlain || total) label2.total = total;
         }
-        hl.label = label2;
+        if (!leavePlain || label2.total) hl.label = label2;
       }
       return hl;
     }
     /**
-     * The first datum of a render. What the last render drew was handed over at
-     * capture; whatever an uncaptured render left (an update without animation,
-     * the second update in one frame) is dropped here, so the map always
-     * describes the screen.
+     * Core.plotChartType, once, before any series renderer draws. A combo
+     * chart then paints through Bar and Line in this same pass; those share
+     * the target map and the seen set. The next call opens a new pass, so the
+     * first painter of that render drops whatever the last one left.
+     */
+    beginPass() {
+      this._pass = false;
+    }
+    /**
+     * The first datum of a renderer. What the last render drew was handed over
+     * at capture; whatever an uncaptured render left (an update without
+     * animation, the second update in one frame) is dropped by the first
+     * painter of the new pass, so the map always describes the screen. A later
+     * painter in the same pass (Line after Bar on a combo) keeps both.
      * @param {any} renderer the renderer instance drawing this pass
      * @param {string} family the key prefix of what it draws
      */
     _beginRender(renderer, family) {
       var _a;
       this._render = renderer;
-      this._targets = /* @__PURE__ */ new Map();
-      this._seen = /* @__PURE__ */ new Set();
+      if (!this._pass) {
+        this._targets = /* @__PURE__ */ new Map();
+        this._seen = /* @__PURE__ */ new Set();
+        this._pass = true;
+      }
       this._cu = new CoreUtils(this.w);
       this._stk = /* @__PURE__ */ new Map();
       this._stkPrev = [];
@@ -82644,6 +83656,7 @@ ${percent2.toFixed(1)}%`;
       const area = type === "area";
       const raw = active ? hd.parts[realIndex] || [] : [];
       const has = raw.some((v) => v != null);
+      const leavePlain = this._leavePlain(has);
       const flat = active && ln._shapeOnly;
       const paint2 = (m3, k2) => m3 && (m3._cmd ? m3._cmd[k2] : m3.node.getAttribute(k2));
       const marks2 = (
@@ -82790,7 +83803,8 @@ ${percent2.toFixed(1)}%`;
         d: null,
         a: null,
         f: 1,
-        o: active ? 1 : 0,
+        // A plain overlay was never picked, so its record stays plain too.
+        o: active && !leavePlain ? 1 : 0,
         n: exit ? n2 == null ? void 0 : n2.node : null,
         m: exit ? m2 == null ? void 0 : m2.node : null,
         c: !active
@@ -82803,7 +83817,7 @@ ${percent2.toFixed(1)}%`;
         type,
         looks,
         cover ? L_COVER : prev ? { f: prev.f, o: (_c = prev.o) != null ? _c : 0 } : L_PLAIN,
-        lands ? L_COVER : active ? L_REST : L_PLAIN,
+        lands ? L_COVER : active ? leavePlain ? L_PLAIN : L_REST : L_PLAIN,
         {
           width: ln.strokeWidth,
           also: m2 && (a0 < 1 || a1 < 1) ? (t2) => {
@@ -82826,7 +83840,7 @@ ${percent2.toFixed(1)}%`;
       );
       if (to && !exit)
         Object.assign(rec, { d: to.d, a: to.a, n: n2 == null ? void 0 : n2.node, m: m2 == null ? void 0 : m2.node });
-      this._lineLabels(ln, type, i2, realIndex, raw, pp, paths);
+      if (!leavePlain) this._lineLabels(ln, type, i2, realIndex, raw, pp, paths);
     }
     /**
      * A part row in the units the renderer draws: logs on a log axis, and the
@@ -83638,19 +84652,22 @@ ${percent2.toFixed(1)}%`;
      * the part itself. In a stack it is the running sum of the parts below it
      * and its own, per stack key (`keyOf(i, j)`), in series order; `split`
      * keeps positive and negative parts in separate sums, as diverging bar
-     * stacks are drawn. A null part adds nothing and reaches nothing new.
+     * stacks are drawn. A boolean splits every series; a function is asked
+     * per series (a combo stacks its columns that way and its lines not).
+     * A null part adds nothing and reaches nothing new.
      * @param {(number | null)[][]} parts
      * @param {((i: number, j: number) => string) | null} keyOf
-     * @param {boolean} [split]
+     * @param {boolean | ((i: number) => boolean)} [split]
      * @returns {(number | null)[][]}
      */
     _runningExt(parts, keyOf2, split2) {
       if (!keyOf2) return parts;
       const sums = /* @__PURE__ */ new Map();
+      const diverges = (i2) => typeof split2 === "function" ? !!split2(i2) : !!split2;
       return parts.map(
         (row, i2) => row.map((p2, j) => {
           if (p2 == null) return null;
-          const key = keyOf2(i2, j) + (split2 && p2 < 0 ? "-" : "+");
+          const key = keyOf2(i2, j) + (diverges(i2) && p2 < 0 ? "-" : "+");
           const v = (sums.get(key) || 0) + p2;
           sums.set(key, v);
           return v;

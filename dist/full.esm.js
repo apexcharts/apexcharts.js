@@ -51,7 +51,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import ApexCharts from "apexcharts";
@@ -5556,6 +5556,248 @@ function colorPass(node, color, tint, out) {
     }
   }
 }
+function nameAsHtml(name, out = name) {
+  const s2 = String(name != null ? name : "");
+  let text = out === name ? s2 : null;
+  let tail = "";
+  if (text === null) {
+    const spellings = Array.isArray(name) ? [s2, name.join(" ")] : [s2];
+    for (const sp of spellings) {
+      if (out === sp || out === sp + ": ") {
+        text = sp;
+        tail = out === sp ? "" : ": ";
+        break;
+      }
+    }
+  }
+  return text === null ? out : text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + tail;
+}
+function textAsHtml(value) {
+  return String(value != null ? value : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+const fold = (s2) => /[\u0080-\uffff]/.test(s2) ? s2.normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "") : s2;
+const HARMFUL_ATTRS = new Set(
+  "style href xlinkhref src srcset srcdoc action formaction data background poster ping codebase dynsrc lowsrc".split(
+    " "
+  )
+);
+const ATTR_EQ = /([^\s"'>/=]+)\s*=/g;
+function canWriteMarkup(s2) {
+  if (typeof s2 !== "string") return false;
+  const f2 = fold(s2);
+  if (/<[\p{L}!/?]/u.test(f2)) return true;
+  const q = f2.search(/["']/);
+  if (q < 0) return false;
+  for (const m2 of f2.slice(q + 1).matchAll(ATTR_EQ)) {
+    const n2 = m2[1].toUpperCase().toLowerCase().replace(/[^a-z]/g, "");
+    if (n2.startsWith("on") || HARMFUL_ATTRS.has(n2)) return true;
+  }
+  return false;
+}
+function inputCanWriteMarkup(input) {
+  const strings = [];
+  const seen = /* @__PURE__ */ new WeakSet();
+  const walk = (v) => {
+    if (typeof v === "string") {
+      strings.push(v);
+      return;
+    }
+    if (!isPlain(v) || seen.has(v)) return;
+    seen.add(v);
+    for (const k2 of Object.keys(v)) {
+      if (k2 === "_parent") continue;
+      if (!Array.isArray(v)) strings.push(k2);
+      walk(v[k2]);
+    }
+  };
+  walk(input);
+  return canWriteMarkup(strings.join(""));
+}
+const isPlain = (v) => {
+  if (!v || typeof v !== "object") return false;
+  if (Array.isArray(v)) return true;
+  const p2 = Object.getPrototypeOf(v);
+  return p2 === Object.prototype || p2 === null;
+};
+const HOLD = 64976;
+const HELD$1 = /[﷐-﷯]/g;
+function heldInput(input) {
+  const hold = /* @__PURE__ */ new Map();
+  const refs = /* @__PURE__ */ new Map();
+  const ref = (ch) => "&#" + ch.codePointAt(0) + ";";
+  const sub = (ch) => {
+    const known = hold.get(ch);
+    if (known) return known;
+    if (hold.size >= 32) return ref(ch);
+    const p2 = String.fromCharCode(HOLD + hold.size);
+    hold.set(ch, p2);
+    refs.set(p2, ref(ch));
+    return p2;
+  };
+  const str = (s2) => s2.replace(
+    /[<>"'&]|[\u0080-\u{10ffff}]/gu,
+    (ch) => ch < "" || /[﷐-﷯]/.test(ch) || /[<>"'&]/.test(fold(ch)) ? sub(ch) : ch
+  );
+  const seen = /* @__PURE__ */ new WeakMap();
+  const copy = (v) => {
+    if (typeof v === "string") return str(v);
+    if (!isPlain(v)) return v;
+    if (seen.has(v)) return seen.get(v);
+    const arr = Array.isArray(v);
+    const c2 = arr ? [] : Object.create(Object.getPrototypeOf(v));
+    seen.set(v, c2);
+    for (const k2 of Object.keys(v)) {
+      const val = k2 === "_parent" ? v[k2] : copy(v[k2]);
+      if (arr) c2[k2] = val;
+      else {
+        Object.defineProperty(c2, str(k2), {
+          value: val,
+          enumerable: true,
+          writable: true,
+          configurable: true
+        });
+      }
+    }
+    return c2;
+  };
+  const back = (out) => {
+    if (Array.isArray(out)) return out.map(back);
+    if (typeof out !== "string") return out;
+    return out.replace(HELD$1, (p2) => {
+      var _a;
+      return (_a = refs.get(p2)) != null ? _a : ref(p2);
+    });
+  };
+  return { input: copy(input), back };
+}
+function nodeAsInput(node) {
+  if (!node || typeof node !== "object") return node;
+  const changed = {};
+  const c2 = node.color;
+  if (typeof c2 === "string" || Array.isArray(c2)) {
+    const clean = Array.isArray(c2) ? c2.map(
+      (x2) => typeof x2 === "string" ? cssColor(x2) : x2
+    ) : cssColor(c2);
+    if (Array.isArray(clean) ? clean.some((x2, i2) => x2 !== c2[i2]) : clean !== c2) {
+      changed.color = clean;
+    }
+  }
+  if (Array.isArray(node.children)) {
+    const kids2 = node.children.map(nodeAsInput);
+    if (kids2.some(
+      (k2, i2) => k2 !== node.children[i2]
+    )) {
+      changed.children = kids2;
+    }
+  }
+  return Object.keys(changed).length ? Object.assign(Object.create(Object.getPrototypeOf(node)), node, changed) : node;
+}
+const SPACE = /[\t\n\f\r ]/;
+const ALPHA = /[a-zA-Z]/;
+function markupShape(html) {
+  var _a;
+  const s2 = String((_a = Array.isArray(html) ? html.join(" ") : html) != null ? _a : "");
+  const n2 = s2.length;
+  const parts = [];
+  let i2 = 0;
+  while (i2 < n2) {
+    const lt = s2.indexOf("<", i2);
+    if (lt < 0) break;
+    const c2 = s2[lt + 1] || "";
+    if (s2.startsWith("<!--", lt)) {
+      parts.push("!--");
+      const j = lt + 4;
+      if (s2[j] === ">") i2 = j + 1;
+      else if (s2.startsWith("->", j)) i2 = j + 2;
+      else {
+        const a2 = s2.indexOf("-->", j);
+        const b = s2.indexOf("--!>", j);
+        i2 = a2 < 0 && b < 0 ? n2 : a2 < 0 || b >= 0 && b < a2 ? b + 4 : a2 + 3;
+      }
+      continue;
+    }
+    if (c2 === "/" && s2[lt + 2] === ">") {
+      i2 = lt + 3;
+      continue;
+    }
+    if (c2 === "!" || c2 === "?" || c2 === "/" && !ALPHA.test(s2[lt + 2] || "")) {
+      parts.push(c2);
+      const end = s2.indexOf(">", lt + 2);
+      i2 = end < 0 ? n2 : end + 1;
+      continue;
+    }
+    const close = c2 === "/";
+    if (!close && !ALPHA.test(c2)) {
+      i2 = lt + 1;
+      continue;
+    }
+    let k2 = lt + (close ? 2 : 1);
+    const nameStart = k2;
+    while (k2 < n2 && !SPACE.test(s2[k2]) && s2[k2] !== "/" && s2[k2] !== ">") k2++;
+    parts.push((close ? "/" : "") + s2.slice(nameStart, k2).toLowerCase());
+    while (k2 < n2) {
+      const ch = s2[k2];
+      if (SPACE.test(ch) || ch === "/") {
+        k2++;
+        continue;
+      }
+      if (ch === ">") {
+        k2++;
+        break;
+      }
+      let a2 = ch === "=" ? k2 + 1 : k2;
+      while (a2 < n2 && !SPACE.test(s2[a2]) && !"/>=".includes(s2[a2])) a2++;
+      parts.push("@" + s2.slice(k2, a2).toLowerCase());
+      k2 = a2;
+      while (k2 < n2 && SPACE.test(s2[k2])) k2++;
+      if (s2[k2] !== "=") continue;
+      k2++;
+      while (k2 < n2 && SPACE.test(s2[k2])) k2++;
+      const q = s2[k2];
+      if (q === '"' || q === "'") {
+        const end = s2.indexOf(q, k2 + 1);
+        k2 = end < 0 ? n2 : end + 1;
+      } else {
+        while (k2 < n2 && !SPACE.test(s2[k2]) && s2[k2] !== ">") k2++;
+      }
+    }
+    i2 = k2;
+  }
+  return parts.join(" ");
+}
+const INERT_TAGS = new Set(
+  "a abbr address b bdi bdo big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd label li mark nobr ol p pre q rp rt ruby s samp small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr".split(
+    " "
+  )
+);
+const INERT_ATTRS = new Set(
+  "abbr align alt bgcolor border cellpadding cellspacing class color colspan datetime dir face headers height hidden lang nowrap open reversed role rowspan scope size span start tabindex title translate valign width".split(
+    " "
+  )
+);
+function hasRiskyMarkup(out) {
+  return markupShape(out).split(" ").some((p2) => {
+    if (!p2 || p2[0] === "/" || p2[0] === "!" || p2[0] === "?") return false;
+    if (p2[0] !== "@") return !INERT_TAGS.has(p2);
+    const name = p2.slice(1);
+    return !INERT_ATTRS.has(name) && !name.startsWith("aria-");
+  });
+}
+function formatLabel(raw, run, opts = {}) {
+  const out = "out" in opts ? opts.out : run(raw);
+  if (!hasRiskyMarkup(out) || !inputCanWriteMarkup(raw)) return out;
+  const held = heldInput(raw);
+  let safe;
+  try {
+    safe = held.back(run(held.input));
+  } catch (e2) {
+    return textAsHtml(Array.isArray(out) ? out.join(" ") : out);
+  }
+  return markupShape(out) === markupShape(safe) ? out : safe;
+}
+function cssColor(color) {
+  return String(color != null ? color : "").replace(/[^#\w\s(),.%+\-/*]/g, "");
+}
 const escapeHtml$1 = (s2) => String(s2).replace(/[&<>"']/g, (c2) => `&#${c2.charCodeAt(0)};`);
 class NodeTooltip {
   /**
@@ -5622,7 +5864,18 @@ class NodeTooltip {
     } else {
       const ty = w.config.tooltip.y;
       const fmt = (_a = Array.isArray(ty) ? ty[0] : ty) == null ? void 0 : _a.formatter;
-      const val = fmt ? fmt(node.value, { seriesIndex: 0, dataPointIndex: -1, w, node }) : +node.value.toPrecision(12);
+      const val = fmt ? nameAsHtml(
+        node.name,
+        formatLabel(
+          nodeAsInput(node),
+          (n2) => fmt(node.value, {
+            seriesIndex: 0,
+            dataPointIndex: -1,
+            w,
+            node: n2
+          })
+        )
+      ) : +node.value.toPrecision(12);
       t2.innerHTML = `<div class="apexcharts-tooltip-series-group apexcharts-active" style="display:flex"><span class="apexcharts-tooltip-marker"></span><div class="apexcharts-tooltip-text"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-label">${escapeHtml$1(node.name)}: </span><span class="apexcharts-tooltip-text-y-value">${val} (${pctParent}% of parent, ${pctTotal}% of total)</span></div></div></div>`;
       const group2 = (
         /** @type {HTMLElement} */
@@ -10536,7 +10789,7 @@ function stacksInto(s2, opts) {
 }
 function stackedYExtent(panels, opts = {}) {
   const ext = { min: Infinity, max: -Infinity };
-  const fold = (v) => {
+  const fold2 = (v) => {
     if (!isFinite(v)) return;
     if (v < ext.min) ext.min = v;
     if (v > ext.max) ext.max = v;
@@ -10579,8 +10832,8 @@ function stackedYExtent(panels, opts = {}) {
       });
     });
     groups.forEach((acc) => {
-      acc.pos.forEach(fold);
-      acc.neg.forEach(fold);
+      acc.pos.forEach(fold2);
+      acc.neg.forEach(fold2);
     });
   });
   if (!isFinite(ext.min) || !isFinite(ext.max)) return null;
@@ -13304,10 +13557,11 @@ class TrellisExports {
     const w = t2.w;
     const delimiter = options.columnDelimiter || ((_c = (_b = (_a = w.config.chart.toolbar) == null ? void 0 : _a.export) == null ? void 0 : _b.csv) == null ? void 0 : _c.columnDelimiter) || ",";
     const isDatetime = w.config.xaxis && w.config.xaxis.type === "datetime";
-    const cell = (v) => {
+    const lineDelimiter = options.lineDelimiter || "\n";
+    const cell = (v, first) => {
       if (v === null || v === void 0) return "";
-      const s2 = String(v);
-      return /[",\n]/.test(s2) || s2.indexOf(delimiter) !== -1 ? `"${s2.replace(/"/g, '""')}"` : s2;
+      const s2 = csvSafe(v, first);
+      return /[",;\t\r\n]/.test(s2) || s2.indexOf(delimiter) !== -1 || s2.indexOf(lineDelimiter) !== -1 ? `"${s2.replace(/"/g, '""')}"` : s2;
     };
     const cats = split2.xForm === "plain" && (((_d = w.config.xaxis.categories) == null ? void 0 : _d.length) ? w.config.xaxis.categories : w.config.labels || []);
     const xOut = (x2) => {
@@ -13318,7 +13572,7 @@ class TrellisExports {
     };
     const names = split2.seriesNames;
     const lines = [
-      ["x", "facet", ...names].map(cell).join(delimiter)
+      ["x", "facet", ...names].map((v) => cell(v)).join(delimiter)
     ];
     split2.panels.forEach((slice) => {
       split2.unionX.forEach((x2, i2) => {
@@ -13335,10 +13589,10 @@ class TrellisExports {
           else if (d2 && typeof d2 === "object") y2 = d2.y;
           row.push(Array.isArray(y2) ? y2.join("|") : y2);
         });
-        lines.push(row.map(cell).join(delimiter));
+        lines.push(row.map((v, i3) => cell(v, i3 === 0)).join(delimiter));
       });
     });
-    return lines.join(options.lineDelimiter || "\n");
+    return lines.join(lineDelimiter);
   }
   /**
    * @param {'png'|'svg'|'csv'} kind
@@ -13384,6 +13638,13 @@ function triggerDownload(href, filename, ext) {
   document.body.appendChild(a2);
   a2.click();
   document.body.removeChild(a2);
+}
+function csvSafe(v, first) {
+  const s2 = String(v);
+  if (typeof v === "number") return s2;
+  if (!isNaN(+s2) || !first && /^\s*[+-]\s*$/.test(s2)) return s2;
+  const t2 = s2.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'");
+  return /^[=+\-@\t\r]/.test(t2) ? `'${t2}` : t2;
 }
 function escapeXml(s2) {
   return String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -17384,7 +17645,9 @@ class Storyboard {
           view: b.view,
           options: b.options,
           announce: b.announce,
-          onEnter: typeof b.onEnter === "function" ? b.onEnter : void 0
+          onEnter: typeof b.onEnter === "function" ? b.onEnter : void 0,
+          // Set here, never read from the beat: page code built this view.
+          trusted: true
         });
       });
       return beats;
@@ -17397,7 +17660,8 @@ class Storyboard {
         view: el.getAttribute("data-apex-view") || void 0,
         options: void 0,
         announce: el.getAttribute("data-apex-announce") || void 0,
-        onEnter: void 0
+        onEnter: void 0,
+        trusted: false
       });
     });
     return beats;
@@ -17439,10 +17703,11 @@ class Storyboard {
       if (this.ctx.perspectives) {
         const v = (_a = beat.view) != null ? _a : {};
         const token = typeof v === "string" || v.view ? v : { view: this._normalizeView(v) };
-        this.ctx.perspectives.apply(token, {
-          animate,
-          mergeOptions: beat.options
-        });
+        this.ctx.perspectives._applyToken(
+          token,
+          { animate, mergeOptions: beat.options },
+          beat.trusted === true
+        );
       } else if (!this._warnedNoPerspectives) {
         this._warnedNoPerspectives = true;
         console.warn(
@@ -17540,6 +17805,9 @@ class Storyboard {
 }
 const PERSPECTIVE_VERSION = 1;
 const HASH_KEY = "apex";
+const DEFAULT_SERIALIZE_OPTIONS = ["theme", "xaxis", "yaxis", "title", "subtitle"];
+const UNSAFE_KEYS = ["__proto__", "constructor", "prototype"];
+const TOKEN_DENIED_OPTIONS = ["chart", "series", "tooltip", "responsive"];
 function toBase64(str) {
   if (typeof Buffer !== "undefined") {
     return Buffer.from(str, "utf-8").toString("base64");
@@ -17573,6 +17841,104 @@ function stripFunctions(obj) {
     return void 0;
   }
 }
+function copySafe(value, seen = /* @__PURE__ */ new WeakMap()) {
+  if (value === null || typeof value !== "object") return value;
+  if (seen.has(value)) return seen.get(value);
+  if (Array.isArray(value)) {
+    const arr = [];
+    seen.set(value, arr);
+    value.forEach((v, i2) => {
+      arr[i2] = copySafe(v, seen);
+    });
+    return arr;
+  }
+  if (!Utils.is("Object", value)) return value;
+  const out = {};
+  seen.set(value, out);
+  Object.keys(value).forEach((k2) => {
+    if (!UNSAFE_KEYS.includes(k2)) out[k2] = copySafe(value[k2], seen);
+  });
+  return out;
+}
+function addMarkup(v, set) {
+  const items = Array.isArray(v) ? v : [v];
+  items.forEach((s2) => {
+    if (typeof s2 === "string") set.add(s2);
+  });
+}
+function collectPointMarkup(p2, set) {
+  if (!p2 || typeof p2 !== "object") return;
+  if (p2.customSVG && typeof p2.customSVG.SVG === "string") {
+    set.add(p2.customSVG.SVG);
+  }
+  const tip = p2.tooltip;
+  if (!tip || typeof tip !== "object") return;
+  if (tip.text != null) addMarkup(tip.text, set);
+  else if (tip.enabled && p2.label && p2.label.text != null) {
+    addMarkup(p2.label.text, set);
+  }
+}
+function collectAnnotationsMarkup(annotations, set) {
+  if (annotations && Array.isArray(annotations.points)) {
+    annotations.points.forEach(
+      (p2) => collectPointMarkup(p2, set)
+    );
+  }
+}
+function isTrustedMarkup(v, trusted) {
+  const one = (s2) => typeof s2 === "string" && trusted.has(s2);
+  return Array.isArray(v) ? v.every(one) : one(v);
+}
+function markupOrText(v, trusted) {
+  const one = (s2) => {
+    if (typeof s2 === "string" && trusted.has(s2)) return s2;
+    const text = String(s2 != null ? s2 : "");
+    return text.includes("<") ? textAsHtml(text) : text;
+  };
+  return Array.isArray(v) ? v.map(one) : one(v);
+}
+function sanitizePoint(p2, trusted) {
+  if (!p2 || typeof p2 !== "object") return;
+  const svg = p2.customSVG;
+  if (svg && typeof svg === "object" && svg.SVG != null && !(typeof svg.SVG === "string" && trusted.has(svg.SVG))) {
+    delete svg.SVG;
+  }
+  const tip = p2.tooltip;
+  if (!tip || typeof tip !== "object") return;
+  if (tip.text != null) {
+    if (!isTrustedMarkup(tip.text, trusted)) {
+      tip.text = markupOrText(tip.text, trusted);
+    }
+  } else if (tip.enabled && p2.label && p2.label.text != null && !isTrustedMarkup(p2.label.text, trusted)) {
+    tip.text = markupOrText(p2.label.text, trusted);
+  }
+}
+function sanitizeAnnotations(annotations, trusted) {
+  if (annotations && Array.isArray(annotations.points)) {
+    annotations.points.forEach(
+      (p2) => sanitizePoint(p2, trusted)
+    );
+  }
+}
+function dumbbellTooltips(options) {
+  if (!options || typeof options !== "object") return [];
+  const plots = [options.plotOptions];
+  const levels = options.drilldown && options.drilldown.series;
+  if (Array.isArray(levels)) {
+    levels.forEach((l2) => plots.push(l2 && l2.plotOptions));
+  }
+  return plots.map((p2) => p2 && p2.bar && p2.bar.dumbbell && p2.bar.dumbbell.tooltip).filter((t2) => t2 && typeof t2 === "object" && t2.differenceLabel != null);
+}
+function collectOptionsMarkup(options, set) {
+  dumbbellTooltips(options).forEach((t2) => addMarkup(t2.differenceLabel, set));
+}
+function sanitizeOptionsMarkup(options, trusted) {
+  dumbbellTooltips(options).forEach((t2) => {
+    if (!isTrustedMarkup(t2.differenceLabel, trusted)) {
+      t2.differenceLabel = markupOrText(t2.differenceLabel, trusted);
+    }
+  });
+}
 class Perspectives {
   /**
    * @param {import('../../types/internal').ChartStateW} w
@@ -17584,6 +17950,7 @@ class Perspectives {
     this._saved = [];
     this._counter = 0;
     this._used = false;
+    this._seenMarkup = /* @__PURE__ */ new Set();
   }
   /**
    * Capture the current chart view as a Perspective token.
@@ -17597,7 +17964,54 @@ class Perspectives {
     );
     const options = this._serializableDelta();
     if (options && Object.keys(options).length) token.options = options;
+    const anno = view && view.annotations;
+    if (anno) {
+      collectAnnotationsMarkup(anno.static, this._seenMarkup);
+      const dynamic = anno.dynamic || [];
+      dynamic.forEach(
+        (d2) => collectPointMarkup(d2 && d2.params, this._seenMarkup)
+      );
+    }
+    if (token.options) {
+      collectAnnotationsMarkup(token.options.annotations, this._seenMarkup);
+      collectOptionsMarkup(token.options, this._seenMarkup);
+    }
     return token;
+  }
+  /**
+   * The top-level option paths a token records and accepts: the
+   * serializeOptions whitelist minus the keys a token never carries.
+   * @returns {string[]}
+   * @private
+   */
+  _optionKeys() {
+    const cfg = this.w.config;
+    const list = cfg.chart && cfg.chart.perspectives && cfg.chart.perspectives.serializeOptions;
+    const whitelist = Array.isArray(list) ? list : DEFAULT_SERIALIZE_OPTIONS;
+    return whitelist.filter(
+      (k2) => typeof k2 === "string" && !TOKEN_DENIED_OPTIONS.includes(k2) && !UNSAFE_KEYS.includes(k2)
+    );
+  }
+  /**
+   * The annotation and option markup the page itself renders: its own config
+   * (current and initial), the annotations its code added, and earlier
+   * captures.
+   * @returns {Set<string>}
+   * @private
+   */
+  _trustedMarkup() {
+    const w = this.w;
+    const set = new Set(this._seenMarkup);
+    collectAnnotationsMarkup(w.config.annotations, set);
+    collectOptionsMarkup(w.config, set);
+    const initial = w.globals.initialConfig;
+    collectAnnotationsMarkup(initial && initial.annotations, set);
+    collectOptionsMarkup(initial, set);
+    const mem = w.globals.memory && w.globals.memory.methodsToExec || [];
+    mem.forEach((e2) => {
+      if (e2 && e2.label === "addAnnotation") collectPointMarkup(e2.params, set);
+    });
+    return set;
   }
   /**
    * Build the whitelisted, function-free option override recorded in the token.
@@ -17606,9 +18020,8 @@ class Perspectives {
    */
   _serializableDelta() {
     const cfg = this.w.config;
-    const whitelist = cfg.chart && cfg.chart.perspectives && cfg.chart.perspectives.serializeOptions || ["theme", "xaxis", "yaxis", "title", "subtitle"];
     const delta = {};
-    whitelist.forEach((path) => {
+    this._optionKeys().forEach((path) => {
       if (cfg[path] !== void 0) {
         const stripped = stripFunctions(cfg[path]);
         if (stripped !== void 0) delta[path] = stripped;
@@ -17659,26 +18072,89 @@ class Perspectives {
    * deliberate: a second immediate updateOptions would kill the first one's
    * animation mid-flight, and a chart.type change applied this way morphs
    * (morph feature) inside the same re-render instead of being re-rendered
-   * over. Consumed by Storyboard for per-beat option payloads.
+   * over. Storyboard uses the same restore (through _applyToken) for
+   * per-beat option payloads.
+   *
+   * A token may come from a link, so it is untrusted: token.options keeps only
+   * the serializeOptions paths capture() records, and annotation fields and
+   * option strings that reach innerHTML keep only markup the page itself
+   * renders. A token from
+   * capture() passes through unchanged; `opts.mergeOptions` is page code and is
+   * not filtered.
    *
    * @param {any} tokenOrString
    * @param {{ animate?: boolean, mergeOptions?: Record<string, any> }} [opts]
    */
   apply(tokenOrString, opts = {}) {
+    this._applyToken(tokenOrString, opts, false);
+  }
+  /**
+   * Internal restore behind apply(). `trusted` is true only for a token the
+   * page's own code built, such as a storyboard beat passed to bind(): that
+   * token is applied as given, the way apply() did before tokens were
+   * sanitized, so its annotation markup and option overrides render (only
+   * the prototype-reaching keys are dropped). Every other caller passes
+   * false. Only a strict `true` passed as the third argument by internal code
+   * switches sanitizing off.
+   * @param {any} tokenOrString
+   * @param {{ animate?: boolean, mergeOptions?: Record<string, any> }} opts
+   * @param {boolean} trusted
+   * @private
+   */
+  _applyToken(tokenOrString, opts, trusted) {
+    const o2 = opts || {};
     const token = typeof tokenOrString === "string" ? Perspectives.decode(tokenOrString) : tokenOrString;
-    if (!token || !token.view) return;
+    if (!token || !token.view || typeof token.view !== "object") return;
     this._used = true;
     enforceLicense(this.w, this.ctx);
-    const animate = opts.animate !== void 0 ? opts.animate : true;
-    const combined = Utils.extend(
-      token.options ? Utils.clone(token.options) : {},
-      opts.mergeOptions || {}
-    );
+    const { view, options } = trusted === true ? {
+      view: copySafe(token.view),
+      options: token.options && typeof token.options === "object" ? copySafe(token.options) : {}
+    } : this._sanitizeToken(token);
+    const animate = o2.animate !== void 0 ? o2.animate : true;
+    const combined = Utils.extend(options, o2.mergeOptions || {});
     const mergeOptions = Object.keys(combined).length ? combined : void 0;
     const targets = this.w.config.chart.group ? this.ctx.getSyncedCharts() : [this.ctx];
     targets.forEach((chart) => {
-      applyViewState(chart, token.view, { animate, mergeOptions });
+      applyViewState(chart, view, { animate, mergeOptions });
     });
+  }
+  /**
+   * Copy the parts of a token that reach updateOptions or the annotation
+   * renderer, keeping only what a captured token can hold. The caller's
+   * token is never mutated.
+   * @param {any} token
+   * @returns {{ view: any, options: Record<string, any> }}
+   * @private
+   */
+  _sanitizeToken(token) {
+    const trusted = this._trustedMarkup();
+    const options = {};
+    const src = token.options;
+    if (src && typeof src === "object") {
+      this._optionKeys().forEach((k2) => {
+        if (Object.prototype.hasOwnProperty.call(src, k2)) {
+          options[k2] = copySafe(src[k2]);
+        }
+      });
+      sanitizeAnnotations(options.annotations, trusted);
+      sanitizeOptionsMarkup(options, trusted);
+    }
+    const view = {};
+    Object.keys(token.view).forEach((k2) => {
+      if (!UNSAFE_KEYS.includes(k2)) view[k2] = token.view[k2];
+    });
+    if (view.annotations && typeof view.annotations === "object") {
+      const anno = copySafe(view.annotations);
+      sanitizeAnnotations(anno.static, trusted);
+      if (Array.isArray(anno.dynamic)) {
+        anno.dynamic.forEach((d2) => {
+          if (d2) sanitizePoint(d2.params, trusted);
+        });
+      }
+      view.annotations = anno;
+    }
+    return { view, options };
   }
   /**
    * Save the current view under a name in the in-memory registry.
@@ -17711,6 +18187,7 @@ class Perspectives {
   teardown() {
     this._saved = [];
     this._counter = 0;
+    this._seenMarkup = /* @__PURE__ */ new Set();
   }
   // ── static, pure helpers (available once the feature is imported) ─────────
   /**
@@ -17720,7 +18197,10 @@ class Perspectives {
   static decode(str) {
     if (typeof str !== "string" || !str) return null;
     try {
-      const token = JSON.parse(base64urlDecode(str));
+      const token = JSON.parse(
+        base64urlDecode(str),
+        (k2, v) => UNSAFE_KEYS.includes(k2) ? void 0 : v
+      );
       if (!token || typeof token !== "object") return null;
       if (token.v !== PERSPECTIVE_VERSION) {
         console.warn(
@@ -22556,6 +23036,12 @@ function seriesHasHighlight(s2) {
   }
   return false;
 }
+function axisSeriesType(s2, chartType) {
+  return s2 && s2.type || chartType;
+}
+function partAxisType(t2) {
+  return t2 === "bar" || t2 === "column" || t2 === "line" || t2 === "area";
+}
 function partAt(pt2, hd, j) {
   return isPoint(pt2) && "highlight" in pt2 ? pt2.highlight : hd ? hd[j] : null;
 }
@@ -22570,6 +23056,7 @@ class HighlightFilter {
     this.ctx = ctx;
     this._targets = /* @__PURE__ */ new Map();
     this._render = null;
+    this._pass = false;
     this._seen = /* @__PURE__ */ new Set();
     this._cu = null;
     this._stk = /* @__PURE__ */ new Map();
@@ -22625,7 +23112,7 @@ class HighlightFilter {
       return CIRCLE.indexOf(type) > -1 || type === "radialBar";
     }
     const nc = cnf.plotOptions.treemap.nested || {};
-    return !w.globals.comboCharts && // Nested: a parse resolves it into treemapRoots. Before the first one
+    return this._drawsAxisParts() && // Nested: a parse resolves it into treemapRoots. Before the first one
     // (a plugin's setup runs at construction) the config is read as Data's
     // isNestedTreemap reads it: nesting not turned off, and a point with
     // children, or a drilldown ref read as a level.
@@ -22634,9 +23121,27 @@ class HighlightFilter {
       (s2) => (s2 && Array.isArray(s2.data) ? s2.data : []).some(
         (d2) => d2 && (d2.children && d2.children.length || nc.drilldownAsLevels && d2.drilldown != null)
       )
-    ))) && (type === "bar" || type === "line" || type === "area" || type === "treemap") && !w.rangeData.seriesRange.length && // A histogram's rows are bins built from the observations, so a part
+    ))) && !w.rangeData.seriesRange.length && // A histogram's rows are bins built from the observations, so a part
     // per observation has no bar of its own to sit on.
     cnf.chart.requestedType !== "histogram";
+  }
+  /**
+   * Axis charts this filter draws: bar, line, area and treemap, and a combo
+   * whose every series is bar, column, line or area. A series with no type
+   * of its own takes the chart type. Anything else (a scatter, a candle)
+   * still draws as it always has, with no parts.
+   */
+  _drawsAxisParts() {
+    const w = this.w;
+    const type = w.config.chart.type;
+    if (!w.globals.comboCharts) {
+      return type === "bar" || type === "line" || type === "area" || type === "treemap";
+    }
+    const series = (
+      /** @type {any[]} */
+      w.config.series || []
+    );
+    return series.length > 0 && series.every((s2) => partAxisType(axisSeriesType(s2, type)));
   }
   /**
    * Whether the CALLER is already showing parts of their own.
@@ -22688,7 +23193,10 @@ class HighlightFilter {
     if (!w.globals.axisCharts) return this._parseCircle();
     const stacked = !!cnf.chart.stacked;
     const type = cnf.chart.type;
-    const bars = type === "bar";
+    const barLike = (i2) => {
+      const seriesType = axisSeriesType(series[i2], type);
+      return seriesType === "bar" || seriesType === "column";
+    };
     const nested = treeParse(this, type);
     const plugged = hasHighlights(w);
     let present = false;
@@ -22768,12 +23276,10 @@ class HighlightFilter {
     }
     const extend = active && cfg.axis !== "clamp" && type !== "treemap" && !cnf.plotOptions.bar.isFunnel && !(stacked && cnf.chart.stackType === "100%");
     let keyOf2 = null;
-    if (stacked && bars) {
-      keyOf2 = (i2, j) => this._barKey(i2, j);
-    } else if (stacked) {
-      keyOf2 = (i2, j) => String(CoreUtils.stackKey(w, i2, j));
+    if (stacked) {
+      keyOf2 = (i2, j) => barLike(i2) ? this._barKey(i2, j) : String(CoreUtils.stackKey(w, i2, j));
     }
-    const ext = extend ? this._runningExt(parts, keyOf2, bars) : null;
+    const ext = extend ? this._runningExt(parts, keyOf2, barLike) : null;
     this._publish(parts, ext);
   }
   /** Warn once that this chart type draws no parts. */
@@ -23009,6 +23515,17 @@ class HighlightFilter {
     };
   }
   /**
+   * Whether a combo series that carries no parts stays as the renderer drew
+   * it. `others: 'plain'` (the default) does, for every such series: a
+   * column or bar under a line that has parts, an overlay line, a stacked
+   * line or area. `others: 'fade'` gives it the highlighted look of a whole
+   * instead, regardless of whether this series carried parts before.
+   * @param {boolean} has whether this series carries any part
+   */
+  _leavePlain(has) {
+    return !!this.w.globals.comboCharts && !has && this.cfg.others !== "fade";
+  }
+  /**
    * Bar.draw, once per datum before it is rendered. Returns what renderSeries
    * needs: the label override and a paint step to run once the whole's path
    * exists. Undefined when there is nothing to do here.
@@ -23032,7 +23549,9 @@ class HighlightFilter {
     const p2 = active ? (_a = hd.parts[realIndex]) == null ? void 0 : _a[j] : null;
     if (!active && !prev) return void 0;
     const cfg = this.cfg;
-    const fadeTo = active ? (_b = cfg.fadeOpacity) != null ? _b : 0.2 : 1;
+    const has = !!active && (hd.parts[realIndex] || []).some((v) => v != null);
+    const leavePlain = this._leavePlain(has);
+    const fadeTo = active && !leavePlain ? (_b = cfg.fadeOpacity) != null ? _b : 0.2 : 1;
     const whole = (_c = w.seriesData.series[realIndex]) == null ? void 0 : _c[j];
     const stacked = !!w.config.chart.stacked;
     const geo = active && stacked ? this._stackGeometry(bar, o2, p2, whole, prev) : p2 == null ? null : this._barGeometry(bar, o2, p2, whole);
@@ -23049,32 +23568,48 @@ class HighlightFilter {
     };
     if (active) {
       const label2 = {};
-      if (((_e = (_d = cfg.dataLabels) == null ? void 0 : _d.value) != null ? _e : "part") === "part") {
+      if (!leavePlain && ((_e = (_d = cfg.dataLabels) == null ? void 0 : _d.value) != null ? _e : "part") === "part") {
         Object.assign(
           label2,
           p2 == null ? { hide: true } : __spreadValues({ val: (_f = geo == null ? void 0 : geo.val) != null ? _f : p2 }, geo == null ? void 0 : geo.label)
         );
       }
       if (stacked && ((_h = (_g = cfg.dataLabels) == null ? void 0 : _g.total) != null ? _h : "part") === "part") {
-        label2.total = geo.total(label2.val != null ? label2.val < 0 : whole < 0);
+        const total = geo.total(
+          label2.val != null ? label2.val < 0 : whole < 0
+        );
+        if (!leavePlain || total) label2.total = total;
       }
-      hl.label = label2;
+      if (!leavePlain || label2.total) hl.label = label2;
     }
     return hl;
   }
   /**
-   * The first datum of a render. What the last render drew was handed over at
-   * capture; whatever an uncaptured render left (an update without animation,
-   * the second update in one frame) is dropped here, so the map always
-   * describes the screen.
+   * Core.plotChartType, once, before any series renderer draws. A combo
+   * chart then paints through Bar and Line in this same pass; those share
+   * the target map and the seen set. The next call opens a new pass, so the
+   * first painter of that render drops whatever the last one left.
+   */
+  beginPass() {
+    this._pass = false;
+  }
+  /**
+   * The first datum of a renderer. What the last render drew was handed over
+   * at capture; whatever an uncaptured render left (an update without
+   * animation, the second update in one frame) is dropped by the first
+   * painter of the new pass, so the map always describes the screen. A later
+   * painter in the same pass (Line after Bar on a combo) keeps both.
    * @param {any} renderer the renderer instance drawing this pass
    * @param {string} family the key prefix of what it draws
    */
   _beginRender(renderer, family) {
     var _a;
     this._render = renderer;
-    this._targets = /* @__PURE__ */ new Map();
-    this._seen = /* @__PURE__ */ new Set();
+    if (!this._pass) {
+      this._targets = /* @__PURE__ */ new Map();
+      this._seen = /* @__PURE__ */ new Set();
+      this._pass = true;
+    }
     this._cu = new CoreUtils(this.w);
     this._stk = /* @__PURE__ */ new Map();
     this._stkPrev = [];
@@ -23384,6 +23919,7 @@ class HighlightFilter {
     const area = type === "area";
     const raw = active ? hd.parts[realIndex] || [] : [];
     const has = raw.some((v) => v != null);
+    const leavePlain = this._leavePlain(has);
     const flat = active && ln._shapeOnly;
     const paint2 = (m3, k2) => m3 && (m3._cmd ? m3._cmd[k2] : m3.node.getAttribute(k2));
     const marks2 = (
@@ -23530,7 +24066,8 @@ class HighlightFilter {
       d: null,
       a: null,
       f: 1,
-      o: active ? 1 : 0,
+      // A plain overlay was never picked, so its record stays plain too.
+      o: active && !leavePlain ? 1 : 0,
       n: exit ? n2 == null ? void 0 : n2.node : null,
       m: exit ? m2 == null ? void 0 : m2.node : null,
       c: !active
@@ -23543,7 +24080,7 @@ class HighlightFilter {
       type,
       looks,
       cover ? L_COVER : prev ? { f: prev.f, o: (_c = prev.o) != null ? _c : 0 } : L_PLAIN,
-      lands ? L_COVER : active ? L_REST : L_PLAIN,
+      lands ? L_COVER : active ? leavePlain ? L_PLAIN : L_REST : L_PLAIN,
       {
         width: ln.strokeWidth,
         also: m2 && (a0 < 1 || a1 < 1) ? (t2) => {
@@ -23566,7 +24103,7 @@ class HighlightFilter {
     );
     if (to && !exit)
       Object.assign(rec, { d: to.d, a: to.a, n: n2 == null ? void 0 : n2.node, m: m2 == null ? void 0 : m2.node });
-    this._lineLabels(ln, type, i2, realIndex, raw, pp, paths);
+    if (!leavePlain) this._lineLabels(ln, type, i2, realIndex, raw, pp, paths);
   }
   /**
    * A part row in the units the renderer draws: logs on a log axis, and the
@@ -24378,19 +24915,22 @@ class HighlightFilter {
    * the part itself. In a stack it is the running sum of the parts below it
    * and its own, per stack key (`keyOf(i, j)`), in series order; `split`
    * keeps positive and negative parts in separate sums, as diverging bar
-   * stacks are drawn. A null part adds nothing and reaches nothing new.
+   * stacks are drawn. A boolean splits every series; a function is asked
+   * per series (a combo stacks its columns that way and its lines not).
+   * A null part adds nothing and reaches nothing new.
    * @param {(number | null)[][]} parts
    * @param {((i: number, j: number) => string) | null} keyOf
-   * @param {boolean} [split]
+   * @param {boolean | ((i: number) => boolean)} [split]
    * @returns {(number | null)[][]}
    */
   _runningExt(parts, keyOf2, split2) {
     if (!keyOf2) return parts;
     const sums = /* @__PURE__ */ new Map();
+    const diverges = (i2) => typeof split2 === "function" ? !!split2(i2) : !!split2;
     return parts.map(
       (row, i2) => row.map((p2, j) => {
         if (p2 == null) return null;
-        const key = keyOf2(i2, j) + (split2 && p2 < 0 ? "-" : "+");
+        const key = keyOf2(i2, j) + (diverges(i2) && p2 < 0 ? "-" : "+");
         const v = (sums.get(key) || 0) + p2;
         sums.set(key, v);
         return v;

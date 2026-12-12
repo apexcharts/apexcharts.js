@@ -18,7 +18,7 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -805,12 +805,35 @@ class Exports {
     const body = [];
     const isDatetime = w.config.xaxis.type === "datetime";
     const utc = w.config.xaxis.labels.datetimeUTC;
-    const csvSafe = (val) => {
+    const csvSafe = (val, first) => {
       if (val == null || Utils.isNumber(val)) return val;
       const s = String(val);
-      return /^[=+\-@\t\r]/.test(s) && isNaN(+s) ? `'${s}` : s;
+      if (!isNaN(+s) || !first && /^\s*[+-]\s*$/.test(s)) return s;
+      const t = s.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'");
+      return /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
     };
-    const isDateCat = (cat) => isDatetime && String(cat).length >= 10 && !isNaN(new Date(cat).getTime());
+    const quote = (val, anySeparator) => {
+      if (val == null) return "";
+      const s = String(val);
+      return /["\r\n]/.test(s) || anySeparator && /[,;\t]/.test(s) || columnDelimiter && s.includes(columnDelimiter) || lineDelimiter && s.includes(lineDelimiter) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const cell = (val, first) => quote(csvSafe(val, first), true);
+    const formulaFree = (v) => v == null || typeof v === "number" || typeof v === "boolean" || v instanceof Date || typeof v === "string" && (v.trim() === "" || Number.isFinite(Number(v)));
+    const formatterCell = (raw2, out, first) => (
+      // A lone sign starting a row is guarded whatever the raw value was:
+      // a reader using another list separator reads the row as one field.
+      formulaFree(raw2) && !(first && /^\s*[+-]\s*$/.test(String(out != null ? out : ""))) ? quote(out) : cell(out, first)
+    );
+    const isDateCat = (cat) => {
+      if (!isDatetime || cat == null || cat === "") return false;
+      if (cat instanceof Date) return !isNaN(cat.getTime());
+      if (typeof cat === "number") {
+        return Number.isFinite(cat) && String(Math.abs(Math.trunc(cat))).length >= 10;
+      }
+      if (typeof cat !== "string") return false;
+      const s = cat.trim();
+      return s.length >= 10 && /\d{4}/.test(s) && !isNaN(new Date(s).getTime());
+    };
     const datetimeText = (cat, withTime2) => {
       const d = new Date(cat);
       if (!utc) d.setTime(d.getTime() - d.getTimezoneOffset() * 6e4);
@@ -822,14 +845,36 @@ class Exports {
     };
     const getFormattedCategory = (cat, withTime2) => {
       if (typeof csvCfg.categoryFormatter === "function") {
-        return csvCfg.categoryFormatter(cat);
+        return formatterCell(cat, csvCfg.categoryFormatter(cat), true);
       }
       if (cat == null) return "";
-      if (isDateCat(cat)) return datetimeText(cat, withTime2);
-      return Utils.isNumber(cat) ? cat : csvSafe(String(cat).split(columnDelimiter).join(""));
+      if (isDateCat(cat)) return cell(datetimeText(cat, withTime2), true);
+      return cell(cat, true);
     };
     const getFormattedValue = (value) => {
-      return typeof csvCfg.valueFormatter === "function" ? csvCfg.valueFormatter(value) : csvSafe(value);
+      return typeof csvCfg.valueFormatter === "function" ? formatterCell(value, csvCfg.valueFormatter(value)) : cell(value);
+    };
+    const dt = new DateTime(w);
+    const formatChartDatetime = (value) => {
+      const date = dt.getDate(value);
+      if (!(date instanceof Date) || isNaN(date.getTime())) return value;
+      const format = w.config.xaxis.labels.format;
+      if (format) return dt.formatDate(date, format);
+      const ms = utc ? date.getUTCMilliseconds() : date.getMilliseconds();
+      return dt.formatDate(
+        date,
+        ms ? "yyyy-MM-dd HH:mm:ss.fff" : "yyyy-MM-dd HH:mm:ss"
+      );
+    };
+    const rangeDatetime = (type, x, value) => {
+      if (typeof csvCfg.valueFormatter === "function") return false;
+      if (type !== "rangeBar" && type !== "rangeArea") return false;
+      if (!isDatetime || value == null || value === "") return false;
+      if (typeof value !== "number" && !(value instanceof Date)) return false;
+      if (gl.isBarHorizontal) return true;
+      if (isDateCat(x)) return false;
+      if (value instanceof Date) return true;
+      return Number.isFinite(value) && String(Math.abs(Math.trunc(value))).length >= 10;
     };
     const axesUtils = new AxesUtils(this.w, {
       theme: this.ctx.theme,
@@ -897,6 +942,7 @@ class Exports {
     const vd = w.violinData;
     const multi = series.length > 1;
     const cols = series.map((s, sI) => {
+      var _a;
       const type = raw ? "" : s.type || w.config.chart.type;
       const fields = type === "candlestick" ? {
         open: cd.seriesCandleO,
@@ -914,33 +960,41 @@ class Exports {
         maximum: vd.seriesViolinMax,
         observations: vd.seriesViolinPoints
       } : null;
-      const name = String(s.name || `series-${sI}`).split(columnDelimiter).join("") || `series-${sI}`;
+      const name = String((_a = s.name) != null ? _a : `series-${sI}`) || `series-${sI}`;
       const keys = fields ? Object.keys(fields) : [name];
       return {
-        head: fields && multi ? keys.map((k) => `${name} ${k}`) : keys,
+        head: (fields && multi ? keys.map((k) => `${name} ${k}`) : keys).map(
+          (v) => cell(v)
+        ),
         /** @param {number} i */
         cells: (i) => {
-          var _a;
+          var _a2, _b;
           const off = hidden.has(sI);
           if (!fields) {
-            const d = off ? void 0 : (_a = s.data) == null ? void 0 : _a[i];
+            const d = off ? void 0 : (_a2 = s.data) == null ? void 0 : _a2[i];
             return [
               getFormattedValue(
                 d && typeof d === "object" ? Array.isArray(d) ? d[1] : d.y : d
               )
             ];
           }
+          const datum = off ? void 0 : (_b = s.data) == null ? void 0 : _b[i];
+          const x = datum && typeof datum === "object" ? Array.isArray(datum) ? datum[0] : datum.x : void 0;
           return Object.values(fields).map((src) => {
-            var _a2;
-            const v = off ? void 0 : (_a2 = src == null ? void 0 : src[sI]) == null ? void 0 : _a2[i];
-            return getFormattedValue(Array.isArray(v) ? v.length : v);
+            var _a3;
+            const v = off ? void 0 : (_a3 = src == null ? void 0 : src[sI]) == null ? void 0 : _a3[i];
+            if (Array.isArray(v)) return getFormattedValue(v.length);
+            if (rangeDatetime(type, x, v)) {
+              return cell(formatChartDatetime(v));
+            }
+            return getFormattedValue(v);
           });
         }
       };
     });
     if (!gl.axisCharts) {
       rows.push(
-        [csvCfg.headerCategory, csvCfg.headerValue].join(columnDelimiter)
+        [csvCfg.headerCategory, csvCfg.headerValue].map((v) => cell(v)).join(columnDelimiter)
       );
       series.forEach((_, sI) => {
         rows.push(
@@ -952,7 +1006,7 @@ class Exports {
       });
     } else {
       rows.push(
-        [csvCfg.headerCategory, ...cols.flatMap((c) => c.head)].join(
+        [cell(csvCfg.headerCategory), ...cols.flatMap((c) => c.head)].join(
           columnDelimiter
         )
       );
@@ -995,7 +1049,7 @@ class Exports {
         for (let i = 0; i < len; i++) {
           let cat = getCat(i);
           if (cat === null) continue;
-          if (!cat) {
+          if (cat === void 0 || cat === "") {
             const d = series.map((s) => {
               var _a;
               return (_a = s.data) == null ? void 0 : _a[i];
@@ -2307,8 +2361,7 @@ class ZoomPanSelection extends Toolbar {
     let newRange = range * scale;
     const bounds = this._clampBounds();
     if (bounds) {
-      const minXDiff = w.globals.minXDiff > 0 && isFinite(w.globals.minXDiff) ? w.globals.minXDiff : 0;
-      const minRange = Math.max(minXDiff * 2, (bounds.max - bounds.min) * 1e-6);
+      const minRange = this._zoomMinRange(bounds);
       if (newRange < minRange) newRange = minRange;
       if (newRange > bounds.max - bounds.min) newRange = bounds.max - bounds.min;
     }
@@ -2692,9 +2745,10 @@ class ZoomPanSelection extends Toolbar {
           }
         }
         if (zoomtype === "xy" || zoomtype === "x") {
+          const floored = this._floorSelectionZoom(xLowestValue, xHighestValue);
           xaxis = {
-            min: xLowestValue,
-            max: xHighestValue
+            min: floored.min,
+            max: floored.max
           };
         }
         if (zoomtype === "xy" || zoomtype === "y") {
@@ -2930,6 +2984,81 @@ class ZoomPanSelection extends Toolbar {
     return AxisMapping.screenXToPlotPx(this.w, screenX);
   }
   /**
+   * Smallest zoom-in window over `bounds`. Wheel, pinch and selection zoom
+   * all stop here: two x point-spacings, or a millionth of the domain,
+   * whichever is larger.
+   *
+   * Range bars zoom the value axis. `minXDiff` there is the category gap, not
+   * the time gap, so they pass `false` and keep only the domain term.
+   * @param {{min:number, max:number}} bounds
+   * @param {boolean} [usePointSpacing]
+   * @returns {number}
+   */
+  _zoomMinRange(bounds, usePointSpacing = true) {
+    const span = bounds.max - bounds.min;
+    if (!(span > 0) || !isFinite(span)) return 0;
+    let gap = 0;
+    if (usePointSpacing) {
+      const minXDiff = this.w.globals.minXDiff;
+      gap = minXDiff > 0 && isFinite(minXDiff) ? minXDiff : 0;
+    }
+    return Math.max(gap * 2, span * 1e-6);
+  }
+  /**
+   * Widen a selection-zoom window that is narrower than {@link _zoomMinRange}.
+   * The result stays inside the domain, the way a wheel zoom is clamped after
+   * it hits the same floor. Category axes already have their own minimum.
+   * @param {number} min
+   * @param {number} max
+   * @returns {{min:number, max:number}}
+   */
+  _floorSelectionZoom(min, max) {
+    const w = this.w;
+    if (w.config.xaxis.convertedCatToNumeric) return { min, max };
+    if (!isFinite(min) || !isFinite(max) || !(max > min)) return { min, max };
+    const rangeBar = !!w.axisFlags.isRangeBar;
+    const bounds = rangeBar ? this._rangeBarZoomBounds() : this._clampBounds();
+    if (!bounds) return { min, max };
+    const span = bounds.max - bounds.min;
+    let minRange = this._zoomMinRange(bounds, !rangeBar);
+    if (!(minRange > 0)) return { min, max };
+    if (minRange > span) minRange = span;
+    if (max - min >= minRange) return { min, max };
+    const mid = (min + max) / 2;
+    let lo = mid - minRange / 2;
+    let hi = lo + minRange;
+    if (lo < bounds.min) {
+      lo = bounds.min;
+      hi = lo + minRange;
+    }
+    if (hi > bounds.max) {
+      hi = bounds.max;
+      lo = hi - minRange;
+    }
+    if (lo < bounds.min) lo = bounds.min;
+    return { min: lo, max: hi };
+  }
+  /**
+   * Datetime extent of a range bar. `_clampBounds` is null there: time lives
+   * on the value axis, not in the raw-x stash.
+   * @returns {{min:number, max:number}|null}
+   */
+  _rangeBarZoomBounds() {
+    const r = this.w.rangeData;
+    if (!r) return null;
+    let lo = Infinity;
+    let hi = -Infinity;
+    const rows = (r.seriesRangeStart || []).concat(r.seriesRangeEnd || []);
+    rows.flat().forEach((y) => {
+      if (typeof y === "number" && isFinite(y)) {
+        if (y < lo) lo = y;
+        if (y > hi) hi = y;
+      }
+    });
+    if (!(hi > lo)) return null;
+    return { min: lo, max: hi };
+  }
+  /**
    * Raw data bounds to clamp against. When zoom-aware downsampling is active,
    * the raw stash tracks the full domain; fall back to the initial window.
    * Returns null for rangeBars (no raw-x clamp available).
@@ -3123,7 +3252,6 @@ class ZoomPanSelection extends Toolbar {
   }
   /** @param {any} e */
   _movePinch(e) {
-    const w = this.w;
     const p = this._m().pinch;
     if (!p || !this._hasPlot()) return;
     const t0 = e.touches[0];
@@ -3137,8 +3265,7 @@ class ZoomPanSelection extends Toolbar {
     let newMaxX = newMinX + newRange;
     const bounds = this._clampBounds();
     if (bounds) {
-      const minXDiff = w.globals.minXDiff > 0 && isFinite(w.globals.minXDiff) ? w.globals.minXDiff : 0;
-      const minRange = Math.max(minXDiff * 2, (bounds.max - bounds.min) * 1e-6);
+      const minRange = this._zoomMinRange(bounds);
       if (newMaxX - newMinX < minRange) {
         const mid = (newMinX + newMaxX) / 2;
         newMinX = mid - minRange / 2;

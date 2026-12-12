@@ -18,7 +18,7 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -1253,6 +1253,258 @@ class HeatmapGradientLegend {
     return { min, max, stops, bands };
   }
 }
+function textAsHtml(value) {
+  return String(value != null ? value : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+const fold = (s) => /[\u0080-\uffff]/.test(s) ? s.normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "") : s;
+const HARMFUL_ATTRS = new Set(
+  "style href xlinkhref src srcset srcdoc action formaction data background poster ping codebase dynsrc lowsrc".split(
+    " "
+  )
+);
+const ATTR_EQ = /([^\s"'>/=]+)\s*=/g;
+function canWriteMarkup(s) {
+  if (typeof s !== "string") return false;
+  const f = fold(s);
+  if (/<[\p{L}!/?]/u.test(f)) return true;
+  const q = f.search(/["']/);
+  if (q < 0) return false;
+  for (const m of f.slice(q + 1).matchAll(ATTR_EQ)) {
+    const n = m[1].toUpperCase().toLowerCase().replace(/[^a-z]/g, "");
+    if (n.startsWith("on") || HARMFUL_ATTRS.has(n)) return true;
+  }
+  return false;
+}
+function inputCanWriteMarkup(input) {
+  const strings = [];
+  const seen = /* @__PURE__ */ new WeakSet();
+  const walk = (v) => {
+    if (typeof v === "string") {
+      strings.push(v);
+      return;
+    }
+    if (!isPlain(v) || seen.has(v)) return;
+    seen.add(v);
+    for (const k of Object.keys(v)) {
+      if (k === "_parent") continue;
+      if (!Array.isArray(v)) strings.push(k);
+      walk(v[k]);
+    }
+  };
+  walk(input);
+  return canWriteMarkup(strings.join(""));
+}
+const isPlain = (v) => {
+  if (!v || typeof v !== "object") return false;
+  if (Array.isArray(v)) return true;
+  const p = Object.getPrototypeOf(v);
+  return p === Object.prototype || p === null;
+};
+const HOLD = 64976;
+const HELD = /[﷐-﷯]/g;
+function heldInput(input) {
+  const hold = /* @__PURE__ */ new Map();
+  const refs = /* @__PURE__ */ new Map();
+  const ref = (ch) => "&#" + ch.codePointAt(0) + ";";
+  const sub = (ch) => {
+    const known = hold.get(ch);
+    if (known) return known;
+    if (hold.size >= 32) return ref(ch);
+    const p = String.fromCharCode(HOLD + hold.size);
+    hold.set(ch, p);
+    refs.set(p, ref(ch));
+    return p;
+  };
+  const str = (s) => s.replace(
+    /[<>"'&]|[\u0080-\u{10ffff}]/gu,
+    (ch) => ch < "" || /[﷐-﷯]/.test(ch) || /[<>"'&]/.test(fold(ch)) ? sub(ch) : ch
+  );
+  const seen = /* @__PURE__ */ new WeakMap();
+  const copy = (v) => {
+    if (typeof v === "string") return str(v);
+    if (!isPlain(v)) return v;
+    if (seen.has(v)) return seen.get(v);
+    const arr = Array.isArray(v);
+    const c = arr ? [] : Object.create(Object.getPrototypeOf(v));
+    seen.set(v, c);
+    for (const k of Object.keys(v)) {
+      const val = k === "_parent" ? v[k] : copy(v[k]);
+      if (arr) c[k] = val;
+      else {
+        Object.defineProperty(c, str(k), {
+          value: val,
+          enumerable: true,
+          writable: true,
+          configurable: true
+        });
+      }
+    }
+    return c;
+  };
+  const back = (out) => {
+    if (Array.isArray(out)) return out.map(back);
+    if (typeof out !== "string") return out;
+    return out.replace(HELD, (p) => {
+      var _a;
+      return (_a = refs.get(p)) != null ? _a : ref(p);
+    });
+  };
+  return { input: copy(input), back };
+}
+const SPACE = /[\t\n\f\r ]/;
+const ALPHA = /[a-zA-Z]/;
+function markupShape(html) {
+  var _a;
+  const s = String((_a = Array.isArray(html) ? html.join(" ") : html) != null ? _a : "");
+  const n = s.length;
+  const parts = [];
+  let i = 0;
+  while (i < n) {
+    const lt = s.indexOf("<", i);
+    if (lt < 0) break;
+    const c = s[lt + 1] || "";
+    if (s.startsWith("<!--", lt)) {
+      parts.push("!--");
+      const j = lt + 4;
+      if (s[j] === ">") i = j + 1;
+      else if (s.startsWith("->", j)) i = j + 2;
+      else {
+        const a = s.indexOf("-->", j);
+        const b = s.indexOf("--!>", j);
+        i = a < 0 && b < 0 ? n : a < 0 || b >= 0 && b < a ? b + 4 : a + 3;
+      }
+      continue;
+    }
+    if (c === "/" && s[lt + 2] === ">") {
+      i = lt + 3;
+      continue;
+    }
+    if (c === "!" || c === "?" || c === "/" && !ALPHA.test(s[lt + 2] || "")) {
+      parts.push(c);
+      const end = s.indexOf(">", lt + 2);
+      i = end < 0 ? n : end + 1;
+      continue;
+    }
+    const close = c === "/";
+    if (!close && !ALPHA.test(c)) {
+      i = lt + 1;
+      continue;
+    }
+    let k = lt + (close ? 2 : 1);
+    const nameStart = k;
+    while (k < n && !SPACE.test(s[k]) && s[k] !== "/" && s[k] !== ">") k++;
+    parts.push((close ? "/" : "") + s.slice(nameStart, k).toLowerCase());
+    while (k < n) {
+      const ch = s[k];
+      if (SPACE.test(ch) || ch === "/") {
+        k++;
+        continue;
+      }
+      if (ch === ">") {
+        k++;
+        break;
+      }
+      let a = ch === "=" ? k + 1 : k;
+      while (a < n && !SPACE.test(s[a]) && !"/>=".includes(s[a])) a++;
+      parts.push("@" + s.slice(k, a).toLowerCase());
+      k = a;
+      while (k < n && SPACE.test(s[k])) k++;
+      if (s[k] !== "=") continue;
+      k++;
+      while (k < n && SPACE.test(s[k])) k++;
+      const q = s[k];
+      if (q === '"' || q === "'") {
+        const end = s.indexOf(q, k + 1);
+        k = end < 0 ? n : end + 1;
+      } else {
+        while (k < n && !SPACE.test(s[k]) && s[k] !== ">") k++;
+      }
+    }
+    i = k;
+  }
+  return parts.join(" ");
+}
+const INERT_TAGS = new Set(
+  "a abbr address b bdi bdo big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd label li mark nobr ol p pre q rp rt ruby s samp small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr".split(
+    " "
+  )
+);
+const INERT_ATTRS = new Set(
+  "abbr align alt bgcolor border cellpadding cellspacing class color colspan datetime dir face headers height hidden lang nowrap open reversed role rowspan scope size span start tabindex title translate valign width".split(
+    " "
+  )
+);
+function hasRiskyMarkup(out) {
+  return markupShape(out).split(" ").some((p) => {
+    if (!p || p[0] === "/" || p[0] === "!" || p[0] === "?") return false;
+    if (p[0] !== "@") return !INERT_TAGS.has(p);
+    const name = p.slice(1);
+    return !INERT_ATTRS.has(name) && !name.startsWith("aria-");
+  });
+}
+function formatLabel(raw, run, opts = {}) {
+  const out = "out" in opts ? opts.out : run(raw);
+  if (!hasRiskyMarkup(out) || !inputCanWriteMarkup(raw)) return out;
+  const held = heldInput(raw);
+  let safe;
+  try {
+    safe = held.back(run(held.input));
+  } catch (e) {
+    return textAsHtml(Array.isArray(out) ? out.join(" ") : out);
+  }
+  return markupShape(out) === markupShape(safe) ? out : safe;
+}
+function legendItemNames(w) {
+  const cnf = w.config;
+  if (cnf.legend.customLegendItems.length) return cnf.legend.customLegendItems;
+  if (cnf.chart.type === "heatmap") {
+    return cnf.plotOptions.heatmap.colorScale.ranges.map(
+      (r) => r.name ? r.name : r.from + " - " + r.to
+    );
+  }
+  if (cnf.chart.type === "bar" && cnf.plotOptions.bar.distributed && cnf.series.length === 1) {
+    return w.labelData.labels.slice();
+  }
+  return w.seriesData.seriesNames;
+}
+function nameSpellings(name) {
+  const s = String(name != null ? name : "");
+  const forms = Array.isArray(name) ? [s, name.join(" ")] : [s];
+  return [...new Set(forms.concat(forms.map((f) => f.trim())))].filter((f) => f !== "").sort((a, b) => b.length - a.length);
+}
+function legendHtml(out, name, ...more) {
+  var _a;
+  const shown = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
+  const forms = [
+    ...new Set([name, ...more].flatMap((n) => nameSpellings(n)))
+  ].sort((a, b) => b.length - a.length);
+  const re = forms.length ? new RegExp(
+    forms.map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+    "g"
+  ) : null;
+  if (!/[<&]/.test(re ? shown.replace(re, "") : shown)) return null;
+  const risky = forms.filter((f) => /<[a-zA-Z/!?]/.test(f));
+  if (!risky.length) return shown;
+  const esc = new RegExp(
+    risky.map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+    "g"
+  );
+  return shown.replace(esc, (m) => textAsHtml(m));
+}
+function writeLegendText(el, out, name, ...more) {
+  var _a;
+  const html = legendHtml(out, name, ...more);
+  if (html === null) {
+    el.textContent = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
+  } else {
+    el.innerHTML = html;
+  }
+  return html;
+}
+function legendFormatterHtmlResult(format, raw, text) {
+  if (legendHtml(text, raw) === null) return text;
+  return formatLabel(raw, format, { out: text });
+}
 const Markers = _core.__apex_Markers;
 function isLegendItem(el) {
   return el.classList.contains("apexcharts-legend-series") || el.classList.contains("apexcharts-legend-text") || el.classList.contains("apexcharts-legend-marker");
@@ -1374,21 +1626,14 @@ class Legend {
       w.dom.elLegendWrap
     );
     const fontFamily = w.config.legend.fontFamily;
-    let legendNames = w.seriesData.seriesNames;
+    const legendNames = legendItemNames(w);
     let fillcolor = w.config.legend.markers.fillColors ? w.config.legend.markers.fillColors.slice() : w.globals.colors.slice();
     if (w.config.chart.type === "heatmap") {
       const ranges = w.config.plotOptions.heatmap.colorScale.ranges;
-      legendNames = ranges.map((colorScale) => {
-        return colorScale.name ? colorScale.name : colorScale.from + " - " + colorScale.to;
-      });
       fillcolor = ranges.map((color) => color.color);
-    } else if (this.isBarsDistributed) {
-      legendNames = w.labelData.labels.slice();
-    }
-    if (w.config.legend.customLegendItems.length) {
-      legendNames = w.config.legend.customLegendItems;
     }
     const legendFormatter = w.formatters.legendFormatter;
+    const userFormatter = typeof w.config.legend.formatter === "function";
     const isLegendInversed = w.config.legend.inverseOrder;
     const markers = new Markers(w, this.ctx);
     const legendGroups = [];
@@ -1452,12 +1697,13 @@ class Legend {
       }
       const elLegendText = BrowserAPIs.createElement("span");
       elLegendText.classList.add("apexcharts-legend-text");
-      const shown = Array.isArray(text) ? text.join(" ") : text;
-      const name = legendNames[i];
-      if (String(shown) === String(Array.isArray(name) ? name.join(" ") : name)) {
-        elLegendText.textContent = shown;
-      } else {
-        elLegendText.innerHTML = shown;
+      const shown = userFormatter ? legendFormatterHtmlResult(
+        (n) => legendFormatter(n, { seriesIndex: i, w }),
+        legendNames[i],
+        text
+      ) : text;
+      const html = writeLegendText(elLegendText, shown, legendNames[i]);
+      if (html !== null) {
         elLegendText.setAttribute("data:html", "1");
       }
       let textColor = w.config.legend.labels.useSeriesColors ? w.globals.colors[i] : Array.isArray(w.config.legend.labels.colors) ? (_b = w.config.legend.labels.colors) == null ? void 0 : _b[i] : w.config.legend.labels.colors;
@@ -1471,7 +1717,9 @@ class Legend {
       Graphics.setAttrs(elLegendText, {
         rel: i + 1,
         i,
-        "data:default-text": encodeURIComponent(text),
+        // what a hover hands legend.tooltipHoverFormatter and writes back on
+        // reset: the escaped HTML of a marked-up item, never its raw name
+        "data:default-text": encodeURIComponent(html != null ? html : shown),
         "data:collapsed": collapsedSeries || ancillaryCollapsedSeries
       });
       elLegend.appendChild(elMarker);

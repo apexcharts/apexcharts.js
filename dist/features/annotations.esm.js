@@ -1,5 +1,5 @@
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -34,16 +34,22 @@ class Helpers {
           /** @type {SVGGraphicsElement} */
           xAnno.getBBox()
         );
-        xAnno.setAttribute(
-          "x",
-          String(
-            parseFloat((_a = xAnno.getAttribute("x")) != null ? _a : "0") - xAnnoCoord.height + 4
-          )
+        const firstLine = xAnno.querySelector("tspan");
+        const firstLineHeight = firstLine ? firstLine.getBBox().height : xAnnoCoord.height;
+        const multilineOffset = (xAnnoCoord.height - firstLineHeight) / 2;
+        const textX = String(
+          parseFloat((_a = xAnno.getAttribute("x")) != null ? _a : "0") - (xAnnoCoord.height + firstLineHeight) / 2 + 4
         );
+        xAnno.setAttribute("x", textX);
+        xAnno.querySelectorAll("tspan[x]").forEach((line) => {
+          line.setAttribute("x", textX);
+        });
         const yOffset = anno.label.position === "top" ? xAnnoCoord.width : -xAnnoCoord.width;
         xAnno.setAttribute(
           "y",
-          String(parseFloat((_b = xAnno.getAttribute("y")) != null ? _b : "0") + yOffset)
+          String(
+            parseFloat((_b = xAnno.getAttribute("y")) != null ? _b : "0") + yOffset - multilineOffset
+          )
         );
         const { x, y } = this.annoCtx.graphics.rotateAroundCenter(xAnno);
         xAnno.setAttribute("transform", `rotate(-90 ${x} ${y})`);

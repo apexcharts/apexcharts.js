@@ -38,7 +38,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -650,8 +650,29 @@ function reevaluateLicenseAcrossCharts() {
   });
 }
 m.onChange(reevaluateLicenseAcrossCharts);
+function textAsHtml(value) {
+  return String(value != null ? value : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+new Set(
+  "style href xlinkhref src srcset srcdoc action formaction data background poster ping codebase dynsrc lowsrc".split(
+    " "
+  )
+);
+new Set(
+  "a abbr address b bdi bdo big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd label li mark nobr ol p pre q rp rt ruby s samp small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr".split(
+    " "
+  )
+);
+new Set(
+  "abbr align alt bgcolor border cellpadding cellspacing class color colspan datetime dir face headers height hidden lang nowrap open reversed role rowspan scope size span start tabindex title translate valign width".split(
+    " "
+  )
+);
 const PERSPECTIVE_VERSION = 1;
 const HASH_KEY = "apex";
+const DEFAULT_SERIALIZE_OPTIONS = ["theme", "xaxis", "yaxis", "title", "subtitle"];
+const UNSAFE_KEYS = ["__proto__", "constructor", "prototype"];
+const TOKEN_DENIED_OPTIONS = ["chart", "series", "tooltip", "responsive"];
 function toBase64(str) {
   if (typeof Buffer !== "undefined") {
     return Buffer.from(str, "utf-8").toString("base64");
@@ -685,6 +706,104 @@ function stripFunctions(obj) {
     return void 0;
   }
 }
+function copySafe(value, seen = /* @__PURE__ */ new WeakMap()) {
+  if (value === null || typeof value !== "object") return value;
+  if (seen.has(value)) return seen.get(value);
+  if (Array.isArray(value)) {
+    const arr = [];
+    seen.set(value, arr);
+    value.forEach((v, i2) => {
+      arr[i2] = copySafe(v, seen);
+    });
+    return arr;
+  }
+  if (!Utils.is("Object", value)) return value;
+  const out = {};
+  seen.set(value, out);
+  Object.keys(value).forEach((k) => {
+    if (!UNSAFE_KEYS.includes(k)) out[k] = copySafe(value[k], seen);
+  });
+  return out;
+}
+function addMarkup(v, set) {
+  const items = Array.isArray(v) ? v : [v];
+  items.forEach((s2) => {
+    if (typeof s2 === "string") set.add(s2);
+  });
+}
+function collectPointMarkup(p2, set) {
+  if (!p2 || typeof p2 !== "object") return;
+  if (p2.customSVG && typeof p2.customSVG.SVG === "string") {
+    set.add(p2.customSVG.SVG);
+  }
+  const tip = p2.tooltip;
+  if (!tip || typeof tip !== "object") return;
+  if (tip.text != null) addMarkup(tip.text, set);
+  else if (tip.enabled && p2.label && p2.label.text != null) {
+    addMarkup(p2.label.text, set);
+  }
+}
+function collectAnnotationsMarkup(annotations, set) {
+  if (annotations && Array.isArray(annotations.points)) {
+    annotations.points.forEach(
+      (p2) => collectPointMarkup(p2, set)
+    );
+  }
+}
+function isTrustedMarkup(v, trusted) {
+  const one = (s2) => typeof s2 === "string" && trusted.has(s2);
+  return Array.isArray(v) ? v.every(one) : one(v);
+}
+function markupOrText(v, trusted) {
+  const one = (s2) => {
+    if (typeof s2 === "string" && trusted.has(s2)) return s2;
+    const text = String(s2 != null ? s2 : "");
+    return text.includes("<") ? textAsHtml(text) : text;
+  };
+  return Array.isArray(v) ? v.map(one) : one(v);
+}
+function sanitizePoint(p2, trusted) {
+  if (!p2 || typeof p2 !== "object") return;
+  const svg = p2.customSVG;
+  if (svg && typeof svg === "object" && svg.SVG != null && !(typeof svg.SVG === "string" && trusted.has(svg.SVG))) {
+    delete svg.SVG;
+  }
+  const tip = p2.tooltip;
+  if (!tip || typeof tip !== "object") return;
+  if (tip.text != null) {
+    if (!isTrustedMarkup(tip.text, trusted)) {
+      tip.text = markupOrText(tip.text, trusted);
+    }
+  } else if (tip.enabled && p2.label && p2.label.text != null && !isTrustedMarkup(p2.label.text, trusted)) {
+    tip.text = markupOrText(p2.label.text, trusted);
+  }
+}
+function sanitizeAnnotations(annotations, trusted) {
+  if (annotations && Array.isArray(annotations.points)) {
+    annotations.points.forEach(
+      (p2) => sanitizePoint(p2, trusted)
+    );
+  }
+}
+function dumbbellTooltips(options) {
+  if (!options || typeof options !== "object") return [];
+  const plots = [options.plotOptions];
+  const levels = options.drilldown && options.drilldown.series;
+  if (Array.isArray(levels)) {
+    levels.forEach((l2) => plots.push(l2 && l2.plotOptions));
+  }
+  return plots.map((p2) => p2 && p2.bar && p2.bar.dumbbell && p2.bar.dumbbell.tooltip).filter((t2) => t2 && typeof t2 === "object" && t2.differenceLabel != null);
+}
+function collectOptionsMarkup(options, set) {
+  dumbbellTooltips(options).forEach((t2) => addMarkup(t2.differenceLabel, set));
+}
+function sanitizeOptionsMarkup(options, trusted) {
+  dumbbellTooltips(options).forEach((t2) => {
+    if (!isTrustedMarkup(t2.differenceLabel, trusted)) {
+      t2.differenceLabel = markupOrText(t2.differenceLabel, trusted);
+    }
+  });
+}
 class Perspectives {
   /**
    * @param {import('../../types/internal').ChartStateW} w
@@ -696,6 +815,7 @@ class Perspectives {
     this._saved = [];
     this._counter = 0;
     this._used = false;
+    this._seenMarkup = /* @__PURE__ */ new Set();
   }
   /**
    * Capture the current chart view as a Perspective token.
@@ -709,7 +829,54 @@ class Perspectives {
     );
     const options = this._serializableDelta();
     if (options && Object.keys(options).length) token.options = options;
+    const anno = view && view.annotations;
+    if (anno) {
+      collectAnnotationsMarkup(anno.static, this._seenMarkup);
+      const dynamic = anno.dynamic || [];
+      dynamic.forEach(
+        (d2) => collectPointMarkup(d2 && d2.params, this._seenMarkup)
+      );
+    }
+    if (token.options) {
+      collectAnnotationsMarkup(token.options.annotations, this._seenMarkup);
+      collectOptionsMarkup(token.options, this._seenMarkup);
+    }
     return token;
+  }
+  /**
+   * The top-level option paths a token records and accepts: the
+   * serializeOptions whitelist minus the keys a token never carries.
+   * @returns {string[]}
+   * @private
+   */
+  _optionKeys() {
+    const cfg = this.w.config;
+    const list = cfg.chart && cfg.chart.perspectives && cfg.chart.perspectives.serializeOptions;
+    const whitelist = Array.isArray(list) ? list : DEFAULT_SERIALIZE_OPTIONS;
+    return whitelist.filter(
+      (k) => typeof k === "string" && !TOKEN_DENIED_OPTIONS.includes(k) && !UNSAFE_KEYS.includes(k)
+    );
+  }
+  /**
+   * The annotation and option markup the page itself renders: its own config
+   * (current and initial), the annotations its code added, and earlier
+   * captures.
+   * @returns {Set<string>}
+   * @private
+   */
+  _trustedMarkup() {
+    const w = this.w;
+    const set = new Set(this._seenMarkup);
+    collectAnnotationsMarkup(w.config.annotations, set);
+    collectOptionsMarkup(w.config, set);
+    const initial = w.globals.initialConfig;
+    collectAnnotationsMarkup(initial && initial.annotations, set);
+    collectOptionsMarkup(initial, set);
+    const mem = w.globals.memory && w.globals.memory.methodsToExec || [];
+    mem.forEach((e2) => {
+      if (e2 && e2.label === "addAnnotation") collectPointMarkup(e2.params, set);
+    });
+    return set;
   }
   /**
    * Build the whitelisted, function-free option override recorded in the token.
@@ -718,9 +885,8 @@ class Perspectives {
    */
   _serializableDelta() {
     const cfg = this.w.config;
-    const whitelist = cfg.chart && cfg.chart.perspectives && cfg.chart.perspectives.serializeOptions || ["theme", "xaxis", "yaxis", "title", "subtitle"];
     const delta = {};
-    whitelist.forEach((path) => {
+    this._optionKeys().forEach((path) => {
       if (cfg[path] !== void 0) {
         const stripped = stripFunctions(cfg[path]);
         if (stripped !== void 0) delta[path] = stripped;
@@ -771,26 +937,89 @@ class Perspectives {
    * deliberate: a second immediate updateOptions would kill the first one's
    * animation mid-flight, and a chart.type change applied this way morphs
    * (morph feature) inside the same re-render instead of being re-rendered
-   * over. Consumed by Storyboard for per-beat option payloads.
+   * over. Storyboard uses the same restore (through _applyToken) for
+   * per-beat option payloads.
+   *
+   * A token may come from a link, so it is untrusted: token.options keeps only
+   * the serializeOptions paths capture() records, and annotation fields and
+   * option strings that reach innerHTML keep only markup the page itself
+   * renders. A token from
+   * capture() passes through unchanged; `opts.mergeOptions` is page code and is
+   * not filtered.
    *
    * @param {any} tokenOrString
    * @param {{ animate?: boolean, mergeOptions?: Record<string, any> }} [opts]
    */
   apply(tokenOrString, opts = {}) {
+    this._applyToken(tokenOrString, opts, false);
+  }
+  /**
+   * Internal restore behind apply(). `trusted` is true only for a token the
+   * page's own code built, such as a storyboard beat passed to bind(): that
+   * token is applied as given, the way apply() did before tokens were
+   * sanitized, so its annotation markup and option overrides render (only
+   * the prototype-reaching keys are dropped). Every other caller passes
+   * false. Only a strict `true` passed as the third argument by internal code
+   * switches sanitizing off.
+   * @param {any} tokenOrString
+   * @param {{ animate?: boolean, mergeOptions?: Record<string, any> }} opts
+   * @param {boolean} trusted
+   * @private
+   */
+  _applyToken(tokenOrString, opts, trusted) {
+    const o2 = opts || {};
     const token = typeof tokenOrString === "string" ? Perspectives.decode(tokenOrString) : tokenOrString;
-    if (!token || !token.view) return;
+    if (!token || !token.view || typeof token.view !== "object") return;
     this._used = true;
     enforceLicense(this.w, this.ctx);
-    const animate = opts.animate !== void 0 ? opts.animate : true;
-    const combined = Utils.extend(
-      token.options ? Utils.clone(token.options) : {},
-      opts.mergeOptions || {}
-    );
+    const { view, options } = trusted === true ? {
+      view: copySafe(token.view),
+      options: token.options && typeof token.options === "object" ? copySafe(token.options) : {}
+    } : this._sanitizeToken(token);
+    const animate = o2.animate !== void 0 ? o2.animate : true;
+    const combined = Utils.extend(options, o2.mergeOptions || {});
     const mergeOptions = Object.keys(combined).length ? combined : void 0;
     const targets = this.w.config.chart.group ? this.ctx.getSyncedCharts() : [this.ctx];
     targets.forEach((chart) => {
-      applyViewState(chart, token.view, { animate, mergeOptions });
+      applyViewState(chart, view, { animate, mergeOptions });
     });
+  }
+  /**
+   * Copy the parts of a token that reach updateOptions or the annotation
+   * renderer, keeping only what a captured token can hold. The caller's
+   * token is never mutated.
+   * @param {any} token
+   * @returns {{ view: any, options: Record<string, any> }}
+   * @private
+   */
+  _sanitizeToken(token) {
+    const trusted = this._trustedMarkup();
+    const options = {};
+    const src = token.options;
+    if (src && typeof src === "object") {
+      this._optionKeys().forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(src, k)) {
+          options[k] = copySafe(src[k]);
+        }
+      });
+      sanitizeAnnotations(options.annotations, trusted);
+      sanitizeOptionsMarkup(options, trusted);
+    }
+    const view = {};
+    Object.keys(token.view).forEach((k) => {
+      if (!UNSAFE_KEYS.includes(k)) view[k] = token.view[k];
+    });
+    if (view.annotations && typeof view.annotations === "object") {
+      const anno = copySafe(view.annotations);
+      sanitizeAnnotations(anno.static, trusted);
+      if (Array.isArray(anno.dynamic)) {
+        anno.dynamic.forEach((d2) => {
+          if (d2) sanitizePoint(d2.params, trusted);
+        });
+      }
+      view.annotations = anno;
+    }
+    return { view, options };
   }
   /**
    * Save the current view under a name in the in-memory registry.
@@ -823,6 +1052,7 @@ class Perspectives {
   teardown() {
     this._saved = [];
     this._counter = 0;
+    this._seenMarkup = /* @__PURE__ */ new Set();
   }
   // ── static, pure helpers (available once the feature is imported) ─────────
   /**
@@ -832,7 +1062,10 @@ class Perspectives {
   static decode(str) {
     if (typeof str !== "string" || !str) return null;
     try {
-      const token = JSON.parse(base64urlDecode(str));
+      const token = JSON.parse(
+        base64urlDecode(str),
+        (k, v) => UNSAFE_KEYS.includes(k) ? void 0 : v
+      );
       if (!token || typeof token !== "object") return null;
       if (token.v !== PERSPECTIVE_VERSION) {
         console.warn(

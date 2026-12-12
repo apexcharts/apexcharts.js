@@ -51,7 +51,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -3994,10 +3994,11 @@ class TrellisExports {
     const w = t.w;
     const delimiter = options.columnDelimiter || ((_c = (_b = (_a = w.config.chart.toolbar) == null ? void 0 : _a.export) == null ? void 0 : _b.csv) == null ? void 0 : _c.columnDelimiter) || ",";
     const isDatetime = w.config.xaxis && w.config.xaxis.type === "datetime";
-    const cell = (v) => {
+    const lineDelimiter = options.lineDelimiter || "\n";
+    const cell = (v, first) => {
       if (v === null || v === void 0) return "";
-      const s = String(v);
-      return /[",\n]/.test(s) || s.indexOf(delimiter) !== -1 ? `"${s.replace(/"/g, '""')}"` : s;
+      const s = csvSafe(v, first);
+      return /[",;\t\r\n]/.test(s) || s.indexOf(delimiter) !== -1 || s.indexOf(lineDelimiter) !== -1 ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const cats = split2.xForm === "plain" && (((_d = w.config.xaxis.categories) == null ? void 0 : _d.length) ? w.config.xaxis.categories : w.config.labels || []);
     const xOut = (x2) => {
@@ -4008,7 +4009,7 @@ class TrellisExports {
     };
     const names = split2.seriesNames;
     const lines = [
-      ["x", "facet", ...names].map(cell).join(delimiter)
+      ["x", "facet", ...names].map((v) => cell(v)).join(delimiter)
     ];
     split2.panels.forEach((slice) => {
       split2.unionX.forEach((x2, i) => {
@@ -4025,10 +4026,10 @@ class TrellisExports {
           else if (d && typeof d === "object") y = d.y;
           row.push(Array.isArray(y) ? y.join("|") : y);
         });
-        lines.push(row.map(cell).join(delimiter));
+        lines.push(row.map((v, i2) => cell(v, i2 === 0)).join(delimiter));
       });
     });
-    return lines.join(options.lineDelimiter || "\n");
+    return lines.join(lineDelimiter);
   }
   /**
    * @param {'png'|'svg'|'csv'} kind
@@ -4074,6 +4075,13 @@ function triggerDownload(href, filename, ext) {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+}
+function csvSafe(v, first) {
+  const s = String(v);
+  if (typeof v === "number") return s;
+  if (!isNaN(+s) || !first && /^\s*[+-]\s*$/.test(s)) return s;
+  const t = s.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'");
+  return /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
 }
 function escapeXml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

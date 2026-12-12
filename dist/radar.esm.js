@@ -18,7 +18,7 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -548,7 +548,8 @@ class Radar {
             textAnchor: textPos.textAnchor,
             dropShadow: { enabled: false }
           }, xaxisLabelsConfig),
-          offsetCorrection: false
+          offsetCorrection: false,
+          ignoreEnabledOnSeries: true
         });
         dataLabelText.on("click", (e) => {
           if (typeof w.config.chart.events.xAxisLabelClick === "function") {
