@@ -6,6 +6,38 @@ import {
   NICE_SCALE_DEFAULT_TICKS,
 } from '../utils/Constants'
 
+// Math.floor / Math.ceil of value / step, except that a quotient within
+// rounding error of a whole number counts as that number. 0.3 / 0.1 is
+// 2.9999999999999996, and flooring it would add a tick below data that
+// already sits on a step.
+/**
+ * @param {number} value
+ * @param {number} step
+ */
+function nearestWhole(value, step) {
+  const q = value / step
+  const n = Math.round(q)
+  return Math.abs(q - n) <= 8 * Number.EPSILON * Math.max(1, Math.abs(n))
+    ? n
+    : null
+}
+/**
+ * @param {number} value
+ * @param {number} step
+ */
+function floorSteps(value, step) {
+  const n = nearestWhole(value, step)
+  return n === null ? Math.floor(value / step) : n
+}
+/**
+ * @param {number} value
+ * @param {number} step
+ */
+function ceilSteps(value, step) {
+  const n = nearestWhole(value, step)
+  return n === null ? Math.ceil(value / step) : n
+}
+
 export default class Scales {
   /**
    * @param {import('../types/internal').ChartStateW} w
@@ -267,7 +299,7 @@ export default class Scales {
       if (!gotMin && !gotMax) {
         if (gl.isMultipleYAxis && gotTickAmount) {
           // Ensure graph doesn't clip.
-          const tMin = stepSize * Math.floor(yMin / stepSize)
+          const tMin = stepSize * floorSteps(yMin, stepSize)
           let tMax = tMin + stepSize * tiks
           if (tMax < yMax) {
             stepSize *= 2
@@ -286,15 +318,15 @@ export default class Scales {
             yMin = -stepSize * tiks
           }
         } else {
-          yMin = stepSize * Math.floor(yMin / stepSize)
-          yMax = stepSize * Math.ceil(yMax / stepSize)
+          yMin = stepSize * floorSteps(yMin, stepSize)
+          yMax = stepSize * ceilSteps(yMax, stepSize)
         }
       } else if (gotMax) {
         if (gotTickAmount) {
           yMin = yMax - stepSize * tiks
         } else {
           const yMinPrev = yMin
-          yMin = stepSize * Math.floor(yMin / stepSize)
+          yMin = stepSize * floorSteps(yMin, stepSize)
           if (
             Math.abs(yMax - yMin) / Utils.getGCD(range, stepSize) >
             maxTicks
@@ -309,7 +341,7 @@ export default class Scales {
           yMax = yMin + stepSize * tiks
         } else {
           const yMaxPrev = yMax
-          yMax = stepSize * Math.ceil(yMax / stepSize)
+          yMax = stepSize * ceilSteps(yMax, stepSize)
           if (
             Math.abs(yMax - yMin) / Utils.getGCD(range, stepSize) >
             maxTicks
