@@ -10,6 +10,12 @@ import {
 // rounding error of a whole number counts as that number. 0.3 / 0.1 is
 // 2.9999999999999996, and flooring it would add a tick below data that
 // already sits on a step.
+//
+// The tolerance is relative so it scales with magnitude (e.g. 1e14 / 0.1
+// carries ~0.055 error from the binary representation of 0.1), but capped
+// at 0.125 step-units so data that is genuinely off-step is never snapped
+// (0.6 step-units away would otherwise satisfy an uncapped relative tol at
+// quotients around 1e15).
 /**
  * @param {number} value
  * @param {number} step
@@ -17,9 +23,8 @@ import {
 function nearestWhole(value, step) {
   const q = value / step
   const n = Math.round(q)
-  return Math.abs(q - n) <= 8 * Number.EPSILON * Math.max(1, Math.abs(n))
-    ? n
-    : null
+  const tol = Math.min(8 * Number.EPSILON * Math.max(1, Math.abs(n)), 0.125)
+  return Math.abs(q - n) <= tol ? n : null
 }
 /**
  * @param {number} value
