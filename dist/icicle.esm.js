@@ -1,5 +1,5 @@
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -399,6 +399,248 @@ function colorPass(node, color, tint, out) {
     }
   }
 }
+function nameAsHtml(name, out = name) {
+  const s = String(name != null ? name : "");
+  let text = out === name ? s : null;
+  let tail = "";
+  if (text === null) {
+    const spellings = Array.isArray(name) ? [s, name.join(" ")] : [s];
+    for (const sp of spellings) {
+      if (out === sp || out === sp + ": ") {
+        text = sp;
+        tail = out === sp ? "" : ": ";
+        break;
+      }
+    }
+  }
+  return text === null ? out : text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + tail;
+}
+function textAsHtml(value) {
+  return String(value != null ? value : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+const fold = (s) => /[\u0080-\uffff]/.test(s) ? s.normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "") : s;
+const HARMFUL_ATTRS = new Set(
+  "style href xlinkhref src srcset srcdoc action formaction data background poster ping codebase dynsrc lowsrc".split(
+    " "
+  )
+);
+const ATTR_EQ = /([^\s"'>/=]+)\s*=/g;
+function canWriteMarkup(s) {
+  if (typeof s !== "string") return false;
+  const f = fold(s);
+  if (/<[\p{L}!/?]/u.test(f)) return true;
+  const q = f.search(/["']/);
+  if (q < 0) return false;
+  for (const m of f.slice(q + 1).matchAll(ATTR_EQ)) {
+    const n = m[1].toUpperCase().toLowerCase().replace(/[^a-z]/g, "");
+    if (n.startsWith("on") || HARMFUL_ATTRS.has(n)) return true;
+  }
+  return false;
+}
+function inputCanWriteMarkup(input) {
+  const strings = [];
+  const seen = /* @__PURE__ */ new WeakSet();
+  const walk = (v) => {
+    if (typeof v === "string") {
+      strings.push(v);
+      return;
+    }
+    if (!isPlain(v) || seen.has(v)) return;
+    seen.add(v);
+    for (const k of Object.keys(v)) {
+      if (k === "_parent") continue;
+      if (!Array.isArray(v)) strings.push(k);
+      walk(v[k]);
+    }
+  };
+  walk(input);
+  return canWriteMarkup(strings.join(""));
+}
+const isPlain = (v) => {
+  if (!v || typeof v !== "object") return false;
+  if (Array.isArray(v)) return true;
+  const p = Object.getPrototypeOf(v);
+  return p === Object.prototype || p === null;
+};
+const HOLD = 64976;
+const HELD = /[﷐-﷯]/g;
+function heldInput(input) {
+  const hold = /* @__PURE__ */ new Map();
+  const refs = /* @__PURE__ */ new Map();
+  const ref = (ch) => "&#" + ch.codePointAt(0) + ";";
+  const sub = (ch) => {
+    const known = hold.get(ch);
+    if (known) return known;
+    if (hold.size >= 32) return ref(ch);
+    const p = String.fromCharCode(HOLD + hold.size);
+    hold.set(ch, p);
+    refs.set(p, ref(ch));
+    return p;
+  };
+  const str = (s) => s.replace(
+    /[<>"'&]|[\u0080-\u{10ffff}]/gu,
+    (ch) => ch < "" || /[﷐-﷯]/.test(ch) || /[<>"'&]/.test(fold(ch)) ? sub(ch) : ch
+  );
+  const seen = /* @__PURE__ */ new WeakMap();
+  const copy = (v) => {
+    if (typeof v === "string") return str(v);
+    if (!isPlain(v)) return v;
+    if (seen.has(v)) return seen.get(v);
+    const arr = Array.isArray(v);
+    const c = arr ? [] : Object.create(Object.getPrototypeOf(v));
+    seen.set(v, c);
+    for (const k of Object.keys(v)) {
+      const val = k === "_parent" ? v[k] : copy(v[k]);
+      if (arr) c[k] = val;
+      else {
+        Object.defineProperty(c, str(k), {
+          value: val,
+          enumerable: true,
+          writable: true,
+          configurable: true
+        });
+      }
+    }
+    return c;
+  };
+  const back = (out) => {
+    if (Array.isArray(out)) return out.map(back);
+    if (typeof out !== "string") return out;
+    return out.replace(HELD, (p) => {
+      var _a;
+      return (_a = refs.get(p)) != null ? _a : ref(p);
+    });
+  };
+  return { input: copy(input), back };
+}
+function nodeAsInput(node) {
+  if (!node || typeof node !== "object") return node;
+  const changed = {};
+  const c = node.color;
+  if (typeof c === "string" || Array.isArray(c)) {
+    const clean = Array.isArray(c) ? c.map(
+      (x) => typeof x === "string" ? cssColor(x) : x
+    ) : cssColor(c);
+    if (Array.isArray(clean) ? clean.some((x, i) => x !== c[i]) : clean !== c) {
+      changed.color = clean;
+    }
+  }
+  if (Array.isArray(node.children)) {
+    const kids = node.children.map(nodeAsInput);
+    if (kids.some(
+      (k, i) => k !== node.children[i]
+    )) {
+      changed.children = kids;
+    }
+  }
+  return Object.keys(changed).length ? Object.assign(Object.create(Object.getPrototypeOf(node)), node, changed) : node;
+}
+const SPACE = /[\t\n\f\r ]/;
+const ALPHA = /[a-zA-Z]/;
+function markupShape(html) {
+  var _a;
+  const s = String((_a = Array.isArray(html) ? html.join(" ") : html) != null ? _a : "");
+  const n = s.length;
+  const parts = [];
+  let i = 0;
+  while (i < n) {
+    const lt = s.indexOf("<", i);
+    if (lt < 0) break;
+    const c = s[lt + 1] || "";
+    if (s.startsWith("<!--", lt)) {
+      parts.push("!--");
+      const j = lt + 4;
+      if (s[j] === ">") i = j + 1;
+      else if (s.startsWith("->", j)) i = j + 2;
+      else {
+        const a = s.indexOf("-->", j);
+        const b = s.indexOf("--!>", j);
+        i = a < 0 && b < 0 ? n : a < 0 || b >= 0 && b < a ? b + 4 : a + 3;
+      }
+      continue;
+    }
+    if (c === "/" && s[lt + 2] === ">") {
+      i = lt + 3;
+      continue;
+    }
+    if (c === "!" || c === "?" || c === "/" && !ALPHA.test(s[lt + 2] || "")) {
+      parts.push(c);
+      const end = s.indexOf(">", lt + 2);
+      i = end < 0 ? n : end + 1;
+      continue;
+    }
+    const close = c === "/";
+    if (!close && !ALPHA.test(c)) {
+      i = lt + 1;
+      continue;
+    }
+    let k = lt + (close ? 2 : 1);
+    const nameStart = k;
+    while (k < n && !SPACE.test(s[k]) && s[k] !== "/" && s[k] !== ">") k++;
+    parts.push((close ? "/" : "") + s.slice(nameStart, k).toLowerCase());
+    while (k < n) {
+      const ch = s[k];
+      if (SPACE.test(ch) || ch === "/") {
+        k++;
+        continue;
+      }
+      if (ch === ">") {
+        k++;
+        break;
+      }
+      let a = ch === "=" ? k + 1 : k;
+      while (a < n && !SPACE.test(s[a]) && !"/>=".includes(s[a])) a++;
+      parts.push("@" + s.slice(k, a).toLowerCase());
+      k = a;
+      while (k < n && SPACE.test(s[k])) k++;
+      if (s[k] !== "=") continue;
+      k++;
+      while (k < n && SPACE.test(s[k])) k++;
+      const q = s[k];
+      if (q === '"' || q === "'") {
+        const end = s.indexOf(q, k + 1);
+        k = end < 0 ? n : end + 1;
+      } else {
+        while (k < n && !SPACE.test(s[k]) && s[k] !== ">") k++;
+      }
+    }
+    i = k;
+  }
+  return parts.join(" ");
+}
+const INERT_TAGS = new Set(
+  "a abbr address b bdi bdo big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd label li mark nobr ol p pre q rp rt ruby s samp small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr".split(
+    " "
+  )
+);
+const INERT_ATTRS = new Set(
+  "abbr align alt bgcolor border cellpadding cellspacing class color colspan datetime dir face headers height hidden lang nowrap open reversed role rowspan scope size span start tabindex title translate valign width".split(
+    " "
+  )
+);
+function hasRiskyMarkup(out) {
+  return markupShape(out).split(" ").some((p) => {
+    if (!p || p[0] === "/" || p[0] === "!" || p[0] === "?") return false;
+    if (p[0] !== "@") return !INERT_TAGS.has(p);
+    const name = p.slice(1);
+    return !INERT_ATTRS.has(name) && !name.startsWith("aria-");
+  });
+}
+function formatLabel(raw, run, opts = {}) {
+  const out = "out" in opts ? opts.out : run(raw);
+  if (!hasRiskyMarkup(out) || !inputCanWriteMarkup(raw)) return out;
+  const held = heldInput(raw);
+  let safe;
+  try {
+    safe = held.back(run(held.input));
+  } catch (e) {
+    return textAsHtml(Array.isArray(out) ? out.join(" ") : out);
+  }
+  return markupShape(out) === markupShape(safe) ? out : safe;
+}
+function cssColor(color) {
+  return String(color != null ? color : "").replace(/[^#\w\s(),.%+\-/*]/g, "");
+}
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 class NodeTooltip {
   /**
@@ -465,7 +707,18 @@ class NodeTooltip {
     } else {
       const ty = w.config.tooltip.y;
       const fmt = (_a = Array.isArray(ty) ? ty[0] : ty) == null ? void 0 : _a.formatter;
-      const val = fmt ? fmt(node.value, { seriesIndex: 0, dataPointIndex: -1, w, node }) : +node.value.toPrecision(12);
+      const val = fmt ? nameAsHtml(
+        node.name,
+        formatLabel(
+          nodeAsInput(node),
+          (n) => fmt(node.value, {
+            seriesIndex: 0,
+            dataPointIndex: -1,
+            w,
+            node: n
+          })
+        )
+      ) : +node.value.toPrecision(12);
       t.innerHTML = `<div class="apexcharts-tooltip-series-group apexcharts-active" style="display:flex"><span class="apexcharts-tooltip-marker"></span><div class="apexcharts-tooltip-text"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-label">${escapeHtml(node.name)}: </span><span class="apexcharts-tooltip-text-y-value">${val} (${pctParent}% of parent, ${pctTotal}% of total)</span></div></div></div>`;
       const group = (
         /** @type {HTMLElement} */

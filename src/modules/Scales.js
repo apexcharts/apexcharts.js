@@ -442,6 +442,9 @@ export default class Scales {
     const err = stepSize * jsPrecision
     do {
       val += stepSize
+      // Adding stepSize repeatedly leaves a tick that should be zero at a
+      // tiny value such as -5.55e-17, which is labelled "-0.0"
+      if (Math.abs(val) < err) val = 0
       result.push(preservePrecision ? val : Utils.stripNumber(val, 7))
     } while (yMax - val > err)
 

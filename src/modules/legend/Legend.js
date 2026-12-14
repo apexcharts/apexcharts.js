@@ -6,6 +6,11 @@ import Series from '../Series'
 import Utils from '../../utils/Utils'
 import Helpers from './Helpers'
 import HeatmapGradientLegend from './HeatmapGradientLegend'
+import {
+  legendFormatterHtmlResult,
+  legendItemNames,
+  writeLegendText,
+} from './legendText.js'
 import Markers from '../Markers'
 import { BrowserAPIs } from '../../ssr/BrowserAPIs.js'
 
@@ -215,27 +220,19 @@ class Legend {
 
     const fontFamily = w.config.legend.fontFamily
 
-    let legendNames = w.seriesData.seriesNames
+    // series names, pie labels, a distributed bar's labels, heatmap range
+    // names or customLegendItems, the same list a legend hover reads back
+    const legendNames = legendItemNames(w)
     let fillcolor = w.config.legend.markers.fillColors
       ? w.config.legend.markers.fillColors.slice()
       : w.globals.colors.slice()
 
     if (w.config.chart.type === 'heatmap') {
       const ranges = w.config.plotOptions.heatmap.colorScale.ranges
-      legendNames = ranges.map((/** @type {any} */ colorScale) => {
-        return colorScale.name
-          ? colorScale.name
-          : colorScale.from + ' - ' + colorScale.to
-      })
       fillcolor = ranges.map((/** @type {any} */ color) => color.color)
-    } else if (this.isBarsDistributed) {
-      legendNames = w.labelData.labels.slice()
-    }
-
-    if (w.config.legend.customLegendItems.length) {
-      legendNames = w.config.legend.customLegendItems
     }
     const legendFormatter = w.formatters.legendFormatter
+    const userFormatter = typeof w.config.legend.formatter === 'function'
 
     const isLegendInversed = w.config.legend.inverseOrder
     // One Markers for every item: it only resolves each item's marker config.
@@ -338,17 +335,23 @@ class Legend {
 
       const elLegendText = BrowserAPIs.createElement('span')
       elLegendText.classList.add('apexcharts-legend-text')
-      // A series name is data, so it shows as text; only what a
-      // legend.formatter changes is written as the HTML it documents.
-      const shown = Array.isArray(text) ? text.join(' ') : text
-      const name = legendNames[i]
-      if (
-        String(shown) === String(Array.isArray(name) ? name.join(' ') : name)
-      ) {
-        elLegendText.textContent = shown
-      } else {
-        elLegendText.innerHTML = shown
-        // a hover that resets the item writes it back the same way
+      // A series name is data, so it shows as text. Markup a
+      // legend.formatter adds is written as the HTML it documents, with the
+      // name inside it still escaped. A developer formatter gets the raw
+      // name; when it cuts, wraps, recases or slugs a name that can write markup
+      // into different markup, its result for the escaped name is
+      // written here instead. The aria-label above keeps `text`.
+      const shown = userFormatter
+        ? legendFormatterHtmlResult(
+            (/** @type {any} */ n) =>
+              legendFormatter(n, { seriesIndex: i, w }),
+            legendNames[i],
+            text,
+          )
+        : text
+      const html = writeLegendText(elLegendText, shown, legendNames[i])
+      if (html !== null) {
+        // a hover that resets the item writes this HTML back the same way
         elLegendText.setAttribute('data:html', '1')
       }
 
@@ -371,7 +374,9 @@ class Legend {
       Graphics.setAttrs(elLegendText, {
         rel: i + 1,
         i,
-        'data:default-text': encodeURIComponent(text),
+        // what a hover hands legend.tooltipHoverFormatter and writes back on
+        // reset: the escaped HTML of a marked-up item, never its raw name
+        'data:default-text': encodeURIComponent(html ?? shown),
         'data:collapsed': collapsedSeries || ancillaryCollapsedSeries,
       })
 

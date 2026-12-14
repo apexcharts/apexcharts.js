@@ -5,6 +5,14 @@ import CoreUtils from './CoreUtils'
 import { Environment } from '../utils/Environment.js'
 
 /**
+ * Keys a breakpoint layer never reads a path through or writes. Assigning
+ * "__proto__" (an ordinary own key once JSON.parse made it) replaces the
+ * written object's prototype, and "constructor" and "prototype" lead from an
+ * object to its prototype. Utils.extend and Utils.clone skip "__proto__".
+ */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
+/**
  * Deep-merge a single responsive yaxis override onto the corresponding base
  * yaxis entry while ignoring keys whose value is `undefined`. CoreUtils
  * `extendArrayProps` populates the responsive `yaxis` entry with the full
@@ -21,6 +29,7 @@ function mergeYaxisOverride(base, override) {
   }
   const out = { ...base }
   for (const key of Object.keys(override)) {
+    if (UNSAFE_KEYS.has(key)) continue
     const v = override[key]
     if (v === undefined) continue
     if (Utils.isObject(v) && Utils.isObject(base[key])) {
@@ -45,6 +54,9 @@ function mergeYaxisOverride(base, override) {
  */
 function collectPaths(layer, base, prefix, out) {
   for (const key of Object.keys(layer)) {
+    // A "__proto__" key would walk into the config's prototype (an object),
+    // and setPath would later write through it.
+    if (UNSAFE_KEYS.has(key)) continue
     const path = [...prefix, key]
     const v = layer[key]
     const b = Utils.isObject(base) ? base[key] : undefined
@@ -82,6 +94,7 @@ function lookup(obj, path) {
  * @param {any} value
  */
 function setPath(obj, path, value) {
+  if (path.some((k) => UNSAFE_KEYS.has(k))) return
   let o = obj
   for (let i = 0; i < path.length - 1; i++) {
     if (!Utils.isObject(o[path[i]])) return

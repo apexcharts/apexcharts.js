@@ -3,6 +3,7 @@ import ApexCharts from '../apexcharts.js'
 import { BrowserAPIs } from './BrowserAPIs.js'
 import { Environment } from '../utils/Environment.js'
 import { SSRRenderShim, querySelectorAll } from './RenderShim.js'
+import { textAsHtml } from '../utils/nameAsHtml.js'
 import legendCSS from '../assets/apexcharts-legend.css'
 
 /**
@@ -126,7 +127,9 @@ export class SSRRenderer {
     const dataConfig = this._encodeConfig(options)
 
     // Generate hydration-ready HTML
-    const wrapperClass = `apexcharts-ssr-wrapper${className ? ' ' + className : ''}`
+    // className lands inside a quoted attribute, so a quote in it must not
+    // close the attribute.
+    const wrapperClass = `apexcharts-ssr-wrapper${className ? ' ' + textAsHtml(className) : ''}`
 
     return `<div class="${wrapperClass}" data-apexcharts-hydrate data-apexcharts-config="${dataConfig}">
 ${svgString}

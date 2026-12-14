@@ -11,7 +11,13 @@ import XAxis from './../axes/XAxis'
 import Utils from './Utils'
 import { isCustom } from '../ChartFactory'
 import { POINTER_CLEARANCE_BELOW } from './constants'
-import { nameAsHtml } from '../../utils/nameAsHtml.js'
+import {
+  nameAsHtml,
+  textAsHtml,
+  cssColor,
+  formatLabel,
+} from '../../utils/nameAsHtml.js'
+import { legendItemNames, writeLegendText } from '../legend/legendText.js'
 import { coincidentPoints } from '../CoincidentMarkers'
 import { stillMoving } from '../animations/LengthTransition'
 
@@ -30,6 +36,59 @@ const INTERACTIVE_TRAVEL_ALLOWANCE_MAX = 600
  * box outside it: a diagonal path to one of the box's corners still counts.
  */
 const INTERACTIVE_REACH_SLACK = 24
+
+/**
+ * A data value as a formatter that returns HTML receives it. A string that
+ * is not a number, or an array, may carry markup, so it arrives escaped and
+ * whatever the formatter builds around it can be written as HTML. Anything
+ * else (nothing, a boolean, a number, a numeric string) cannot, and arrives
+ * unchanged, so a formatter's own entities such as &deg; still render.
+ * @param {any} v
+ */
+const valueAsInput = (v) =>
+  Array.isArray(v) ||
+  (typeof v === 'string' && (v.trim() === '' || !Number.isFinite(Number(v))))
+    ? textAsHtml(v)
+    : v
+
+/**
+ * A unit dot's datum as `plotOptions.unit.tooltip.formatter` first receives
+ * it: its value and y follow valueAsInput, as does a primitive (or array)
+ * datum, and every other field (name, label, x, id, custom fields) arrives
+ * as given. An object datum is copied only when a field changes, so one
+ * whose value needs no escaping keeps its identity.
+ * @param {any} datum
+ */
+function unitDatumAsInput(datum) {
+  if (!datum || typeof datum !== 'object' || Array.isArray(datum)) {
+    return valueAsInput(datum)
+  }
+  /** @type {Record<string, any>} */
+  const given = {}
+  for (const k of ['value', 'y']) {
+    const v = valueAsInput(datum[k])
+    if (v !== datum[k]) given[k] = v
+  }
+  return Object.keys(given).length ? { ...datum, ...given } : datum
+}
+
+/**
+ * The data a legend hover formatter can read back: every name the legend
+ * lists (custom items, heatmap ranges, a distributed bar's categories, or
+ * else the series names, where pie and radial labels live too) and every
+ * series name. A formatter may read any of them, not only the hovered
+ * item's (a distributed bar's shared hover reads the hovered category for
+ * every item), so all are candidates. These are raw data, never the HTML a
+ * marked-up item stores.
+ * @param {any} w
+ * @param {any[]} names the legend's names, from legendItemNames
+ * @returns {any[]}
+ */
+function legendRawNames(w, names) {
+  return [...new Set([...names, ...(w.seriesData.seriesNames ?? [])])].filter(
+    (v) => v != null,
+  )
+}
 
 /**
  * ApexCharts Core Tooltip Class to handle the tooltip generation.
@@ -773,7 +832,7 @@ export default class Tooltip {
     })
 
     gTxt.appendChild(gYZ)
-    ;/** @type {any} */ (gTxt).ttRefs = refs
+    /** @type {any} */ ;(gTxt).ttRefs = refs
 
     return /** @type {HTMLElement} */ (gTxt)
   }
@@ -1887,25 +1946,74 @@ export default class Tooltip {
     if (key === this.legendKey) return
     this.legendKey = key
     const els = this.legendLabels ?? []
+    /** @type {any[] | null} */
+    let raws = null
+    /** @type {any[] | null} */
+    let names = null
     for (let k = 0; k < els.length; k++) {
       const l = /** @type {HTMLElement} */ (els[k])
       const lsIndex = parseInt(l.getAttribute('i') ?? '', 10)
-      const name = decodeURIComponent(l.getAttribute('data:default-text') ?? '')
-      const out = (
-        shared
-          ? w.globals.collapsedSeriesIndices.indexOf(lsIndex) < 0
-          : lsIndex === series
+      // What the legend wrote: the escaped HTML of an item a legend.formatter
+      // marked up (data:html), else the plain text of a text item.
+      const stored = decodeURIComponent(
+        l.getAttribute('data:default-text') ?? '',
       )
-        ? w.config.legend.tooltipHoverFormatter(name, {
-            seriesIndex: shared ? lsIndex : series,
-            dataPointIndex: j,
-            w,
-          })
-        : name
-      // The name is data: written back as text, as the legend wrote it,
-      // unless a formatter (legend or hover) made it markup.
-      if (out === name && !l.hasAttribute('data:html')) l.textContent = name
-      else l.innerHTML = out
+      const isHtml = l.hasAttribute('data:html')
+      const hovered = shared
+        ? w.globals.collapsedSeriesIndices.indexOf(lsIndex) < 0
+        : lsIndex === series
+      if (!hovered) {
+        // Every other item goes back to what the legend wrote.
+        if (isHtml) l.innerHTML = stored
+        else l.textContent = stored
+        continue
+      }
+      /** @param {any} n */
+      const run = (n) =>
+        w.config.legend.tooltipHoverFormatter(n, {
+          seriesIndex: shared ? lsIndex : series,
+          dataPointIndex: j,
+          w,
+        })
+      // A text item's text is a label: the formatter gets it as the legend
+      // wrote it, and formatLabel decides whether the label changed the
+      // markup (a wrapped, cut or recased name). A marked-up item's text is
+      // already escaped HTML and goes as it is, once.
+      const first = run(stored)
+      const out =
+        isHtml || Array.isArray(first)
+          ? first
+          : formatLabel(stored, run, { out: first })
+      // The raw names and labels behind the items, which a formatter can
+      // read back from the config or globals.
+      names = names ?? legendItemNames(w)
+      raws = raws ?? legendRawNames(w, names)
+      if (Array.isArray(out)) {
+        // A formatter builds its markup as a string, so an array is data and
+        // shows as text. Only the stored HTML of a marked-up item is written
+        // as it is.
+        l.innerHTML = out
+          .map((v) => (isHtml && v === stored ? v : textAsHtml(v)))
+          .join(' ')
+      } else if (out != null && raws.some((r) => nameAsHtml(r, out) !== out)) {
+        // The raw name handed back, by reference or in one of its spellings.
+        l.textContent = String(out)
+      } else {
+        // Every raw name counts (a shared hover can read another item's), but
+        // legendHtml only escapes occurrences of a name that can open a tag,
+        // so a name of quotes cannot edit the formatter's own attributes.
+        const own = names[lsIndex]
+        const rest = raws.filter((r) => r !== own)
+        if (isHtml) {
+          // HTML, with every occurrence of a raw name escaped. The stored
+          // HTML is never passed as a name, or its own markup would be escaped.
+          writeLegendText(l, out, own, ...rest)
+        } else {
+          // Text when the formatter added no markup once the stored text and
+          // the raw names are taken out, else HTML with each of those escaped.
+          writeLegendText(l, out, stored, own, ...rest)
+        }
+      }
     }
   }
 
@@ -1950,40 +2058,108 @@ export default class Tooltip {
     const catData = w.seriesData.unitData && w.seriesData.unitData[i]
     const datum = catData ? catData[j] : undefined
     const datumObj = datum && typeof datum === 'object' ? datum : null
-    // A per-unit fillColor tints the tooltip marker to match the dot.
-    const color =
+    // A per-unit fillColor tints the tooltip marker to match the dot. It is
+    // data, so only characters a colour can use reach the style attribute.
+    const color = cssColor(
       (datumObj && datumObj.fillColor) ||
-      (w.globals.colors && w.globals.colors[i]) ||
-      '#008FFB'
+        (w.globals.colors && w.globals.colors[i]) ||
+        '#008FFB',
+    )
+    // The dot's own name/label and value (object form), else the primitive.
+    const label = datumObj
+      ? (datumObj.name ?? datumObj.label ?? datumObj.x ?? null)
+      : null
+    const dVal = datumObj ? (datumObj.value ?? datumObj.y ?? null) : datum
 
     let body
     const fmt = unitOpts.tooltip && unitOpts.tooltip.formatter
     if (typeof fmt === 'function') {
-      body = fmt({
-        seriesName,
-        seriesIndex: i,
-        dataPointIndex: j,
-        count,
-        value,
-        unitValue,
-        datum,
-        color,
-        w,
-      })
+      // The datum and the series name are data. The formatter gets the
+      // labels as given and a value or y that may carry markup escaped, so
+      // o => o.datum.value + ' people' shows it as text and a lookup by name
+      // still finds it. formatLabel decides whether the labels (the series
+      // name and every other datum field) changed the markup; its second run
+      // gets the value and y as escaped here, not held again.
+      const rawDatum = unitDatumAsInput(datum)
+      const datumIsObj =
+        !!rawDatum && typeof rawDatum === 'object' && !Array.isArray(rawDatum)
+      const rawInput = { datum: rawDatum, seriesName }
+      /** @param {any} d the datum for a run: as given, or formatLabel's copy */
+      const withValues = (d) => {
+        if (d === rawDatum) return d
+        if (!datumIsObj) return rawDatum
+        for (const k of ['value', 'y']) if (k in rawDatum) d[k] = rawDatum[k]
+        return d
+      }
+      /** @param {{ datum: any, seriesName: any }} input */
+      const run = (input) =>
+        fmt({
+          seriesName: input.seriesName,
+          seriesIndex: i,
+          dataPointIndex: j,
+          count,
+          value,
+          unitValue,
+          datum: withValues(input.datum),
+          color,
+          w,
+        })
+      const first = run(rawInput)
+      if (Array.isArray(first)) {
+        // A formatter builds its markup as a string, so an array is data and
+        // shows as text, joined as String() joins it. A value or y handed
+        // escaped is already text, so it is written as it is.
+        const handed = new Set()
+        if (datumIsObj) {
+          for (const k of ['value', 'y']) {
+            if (rawDatum[k] !== datum[k]) handed.add(rawDatum[k])
+          }
+        } else if (rawDatum !== datum) {
+          handed.add(rawDatum)
+        }
+        /** @param {any} v @returns {string} */
+        const shown = (v) =>
+          Array.isArray(v)
+            ? v.map(shown).join(',')
+            : handed.has(v)
+              ? String(v)
+              : textAsHtml(v)
+        body = shown(first)
+      } else {
+        const out = formatLabel(rawInput, run, { out: first })
+        // The formatter returns HTML, but data it hands back unchanged shows
+        // as text. Every string or multi-line field of the datum is a
+        // candidate (not only the one the default body picks: an id or a
+        // custom field too), as is the series name. A hand-back is the same
+        // value or one of its string spellings (a multi-line name joins with
+        // ',' or ' '), which nameAsHtml recognises. Nothing returned is not
+        // a hand-back.
+        const rawCandidates = datumObj
+          ? Object.keys(datumObj)
+              .map((k) => datumObj[k])
+              .filter((v) => typeof v === 'string' || Array.isArray(v))
+          : [datum]
+        rawCandidates.push(seriesName)
+        body = out
+        for (const raw of rawCandidates) {
+          if (raw == null || out == null) continue
+          const asText = nameAsHtml(raw, out)
+          if (asText !== out) {
+            body = asText
+            break
+          }
+        }
+      }
     } else if (datum !== undefined && datum !== null) {
       // Per-unit datum: show its own name/label and value when present, else the
-      // primitive value itself.
-      const label = datumObj
-        ? (datumObj.name ?? datumObj.label ?? datumObj.x ?? null)
-        : null
-      const dVal = datumObj ? (datumObj.value ?? datumObj.y ?? null) : datum
+      // primitive value itself. Both are data and show as text.
       body =
         label != null && dVal != null
-          ? `${label}: ${dVal}`
+          ? `${textAsHtml(label)}: ${textAsHtml(dVal)}`
           : label != null
-            ? String(label)
+            ? textAsHtml(label)
             : dVal != null
-              ? String(dVal)
+              ? textAsHtml(dVal)
               : `#${(j + 1).toLocaleString()} of ${count.toLocaleString()}`
     } else {
       // Flat-count input: the dot has no data of its own, so give its position.
@@ -1999,9 +2175,11 @@ export default class Tooltip {
       (w.config.tooltip.style && w.config.tooltip.style.fontSize) || '12px'
 
     // The arrow is a sibling of the content; detach so innerHTML keeps it.
+    // The title is the series name (or category label) with no formatter in
+    // between, so it is always text, whatever type the data gave it.
     const arrowEl = tooltipEl.querySelector('.apexcharts-tooltip-arrow')
     tooltipEl.innerHTML =
-      `<div class="apexcharts-tooltip-title" style="font-family: ${fontFamily}; font-size: ${fontSize};">${nameAsHtml(seriesName)}</div>` +
+      `<div class="apexcharts-tooltip-title" style="font-family: ${fontFamily}; font-size: ${fontSize};">${textAsHtml(seriesName)}</div>` +
       `<div class="apexcharts-tooltip-series-group apexcharts-active" style="display: flex;">` +
       `<span class="apexcharts-tooltip-marker" style="background-color: ${color};"></span>` +
       `<div class="apexcharts-tooltip-text" style="font-family: ${fontFamily}; font-size: ${fontSize};">` +

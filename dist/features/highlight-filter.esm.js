@@ -30,7 +30,7 @@ var __objRest = (source, exclude) => {
   return target;
 };
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -2427,6 +2427,12 @@ function seriesHasHighlight(s) {
   }
   return false;
 }
+function axisSeriesType(s, chartType) {
+  return s && s.type || chartType;
+}
+function partAxisType(t) {
+  return t === "bar" || t === "column" || t === "line" || t === "area";
+}
 function partAt(pt, hd, j) {
   return isPoint(pt) && "highlight" in pt ? pt.highlight : hd ? hd[j] : null;
 }
@@ -2441,6 +2447,7 @@ class HighlightFilter {
     this.ctx = ctx;
     this._targets = /* @__PURE__ */ new Map();
     this._render = null;
+    this._pass = false;
     this._seen = /* @__PURE__ */ new Set();
     this._cu = null;
     this._stk = /* @__PURE__ */ new Map();
@@ -2496,7 +2503,7 @@ class HighlightFilter {
       return CIRCLE.indexOf(type) > -1 || type === "radialBar";
     }
     const nc = cnf.plotOptions.treemap.nested || {};
-    return !w.globals.comboCharts && // Nested: a parse resolves it into treemapRoots. Before the first one
+    return this._drawsAxisParts() && // Nested: a parse resolves it into treemapRoots. Before the first one
     // (a plugin's setup runs at construction) the config is read as Data's
     // isNestedTreemap reads it: nesting not turned off, and a point with
     // children, or a drilldown ref read as a level.
@@ -2505,9 +2512,27 @@ class HighlightFilter {
       (s) => (s && Array.isArray(s.data) ? s.data : []).some(
         (d) => d && (d.children && d.children.length || nc.drilldownAsLevels && d.drilldown != null)
       )
-    ))) && (type === "bar" || type === "line" || type === "area" || type === "treemap") && !w.rangeData.seriesRange.length && // A histogram's rows are bins built from the observations, so a part
+    ))) && !w.rangeData.seriesRange.length && // A histogram's rows are bins built from the observations, so a part
     // per observation has no bar of its own to sit on.
     cnf.chart.requestedType !== "histogram";
+  }
+  /**
+   * Axis charts this filter draws: bar, line, area and treemap, and a combo
+   * whose every series is bar, column, line or area. A series with no type
+   * of its own takes the chart type. Anything else (a scatter, a candle)
+   * still draws as it always has, with no parts.
+   */
+  _drawsAxisParts() {
+    const w = this.w;
+    const type = w.config.chart.type;
+    if (!w.globals.comboCharts) {
+      return type === "bar" || type === "line" || type === "area" || type === "treemap";
+    }
+    const series = (
+      /** @type {any[]} */
+      w.config.series || []
+    );
+    return series.length > 0 && series.every((s) => partAxisType(axisSeriesType(s, type)));
   }
   /**
    * Whether the CALLER is already showing parts of their own.
@@ -2559,7 +2584,10 @@ class HighlightFilter {
     if (!w.globals.axisCharts) return this._parseCircle();
     const stacked = !!cnf.chart.stacked;
     const type = cnf.chart.type;
-    const bars = type === "bar";
+    const barLike = (i) => {
+      const seriesType = axisSeriesType(series[i], type);
+      return seriesType === "bar" || seriesType === "column";
+    };
     const nested = treeParse(this, type);
     const plugged = hasHighlights(w);
     let present = false;
@@ -2639,12 +2667,10 @@ class HighlightFilter {
     }
     const extend = active && cfg.axis !== "clamp" && type !== "treemap" && !cnf.plotOptions.bar.isFunnel && !(stacked && cnf.chart.stackType === "100%");
     let keyOf2 = null;
-    if (stacked && bars) {
-      keyOf2 = (i, j) => this._barKey(i, j);
-    } else if (stacked) {
-      keyOf2 = (i, j) => String(CoreUtils.stackKey(w, i, j));
+    if (stacked) {
+      keyOf2 = (i, j) => barLike(i) ? this._barKey(i, j) : String(CoreUtils.stackKey(w, i, j));
     }
-    const ext = extend ? this._runningExt(parts, keyOf2, bars) : null;
+    const ext = extend ? this._runningExt(parts, keyOf2, barLike) : null;
     this._publish(parts, ext);
   }
   /** Warn once that this chart type draws no parts. */
@@ -2880,6 +2906,17 @@ class HighlightFilter {
     };
   }
   /**
+   * Whether a combo series that carries no parts stays as the renderer drew
+   * it. `others: 'plain'` (the default) does, for every such series: a
+   * column or bar under a line that has parts, an overlay line, a stacked
+   * line or area. `others: 'fade'` gives it the highlighted look of a whole
+   * instead, regardless of whether this series carried parts before.
+   * @param {boolean} has whether this series carries any part
+   */
+  _leavePlain(has) {
+    return !!this.w.globals.comboCharts && !has && this.cfg.others !== "fade";
+  }
+  /**
    * Bar.draw, once per datum before it is rendered. Returns what renderSeries
    * needs: the label override and a paint step to run once the whole's path
    * exists. Undefined when there is nothing to do here.
@@ -2903,7 +2940,9 @@ class HighlightFilter {
     const p = active ? (_a = hd.parts[realIndex]) == null ? void 0 : _a[j] : null;
     if (!active && !prev) return void 0;
     const cfg = this.cfg;
-    const fadeTo = active ? (_b = cfg.fadeOpacity) != null ? _b : 0.2 : 1;
+    const has = !!active && (hd.parts[realIndex] || []).some((v) => v != null);
+    const leavePlain = this._leavePlain(has);
+    const fadeTo = active && !leavePlain ? (_b = cfg.fadeOpacity) != null ? _b : 0.2 : 1;
     const whole = (_c = w.seriesData.series[realIndex]) == null ? void 0 : _c[j];
     const stacked = !!w.config.chart.stacked;
     const geo = active && stacked ? this._stackGeometry(bar, o, p, whole, prev) : p == null ? null : this._barGeometry(bar, o, p, whole);
@@ -2920,32 +2959,48 @@ class HighlightFilter {
     };
     if (active) {
       const label2 = {};
-      if (((_e = (_d = cfg.dataLabels) == null ? void 0 : _d.value) != null ? _e : "part") === "part") {
+      if (!leavePlain && ((_e = (_d = cfg.dataLabels) == null ? void 0 : _d.value) != null ? _e : "part") === "part") {
         Object.assign(
           label2,
           p == null ? { hide: true } : __spreadValues({ val: (_f = geo == null ? void 0 : geo.val) != null ? _f : p }, geo == null ? void 0 : geo.label)
         );
       }
       if (stacked && ((_h = (_g = cfg.dataLabels) == null ? void 0 : _g.total) != null ? _h : "part") === "part") {
-        label2.total = geo.total(label2.val != null ? label2.val < 0 : whole < 0);
+        const total = geo.total(
+          label2.val != null ? label2.val < 0 : whole < 0
+        );
+        if (!leavePlain || total) label2.total = total;
       }
-      hl.label = label2;
+      if (!leavePlain || label2.total) hl.label = label2;
     }
     return hl;
   }
   /**
-   * The first datum of a render. What the last render drew was handed over at
-   * capture; whatever an uncaptured render left (an update without animation,
-   * the second update in one frame) is dropped here, so the map always
-   * describes the screen.
+   * Core.plotChartType, once, before any series renderer draws. A combo
+   * chart then paints through Bar and Line in this same pass; those share
+   * the target map and the seen set. The next call opens a new pass, so the
+   * first painter of that render drops whatever the last one left.
+   */
+  beginPass() {
+    this._pass = false;
+  }
+  /**
+   * The first datum of a renderer. What the last render drew was handed over
+   * at capture; whatever an uncaptured render left (an update without
+   * animation, the second update in one frame) is dropped by the first
+   * painter of the new pass, so the map always describes the screen. A later
+   * painter in the same pass (Line after Bar on a combo) keeps both.
    * @param {any} renderer the renderer instance drawing this pass
    * @param {string} family the key prefix of what it draws
    */
   _beginRender(renderer, family) {
     var _a;
     this._render = renderer;
-    this._targets = /* @__PURE__ */ new Map();
-    this._seen = /* @__PURE__ */ new Set();
+    if (!this._pass) {
+      this._targets = /* @__PURE__ */ new Map();
+      this._seen = /* @__PURE__ */ new Set();
+      this._pass = true;
+    }
     this._cu = new CoreUtils(this.w);
     this._stk = /* @__PURE__ */ new Map();
     this._stkPrev = [];
@@ -3255,6 +3310,7 @@ class HighlightFilter {
     const area = type === "area";
     const raw = active ? hd.parts[realIndex] || [] : [];
     const has = raw.some((v) => v != null);
+    const leavePlain = this._leavePlain(has);
     const flat = active && ln._shapeOnly;
     const paint2 = (m2, k) => m2 && (m2._cmd ? m2._cmd[k] : m2.node.getAttribute(k));
     const marks = (
@@ -3401,7 +3457,8 @@ class HighlightFilter {
       d: null,
       a: null,
       f: 1,
-      o: active ? 1 : 0,
+      // A plain overlay was never picked, so its record stays plain too.
+      o: active && !leavePlain ? 1 : 0,
       n: exit ? n == null ? void 0 : n.node : null,
       m: exit ? m == null ? void 0 : m.node : null,
       c: !active
@@ -3414,7 +3471,7 @@ class HighlightFilter {
       type,
       looks,
       cover ? L_COVER : prev ? { f: prev.f, o: (_c = prev.o) != null ? _c : 0 } : L_PLAIN,
-      lands ? L_COVER : active ? L_REST : L_PLAIN,
+      lands ? L_COVER : active ? leavePlain ? L_PLAIN : L_REST : L_PLAIN,
       {
         width: ln.strokeWidth,
         also: m && (a0 < 1 || a1 < 1) ? (t) => {
@@ -3437,7 +3494,7 @@ class HighlightFilter {
     );
     if (to && !exit)
       Object.assign(rec, { d: to.d, a: to.a, n: n == null ? void 0 : n.node, m: m == null ? void 0 : m.node });
-    this._lineLabels(ln, type, i, realIndex, raw, pp, paths);
+    if (!leavePlain) this._lineLabels(ln, type, i, realIndex, raw, pp, paths);
   }
   /**
    * A part row in the units the renderer draws: logs on a log axis, and the
@@ -4249,19 +4306,22 @@ class HighlightFilter {
    * the part itself. In a stack it is the running sum of the parts below it
    * and its own, per stack key (`keyOf(i, j)`), in series order; `split`
    * keeps positive and negative parts in separate sums, as diverging bar
-   * stacks are drawn. A null part adds nothing and reaches nothing new.
+   * stacks are drawn. A boolean splits every series; a function is asked
+   * per series (a combo stacks its columns that way and its lines not).
+   * A null part adds nothing and reaches nothing new.
    * @param {(number | null)[][]} parts
    * @param {((i: number, j: number) => string) | null} keyOf
-   * @param {boolean} [split]
+   * @param {boolean | ((i: number) => boolean)} [split]
    * @returns {(number | null)[][]}
    */
   _runningExt(parts, keyOf2, split) {
     if (!keyOf2) return parts;
     const sums = /* @__PURE__ */ new Map();
+    const diverges = (i) => typeof split === "function" ? !!split(i) : !!split;
     return parts.map(
       (row, i) => row.map((p, j) => {
         if (p == null) return null;
-        const key = keyOf2(i, j) + (split && p < 0 ? "-" : "+");
+        const key = keyOf2(i, j) + (diverges(i) && p < 0 ? "-" : "+");
         const v = (sums.get(key) || 0) + p;
         sums.set(key, v);
         return v;

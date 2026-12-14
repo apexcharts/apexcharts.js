@@ -55,7 +55,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 
@@ -701,6 +701,18 @@ var __async = (__this, __arguments, generator) => {
   const fnIds = /* @__PURE__ */ new WeakMap();
   let fnSeq = 0;
   const colorVerdicts = /* @__PURE__ */ new Map();
+  const UNSAFE_KEYS$2 = /* @__PURE__ */ new Set(["__proto__"]);
+  const hasOwn = Object.prototype.hasOwnProperty;
+  function copyTarget(target) {
+    if (!Utils$1.isObject(target) || !hasOwn.call(target, "__proto__")) {
+      return Object.assign({}, target);
+    }
+    const out = {};
+    for (const key of Object.keys(target)) {
+      if (!UNSAFE_KEYS$2.has(key)) out[key] = target[key];
+    }
+    return out;
+  }
   let Utils$1 = class Utils2 {
     /**
      * @param {*} item
@@ -729,9 +741,10 @@ var __async = (__this, __arguments, generator) => {
       if (!this.isObject(target) && this.isObject(source)) {
         return this.clone(source);
       }
-      const output = Object.assign({}, target);
+      const output = copyTarget(target);
       if (this.isObject(target) && this.isObject(source)) {
         Object.keys(source).forEach((key) => {
+          if (UNSAFE_KEYS$2.has(key)) return;
           if (this.isObject(source[key])) {
             if (!(key in target)) {
               Object.assign(output, {
@@ -800,7 +813,8 @@ var __async = (__this, __arguments, generator) => {
         cloneResult = {};
         visited.set(source, cloneResult);
         for (const prop in source) {
-          if (Object.prototype.hasOwnProperty.call(source, prop)) {
+          if (UNSAFE_KEYS$2.has(prop)) continue;
+          if (hasOwn.call(source, prop)) {
             cloneResult[prop] = this.clone(
               /** @type {Record<string,any>} */
               source[prop],
@@ -4445,6 +4459,11 @@ var __async = (__this, __arguments, generator) => {
           dataLabels: { value: "part", total: "part" },
           tooltip: { show: true, share: false, formatter: void 0 },
           line: { dashArray: 4 },
+          // A combo series that carries no parts (a trend line over columns,
+          // or a column, bar or area under a line, stacked or not): 'plain'
+          // draws it as without a pick, 'fade' gives it the highlighted
+          // whole's look.
+          others: "plain",
           pie: { encoding: "radius" },
           // indicator unset: 'arc' on every ring (the whole faded on its
           // track, the part solid in front from the same start), or 'needle'
@@ -5658,8 +5677,223 @@ var __async = (__this, __arguments, generator) => {
   const SOLO_TYPES = [...AXIS_ONLY_TYPES, ...NON_AXIS_TYPES];
   function nameAsHtml(name2, out = name2) {
     const s2 = String(name2 != null ? name2 : "");
-    const tail = out === s2 ? "" : out === s2 + ": " ? ": " : null;
-    return tail === null ? out : s2.replace(/&/g, "&amp;").replace(/</g, "&lt;") + tail;
+    let text = out === name2 ? s2 : null;
+    let tail = "";
+    if (text === null) {
+      const spellings = Array.isArray(name2) ? [s2, name2.join(" ")] : [s2];
+      for (const sp of spellings) {
+        if (out === sp || out === sp + ": ") {
+          text = sp;
+          tail = out === sp ? "" : ": ";
+          break;
+        }
+      }
+    }
+    return text === null ? out : text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + tail;
+  }
+  function textAsHtml(value) {
+    return String(value != null ? value : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  const fold = (s2) => /[\u0080-\uffff]/.test(s2) ? s2.normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "") : s2;
+  const HARMFUL_ATTRS = new Set(
+    "style href xlinkhref src srcset srcdoc action formaction data background poster ping codebase dynsrc lowsrc".split(
+      " "
+    )
+  );
+  const ATTR_EQ = /([^\s"'>/=]+)\s*=/g;
+  function canWriteMarkup(s2) {
+    if (typeof s2 !== "string") return false;
+    const f2 = fold(s2);
+    if (/<[\p{L}!/?]/u.test(f2)) return true;
+    const q = f2.search(/["']/);
+    if (q < 0) return false;
+    for (const m2 of f2.slice(q + 1).matchAll(ATTR_EQ)) {
+      const n2 = m2[1].toUpperCase().toLowerCase().replace(/[^a-z]/g, "");
+      if (n2.startsWith("on") || HARMFUL_ATTRS.has(n2)) return true;
+    }
+    return false;
+  }
+  function inputCanWriteMarkup(input) {
+    const strings = [];
+    const seen = /* @__PURE__ */ new WeakSet();
+    const walk = (v) => {
+      if (typeof v === "string") {
+        strings.push(v);
+        return;
+      }
+      if (!isPlain(v) || seen.has(v)) return;
+      seen.add(v);
+      for (const k of Object.keys(v)) {
+        if (k === "_parent") continue;
+        if (!Array.isArray(v)) strings.push(k);
+        walk(v[k]);
+      }
+    };
+    walk(input);
+    return canWriteMarkup(strings.join(""));
+  }
+  const isPlain = (v) => {
+    if (!v || typeof v !== "object") return false;
+    if (Array.isArray(v)) return true;
+    const p2 = Object.getPrototypeOf(v);
+    return p2 === Object.prototype || p2 === null;
+  };
+  const HOLD = 64976;
+  const HELD = /[﷐-﷯]/g;
+  function heldInput(input) {
+    const hold = /* @__PURE__ */ new Map();
+    const refs = /* @__PURE__ */ new Map();
+    const ref = (ch) => "&#" + ch.codePointAt(0) + ";";
+    const sub = (ch) => {
+      const known = hold.get(ch);
+      if (known) return known;
+      if (hold.size >= 32) return ref(ch);
+      const p2 = String.fromCharCode(HOLD + hold.size);
+      hold.set(ch, p2);
+      refs.set(p2, ref(ch));
+      return p2;
+    };
+    const str = (s2) => s2.replace(
+      /[<>"'&]|[\u0080-\u{10ffff}]/gu,
+      (ch) => ch < "" || /[﷐-﷯]/.test(ch) || /[<>"'&]/.test(fold(ch)) ? sub(ch) : ch
+    );
+    const seen = /* @__PURE__ */ new WeakMap();
+    const copy = (v) => {
+      if (typeof v === "string") return str(v);
+      if (!isPlain(v)) return v;
+      if (seen.has(v)) return seen.get(v);
+      const arr = Array.isArray(v);
+      const c2 = arr ? [] : Object.create(Object.getPrototypeOf(v));
+      seen.set(v, c2);
+      for (const k of Object.keys(v)) {
+        const val = k === "_parent" ? v[k] : copy(v[k]);
+        if (arr) c2[k] = val;
+        else {
+          Object.defineProperty(c2, str(k), {
+            value: val,
+            enumerable: true,
+            writable: true,
+            configurable: true
+          });
+        }
+      }
+      return c2;
+    };
+    const back = (out) => {
+      if (Array.isArray(out)) return out.map(back);
+      if (typeof out !== "string") return out;
+      return out.replace(HELD, (p2) => {
+        var _a;
+        return (_a = refs.get(p2)) != null ? _a : ref(p2);
+      });
+    };
+    return { input: copy(input), back };
+  }
+  const SPACE = /[\t\n\f\r ]/;
+  const ALPHA = /[a-zA-Z]/;
+  function markupShape(html) {
+    var _a;
+    const s2 = String((_a = Array.isArray(html) ? html.join(" ") : html) != null ? _a : "");
+    const n2 = s2.length;
+    const parts = [];
+    let i2 = 0;
+    while (i2 < n2) {
+      const lt = s2.indexOf("<", i2);
+      if (lt < 0) break;
+      const c2 = s2[lt + 1] || "";
+      if (s2.startsWith("<!--", lt)) {
+        parts.push("!--");
+        const j = lt + 4;
+        if (s2[j] === ">") i2 = j + 1;
+        else if (s2.startsWith("->", j)) i2 = j + 2;
+        else {
+          const a2 = s2.indexOf("-->", j);
+          const b = s2.indexOf("--!>", j);
+          i2 = a2 < 0 && b < 0 ? n2 : a2 < 0 || b >= 0 && b < a2 ? b + 4 : a2 + 3;
+        }
+        continue;
+      }
+      if (c2 === "/" && s2[lt + 2] === ">") {
+        i2 = lt + 3;
+        continue;
+      }
+      if (c2 === "!" || c2 === "?" || c2 === "/" && !ALPHA.test(s2[lt + 2] || "")) {
+        parts.push(c2);
+        const end = s2.indexOf(">", lt + 2);
+        i2 = end < 0 ? n2 : end + 1;
+        continue;
+      }
+      const close = c2 === "/";
+      if (!close && !ALPHA.test(c2)) {
+        i2 = lt + 1;
+        continue;
+      }
+      let k = lt + (close ? 2 : 1);
+      const nameStart = k;
+      while (k < n2 && !SPACE.test(s2[k]) && s2[k] !== "/" && s2[k] !== ">") k++;
+      parts.push((close ? "/" : "") + s2.slice(nameStart, k).toLowerCase());
+      while (k < n2) {
+        const ch = s2[k];
+        if (SPACE.test(ch) || ch === "/") {
+          k++;
+          continue;
+        }
+        if (ch === ">") {
+          k++;
+          break;
+        }
+        let a2 = ch === "=" ? k + 1 : k;
+        while (a2 < n2 && !SPACE.test(s2[a2]) && !"/>=".includes(s2[a2])) a2++;
+        parts.push("@" + s2.slice(k, a2).toLowerCase());
+        k = a2;
+        while (k < n2 && SPACE.test(s2[k])) k++;
+        if (s2[k] !== "=") continue;
+        k++;
+        while (k < n2 && SPACE.test(s2[k])) k++;
+        const q = s2[k];
+        if (q === '"' || q === "'") {
+          const end = s2.indexOf(q, k + 1);
+          k = end < 0 ? n2 : end + 1;
+        } else {
+          while (k < n2 && !SPACE.test(s2[k]) && s2[k] !== ">") k++;
+        }
+      }
+      i2 = k;
+    }
+    return parts.join(" ");
+  }
+  const INERT_TAGS = new Set(
+    "a abbr address b bdi bdo big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd label li mark nobr ol p pre q rp rt ruby s samp small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr".split(
+      " "
+    )
+  );
+  const INERT_ATTRS = new Set(
+    "abbr align alt bgcolor border cellpadding cellspacing class color colspan datetime dir face headers height hidden lang nowrap open reversed role rowspan scope size span start tabindex title translate valign width".split(
+      " "
+    )
+  );
+  function hasRiskyMarkup(out) {
+    return markupShape(out).split(" ").some((p2) => {
+      if (!p2 || p2[0] === "/" || p2[0] === "!" || p2[0] === "?") return false;
+      if (p2[0] !== "@") return !INERT_TAGS.has(p2);
+      const name2 = p2.slice(1);
+      return !INERT_ATTRS.has(name2) && !name2.startsWith("aria-");
+    });
+  }
+  function formatLabel(raw, run, opts = {}) {
+    const out = "out" in opts ? opts.out : run(raw);
+    if (!hasRiskyMarkup(out) || !inputCanWriteMarkup(raw)) return out;
+    const held = heldInput(raw);
+    let safe;
+    try {
+      safe = held.back(run(held.input));
+    } catch (e2) {
+      return textAsHtml(Array.isArray(out) ? out.join(" ") : out);
+    }
+    return markupShape(out) === markupShape(safe) ? out : safe;
+  }
+  function cssColor(color) {
+    return String(color != null ? color : "").replace(/[^#\w\s(),.%+\-/*]/g, "");
   }
   const TYPE_OWNED = "_apexOwnedByType";
   const STACKED_100 = "_apexStacked100";
@@ -5795,6 +6029,19 @@ var __async = (__this, __arguments, generator) => {
       return false;
     }
   };
+  const plainLabel = (v) => Array.isArray(v) ? v.join(" ") : v;
+  const markupFree = (v) => v == null || typeof v === "number" || typeof v === "boolean" || typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v));
+  const hasUserYFormatter = (w, i2) => {
+    var _a;
+    const tt = w.formatters.ttVal;
+    const f2 = Array.isArray(tt) ? (_a = tt[i2]) == null ? void 0 : _a.formatter : tt == null ? void 0 : tt.formatter;
+    return typeof f2 === "function";
+  };
+  const valueAsHtml = (raw, input, format, user, escaped = false) => {
+    if (markupFree(raw)) return format(input);
+    if (!user) return textAsHtml(format(input));
+    return format(escaped ? input : textAsHtml(input));
+  };
   const getRangeValues = ({
     isTimeline,
     seriesIndex,
@@ -5803,7 +6050,7 @@ var __async = (__this, __arguments, generator) => {
     y2,
     w
   }) => {
-    var _a;
+    var _a, _b, _c;
     let start = w.rangeData.seriesRangeStart[seriesIndex][dataPointIndex];
     let end = w.rangeData.seriesRangeEnd[seriesIndex][dataPointIndex];
     let ylabel = w.labelData.labels[dataPointIndex];
@@ -5817,31 +6064,45 @@ var __async = (__this, __arguments, generator) => {
       start,
       end
     };
-    seriesName = nameAsHtml(
-      seriesName,
-      typeof yLbTitleFormatter === "function" ? yLbTitleFormatter(seriesName, opts) : seriesName
-    );
+    if (typeof yLbTitleFormatter === "function") {
+      const rawName = seriesName;
+      const run = (n2) => yLbTitleFormatter(n2, opts);
+      const titleOut = run(rawName);
+      seriesName = nameAsHtml(rawName, titleOut);
+      if (seriesName === titleOut) {
+        seriesName = nameAsHtml(
+          rawName,
+          formatLabel(rawName, run, { out: titleOut })
+        );
+      }
+    } else {
+      seriesName = nameAsHtml(seriesName);
+    }
     if ((_a = w.config.series[seriesIndex].data[dataPointIndex]) == null ? void 0 : _a.x) {
       ylabel = w.config.series[seriesIndex].data[dataPointIndex].x;
     }
-    if (!isTimeline) {
-      if (w.config.xaxis.type === "datetime") {
+    const xf = (
+      /** @type {any} */
+      (_b = w.config.xaxis.labels) == null ? void 0 : _b.formatter
+    );
+    const category = typeof ylabel === "number" ? (_c = xf == null ? void 0 : xf.categoryNames) == null ? void 0 : _c[Math.floor(ylabel) - 1] : void 0;
+    const rawLabel = category != null ? category : ylabel;
+    const userX = typeof w.config.tooltip.x.formatter === "function";
+    const formatX = (v) => {
+      let label = v;
+      if (!isTimeline && w.config.xaxis.type === "datetime") {
         const xFormat = new Formatters(w);
-        ylabel = xFormat.xLabelFormat(
-          w.formatters.ttKeyFormatter,
-          ylabel,
-          ylabel,
-          {
-            i: void 0,
-            dateFormatter: new DateTime(w).formatDate,
-            w
-          }
-        );
+        label = xFormat.xLabelFormat(w.formatters.ttKeyFormatter, label, label, {
+          i: void 0,
+          dateFormatter: new DateTime(w).formatDate,
+          w
+        });
       }
-    }
-    if (typeof yLbFormatter === "function") {
-      ylabel = yLbFormatter(ylabel, opts);
-    }
+      return typeof yLbFormatter === "function" ? yLbFormatter(label, opts) : label;
+    };
+    const xOut = formatX(ylabel);
+    ylabel = userX && nameAsHtml(rawLabel, plainLabel(xOut)) === plainLabel(xOut) ? formatLabel(ylabel, formatX, { out: xOut }) : xOut;
+    ylabel = userX ? nameAsHtml(rawLabel, plainLabel(ylabel)) : rawLabel != null && markupFree(rawLabel) ? plainLabel(ylabel) : textAsHtml(plainLabel(ylabel));
     if (Number.isFinite(y1) && Number.isFinite(y2)) {
       start = y1;
       end = y2;
@@ -5865,8 +6126,9 @@ var __async = (__this, __arguments, generator) => {
         endVal = end;
       }
     } else {
-      startVal = w.config.tooltip.x.formatter(start);
-      endVal = w.config.tooltip.x.formatter(end);
+      const xIn = (v) => markupFree(v) ? v : textAsHtml(v);
+      startVal = w.config.tooltip.x.formatter(xIn(start));
+      endVal = w.config.tooltip.x.formatter(xIn(end));
     }
     return { start, end, startVal, endVal, ylabel, color, seriesName };
   };
@@ -5880,11 +6142,30 @@ var __async = (__this, __arguments, generator) => {
     let { color, seriesName, ylabel, start, end, seriesIndex, dataPointIndex } = opts;
     const formatter = opts.w.globals.tooltip.tooltipLabels.getFormatters(seriesIndex);
     const ctx = (series) => yFormatterCtx(series, seriesIndex, dataPointIndex, opts.w);
-    start = formatter.yLbFormatter(start, ctx(opts.w.rangeData.seriesRangeStart));
-    end = formatter.yLbFormatter(end, ctx(opts.w.rangeData.seriesRangeEnd));
-    const val = formatter.yLbFormatter(
-      opts.w.seriesData.series[seriesIndex][dataPointIndex],
-      ctx(opts.w.seriesData.series)
+    const timeline = "rawStart" in opts;
+    const xUser = timeline && typeof opts.w.config.tooltip.x.formatter === "function";
+    const user = xUser || hasUserYFormatter(opts.w, seriesIndex);
+    const y2 = (series) => (v) => formatter.yLbFormatter(v, ctx(series));
+    start = valueAsHtml(
+      timeline ? opts.rawStart : start,
+      start,
+      y2(opts.w.rangeData.seriesRangeStart),
+      user,
+      xUser
+    );
+    end = valueAsHtml(
+      timeline ? opts.rawEnd : end,
+      end,
+      y2(opts.w.rangeData.seriesRangeEnd),
+      user,
+      xUser
+    );
+    const rawVal = opts.w.seriesData.series[seriesIndex][dataPointIndex];
+    const val = valueAsHtml(
+      rawVal,
+      rawVal,
+      y2(opts.w.seriesData.series),
+      hasUserYFormatter(opts.w, seriesIndex)
     );
     let valueHTML = "";
     const rangeValues = `<span class="value start-value">
@@ -5901,7 +6182,7 @@ var __async = (__this, __arguments, generator) => {
     } else {
       valueHTML = rangeValues;
     }
-    return '<div class="apexcharts-tooltip-rangebar"><div> <span class="series-name" style="color: ' + color + '">' + (seriesName ? seriesName : "") + '</span></div><div> <span class="category">' + ylabel + ": </span> " + valueHTML + " </div></div>";
+    return '<div class="apexcharts-tooltip-rangebar"><div> <span class="series-name" style="color: ' + cssColor(color) + '">' + (seriesName ? seriesName : "") + '</span></div><div> <span class="category">' + ylabel + ": </span> " + valueHTML + " </div></div>";
   };
   class Defaults {
     /**
@@ -6830,7 +7111,7 @@ var __async = (__this, __arguments, generator) => {
     }
     rangeBar() {
       const handleTimelineTooltip = (opts) => {
-        const { color, seriesName, ylabel, startVal, endVal } = getRangeValues(__spreadProps(__spreadValues({}, opts), {
+        const { color, seriesName, ylabel, start, end, startVal, endVal } = getRangeValues(__spreadProps(__spreadValues({}, opts), {
           isTimeline: true
         }));
         return buildRangeTooltipHTML(__spreadProps(__spreadValues({}, opts), {
@@ -6838,7 +7119,9 @@ var __async = (__this, __arguments, generator) => {
           seriesName,
           ylabel,
           start: startVal,
-          end: endVal
+          end: endVal,
+          rawStart: start,
+          rawEnd: end
         }));
       };
       const handleRangeColumnTooltip = (opts) => {
@@ -6931,7 +7214,7 @@ var __async = (__this, __arguments, generator) => {
     }
     dumbbell() {
       const range = this.rangeBar();
-      const endpointRow = (name2, color, value) => '<div class="apexcharts-tooltip-dumbbell-endpoint"><span class="series-name" style="color: ' + color + '">' + name2 + '</span> <span class="value">' + value + "</span></div>";
+      const endpointRow = (name2, color, value) => '<div class="apexcharts-tooltip-dumbbell-endpoint"><span class="series-name" style="color: ' + cssColor(color) + '">' + textAsHtml(name2) + '</span> <span class="value">' + value + "</span></div>";
       const handleDumbbellTooltip = (opts) => {
         var _a;
         const { w, dataPointIndex, seriesIndex } = opts;
@@ -6948,7 +7231,9 @@ var __async = (__this, __arguments, generator) => {
         }
         const values = dumbbell.values[dataPointIndex] || [];
         const formatter = w.globals.tooltip.tooltipLabels.getFormatters(seriesIndex);
-        const ylabel = (_a = w.labelData.labels[dataPointIndex]) != null ? _a : "";
+        const ylabel = textAsHtml(
+          plainLabel((_a = w.labelData.labels[dataPointIndex]) != null ? _a : "")
+        );
         let rows = "";
         const shown = [];
         for (let k = 0; k < values.length; k++) {
@@ -6957,9 +7242,14 @@ var __async = (__this, __arguments, generator) => {
           rows += endpointRow(
             dumbbell.names[k],
             w.globals.colors[k],
-            formatter.yLbFormatter(
+            valueAsHtml(
               values[k],
-              yFormatterCtx(w.seriesData.series, k, dataPointIndex, w)
+              values[k],
+              (v) => formatter.yLbFormatter(
+                v,
+                yFormatterCtx(w.seriesData.series, k, dataPointIndex, w)
+              ),
+              hasUserYFormatter(w, seriesIndex)
             )
           );
         }
@@ -7171,7 +7461,7 @@ var __async = (__this, __arguments, generator) => {
           var _a;
           const v = (_a = data.values[k]) == null ? void 0 : _a[dataPointIndex];
           if (v == null || !isFinite(v)) return 0;
-          rows += '<div class="apexcharts-tooltip-stream-band' + (k === active ? " apexcharts-active" : "") + '"><span class="apexcharts-tooltip-marker" style="background-color: ' + w.globals.colors[k] + '"></span><span class="series-name">' + data.names[k] + '</span> <span class="value">' + bandValue(k, v) + "</span></div>";
+          rows += '<div class="apexcharts-tooltip-stream-band' + (k === active ? " apexcharts-active" : "") + '"><span class="apexcharts-tooltip-marker" style="background-color: ' + cssColor(w.globals.colors[k]) + '"></span><span class="series-name">' + textAsHtml(data.names[k]) + '</span> <span class="value">' + bandValue(k, v) + "</span></div>";
           return v;
         };
         let total = 0;
@@ -7960,12 +8250,12 @@ var __async = (__this, __arguments, generator) => {
       );
       if (_si.type && _si.type !== chartType) {
         return `<div class="apexcharts-custom-tooltip">
-          ${_si.name ? nameAsHtml(_si.name) : "series-" + (seriesIndex + 1)}: <strong>${w.seriesData.series[seriesIndex][dataPointIndex]}</strong>
+          ${_si.name ? textAsHtml(_si.name) : "series-" + (seriesIndex + 1)}: <strong>${textAsHtml(w.seriesData.series[seriesIndex][dataPointIndex])}</strong>
         </div>`;
       } else {
-        return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div>${labels[0]}: <span class="value">` + o2 + `</span></div><div>${labels[1]}: <span class="value">` + h2 + "</span></div>" + // A median of 0 is a median: zero-centred data (residuals, deltas)
+        return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div>${labels[0]}: <span class="value">` + textAsHtml(o2) + `</span></div><div>${labels[1]}: <span class="value">` + textAsHtml(h2) + "</span></div>" + // A median of 0 is a median: zero-centred data (residuals, deltas)
         // lost the row to a truthiness test. Candlesticks name no third row.
-        (labels[2] && m2 != null && !Number.isNaN(m2) ? `<div>${labels[2]}:<span class="value">` + m2 + "</span></div>" : "") + `<div>${labels[3]}: <span class="value">` + l2 + `</span></div><div>${labels[4]}: <span class="value">` + c2 + "</span></div></div>";
+        (labels[2] && m2 != null && !Number.isNaN(m2) ? `<div>${labels[2]}:<span class="value">` + textAsHtml(m2) + "</span></div>" : "") + `<div>${labels[3]}: <span class="value">` + textAsHtml(l2) + `</span></div><div>${labels[4]}: <span class="value">` + textAsHtml(c2) + "</span></div></div>";
       }
     }
     /**
@@ -7986,7 +8276,7 @@ var __async = (__this, __arguments, generator) => {
         /** @type {Record<string,any>} */
         w.config.series[seriesIndex].name || "series-" + (seriesIndex + 1)
       );
-      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${nameAsHtml(name2)}</div><div>Min: <span class="value">${minV}</span></div><div>Max: <span class="value">${maxV}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
+      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${textAsHtml(name2)}</div><div>Min: <span class="value">${minV}</span></div><div>Max: <span class="value">${maxV}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
     }
     /**
      * Shared tooltip for a raincloud: the five-number summary its box draws,
@@ -8014,7 +8304,7 @@ var __async = (__this, __arguments, generator) => {
         return Math.abs(v - r2) < 1e-6 ? String(r2) : String(Number(v.toFixed(2)));
       };
       const [lo, q1, med, q3, hi] = summary;
-      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${nameAsHtml(name2)}</div><div>Whisker high: <span class="value">${fmt(hi)}</span></div><div>Q3: <span class="value">${fmt(q3)}</span></div><div>Median: <span class="value">${fmt(med)}</span></div><div>Q1: <span class="value">${fmt(q1)}</span></div><div>Whisker low: <span class="value">${fmt(lo)}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
+      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${textAsHtml(name2)}</div><div>Whisker high: <span class="value">${fmt(hi)}</span></div><div>Q3: <span class="value">${fmt(q3)}</span></div><div>Median: <span class="value">${fmt(med)}</span></div><div>Q1: <span class="value">${fmt(q1)}</span></div><div>Whisker low: <span class="value">${fmt(lo)}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
     }
   }
   const REGISTRY_KEY$1 = "__apexcharts_registry__";
@@ -8085,6 +8375,7 @@ var __async = (__this, __arguments, generator) => {
     }
     return Cls;
   }
+  const UNSAFE_KEYS$1 = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
   const _Config = class _Config {
     /**
      * @param {Record<string, any>} opts
@@ -8543,6 +8834,7 @@ var __async = (__this, __arguments, generator) => {
         else out[key] = value;
       };
       for (const key of Object.keys(opts)) {
+        if (UNSAFE_KEYS$1.has(key)) continue;
         const v = opts[key];
         const d2 = defaults[key];
         if (v == null) {
@@ -13492,12 +13784,14 @@ var __async = (__this, __arguments, generator) => {
       }
     }
   }
+  const UNSAFE_KEYS = /* @__PURE__ */ new Set(["__proto__", "constructor", "prototype"]);
   function mergeYaxisOverride(base, override) {
     if (!Utils$1.isObject(base) || !Utils$1.isObject(override)) {
       return override !== void 0 ? override : base;
     }
     const out = __spreadValues({}, base);
     for (const key of Object.keys(override)) {
+      if (UNSAFE_KEYS.has(key)) continue;
       const v = override[key];
       if (v === void 0) continue;
       if (Utils$1.isObject(v) && Utils$1.isObject(base[key])) {
@@ -13510,6 +13804,7 @@ var __async = (__this, __arguments, generator) => {
   }
   function collectPaths(layer, base, prefix, out) {
     for (const key of Object.keys(layer)) {
+      if (UNSAFE_KEYS.has(key)) continue;
       const path = [...prefix, key];
       const v = layer[key];
       const b = Utils$1.isObject(base) ? base[key] : void 0;
@@ -13530,6 +13825,7 @@ var __async = (__this, __arguments, generator) => {
     return { found: true, value: o2 };
   }
   function setPath(obj, path, value) {
+    if (path.some((k) => UNSAFE_KEYS.has(k))) return;
     let o2 = obj;
     for (let i2 = 0; i2 < path.length - 1; i2++) {
       if (!Utils$1.isObject(o2[path[i2]])) return;
@@ -17996,6 +18292,7 @@ var __async = (__this, __arguments, generator) => {
      * @param {number} gridWidth
      */
     gridPadForColumnsInNumericAxis(gridWidth) {
+      var _a;
       const { w } = this;
       const { config: cnf, globals: gl } = w;
       if (gl.noData || gl.collapsedSeries.length + gl.ancillaryCollapsedSeries.length === cnf.series.length) {
@@ -18017,7 +18314,13 @@ var __async = (__this, __arguments, generator) => {
         seriesLen = 1;
       }
       const barsPresent = hasBar(type) || gl.comboBarCount > 0;
-      const span = Math.abs(gl.initialMaxX - gl.initialMinX);
+      const { min: userMin, max: userMax } = ((_a = gl.initialConfig) == null ? void 0 : _a.xaxis) || {};
+      const lo = typeof userMin === "number" ? userMin : gl.initialMinX;
+      const hi = typeof userMax === "number" ? userMax : gl.initialMaxX;
+      const span = Math.max(
+        Math.abs(hi - lo),
+        Math.abs(gl.initialMaxX - gl.initialMinX)
+      );
       let xRange = span;
       if (barsPresent && w.axisFlags.isXNumeric && !gl.isBarHorizontal && seriesLen > 0 && xRange !== 0) {
         if (xRange <= 3) {
@@ -18038,7 +18341,7 @@ var __async = (__this, __arguments, generator) => {
         barWidth = Math.min(barWidth, Math.max(need, gridWidth / 8));
         barWidth = Math.max(
           barWidth,
-          this._edgeNeedInWindow(cw, gridWidth, barWidth)
+          this._edgeNeedInWindow(cw, gridWidth, barWidth, span)
         );
         gl.barPadForNumericAxis = barWidth;
       }
@@ -18060,10 +18363,14 @@ var __async = (__this, __arguments, generator) => {
      * @param {number} cw column width as a fraction of the slot
      * @param {number} gridWidth the grid width before the pad comes off
      * @param {number} pad the pad sized from the full data range
+     * @param {number} initialSpan the initial axis window's span
      */
-    _edgeNeedInWindow(cw, gridWidth, pad) {
+    _edgeNeedInWindow(cw, gridWidth, pad, initialSpan) {
       const gl = this.w.globals;
-      const fullSpan = Math.abs(gl.initialMaxX - gl.initialMinX);
+      const fullSpan = Math.max(
+        initialSpan,
+        Math.abs(gl.initialMaxX - gl.initialMinX)
+      );
       const visibleSpan = Math.abs(gl.maxX - gl.minX);
       if (!(visibleSpan > 0 && visibleSpan < fullSpan) || !(gl.minXDiff > 0) || // a px columnWidth is the same width at any zoom
       String(this.w.config.plotOptions.bar.columnWidth).indexOf("%") === -1) {
@@ -18785,11 +19092,12 @@ var __async = (__this, __arguments, generator) => {
       if (gl.isMultipleYAxis && gl.multiAxisTickAmount == 0 && gl.ignoreYAxisIndexes.indexOf(index) < 0) {
         gl.multiAxisTickAmount = tiks;
       }
+      const preservePrecision = Math.max(Math.abs(yMin), Math.abs(yMax)) / stepSize > 1e6;
       let val = yMin - stepSize;
       const err = stepSize * jsPrecision;
       do {
         val += stepSize;
-        result.push(Utils$1.stripNumber(val, 7));
+        result.push(preservePrecision ? val : Utils$1.stripNumber(val, 7));
       } while (yMax - val > err);
       return {
         result,
@@ -18891,6 +19199,20 @@ var __async = (__this, __arguments, generator) => {
       return out;
     }
     /**
+     * Logarithm of `value` to `base`, snapped to the nearest integer when it is
+     * within rounding error of one. Math.log(1000) / Math.log(10) is
+     * 2.9999999999999996 (also 1e6, 1e-3, 27 in base 3, ...), so Math.floor()
+     * and Math.ceil() of the plain quotient land one power off.
+     * @param {number} value
+     * @param {number} base
+     * @returns {number}
+     */
+    _logOf(value, base) {
+      const l2 = Math.log(value) / Math.log(base);
+      const r2 = Math.round(l2);
+      return Math.abs(l2 - r2) < 1e-9 ? r2 : l2;
+    }
+    /**
      * @param {number} yMin
      * @param {number} yMax
      * @param {number} base
@@ -18900,8 +19222,8 @@ var __async = (__this, __arguments, generator) => {
       if (yMax <= 0) yMax = Math.max(yMin, base);
       if (yMin <= 0) yMin = Math.min(yMax, base);
       const logs = [];
-      const logMax = Math.ceil(Math.log(yMax) / Math.log(base) + 1);
-      const logMin = Math.floor(Math.log(yMin) / Math.log(base));
+      const logMax = Math.ceil(this._logOf(yMax, base) + 1);
+      const logMin = Math.floor(this._logOf(yMin, base));
       for (let i2 = logMin; i2 < logMax; i2++) {
         logs.push(Math.pow(base, i2));
       }
@@ -18926,9 +19248,7 @@ var __async = (__this, __arguments, generator) => {
       if (yMax <= 0) yMax = Math.max(yMin, base);
       if (yMin <= 0) yMin = Math.min(yMax, base);
       if (yMin <= 0 || yMax <= 0) return 0;
-      return Math.abs(
-        Math.log(yMax) / Math.log(base) - Math.log(yMin) / Math.log(base)
-      );
+      return Math.abs(this._logOf(yMax, base) - this._logOf(yMin, base));
     }
     /**
      * @param {number} yMin
@@ -18940,8 +19260,8 @@ var __async = (__this, __arguments, generator) => {
       if (yMax <= 0) yMax = Math.max(yMin, base);
       if (yMin <= 0) yMin = Math.min(yMax, base);
       const logs = [];
-      const logMax = Math.log(yMax) / Math.log(base);
-      const logMin = Math.log(yMin) / Math.log(base);
+      const logMax = this._logOf(yMax, base);
+      const logMin = this._logOf(yMin, base);
       const logRange = logMax - logMin;
       const ticks = tickAmount !== null ? tickAmount : Math.max(1, Math.round(logRange));
       const logTickSpacing = logRange / ticks;
@@ -18972,7 +19292,7 @@ var __async = (__this, __arguments, generator) => {
         const map = gl.isMultipleYAxis && gl.seriesYAxisMap[index];
         const b = y2.logBase || 10;
         const m2 = (map ? map.map((i2) => s2[i2]) : s2).flat().reduce((a2, v) => v > 0 && (!a2 || v < a2) ? v : a2, 0);
-        minY = m2 && Math.min(b, __pow(b, Math.floor(Math.log(m2) / Math.log(b))));
+        minY = m2 && Math.min(b, __pow(b, Math.floor(this._logOf(m2, b))));
       }
       const range = Math.abs(maxY - minY);
       const spansABase = y2.logarithmic && this._logDomainSpan(minY, maxY, y2.logBase) >= 1;
@@ -20458,7 +20778,9 @@ var __async = (__this, __arguments, generator) => {
      * @param {import('../types/internal').XYRatios} xyRatios
      */
     plotChartType(ser, xyRatios) {
+      var _a;
       const { w, ctx } = this;
+      (_a = ctx.highlightFilter) == null ? void 0 : _a.beginPass();
       const canvasMode = ctx.renderer && ctx.renderer.kind === "canvas";
       if (canvasMode) {
         ctx.renderer.beginSeries();
@@ -24140,7 +24462,8 @@ var __async = (__this, __arguments, generator) => {
      * @param {Record<string, any>} options
      */
     forceYAxisUpdate(options2) {
-      if (options2.chart && options2.chart.stacked && options2.chart.stackType === "100%") {
+      const chart = __spreadValues(__spreadValues({}, this.w.config.chart), options2.chart);
+      if (chart.stacked && chart.stackType === "100%") {
         if (Array.isArray(options2.yaxis)) {
           options2.yaxis.forEach(
             (yaxe, index) => {
@@ -25562,7 +25885,7 @@ var __async = (__this, __arguments, generator) => {
           cx = w.config.yaxis[index].opposite ? w.globals.translateYAxisX[index] + GAP : w.globals.translateYAxisX[index] - yAxisTTRect.width - GAP;
         }
         cy = cy - yAxisTTHeight / 2;
-        if (w.globals.ignoreYAxisIndexes.indexOf(index) === -1 && cy > 0 && cy < w.layout.gridHeight) {
+        if (w.globals.ignoreYAxisIndexes.indexOf(index) === -1 && ycrosshairsHiddenRectY1 >= 0 && ycrosshairsHiddenRectY1 <= w.layout.gridHeight) {
           el.classList.add("apexcharts-active");
           el.style.top = cy + "px";
           el.style.left = cx + w.config.yaxis[index].tooltip.offsetX + "px";
@@ -27085,9 +27408,13 @@ var __async = (__this, __arguments, generator) => {
     newPointSize(rel, point) {
       const w = this.w;
       let newSize = w.config.markers.hover.size;
-      if (point.getAttribute("default-marker-size") !== "0") {
-        const index = parseInt(point.getAttribute("index"), 10);
-        if (newSize === void 0) {
+      const index = parseInt(point.getAttribute("index"), 10);
+      const unsized = point.getAttribute("default-marker-size") === "0";
+      const hoverOnly = unsized && w.globals.markers.size[index] === 0;
+      if (!unsized || hoverOnly) {
+        if (hoverOnly) {
+          newSize = this.ttCtx.tooltipUtil.getHoverMarkerSize(index) * 1.5;
+        } else if (newSize === void 0) {
           newSize = w.globals.markers.size[index] + w.config.markers.hover.sizeOffset;
         }
         if (newSize < 0) {
@@ -27133,6 +27460,8 @@ var __async = (__this, __arguments, generator) => {
       });
     }
   }
+  const defaultTitleFormatter = (label) => label ? label + ": " : "";
+  const cannotCarryMarkup = (v) => v == null || typeof v === "number" || typeof v === "boolean" || typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v));
   class Labels {
     /**
      * @param {import('./Tooltip').default} tooltipContext
@@ -27391,9 +27720,9 @@ var __async = (__this, __arguments, generator) => {
         index: own,
         seriesIndex: i2,
         j,
-        leaf: w.config.chart.type === "treemap" ? String(
+        leaf: w.config.chart.type === "treemap" ? (
           /** @type {any} */
-          w.config.series[i2].data[j].x
+          w.config.series[i2].data[j]
         ) : null
       });
       if (w.globals.axisCharts) {
@@ -27437,12 +27766,12 @@ var __async = (__this, __arguments, generator) => {
         });
       }
       if (this.isRangeSeries(index)) {
-        return f2.yLbFormatter((_b = (_a = w.rangeData.seriesRangeStart) == null ? void 0 : _a[index]) == null ? void 0 : _b[j], {
+        return this.formatYData(f2, (_b = (_a = w.rangeData.seriesRangeStart) == null ? void 0 : _a[index]) == null ? void 0 : _b[j], {
           series: w.rangeData.seriesRangeStart,
           seriesIndex: index,
           dataPointIndex: j,
           w
-        }) + " - " + f2.yLbFormatter((_d = (_c = w.rangeData.seriesRangeEnd) == null ? void 0 : _c[index]) == null ? void 0 : _d[j], {
+        }) + " - " + this.formatYData(f2, (_d = (_c = w.rangeData.seriesRangeEnd) == null ? void 0 : _c[index]) == null ? void 0 : _d[j], {
           series: w.rangeData.seriesRangeEnd,
           seriesIndex: index,
           dataPointIndex: j,
@@ -27485,12 +27814,35 @@ var __async = (__this, __arguments, generator) => {
       if (!Array.isArray(goals)) return [];
       return goals.map((goal) => ({
         attrs: goal,
-        val: f2.yLbFormatter(goal.value, {
+        // A goal value is stored as given, so a string one is data.
+        val: this.formatYData(f2, goal.value, {
           seriesIndex: index,
           dataPointIndex: j,
           w
         })
       }));
+    }
+    /**
+     * A goal value or range end through its y formatter, written as HTML. A
+     * value that cannot carry markup (a number, or a string that reads as one)
+     * shows as its formatter made it, entities and markup included. Any other
+     * value is data. A tooltip.y.formatter (documented to return HTML) is given
+     * it already escaped, so markup the formatter adds stays and the data
+     * inside cannot become markup. With no such formatter (an axis label
+     * formatter draws SVG text, not HTML) the result shows as text.
+     * @param {{yLbFormatter: Function}} f
+     * @param {any} raw the data value
+     * @param {any} opts the formatter's options
+     */
+    formatYData(f2, raw, opts) {
+      const fn = f2.yLbFormatter;
+      if (cannotCarryMarkup(raw)) return fn(raw, opts);
+      const tt = (
+        /** @type {any} */
+        this.w.formatters.ttVal
+      );
+      const user = Array.isArray(tt) ? tt.some((t2) => (t2 == null ? void 0 : t2.formatter) === fn) : (tt == null ? void 0 : tt.formatter) === fn;
+      return user ? nameAsHtml(raw, fn(textAsHtml(raw), opts)) : textAsHtml(fn(raw, opts));
     }
     /**
      * When the hovered element has a pattern fill (url(#…Pattern…)), reach
@@ -27519,8 +27871,10 @@ var __async = (__this, __arguments, generator) => {
      * @param {number} i
      */
     getFormatters(i2) {
+      var _a, _b;
       const w = this.w;
-      let yLbFormatter = w.formatters.yLabelFormatters[i2];
+      const yAxisIndex = (_b = (_a = w.globals.seriesYAxisReverseMap) == null ? void 0 : _a[i2]) != null ? _b : i2;
+      let yLbFormatter = w.formatters.yLabelFormatters[yAxisIndex];
       let yLbTitleFormatter;
       if (w.formatters.ttVal !== void 0) {
         if (Array.isArray(w.formatters.ttVal)) {
@@ -27553,9 +27907,7 @@ var __async = (__this, __arguments, generator) => {
         }
       }
       if (typeof yLbTitleFormatter !== "function") {
-        yLbTitleFormatter = function(label) {
-          return label ? label + ": " : "";
-        };
+        yLbTitleFormatter = defaultTitleFormatter;
       }
       return {
         yLbFormatter,
@@ -27563,19 +27915,36 @@ var __async = (__this, __arguments, generator) => {
       };
     }
     /**
-     * A treemap row is named by its leaf, not its series.
-     * @param {{fn: any, index: any, seriesIndex: any, j: any, leaf?: string | null}} opts
+     * A treemap row is named by its leaf (the hovered datum, whose x names it),
+     * not its series. The formatter is given the name as a string. The name as
+     * the data holds it (a multi-line one is an array) goes to nameAsHtml, so a
+     * formatter that returns that array back out of the config, by reference
+     * or in either string spelling, is handing back data too. A formatter
+     * builds its markup as a string, so an array it returns is data (a name
+     * read from somewhere else) and shows as text. A tooltip.y.title.formatter
+     * is given the name as a string, as before. A name it hands back is
+     * escaped as before; for any other result, formatLabel also runs it on the
+     * escaped name when the name can write markup, and keeps that run's
+     * result if the name changed the markup (cut, wrapped or recased into a
+     * tag or an attribute).
+     * @param {{fn: any, index: any, seriesIndex: any, j: any, leaf?: {x?: any} | null}} opts
      */
     getSeriesName({ fn, index, seriesIndex, j, leaf }) {
       const w = this.w;
-      const name2 = leaf != null ? leaf : String(w.seriesData.seriesNames[index]);
-      const s2 = fn(name2, {
+      const raw = leaf == null ? w.seriesData.seriesNames[index] : leaf.x;
+      const name2 = String(raw);
+      const run = (n2) => fn(n2, {
         series: w.seriesData.series,
         seriesIndex,
         dataPointIndex: j,
         w
       });
-      return nameAsHtml(name2, s2);
+      const out = run(name2);
+      if (Array.isArray(out)) return nameAsHtml(out);
+      const handBack = nameAsHtml(raw, out);
+      if (fn === defaultTitleFormatter || handBack !== out) return handBack;
+      const s2 = formatLabel(name2, run, { out });
+      return Array.isArray(s2) ? nameAsHtml(s2) : nameAsHtml(raw, s2);
     }
     /**
      * The nodes a hover writes into, captured when the row was built in
@@ -27651,7 +28020,7 @@ var __async = (__this, __arguments, generator) => {
           let gLabels = "<div>";
           let gVals = "<div>";
           goalVals.forEach((goal) => {
-            gLabels += ` <div style="display: flex"><span class="apexcharts-tooltip-marker" style="background-color: ${String(goal.attrs.strokeColor).replace(/["<]/g, "")}; height: 3px; border-radius: 0; top: 5px;"></span> ${nameAsHtml(String(goal.attrs.name))}</div>`;
+            gLabels += ` <div style="display: flex"><span class="apexcharts-tooltip-marker" style="background-color: ${cssColor(goal.attrs.strokeColor)}; height: 3px; border-radius: 0; top: 5px;"></span> ${nameAsHtml(String(goal.attrs.name))}</div>`;
             gVals += `<div>${goal.val}</div>`;
           });
           ttGLabel.innerHTML = gLabels + `</div>`;
@@ -27765,11 +28134,11 @@ var __async = (__this, __arguments, generator) => {
             this._isXY = new Data(this.w).isFormatXY();
           }
           if (this._isXY) {
-            const datum = (
+            const datum2 = (
               /** @type {any} */
               w.config.series[i2].data[j]
             );
-            xVal = datum == null ? "" : datum.x;
+            xVal = datum2 == null ? "" : datum2.x;
           } else {
             xVal = typeof w.labelData.labels[j] !== "undefined" ? w.labelData.labels[j] : "";
           }
@@ -27795,29 +28164,75 @@ var __async = (__this, __arguments, generator) => {
           xVal = (_c = (_b = (_a = w.formatters).xLabelFormatter) == null ? void 0 : _b.call(_a, bufferXVal, customFormatterOpts)) != null ? _c : bufferXVal;
         }
       }
-      if (w.config.tooltip.x.formatter !== void 0) {
-        xVal = (_f = (_e = (_d = w.formatters).ttKeyFormatter) == null ? void 0 : _e.call(_d, bufferXVal, customFormatterOpts)) != null ? _f : bufferXVal;
-      }
-      if (w.axisFlags.isDataXYZ && w.seriesData.seriesZ.length > 0 && ((_g = w.seriesData.seriesZ[i2]) == null ? void 0 : _g.length) > 0) {
-        zVal = zFormatter == null ? void 0 : zFormatter((_h = w.seriesData.seriesZ[i2][j]) != null ? _h : null, w);
-      }
-      if (typeof w.config.xaxis.tooltip.formatter === "function") {
-        xAxisTTVal = (_j = (_i = w.formatters).xaxisTooltipFormatter) == null ? void 0 : _j.call(
-          _i,
-          bufferXVal,
-          customFormatterOpts
-        );
-      } else {
-        xAxisTTVal = xVal;
-      }
       const plain = (v) => Array.isArray(v) ? v.join(" ") : v;
-      const rawX = plain(bufferXVal);
+      const rawX = (_d = this.categoryAt(bufferXVal)) != null ? _d : bufferXVal;
+      const datum = j == null ? null : (
+        /** @type {any} */
+        (_f = (_e = w.config.series[i2]) == null ? void 0 : _e.data) == null ? void 0 : _f[j]
+      );
+      const ownX = datum !== null && typeof datum === "object" ? Array.isArray(datum) ? datum[0] : datum.x : void 0;
+      const userHtml = (v) => {
+        const out = plain(v);
+        const html = nameAsHtml(rawX, out);
+        return html === out && ownX !== void 0 ? nameAsHtml(ownX, out) : html;
+      };
+      const userX = typeof w.config.tooltip.x.formatter === "function";
+      const xLabel = (run) => {
+        const out = run(bufferXVal);
+        return out == null || userHtml(out) !== plain(out) ? out : formatLabel(bufferXVal, run, { out });
+      };
+      if (w.config.tooltip.x.formatter !== void 0) {
+        const run = (v) => {
+          var _a2, _b2;
+          return (_b2 = (_a2 = w.formatters).ttKeyFormatter) == null ? void 0 : _b2.call(_a2, v, customFormatterOpts);
+        };
+        xVal = (_g = userX ? xLabel(run) : run(bufferXVal)) != null ? _g : bufferXVal;
+      }
+      if (w.axisFlags.isDataXYZ && w.seriesData.seriesZ.length > 0 && ((_h = w.seriesData.seriesZ[i2]) == null ? void 0 : _h.length) > 0) {
+        const rawZ = (_i = w.seriesData.seriesZ[i2][j]) != null ? _i : null;
+        if (cannotCarryMarkup(rawZ)) {
+          zVal = zFormatter == null ? void 0 : zFormatter(rawZ, w);
+        } else if (typeof zFormatter === "function" && zFormatter === w.config.tooltip.z.formatter) {
+          const z = zFormatter == null ? void 0 : zFormatter(textAsHtml(rawZ), w);
+          zVal = z == null ? z : nameAsHtml(rawZ, z);
+        } else {
+          const z = zFormatter == null ? void 0 : zFormatter(rawZ, w);
+          zVal = z == null ? z : textAsHtml(z);
+        }
+      }
+      const userAxisTT = typeof w.config.xaxis.tooltip.formatter === "function";
+      if (userAxisTT) {
+        xAxisTTVal = xLabel(
+          (v) => {
+            var _a2, _b2;
+            return (_b2 = (_a2 = w.formatters).xaxisTooltipFormatter) == null ? void 0 : _b2.call(_a2, v, customFormatterOpts);
+          }
+        );
+      }
+      const title = userX || rawX != null && cannotCarryMarkup(rawX) ? userHtml(xVal) : nameAsHtml(String((_j = plain(xVal)) != null ? _j : ""));
       return {
         val: plain(val),
-        xVal: nameAsHtml(rawX, plain(xVal)),
-        xAxisTTVal: nameAsHtml(rawX, plain(xAxisTTVal)),
+        xVal: title,
+        xAxisTTVal: userAxisTT ? userHtml(xAxisTTVal) : title,
         zVal
       };
+    }
+    /**
+     * The category behind x on an axis the library numbered (a category axis
+     * converted to numbers, or a jitter band axis), where x is only the slot.
+     * A formatter that hands that category back is handing back data.
+     * @param {any} x
+     */
+    categoryAt(x) {
+      var _a, _b, _c;
+      const xa = (
+        /** @type {any} */
+        this.w.config.xaxis
+      );
+      const f2 = (_a = xa.labels) == null ? void 0 : _a.formatter;
+      if (typeof x !== "number" || typeof f2 !== "function") return void 0;
+      if (f2._scatterBand) return (_b = xa._scatterBandLabels) == null ? void 0 : _b[Math.round(x)];
+      return (_c = f2.categoryNames) == null ? void 0 : _c[Math.floor(x) - 1];
     }
     /** @param {{i: any, j: any, y1: any, y2: any, w: any, coincident?: any[]}} opts */
     handleCustomTooltip({ i: i2, j, y1, y2, w, coincident }) {
@@ -28858,10 +29273,75 @@ var __async = (__this, __arguments, generator) => {
       }
     }
   }
+  function legendItemNames(w) {
+    const cnf = w.config;
+    if (cnf.legend.customLegendItems.length) return cnf.legend.customLegendItems;
+    if (cnf.chart.type === "heatmap") {
+      return cnf.plotOptions.heatmap.colorScale.ranges.map(
+        (r2) => r2.name ? r2.name : r2.from + " - " + r2.to
+      );
+    }
+    if (cnf.chart.type === "bar" && cnf.plotOptions.bar.distributed && cnf.series.length === 1) {
+      return w.labelData.labels.slice();
+    }
+    return w.seriesData.seriesNames;
+  }
+  function nameSpellings(name2) {
+    const s2 = String(name2 != null ? name2 : "");
+    const forms = Array.isArray(name2) ? [s2, name2.join(" ")] : [s2];
+    return [...new Set(forms.concat(forms.map((f2) => f2.trim())))].filter((f2) => f2 !== "").sort((a2, b) => b.length - a2.length);
+  }
+  function legendHtml(out, name2, ...more) {
+    var _a;
+    const shown = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
+    const forms = [
+      ...new Set([name2, ...more].flatMap((n2) => nameSpellings(n2)))
+    ].sort((a2, b) => b.length - a2.length);
+    const re2 = forms.length ? new RegExp(
+      forms.map((f2) => f2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+      "g"
+    ) : null;
+    if (!/[<&]/.test(re2 ? shown.replace(re2, "") : shown)) return null;
+    const risky = forms.filter((f2) => /<[a-zA-Z/!?]/.test(f2));
+    if (!risky.length) return shown;
+    const esc = new RegExp(
+      risky.map((f2) => f2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+      "g"
+    );
+    return shown.replace(esc, (m2) => textAsHtml(m2));
+  }
+  function writeLegendText(el, out, name2, ...more) {
+    var _a;
+    const html = legendHtml(out, name2, ...more);
+    if (html === null) {
+      el.textContent = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
+    } else {
+      el.innerHTML = html;
+    }
+    return html;
+  }
   const INTERACTIVE_TOOLTIP_HIDE_DELAY = 150;
   const SLOW_POINTER_SPEED = 0.2;
   const INTERACTIVE_TRAVEL_ALLOWANCE_MAX = 600;
   const INTERACTIVE_REACH_SLACK = 24;
+  const valueAsInput = (v) => Array.isArray(v) || typeof v === "string" && (v.trim() === "" || !Number.isFinite(Number(v))) ? textAsHtml(v) : v;
+  function unitDatumAsInput(datum) {
+    if (!datum || typeof datum !== "object" || Array.isArray(datum)) {
+      return valueAsInput(datum);
+    }
+    const given = {};
+    for (const k of ["value", "y"]) {
+      const v = valueAsInput(datum[k]);
+      if (v !== datum[k]) given[k] = v;
+    }
+    return Object.keys(given).length ? __spreadValues(__spreadValues({}, datum), given) : datum;
+  }
+  function legendRawNames(w, names) {
+    var _a;
+    return [.../* @__PURE__ */ new Set([...names, ...(_a = w.seriesData.seriesNames) != null ? _a : []])].filter(
+      (v) => v != null
+    );
+  }
   class Tooltip {
     /**
      * @param {import('../../types/internal').ChartStateW} w
@@ -30054,20 +30534,46 @@ var __async = (__this, __arguments, generator) => {
       if (key === this.legendKey) return;
       this.legendKey = key;
       const els = (_a = this.legendLabels) != null ? _a : [];
+      let raws = null;
+      let names = null;
       for (let k = 0; k < els.length; k++) {
         const l2 = (
           /** @type {HTMLElement} */
           els[k]
         );
         const lsIndex = parseInt((_b = l2.getAttribute("i")) != null ? _b : "", 10);
-        const name2 = decodeURIComponent((_c = l2.getAttribute("data:default-text")) != null ? _c : "");
-        const out = (shared ? w.globals.collapsedSeriesIndices.indexOf(lsIndex) < 0 : lsIndex === series) ? w.config.legend.tooltipHoverFormatter(name2, {
+        const stored = decodeURIComponent(
+          (_c = l2.getAttribute("data:default-text")) != null ? _c : ""
+        );
+        const isHtml = l2.hasAttribute("data:html");
+        const hovered = shared ? w.globals.collapsedSeriesIndices.indexOf(lsIndex) < 0 : lsIndex === series;
+        if (!hovered) {
+          if (isHtml) l2.innerHTML = stored;
+          else l2.textContent = stored;
+          continue;
+        }
+        const run = (n2) => w.config.legend.tooltipHoverFormatter(n2, {
           seriesIndex: shared ? lsIndex : series,
           dataPointIndex: j,
           w
-        }) : name2;
-        if (out === name2 && !l2.hasAttribute("data:html")) l2.textContent = name2;
-        else l2.innerHTML = out;
+        });
+        const first = run(stored);
+        const out = isHtml || Array.isArray(first) ? first : formatLabel(stored, run, { out: first });
+        names = names != null ? names : legendItemNames(w);
+        raws = raws != null ? raws : legendRawNames(w, names);
+        if (Array.isArray(out)) {
+          l2.innerHTML = out.map((v) => isHtml && v === stored ? v : textAsHtml(v)).join(" ");
+        } else if (out != null && raws.some((r2) => nameAsHtml(r2, out) !== out)) {
+          l2.textContent = String(out);
+        } else {
+          const own = names[lsIndex];
+          const rest = raws.filter((r2) => r2 !== own);
+          if (isHtml) {
+            writeLegendText(l2, out, own, ...rest);
+          } else {
+            writeLegendText(l2, out, stored, own, ...rest);
+          }
+        }
       }
     }
     /**
@@ -30098,25 +30604,62 @@ var __async = (__this, __arguments, generator) => {
       const catData = w.seriesData.unitData && w.seriesData.unitData[i2];
       const datum = catData ? catData[j] : void 0;
       const datumObj = datum && typeof datum === "object" ? datum : null;
-      const color = datumObj && datumObj.fillColor || w.globals.colors && w.globals.colors[i2] || "#008FFB";
+      const color = cssColor(
+        datumObj && datumObj.fillColor || w.globals.colors && w.globals.colors[i2] || "#008FFB"
+      );
+      const label = datumObj ? (_c = (_b = (_a = datumObj.name) != null ? _a : datumObj.label) != null ? _b : datumObj.x) != null ? _c : null : null;
+      const dVal = datumObj ? (_e = (_d = datumObj.value) != null ? _d : datumObj.y) != null ? _e : null : datum;
       let body;
       const fmt = unitOpts.tooltip && unitOpts.tooltip.formatter;
       if (typeof fmt === "function") {
-        body = fmt({
-          seriesName,
+        const rawDatum = unitDatumAsInput(datum);
+        const datumIsObj = !!rawDatum && typeof rawDatum === "object" && !Array.isArray(rawDatum);
+        const rawInput = { datum: rawDatum, seriesName };
+        const withValues = (d2) => {
+          if (d2 === rawDatum) return d2;
+          if (!datumIsObj) return rawDatum;
+          for (const k of ["value", "y"]) if (k in rawDatum) d2[k] = rawDatum[k];
+          return d2;
+        };
+        const run = (input) => fmt({
+          seriesName: input.seriesName,
           seriesIndex: i2,
           dataPointIndex: j,
           count,
           value,
           unitValue,
-          datum,
+          datum: withValues(input.datum),
           color,
           w
         });
+        const first = run(rawInput);
+        if (Array.isArray(first)) {
+          const handed = /* @__PURE__ */ new Set();
+          if (datumIsObj) {
+            for (const k of ["value", "y"]) {
+              if (rawDatum[k] !== datum[k]) handed.add(rawDatum[k]);
+            }
+          } else if (rawDatum !== datum) {
+            handed.add(rawDatum);
+          }
+          const shown = (v) => Array.isArray(v) ? v.map(shown).join(",") : handed.has(v) ? String(v) : textAsHtml(v);
+          body = shown(first);
+        } else {
+          const out = formatLabel(rawInput, run, { out: first });
+          const rawCandidates = datumObj ? Object.keys(datumObj).map((k) => datumObj[k]).filter((v) => typeof v === "string" || Array.isArray(v)) : [datum];
+          rawCandidates.push(seriesName);
+          body = out;
+          for (const raw of rawCandidates) {
+            if (raw == null || out == null) continue;
+            const asText = nameAsHtml(raw, out);
+            if (asText !== out) {
+              body = asText;
+              break;
+            }
+          }
+        }
       } else if (datum !== void 0 && datum !== null) {
-        const label = datumObj ? (_c = (_b = (_a = datumObj.name) != null ? _a : datumObj.label) != null ? _b : datumObj.x) != null ? _c : null : null;
-        const dVal = datumObj ? (_e = (_d = datumObj.value) != null ? _d : datumObj.y) != null ? _e : null : datum;
-        body = label != null && dVal != null ? `${label}: ${dVal}` : label != null ? String(label) : dVal != null ? String(dVal) : `#${(j + 1).toLocaleString()} of ${count.toLocaleString()}`;
+        body = label != null && dVal != null ? `${textAsHtml(label)}: ${textAsHtml(dVal)}` : label != null ? textAsHtml(label) : dVal != null ? textAsHtml(dVal) : `#${(j + 1).toLocaleString()} of ${count.toLocaleString()}`;
       } else {
         body = `#${(j + 1).toLocaleString()} of ${count.toLocaleString()}`;
         if (unitValue !== 1) {
@@ -30126,7 +30669,7 @@ var __async = (__this, __arguments, generator) => {
       const fontFamily = w.config.chart.fontFamily || "inherit";
       const fontSize = w.config.tooltip.style && w.config.tooltip.style.fontSize || "12px";
       const arrowEl = tooltipEl.querySelector(".apexcharts-tooltip-arrow");
-      tooltipEl.innerHTML = `<div class="apexcharts-tooltip-title" style="font-family: ${fontFamily}; font-size: ${fontSize};">${nameAsHtml(seriesName)}</div><div class="apexcharts-tooltip-series-group apexcharts-active" style="display: flex;"><span class="apexcharts-tooltip-marker" style="background-color: ${color};"></span><div class="apexcharts-tooltip-text" style="font-family: ${fontFamily}; font-size: ${fontSize};"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-value">${body}</span></div></div></div>`;
+      tooltipEl.innerHTML = `<div class="apexcharts-tooltip-title" style="font-family: ${fontFamily}; font-size: ${fontSize};">${textAsHtml(seriesName)}</div><div class="apexcharts-tooltip-series-group apexcharts-active" style="display: flex;"><span class="apexcharts-tooltip-marker" style="background-color: ${color};"></span><div class="apexcharts-tooltip-text" style="font-family: ${fontFamily}; font-size: ${fontSize};"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-value">${body}</span></div></div></div>`;
       if (arrowEl) tooltipEl.appendChild(arrowEl);
       const rect = tooltipEl.getBoundingClientRect();
       this.tooltipRect.ttWidth = rect.width;
@@ -34327,10 +34870,13 @@ var __async = (__this, __arguments, generator) => {
         // some callers (radar) reuse `j` for something other than the data point
         // index, so per-point offsets take these explicit indices when supplied
         seriesIndex = i2,
-        dataPointIndex = j
+        dataPointIndex = j,
+        // radar's category labels come through here too; they belong to no
+        // series, so `dataLabels.enabledOnSeries` must not drop them
+        ignoreEnabledOnSeries = false
       } = opts;
       let dataLabelText = null;
-      const labelsOn = resolveClaimed(
+      const labelsOn = ignoreEnabledOnSeries || resolveClaimed(
         w,
         "dataLabels.enabledOnSeries",
         i2,

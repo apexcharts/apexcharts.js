@@ -1,5 +1,5 @@
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -781,12 +781,35 @@ class Exports {
     const body = [];
     const isDatetime = w.config.xaxis.type === "datetime";
     const utc = w.config.xaxis.labels.datetimeUTC;
-    const csvSafe = (val) => {
+    const csvSafe = (val, first) => {
       if (val == null || Utils.isNumber(val)) return val;
       const s = String(val);
-      return /^[=+\-@\t\r]/.test(s) && isNaN(+s) ? `'${s}` : s;
+      if (!isNaN(+s) || !first && /^\s*[+-]\s*$/.test(s)) return s;
+      const t = s.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'");
+      return /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
     };
-    const isDateCat = (cat) => isDatetime && String(cat).length >= 10 && !isNaN(new Date(cat).getTime());
+    const quote = (val, anySeparator) => {
+      if (val == null) return "";
+      const s = String(val);
+      return /["\r\n]/.test(s) || anySeparator && /[,;\t]/.test(s) || columnDelimiter && s.includes(columnDelimiter) || lineDelimiter && s.includes(lineDelimiter) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const cell = (val, first) => quote(csvSafe(val, first), true);
+    const formulaFree = (v) => v == null || typeof v === "number" || typeof v === "boolean" || v instanceof Date || typeof v === "string" && (v.trim() === "" || Number.isFinite(Number(v)));
+    const formatterCell = (raw2, out, first) => (
+      // A lone sign starting a row is guarded whatever the raw value was:
+      // a reader using another list separator reads the row as one field.
+      formulaFree(raw2) && !(first && /^\s*[+-]\s*$/.test(String(out != null ? out : ""))) ? quote(out) : cell(out, first)
+    );
+    const isDateCat = (cat) => {
+      if (!isDatetime || cat == null || cat === "") return false;
+      if (cat instanceof Date) return !isNaN(cat.getTime());
+      if (typeof cat === "number") {
+        return Number.isFinite(cat) && String(Math.abs(Math.trunc(cat))).length >= 10;
+      }
+      if (typeof cat !== "string") return false;
+      const s = cat.trim();
+      return s.length >= 10 && /\d{4}/.test(s) && !isNaN(new Date(s).getTime());
+    };
     const datetimeText = (cat, withTime2) => {
       const d = new Date(cat);
       if (!utc) d.setTime(d.getTime() - d.getTimezoneOffset() * 6e4);
@@ -798,14 +821,36 @@ class Exports {
     };
     const getFormattedCategory = (cat, withTime2) => {
       if (typeof csvCfg.categoryFormatter === "function") {
-        return csvCfg.categoryFormatter(cat);
+        return formatterCell(cat, csvCfg.categoryFormatter(cat), true);
       }
       if (cat == null) return "";
-      if (isDateCat(cat)) return datetimeText(cat, withTime2);
-      return Utils.isNumber(cat) ? cat : csvSafe(String(cat).split(columnDelimiter).join(""));
+      if (isDateCat(cat)) return cell(datetimeText(cat, withTime2), true);
+      return cell(cat, true);
     };
     const getFormattedValue = (value) => {
-      return typeof csvCfg.valueFormatter === "function" ? csvCfg.valueFormatter(value) : csvSafe(value);
+      return typeof csvCfg.valueFormatter === "function" ? formatterCell(value, csvCfg.valueFormatter(value)) : cell(value);
+    };
+    const dt = new DateTime(w);
+    const formatChartDatetime = (value) => {
+      const date = dt.getDate(value);
+      if (!(date instanceof Date) || isNaN(date.getTime())) return value;
+      const format = w.config.xaxis.labels.format;
+      if (format) return dt.formatDate(date, format);
+      const ms = utc ? date.getUTCMilliseconds() : date.getMilliseconds();
+      return dt.formatDate(
+        date,
+        ms ? "yyyy-MM-dd HH:mm:ss.fff" : "yyyy-MM-dd HH:mm:ss"
+      );
+    };
+    const rangeDatetime = (type, x, value) => {
+      if (typeof csvCfg.valueFormatter === "function") return false;
+      if (type !== "rangeBar" && type !== "rangeArea") return false;
+      if (!isDatetime || value == null || value === "") return false;
+      if (typeof value !== "number" && !(value instanceof Date)) return false;
+      if (gl.isBarHorizontal) return true;
+      if (isDateCat(x)) return false;
+      if (value instanceof Date) return true;
+      return Number.isFinite(value) && String(Math.abs(Math.trunc(value))).length >= 10;
     };
     const axesUtils = new AxesUtils(this.w, {
       theme: this.ctx.theme,
@@ -873,6 +918,7 @@ class Exports {
     const vd = w.violinData;
     const multi = series.length > 1;
     const cols = series.map((s, sI) => {
+      var _a;
       const type = raw ? "" : s.type || w.config.chart.type;
       const fields = type === "candlestick" ? {
         open: cd.seriesCandleO,
@@ -890,33 +936,41 @@ class Exports {
         maximum: vd.seriesViolinMax,
         observations: vd.seriesViolinPoints
       } : null;
-      const name = String(s.name || `series-${sI}`).split(columnDelimiter).join("") || `series-${sI}`;
+      const name = String((_a = s.name) != null ? _a : `series-${sI}`) || `series-${sI}`;
       const keys = fields ? Object.keys(fields) : [name];
       return {
-        head: fields && multi ? keys.map((k) => `${name} ${k}`) : keys,
+        head: (fields && multi ? keys.map((k) => `${name} ${k}`) : keys).map(
+          (v) => cell(v)
+        ),
         /** @param {number} i */
         cells: (i) => {
-          var _a;
+          var _a2, _b;
           const off = hidden.has(sI);
           if (!fields) {
-            const d = off ? void 0 : (_a = s.data) == null ? void 0 : _a[i];
+            const d = off ? void 0 : (_a2 = s.data) == null ? void 0 : _a2[i];
             return [
               getFormattedValue(
                 d && typeof d === "object" ? Array.isArray(d) ? d[1] : d.y : d
               )
             ];
           }
+          const datum = off ? void 0 : (_b = s.data) == null ? void 0 : _b[i];
+          const x = datum && typeof datum === "object" ? Array.isArray(datum) ? datum[0] : datum.x : void 0;
           return Object.values(fields).map((src) => {
-            var _a2;
-            const v = off ? void 0 : (_a2 = src == null ? void 0 : src[sI]) == null ? void 0 : _a2[i];
-            return getFormattedValue(Array.isArray(v) ? v.length : v);
+            var _a3;
+            const v = off ? void 0 : (_a3 = src == null ? void 0 : src[sI]) == null ? void 0 : _a3[i];
+            if (Array.isArray(v)) return getFormattedValue(v.length);
+            if (rangeDatetime(type, x, v)) {
+              return cell(formatChartDatetime(v));
+            }
+            return getFormattedValue(v);
           });
         }
       };
     });
     if (!gl.axisCharts) {
       rows.push(
-        [csvCfg.headerCategory, csvCfg.headerValue].join(columnDelimiter)
+        [csvCfg.headerCategory, csvCfg.headerValue].map((v) => cell(v)).join(columnDelimiter)
       );
       series.forEach((_, sI) => {
         rows.push(
@@ -928,7 +982,7 @@ class Exports {
       });
     } else {
       rows.push(
-        [csvCfg.headerCategory, ...cols.flatMap((c) => c.head)].join(
+        [cell(csvCfg.headerCategory), ...cols.flatMap((c) => c.head)].join(
           columnDelimiter
         )
       );
@@ -971,7 +1025,7 @@ class Exports {
         for (let i = 0; i < len; i++) {
           let cat = getCat(i);
           if (cat === null) continue;
-          if (!cat) {
+          if (cat === void 0 || cat === "") {
             const d = series.map((s) => {
               var _a;
               return (_a = s.data) == null ? void 0 : _a[i];

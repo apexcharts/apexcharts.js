@@ -30,7 +30,7 @@ var __objRest = (source, exclude) => {
   return target;
 };
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -940,6 +940,7 @@ class BarDataLabels {
       textRects,
       dataLabelsX,
       dataLabelsY,
+      dataLabelsConfig,
       barDataLabelsConfig,
       barTotalDataLabelsConfig,
       strokeWidth,
@@ -1057,6 +1058,17 @@ class BarDataLabels {
         dataLabelsY = 0 + strokeWidth;
       } else if (dataLabelsY + textRects.height / 3 > w.layout.gridHeight) {
         dataLabelsY = w.layout.gridHeight - strokeWidth;
+      }
+      const width = textRects.width;
+      if (!vertical && !w.axisFlags.isXNumeric && width + strokeWidth * 2 < w.layout.gridWidth) {
+        const anchorOffset = dataLabelsConfig.textAnchor === "start" ? 0 : dataLabelsConfig.textAnchor === "end" ? width : width / 2;
+        const minX = anchorOffset + strokeWidth;
+        const maxX = w.layout.gridWidth - (width - anchorOffset) - strokeWidth;
+        if (dataLabelsX - offX < minX) {
+          dataLabelsX = minX + offX;
+        } else if (dataLabelsX - offX > maxX) {
+          dataLabelsX = maxX + offX;
+        }
       }
     }
     return {
@@ -1963,7 +1975,7 @@ class Helpers {
       y2 = a + len - insetCenter;
       x1 = v1 + 1e-3 + baseCenter * direction;
       tip = v2 + 1e-3 - strokeCenter * direction;
-      x2 = empty ? x1 : tip;
+      x2 = empty || (tip - x1) * (v2 - v1) < 0 ? x1 : tip;
       sl = graphics.line(x1, y2);
       squarePathTo = graphics.move(x1, y1) + graphics.line(x2, y1) + graphics.line(x2, y2) + sl + closing;
     } else {
@@ -1971,7 +1983,7 @@ class Helpers {
       x2 = a + len - insetCenter;
       y1 = v1 + 1e-3 - baseCenter * direction;
       tip = v2 + 1e-3 + strokeCenter * direction;
-      y2 = empty ? y1 : tip;
+      y2 = empty || (tip - y1) * (v2 - v1) < 0 ? y1 : tip;
       sl = graphics.line(x2, y1);
       squarePathTo = graphics.move(x1, y1) + graphics.line(x1, y2) + graphics.line(x2, y2) + sl + closing;
     }
@@ -2068,7 +2080,8 @@ class Helpers {
     if (w.config.chart.stacked) {
       const _ctx = this.barCtx.groupCtx;
       _ctx.yArrj.push(r.tip - strokeCenter * direction);
-      _ctx.yArrjF.push(Math.abs(y1 - y2 + r.strokeWidth * direction));
+      const tip = strokeWidth < insetWidth ? y2 : r.tip;
+      _ctx.yArrjF.push(Math.abs(y1 - tip + r.strokeWidth * direction));
       _ctx.yArrjVal.push((_c = this.barCtx.series[i][j]) != null ? _c : null);
     }
     return {
@@ -2293,8 +2306,8 @@ class Helpers {
     }
     if (w.config.chart.stacked) {
       const _ctx = this.barCtx.groupCtx;
-      _ctx.xArrj.push(x2 + strokeCenter * direction);
-      _ctx.xArrjF.push(Math.abs(x1 - x2 - r.strokeWidth * direction));
+      _ctx.xArrj.push(r.tip + strokeCenter * direction);
+      _ctx.xArrjF.push(Math.abs(x1 - r.tip - r.strokeWidth * direction));
       _ctx.xArrjVal.push((_c = this.barCtx.series[i][j]) != null ? _c : null);
     }
     return {

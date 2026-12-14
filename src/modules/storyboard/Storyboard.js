@@ -39,7 +39,10 @@ import { enforceLicense } from '../license/LicenseEnforcer'
  *                   hatch for arbitrary per-beat work.
  *     (no beats):   auto-discovers [data-apex-beat] elements in document
  *                   order; data-apex-view carries an encoded token and
- *                   data-apex-announce a screen-reader announcement.
+ *                   data-apex-announce a screen-reader announcement. An
+ *                   attribute token is DOM data, so it is sanitized like a
+ *                   token from a link; a beat passed in opts.beats is page
+ *                   code and applies as given.
  *     opts.scroller: element or selector of a custom scroll container
  *                   (default: the viewport).
  *     opts.offset:  0..1 fraction of the viewport height where the trigger
@@ -64,6 +67,8 @@ import { enforceLicense } from '../license/LicenseEnforcer'
  * @property {any} [options]           updateOptions payload merged into the view's render
  * @property {string} [announce]       aria-live announcement text
  * @property {((chart: any, info: StoryboardBeatInfo) => void) | undefined} [onEnter]
+ * @property {boolean} trusted         true for a beat passed to bind({ beats }),
+ *                                     false for one read from data-apex-view
  */
 
 /**
@@ -182,6 +187,8 @@ export default class Storyboard {
           options: b.options,
           announce: b.announce,
           onEnter: typeof b.onEnter === 'function' ? b.onEnter : undefined,
+          // Set here, never read from the beat: page code built this view.
+          trusted: true,
         })
       })
       return beats
@@ -198,6 +205,7 @@ export default class Storyboard {
         options: undefined,
         announce: el.getAttribute('data-apex-announce') || undefined,
         onEnter: undefined,
+        trusted: false,
       })
     })
     return beats
@@ -265,10 +273,16 @@ export default class Storyboard {
         // separate follow-up updateOptions would kill the view's animation
         // mid-flight, and merging lets a chart.type change morph (morph
         // feature) inside the one re-render.
-        this.ctx.perspectives.apply(token, {
-          animate,
-          mergeOptions: beat.options,
-        })
+        // A beat the page passed to bind() is page code, so it applies as
+        // given (annotation markup included). A beat read from a
+        // data-apex-view attribute is DOM data that may come from user
+        // content (data attributes usually survive HTML sanitizers), so it
+        // is sanitized like a token from a link.
+        this.ctx.perspectives._applyToken(
+          token,
+          { animate, mergeOptions: beat.options },
+          beat.trusted === true,
+        )
       } else if (!this._warnedNoPerspectives) {
         this._warnedNoPerspectives = true
         console.warn(

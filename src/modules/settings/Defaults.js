@@ -5,7 +5,12 @@ import Formatters from '../Formatters'
 import Options from './Options'
 import CoreUtils from '../CoreUtils'
 import { TYPE_ALIASES, BUILTIN_TYPES, SOLO_TYPES } from './TypeAliases'
-import { nameAsHtml } from '../../utils/nameAsHtml.js'
+import {
+  nameAsHtml,
+  textAsHtml,
+  cssColor,
+  formatLabel,
+} from '../../utils/nameAsHtml.js'
 
 /**
  * ApexCharts Default Class for setting default options for all chart types.
@@ -236,6 +241,53 @@ const isUntouched = (current, fromDefault) => {
   }
 }
 
+/** A multi-line category reads as one line, its parts joined by a space. */
+const plainLabel = (/** @type {any} */ v) =>
+  Array.isArray(v) ? v.join(' ') : v
+
+/**
+ * A number, or a string that reads as one, cannot carry markup. A missing
+ * value or a boolean cannot either.
+ * @param {any} v
+ */
+const markupFree = (v) =>
+  v == null ||
+  typeof v === 'number' ||
+  typeof v === 'boolean' ||
+  (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)))
+
+/**
+ * Whether the series' y values go through a tooltip.y formatter the chart
+ * set, rather than the y-axis label formatter getFormatters falls back to.
+ * @param {any} w
+ * @param {number} i
+ */
+const hasUserYFormatter = (w, i) => {
+  const tt = w.formatters.ttVal
+  const f = Array.isArray(tt) ? tt[i]?.formatter : tt?.formatter
+  return typeof f === 'function'
+}
+
+/**
+ * A data value (a range start or end, an endpoint) written into HTML through
+ * a formatter. A value that cannot carry markup is written as the formatter
+ * returns it, so an entity such as '&deg;' from a y-axis label formatter
+ * renders. Any other value is data that may carry markup: a user formatter
+ * is handed it as escaped text, so markup the formatter adds stays and the
+ * data inside it is inert; with no user formatter the result is text.
+ * @param {any} raw the data value
+ * @param {any} input what the formatter is handed: raw, or on a timeline the
+ *   value tooltip.x.formatter or the date format made of it
+ * @param {(v: any) => any} format
+ * @param {boolean} user whether a user formatter is in the chain
+ * @param {boolean} [escaped] input was already built from escaped text
+ */
+const valueAsHtml = (raw, input, format, user, escaped = false) => {
+  if (markupFree(raw)) return format(input)
+  if (!user) return textAsHtml(format(input))
+  return format(escaped ? input : textAsHtml(input))
+}
+
 /** @param {{isTimeline: any, seriesIndex: any, dataPointIndex: any, y1: any, y2: any, w: any}} opts */
 const getRangeValues = ({
   isTimeline,
@@ -262,35 +314,76 @@ const getRangeValues = ({
     end,
   }
 
-  seriesName = nameAsHtml(
-    seriesName,
-    typeof yLbTitleFormatter === 'function'
-      ? yLbTitleFormatter(seriesName, opts)
-      : seriesName,
-  )
+  // The title formatter writes only into the tooltip and is given the name
+  // as before. A name it hands back unchanged is still text. For any other
+  // result, formatLabel also runs it on the escaped name when the name can
+  // write markup, and keeps that run's result if the name changed the
+  // markup (cut or recased into a tag or an attribute).
+  if (typeof yLbTitleFormatter === 'function') {
+    const rawName = seriesName
+    const run = (/** @type {any} */ n) => yLbTitleFormatter(n, opts)
+    const titleOut = run(rawName)
+    seriesName = nameAsHtml(rawName, titleOut)
+    if (seriesName === titleOut) {
+      seriesName = nameAsHtml(
+        rawName,
+        formatLabel(rawName, run, { out: titleOut }),
+      )
+    }
+  } else {
+    seriesName = nameAsHtml(seriesName)
+  }
   if (w.config.series[seriesIndex].data[dataPointIndex]?.x) {
     ylabel = w.config.series[seriesIndex].data[dataPointIndex].x
   }
-
-  if (!isTimeline) {
-    if (w.config.xaxis.type === 'datetime') {
+  // On a category axis the library numbered, x is only the slot: the
+  // category behind it is the data.
+  const xf = /** @type {any} */ (w.config.xaxis.labels?.formatter)
+  const category =
+    typeof ylabel === 'number'
+      ? xf?.categoryNames?.[Math.floor(ylabel) - 1]
+      : undefined
+  // Kept unjoined: nameAsHtml knows both spellings of a multi-line category
+  // a formatter can hand back (String(v) joins with ',', plainLabel with ' ').
+  const rawLabel = category ?? ylabel
+  // tooltip.x.formatter writes only into the tooltip and is given the
+  // category as before, here and in the date step below whose result it
+  // formats again. A category it hands back is escaped below. For any other
+  // result, formatLabel also runs both steps on the escaped category when it
+  // can write markup, and keeps that run's result if the category
+  // changed the markup (cut, joined or recased into a tag or an attribute).
+  // Without it, the axis label formatter (which also draws SVG text) keeps
+  // the raw category and its result is written as text.
+  const userX = typeof w.config.tooltip.x.formatter === 'function'
+  const formatX = (/** @type {any} */ v) => {
+    let label = v
+    if (!isTimeline && w.config.xaxis.type === 'datetime') {
       const xFormat = new Formatters(w)
-      ylabel = xFormat.xLabelFormat(
-        w.formatters.ttKeyFormatter,
-        ylabel,
-        ylabel,
-        {
-          i: undefined,
-          dateFormatter: new DateTime(w).formatDate,
-          w,
-        },
-      )
+      label = xFormat.xLabelFormat(w.formatters.ttKeyFormatter, label, label, {
+        i: undefined,
+        dateFormatter: new DateTime(w).formatDate,
+        w,
+      })
     }
+    return typeof yLbFormatter === 'function'
+      ? yLbFormatter(label, opts)
+      : label
   }
-
-  if (typeof yLbFormatter === 'function') {
-    ylabel = yLbFormatter(ylabel, opts)
-  }
+  const xOut = formatX(ylabel)
+  ylabel =
+    userX && nameAsHtml(rawLabel, plainLabel(xOut)) === plainLabel(xOut)
+      ? formatLabel(ylabel, formatX, { out: xOut })
+      : xOut
+  // The category is data, and so is what an axis label formatter makes of
+  // it: it shows as text. Only tooltip.x.formatter returns HTML; its markup
+  // stays, and a category it hands back unchanged is still text. An x that
+  // is a number (a timestamp, or a numeric x) cannot carry markup, so any
+  // formatter's label for it is written as returned: '&middot;' renders.
+  ylabel = userX
+    ? nameAsHtml(rawLabel, plainLabel(ylabel))
+    : rawLabel != null && markupFree(rawLabel)
+      ? plainLabel(ylabel)
+      : textAsHtml(plainLabel(ylabel))
   if (Number.isFinite(y1) && Number.isFinite(y2)) {
     start = y1
     end = y2
@@ -316,8 +409,11 @@ const getRangeValues = ({
       endVal = end
     }
   } else {
-    startVal = w.config.tooltip.x.formatter(start)
-    endVal = w.config.tooltip.x.formatter(end)
+    // A value that may carry markup reaches the formatter as escaped text,
+    // so markup it adds stays and the data inside it is inert.
+    const xIn = (/** @type {any} */ v) => (markupFree(v) ? v : textAsHtml(v))
+    startVal = w.config.tooltip.x.formatter(xIn(start))
+    endVal = w.config.tooltip.x.formatter(xIn(end))
   }
 
   return { start, end, startVal, endVal, ylabel, color, seriesName }
@@ -352,11 +448,36 @@ const buildRangeTooltipHTML = (opts) => {
   const ctx = (/** @type {any} */ series) =>
     yFormatterCtx(series, seriesIndex, dataPointIndex, opts.w)
 
-  start = formatter.yLbFormatter(start, ctx(opts.w.rangeData.seriesRangeStart))
-  end = formatter.yLbFormatter(end, ctx(opts.w.rangeData.seriesRangeEnd))
-  const val = formatter.yLbFormatter(
-    opts.w.seriesData.series[seriesIndex][dataPointIndex],
-    ctx(opts.w.seriesData.series),
+  // Start and end are data (see valueAsHtml). Only tooltip.y.formatter, and
+  // on a timeline the tooltip.x.formatter that formats them first, return
+  // HTML. The timeline passes the unformatted values as rawStart/rawEnd and
+  // has already handed tooltip.x.formatter escaped text for the rest.
+  const timeline = 'rawStart' in opts
+  const xUser =
+    timeline && typeof opts.w.config.tooltip.x.formatter === 'function'
+  const user = xUser || hasUserYFormatter(opts.w, seriesIndex)
+  const y = (/** @type {any} */ series) => (/** @type {any} */ v) =>
+    formatter.yLbFormatter(v, ctx(series))
+  start = valueAsHtml(
+    timeline ? opts.rawStart : start,
+    start,
+    y(opts.w.rangeData.seriesRangeStart),
+    user,
+    xUser,
+  )
+  end = valueAsHtml(
+    timeline ? opts.rawEnd : end,
+    end,
+    y(opts.w.rangeData.seriesRangeEnd),
+    user,
+    xUser,
+  )
+  const rawVal = opts.w.seriesData.series[seriesIndex][dataPointIndex]
+  const val = valueAsHtml(
+    rawVal,
+    rawVal,
+    y(opts.w.seriesData.series),
+    hasUserYFormatter(opts.w, seriesIndex),
   )
 
   let valueHTML = ''
@@ -381,7 +502,7 @@ const buildRangeTooltipHTML = (opts) => {
   return (
     '<div class="apexcharts-tooltip-rangebar">' +
     '<div> <span class="series-name" style="color: ' +
-    color +
+    cssColor(color) +
     '">' +
     (seriesName ? seriesName : '') +
     '</span></div>' +
@@ -1436,10 +1557,11 @@ export default class Defaults {
      * @param {any} opts
      */
     const handleTimelineTooltip = (opts) => {
-      const { color, seriesName, ylabel, startVal, endVal } = getRangeValues({
-        ...opts,
-        isTimeline: true,
-      })
+      const { color, seriesName, ylabel, start, end, startVal, endVal } =
+        getRangeValues({
+          ...opts,
+          isTimeline: true,
+        })
       return buildRangeTooltipHTML({
         ...opts,
         color,
@@ -1447,6 +1569,8 @@ export default class Defaults {
         ylabel,
         start: startVal,
         end: endVal,
+        rawStart: start,
+        rawEnd: end,
       })
     }
 
@@ -1563,15 +1687,16 @@ export default class Defaults {
 
     /**
      * One row of the tooltip: an endpoint's name, in its own colour, and its
-     * value.
+     * value. The name and colour are data, so the name shows as text and the
+     * colour cannot leave the style attribute.
      * @param {string} name @param {string} color @param {any} value
      */
     const endpointRow = (name, color, value) =>
       '<div class="apexcharts-tooltip-dumbbell-endpoint">' +
       '<span class="series-name" style="color: ' +
-      color +
+      cssColor(color) +
       '">' +
-      name +
+      textAsHtml(name) +
       '</span> <span class="value">' +
       value +
       '</span></div>'
@@ -1600,7 +1725,10 @@ export default class Defaults {
       const values = dumbbell.values[dataPointIndex] || []
       const formatter =
         w.globals.tooltip.tooltipLabels.getFormatters(seriesIndex)
-      const ylabel = w.labelData.labels[dataPointIndex] ?? ''
+      // The category is data and no formatter sees it here: always text.
+      const ylabel = textAsHtml(
+        plainLabel(w.labelData.labels[dataPointIndex] ?? ''),
+      )
 
       let rows = ''
       /** @type {number[]} */
@@ -1611,9 +1739,15 @@ export default class Defaults {
         rows += endpointRow(
           dumbbell.names[k],
           w.globals.colors[k],
-          formatter.yLbFormatter(
+          valueAsHtml(
             values[k],
-            yFormatterCtx(w.seriesData.series, k, dataPointIndex, w),
+            values[k],
+            (/** @type {any} */ v) =>
+              formatter.yLbFormatter(
+                v,
+                yFormatterCtx(w.seriesData.series, k, dataPointIndex, w),
+              ),
+            hasUserYFormatter(w, seriesIndex),
           ),
         )
       }
@@ -1897,15 +2031,17 @@ export default class Defaults {
       const row = (/** @type {number} */ k) => {
         const v = data.values[k]?.[dataPointIndex]
         if (v == null || !isFinite(v)) return 0
+        // The colour and name are data: the colour cannot leave the style
+        // attribute and the name shows as text.
         rows +=
           '<div class="apexcharts-tooltip-stream-band' +
           (k === active ? ' apexcharts-active' : '') +
           '">' +
           '<span class="apexcharts-tooltip-marker" style="background-color: ' +
-          w.globals.colors[k] +
+          cssColor(w.globals.colors[k]) +
           '"></span>' +
           '<span class="series-name">' +
-          data.names[k] +
+          textAsHtml(data.names[k]) +
           '</span> <span class="value">' +
           bandValue(k, v) +
           '</span></div>'
@@ -2834,30 +2970,35 @@ export default class Defaults {
     const _si = /** @type {Record<string,any>} */ (w.config.series[seriesIndex])
 
     if (_si.type && _si.type !== chartType) {
+      // The name and the value are data and no formatter sees them here.
       return `<div class="apexcharts-custom-tooltip">
           ${
-            _si.name ? nameAsHtml(_si.name) : 'series-' + (seriesIndex + 1)
-          }: <strong>${w.seriesData.series[seriesIndex][dataPointIndex]}</strong>
+            _si.name ? textAsHtml(_si.name) : 'series-' + (seriesIndex + 1)
+          }: <strong>${textAsHtml(w.seriesData.series[seriesIndex][dataPointIndex])}</strong>
         </div>`
     } else {
+      // The five values are data and no formatter sees them: always text.
+      // A number reads the same either way.
       return (
         `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}">` +
         `<div>${labels[0]}: <span class="value">` +
-        o +
+        textAsHtml(o) +
         '</span></div>' +
         `<div>${labels[1]}: <span class="value">` +
-        h +
+        textAsHtml(h) +
         '</span></div>' +
         // A median of 0 is a median: zero-centred data (residuals, deltas)
         // lost the row to a truthiness test. Candlesticks name no third row.
         (labels[2] && m != null && !Number.isNaN(m)
-          ? `<div>${labels[2]}:<span class="value">` + m + '</span></div>'
+          ? `<div>${labels[2]}:<span class="value">` +
+            textAsHtml(m) +
+            '</span></div>'
           : '') +
         `<div>${labels[3]}: <span class="value">` +
-        l +
+        textAsHtml(l) +
         '</span></div>' +
         `<div>${labels[4]}: <span class="value">` +
-        c +
+        textAsHtml(c) +
         '</span></div>' +
         '</div>'
       )
@@ -2884,7 +3025,7 @@ export default class Defaults {
 
     return (
       `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}">` +
-      `<div class="apexcharts-tooltip-violin-name">${nameAsHtml(name)}</div>` +
+      `<div class="apexcharts-tooltip-violin-name">${textAsHtml(name)}</div>` +
       `<div>Min: <span class="value">${minV}</span></div>` +
       `<div>Max: <span class="value">${maxV}</span></div>` +
       `<div>Observations: <span class="value">${pts.length}</span></div>` +
@@ -2924,7 +3065,7 @@ export default class Defaults {
 
     return (
       `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}">` +
-      `<div class="apexcharts-tooltip-violin-name">${nameAsHtml(name)}</div>` +
+      `<div class="apexcharts-tooltip-violin-name">${textAsHtml(name)}</div>` +
       `<div>Whisker high: <span class="value">${fmt(hi)}</span></div>` +
       `<div>Q3: <span class="value">${fmt(q3)}</span></div>` +
       `<div>Median: <span class="value">${fmt(med)}</span></div>` +

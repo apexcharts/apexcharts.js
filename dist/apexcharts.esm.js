@@ -31,7 +31,7 @@ var __objRest = (source, exclude) => {
 };
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 /*!
- * ApexCharts v8.10.0
+ * ApexCharts v8.10.1
  * (c) 2018-2026 ApexCharts
  */
 import * as _core from "apexcharts/core";
@@ -1141,12 +1141,35 @@ class Exports {
     const body = [];
     const isDatetime = w.config.xaxis.type === "datetime";
     const utc = w.config.xaxis.labels.datetimeUTC;
-    const csvSafe = (val) => {
+    const csvSafe = (val, first) => {
       if (val == null || Utils.isNumber(val)) return val;
       const s = String(val);
-      return /^[=+\-@\t\r]/.test(s) && isNaN(+s) ? `'${s}` : s;
+      if (!isNaN(+s) || !first && /^\s*[+-]\s*$/.test(s)) return s;
+      const t = s.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'");
+      return /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
     };
-    const isDateCat = (cat) => isDatetime && String(cat).length >= 10 && !isNaN(new Date(cat).getTime());
+    const quote = (val, anySeparator) => {
+      if (val == null) return "";
+      const s = String(val);
+      return /["\r\n]/.test(s) || anySeparator && /[,;\t]/.test(s) || columnDelimiter && s.includes(columnDelimiter) || lineDelimiter && s.includes(lineDelimiter) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const cell = (val, first) => quote(csvSafe(val, first), true);
+    const formulaFree = (v) => v == null || typeof v === "number" || typeof v === "boolean" || v instanceof Date || typeof v === "string" && (v.trim() === "" || Number.isFinite(Number(v)));
+    const formatterCell = (raw2, out, first) => (
+      // A lone sign starting a row is guarded whatever the raw value was:
+      // a reader using another list separator reads the row as one field.
+      formulaFree(raw2) && !(first && /^\s*[+-]\s*$/.test(String(out != null ? out : ""))) ? quote(out) : cell(out, first)
+    );
+    const isDateCat = (cat) => {
+      if (!isDatetime || cat == null || cat === "") return false;
+      if (cat instanceof Date) return !isNaN(cat.getTime());
+      if (typeof cat === "number") {
+        return Number.isFinite(cat) && String(Math.abs(Math.trunc(cat))).length >= 10;
+      }
+      if (typeof cat !== "string") return false;
+      const s = cat.trim();
+      return s.length >= 10 && /\d{4}/.test(s) && !isNaN(new Date(s).getTime());
+    };
     const datetimeText = (cat, withTime2) => {
       const d = new Date(cat);
       if (!utc) d.setTime(d.getTime() - d.getTimezoneOffset() * 6e4);
@@ -1158,14 +1181,36 @@ class Exports {
     };
     const getFormattedCategory = (cat, withTime2) => {
       if (typeof csvCfg.categoryFormatter === "function") {
-        return csvCfg.categoryFormatter(cat);
+        return formatterCell(cat, csvCfg.categoryFormatter(cat), true);
       }
       if (cat == null) return "";
-      if (isDateCat(cat)) return datetimeText(cat, withTime2);
-      return Utils.isNumber(cat) ? cat : csvSafe(String(cat).split(columnDelimiter).join(""));
+      if (isDateCat(cat)) return cell(datetimeText(cat, withTime2), true);
+      return cell(cat, true);
     };
     const getFormattedValue = (value) => {
-      return typeof csvCfg.valueFormatter === "function" ? csvCfg.valueFormatter(value) : csvSafe(value);
+      return typeof csvCfg.valueFormatter === "function" ? formatterCell(value, csvCfg.valueFormatter(value)) : cell(value);
+    };
+    const dt = new DateTime(w);
+    const formatChartDatetime = (value) => {
+      const date = dt.getDate(value);
+      if (!(date instanceof Date) || isNaN(date.getTime())) return value;
+      const format = w.config.xaxis.labels.format;
+      if (format) return dt.formatDate(date, format);
+      const ms = utc ? date.getUTCMilliseconds() : date.getMilliseconds();
+      return dt.formatDate(
+        date,
+        ms ? "yyyy-MM-dd HH:mm:ss.fff" : "yyyy-MM-dd HH:mm:ss"
+      );
+    };
+    const rangeDatetime = (type, x2, value) => {
+      if (typeof csvCfg.valueFormatter === "function") return false;
+      if (type !== "rangeBar" && type !== "rangeArea") return false;
+      if (!isDatetime || value == null || value === "") return false;
+      if (typeof value !== "number" && !(value instanceof Date)) return false;
+      if (gl.isBarHorizontal) return true;
+      if (isDateCat(x2)) return false;
+      if (value instanceof Date) return true;
+      return Number.isFinite(value) && String(Math.abs(Math.trunc(value))).length >= 10;
     };
     const axesUtils = new AxesUtils(this.w, {
       theme: this.ctx.theme,
@@ -1233,6 +1278,7 @@ class Exports {
     const vd = w.violinData;
     const multi = series.length > 1;
     const cols = series.map((s, sI) => {
+      var _a;
       const type = raw ? "" : s.type || w.config.chart.type;
       const fields = type === "candlestick" ? {
         open: cd.seriesCandleO,
@@ -1250,33 +1296,41 @@ class Exports {
         maximum: vd.seriesViolinMax,
         observations: vd.seriesViolinPoints
       } : null;
-      const name = String(s.name || `series-${sI}`).split(columnDelimiter).join("") || `series-${sI}`;
+      const name = String((_a = s.name) != null ? _a : `series-${sI}`) || `series-${sI}`;
       const keys = fields ? Object.keys(fields) : [name];
       return {
-        head: fields && multi ? keys.map((k2) => `${name} ${k2}`) : keys,
+        head: (fields && multi ? keys.map((k2) => `${name} ${k2}`) : keys).map(
+          (v) => cell(v)
+        ),
         /** @param {number} i */
         cells: (i) => {
-          var _a;
+          var _a2, _b;
           const off = hidden.has(sI);
           if (!fields) {
-            const d = off ? void 0 : (_a = s.data) == null ? void 0 : _a[i];
+            const d = off ? void 0 : (_a2 = s.data) == null ? void 0 : _a2[i];
             return [
               getFormattedValue(
                 d && typeof d === "object" ? Array.isArray(d) ? d[1] : d.y : d
               )
             ];
           }
+          const datum = off ? void 0 : (_b = s.data) == null ? void 0 : _b[i];
+          const x2 = datum && typeof datum === "object" ? Array.isArray(datum) ? datum[0] : datum.x : void 0;
           return Object.values(fields).map((src) => {
-            var _a2;
-            const v = off ? void 0 : (_a2 = src == null ? void 0 : src[sI]) == null ? void 0 : _a2[i];
-            return getFormattedValue(Array.isArray(v) ? v.length : v);
+            var _a3;
+            const v = off ? void 0 : (_a3 = src == null ? void 0 : src[sI]) == null ? void 0 : _a3[i];
+            if (Array.isArray(v)) return getFormattedValue(v.length);
+            if (rangeDatetime(type, x2, v)) {
+              return cell(formatChartDatetime(v));
+            }
+            return getFormattedValue(v);
           });
         }
       };
     });
     if (!gl.axisCharts) {
       rows.push(
-        [csvCfg.headerCategory, csvCfg.headerValue].join(columnDelimiter)
+        [csvCfg.headerCategory, csvCfg.headerValue].map((v) => cell(v)).join(columnDelimiter)
       );
       series.forEach((_, sI) => {
         rows.push(
@@ -1288,7 +1342,7 @@ class Exports {
       });
     } else {
       rows.push(
-        [csvCfg.headerCategory, ...cols.flatMap((c) => c.head)].join(
+        [cell(csvCfg.headerCategory), ...cols.flatMap((c) => c.head)].join(
           columnDelimiter
         )
       );
@@ -1331,7 +1385,7 @@ class Exports {
         for (let i = 0; i < len; i++) {
           let cat = getCat(i);
           if (cat === null) continue;
-          if (!cat) {
+          if (cat === void 0 || cat === "") {
             const d = series.map((s) => {
               var _a;
               return (_a = s.data) == null ? void 0 : _a[i];
@@ -2598,6 +2652,299 @@ class HeatmapGradientLegend {
     return { min, max, stops, bands };
   }
 }
+function nameAsHtml(name, out = name) {
+  const s = String(name != null ? name : "");
+  let text = out === name ? s : null;
+  let tail = "";
+  if (text === null) {
+    const spellings = Array.isArray(name) ? [s, name.join(" ")] : [s];
+    for (const sp of spellings) {
+      if (out === sp || out === sp + ": ") {
+        text = sp;
+        tail = out === sp ? "" : ": ";
+        break;
+      }
+    }
+  }
+  return text === null ? out : text.replace(/&/g, "&amp;").replace(/</g, "&lt;") + tail;
+}
+function textAsHtml(value) {
+  return String(value != null ? value : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+const fold = (s) => /[\u0080-\uffff]/.test(s) ? s.normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "") : s;
+const HARMFUL_ATTRS = new Set(
+  "style href xlinkhref src srcset srcdoc action formaction data background poster ping codebase dynsrc lowsrc".split(
+    " "
+  )
+);
+const ATTR_EQ = /([^\s"'>/=]+)\s*=/g;
+function canWriteMarkup(s) {
+  if (typeof s !== "string") return false;
+  const f = fold(s);
+  if (/<[\p{L}!/?]/u.test(f)) return true;
+  const q = f.search(/["']/);
+  if (q < 0) return false;
+  for (const m of f.slice(q + 1).matchAll(ATTR_EQ)) {
+    const n = m[1].toUpperCase().toLowerCase().replace(/[^a-z]/g, "");
+    if (n.startsWith("on") || HARMFUL_ATTRS.has(n)) return true;
+  }
+  return false;
+}
+function inputCanWriteMarkup(input) {
+  const strings = [];
+  const seen = /* @__PURE__ */ new WeakSet();
+  const walk = (v) => {
+    if (typeof v === "string") {
+      strings.push(v);
+      return;
+    }
+    if (!isPlain(v) || seen.has(v)) return;
+    seen.add(v);
+    for (const k2 of Object.keys(v)) {
+      if (k2 === "_parent") continue;
+      if (!Array.isArray(v)) strings.push(k2);
+      walk(v[k2]);
+    }
+  };
+  walk(input);
+  return canWriteMarkup(strings.join(""));
+}
+const isPlain = (v) => {
+  if (!v || typeof v !== "object") return false;
+  if (Array.isArray(v)) return true;
+  const p = Object.getPrototypeOf(v);
+  return p === Object.prototype || p === null;
+};
+const HOLD = 64976;
+const HELD = /[﷐-﷯]/g;
+function heldInput(input) {
+  const hold = /* @__PURE__ */ new Map();
+  const refs = /* @__PURE__ */ new Map();
+  const ref = (ch) => "&#" + ch.codePointAt(0) + ";";
+  const sub = (ch) => {
+    const known = hold.get(ch);
+    if (known) return known;
+    if (hold.size >= 32) return ref(ch);
+    const p = String.fromCharCode(HOLD + hold.size);
+    hold.set(ch, p);
+    refs.set(p, ref(ch));
+    return p;
+  };
+  const str = (s) => s.replace(
+    /[<>"'&]|[\u0080-\u{10ffff}]/gu,
+    (ch) => ch < "" || /[﷐-﷯]/.test(ch) || /[<>"'&]/.test(fold(ch)) ? sub(ch) : ch
+  );
+  const seen = /* @__PURE__ */ new WeakMap();
+  const copy = (v) => {
+    if (typeof v === "string") return str(v);
+    if (!isPlain(v)) return v;
+    if (seen.has(v)) return seen.get(v);
+    const arr = Array.isArray(v);
+    const c = arr ? [] : Object.create(Object.getPrototypeOf(v));
+    seen.set(v, c);
+    for (const k2 of Object.keys(v)) {
+      const val = k2 === "_parent" ? v[k2] : copy(v[k2]);
+      if (arr) c[k2] = val;
+      else {
+        Object.defineProperty(c, str(k2), {
+          value: val,
+          enumerable: true,
+          writable: true,
+          configurable: true
+        });
+      }
+    }
+    return c;
+  };
+  const back = (out) => {
+    if (Array.isArray(out)) return out.map(back);
+    if (typeof out !== "string") return out;
+    return out.replace(HELD, (p) => {
+      var _a;
+      return (_a = refs.get(p)) != null ? _a : ref(p);
+    });
+  };
+  return { input: copy(input), back };
+}
+function nodeAsInput(node) {
+  if (!node || typeof node !== "object") return node;
+  const changed = {};
+  const c = node.color;
+  if (typeof c === "string" || Array.isArray(c)) {
+    const clean = Array.isArray(c) ? c.map(
+      (x2) => typeof x2 === "string" ? cssColor(x2) : x2
+    ) : cssColor(c);
+    if (Array.isArray(clean) ? clean.some((x2, i) => x2 !== c[i]) : clean !== c) {
+      changed.color = clean;
+    }
+  }
+  if (Array.isArray(node.children)) {
+    const kids = node.children.map(nodeAsInput);
+    if (kids.some(
+      (k2, i) => k2 !== node.children[i]
+    )) {
+      changed.children = kids;
+    }
+  }
+  return Object.keys(changed).length ? Object.assign(Object.create(Object.getPrototypeOf(node)), node, changed) : node;
+}
+const SPACE = /[\t\n\f\r ]/;
+const ALPHA = /[a-zA-Z]/;
+function markupShape(html) {
+  var _a;
+  const s = String((_a = Array.isArray(html) ? html.join(" ") : html) != null ? _a : "");
+  const n = s.length;
+  const parts = [];
+  let i = 0;
+  while (i < n) {
+    const lt = s.indexOf("<", i);
+    if (lt < 0) break;
+    const c = s[lt + 1] || "";
+    if (s.startsWith("<!--", lt)) {
+      parts.push("!--");
+      const j = lt + 4;
+      if (s[j] === ">") i = j + 1;
+      else if (s.startsWith("->", j)) i = j + 2;
+      else {
+        const a = s.indexOf("-->", j);
+        const b = s.indexOf("--!>", j);
+        i = a < 0 && b < 0 ? n : a < 0 || b >= 0 && b < a ? b + 4 : a + 3;
+      }
+      continue;
+    }
+    if (c === "/" && s[lt + 2] === ">") {
+      i = lt + 3;
+      continue;
+    }
+    if (c === "!" || c === "?" || c === "/" && !ALPHA.test(s[lt + 2] || "")) {
+      parts.push(c);
+      const end = s.indexOf(">", lt + 2);
+      i = end < 0 ? n : end + 1;
+      continue;
+    }
+    const close = c === "/";
+    if (!close && !ALPHA.test(c)) {
+      i = lt + 1;
+      continue;
+    }
+    let k2 = lt + (close ? 2 : 1);
+    const nameStart = k2;
+    while (k2 < n && !SPACE.test(s[k2]) && s[k2] !== "/" && s[k2] !== ">") k2++;
+    parts.push((close ? "/" : "") + s.slice(nameStart, k2).toLowerCase());
+    while (k2 < n) {
+      const ch = s[k2];
+      if (SPACE.test(ch) || ch === "/") {
+        k2++;
+        continue;
+      }
+      if (ch === ">") {
+        k2++;
+        break;
+      }
+      let a = ch === "=" ? k2 + 1 : k2;
+      while (a < n && !SPACE.test(s[a]) && !"/>=".includes(s[a])) a++;
+      parts.push("@" + s.slice(k2, a).toLowerCase());
+      k2 = a;
+      while (k2 < n && SPACE.test(s[k2])) k2++;
+      if (s[k2] !== "=") continue;
+      k2++;
+      while (k2 < n && SPACE.test(s[k2])) k2++;
+      const q = s[k2];
+      if (q === '"' || q === "'") {
+        const end = s.indexOf(q, k2 + 1);
+        k2 = end < 0 ? n : end + 1;
+      } else {
+        while (k2 < n && !SPACE.test(s[k2]) && s[k2] !== ">") k2++;
+      }
+    }
+    i = k2;
+  }
+  return parts.join(" ");
+}
+const INERT_TAGS = new Set(
+  "a abbr address b bdi bdo big blockquote br caption center cite code col colgroup dd del details dfn div dl dt em figcaption figure font h1 h2 h3 h4 h5 h6 hr i img ins kbd label li mark nobr ol p pre q rp rt ruby s samp small span strike strong sub summary sup table tbody td tfoot th thead time tr tt u ul var wbr".split(
+    " "
+  )
+);
+const INERT_ATTRS = new Set(
+  "abbr align alt bgcolor border cellpadding cellspacing class color colspan datetime dir face headers height hidden lang nowrap open reversed role rowspan scope size span start tabindex title translate valign width".split(
+    " "
+  )
+);
+function hasRiskyMarkup(out) {
+  return markupShape(out).split(" ").some((p) => {
+    if (!p || p[0] === "/" || p[0] === "!" || p[0] === "?") return false;
+    if (p[0] !== "@") return !INERT_TAGS.has(p);
+    const name = p.slice(1);
+    return !INERT_ATTRS.has(name) && !name.startsWith("aria-");
+  });
+}
+function formatLabel(raw, run, opts = {}) {
+  const out = "out" in opts ? opts.out : run(raw);
+  if (!hasRiskyMarkup(out) || !inputCanWriteMarkup(raw)) return out;
+  const held = heldInput(raw);
+  let safe;
+  try {
+    safe = held.back(run(held.input));
+  } catch (e) {
+    return textAsHtml(Array.isArray(out) ? out.join(" ") : out);
+  }
+  return markupShape(out) === markupShape(safe) ? out : safe;
+}
+function cssColor(color) {
+  return String(color != null ? color : "").replace(/[^#\w\s(),.%+\-/*]/g, "");
+}
+function legendItemNames(w) {
+  const cnf = w.config;
+  if (cnf.legend.customLegendItems.length) return cnf.legend.customLegendItems;
+  if (cnf.chart.type === "heatmap") {
+    return cnf.plotOptions.heatmap.colorScale.ranges.map(
+      (r) => r.name ? r.name : r.from + " - " + r.to
+    );
+  }
+  if (cnf.chart.type === "bar" && cnf.plotOptions.bar.distributed && cnf.series.length === 1) {
+    return w.labelData.labels.slice();
+  }
+  return w.seriesData.seriesNames;
+}
+function nameSpellings(name) {
+  const s = String(name != null ? name : "");
+  const forms = Array.isArray(name) ? [s, name.join(" ")] : [s];
+  return [...new Set(forms.concat(forms.map((f) => f.trim())))].filter((f) => f !== "").sort((a, b) => b.length - a.length);
+}
+function legendHtml(out, name, ...more) {
+  var _a;
+  const shown = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
+  const forms = [
+    ...new Set([name, ...more].flatMap((n) => nameSpellings(n)))
+  ].sort((a, b) => b.length - a.length);
+  const re = forms.length ? new RegExp(
+    forms.map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+    "g"
+  ) : null;
+  if (!/[<&]/.test(re ? shown.replace(re, "") : shown)) return null;
+  const risky = forms.filter((f) => /<[a-zA-Z/!?]/.test(f));
+  if (!risky.length) return shown;
+  const esc = new RegExp(
+    risky.map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+    "g"
+  );
+  return shown.replace(esc, (m) => textAsHtml(m));
+}
+function writeLegendText(el, out, name, ...more) {
+  var _a;
+  const html = legendHtml(out, name, ...more);
+  if (html === null) {
+    el.textContent = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
+  } else {
+    el.innerHTML = html;
+  }
+  return html;
+}
+function legendFormatterHtmlResult(format, raw, text) {
+  if (legendHtml(text, raw) === null) return text;
+  return formatLabel(raw, format, { out: text });
+}
 function isLegendItem(el) {
   return el.classList.contains("apexcharts-legend-series") || el.classList.contains("apexcharts-legend-text") || el.classList.contains("apexcharts-legend-marker");
 }
@@ -2718,21 +3065,14 @@ class Legend {
       w.dom.elLegendWrap
     );
     const fontFamily = w.config.legend.fontFamily;
-    let legendNames = w.seriesData.seriesNames;
+    const legendNames = legendItemNames(w);
     let fillcolor = w.config.legend.markers.fillColors ? w.config.legend.markers.fillColors.slice() : w.globals.colors.slice();
     if (w.config.chart.type === "heatmap") {
       const ranges = w.config.plotOptions.heatmap.colorScale.ranges;
-      legendNames = ranges.map((colorScale) => {
-        return colorScale.name ? colorScale.name : colorScale.from + " - " + colorScale.to;
-      });
       fillcolor = ranges.map((color) => color.color);
-    } else if (this.isBarsDistributed) {
-      legendNames = w.labelData.labels.slice();
-    }
-    if (w.config.legend.customLegendItems.length) {
-      legendNames = w.config.legend.customLegendItems;
     }
     const legendFormatter = w.formatters.legendFormatter;
+    const userFormatter = typeof w.config.legend.formatter === "function";
     const isLegendInversed = w.config.legend.inverseOrder;
     const markers = new Markers(w, this.ctx);
     const legendGroups = [];
@@ -2796,12 +3136,13 @@ class Legend {
       }
       const elLegendText = BrowserAPIs.createElement("span");
       elLegendText.classList.add("apexcharts-legend-text");
-      const shown = Array.isArray(text) ? text.join(" ") : text;
-      const name = legendNames[i];
-      if (String(shown) === String(Array.isArray(name) ? name.join(" ") : name)) {
-        elLegendText.textContent = shown;
-      } else {
-        elLegendText.innerHTML = shown;
+      const shown = userFormatter ? legendFormatterHtmlResult(
+        (n) => legendFormatter(n, { seriesIndex: i, w }),
+        legendNames[i],
+        text
+      ) : text;
+      const html = writeLegendText(elLegendText, shown, legendNames[i]);
+      if (html !== null) {
         elLegendText.setAttribute("data:html", "1");
       }
       let textColor = w.config.legend.labels.useSeriesColors ? w.globals.colors[i] : Array.isArray(w.config.legend.labels.colors) ? (_b = w.config.legend.labels.colors) == null ? void 0 : _b[i] : w.config.legend.labels.colors;
@@ -2815,7 +3156,9 @@ class Legend {
       Graphics.setAttrs(elLegendText, {
         rel: i + 1,
         i,
-        "data:default-text": encodeURIComponent(text),
+        // what a hover hands legend.tooltipHoverFormatter and writes back on
+        // reset: the escaped HTML of a marked-up item, never its raw name
+        "data:default-text": encodeURIComponent(html != null ? html : shown),
         "data:collapsed": collapsedSeries || ancillaryCollapsedSeries
       });
       elLegend.appendChild(elMarker);
@@ -4340,8 +4683,7 @@ class ZoomPanSelection extends Toolbar {
     let newRange = range * scale;
     const bounds = this._clampBounds();
     if (bounds) {
-      const minXDiff = w.globals.minXDiff > 0 && isFinite(w.globals.minXDiff) ? w.globals.minXDiff : 0;
-      const minRange = Math.max(minXDiff * 2, (bounds.max - bounds.min) * 1e-6);
+      const minRange = this._zoomMinRange(bounds);
       if (newRange < minRange) newRange = minRange;
       if (newRange > bounds.max - bounds.min) newRange = bounds.max - bounds.min;
     }
@@ -4725,9 +5067,10 @@ class ZoomPanSelection extends Toolbar {
           }
         }
         if (zoomtype === "xy" || zoomtype === "x") {
+          const floored = this._floorSelectionZoom(xLowestValue, xHighestValue);
           xaxis = {
-            min: xLowestValue,
-            max: xHighestValue
+            min: floored.min,
+            max: floored.max
           };
         }
         if (zoomtype === "xy" || zoomtype === "y") {
@@ -4963,6 +5306,81 @@ class ZoomPanSelection extends Toolbar {
     return AxisMapping.screenXToPlotPx(this.w, screenX);
   }
   /**
+   * Smallest zoom-in window over `bounds`. Wheel, pinch and selection zoom
+   * all stop here: two x point-spacings, or a millionth of the domain,
+   * whichever is larger.
+   *
+   * Range bars zoom the value axis. `minXDiff` there is the category gap, not
+   * the time gap, so they pass `false` and keep only the domain term.
+   * @param {{min:number, max:number}} bounds
+   * @param {boolean} [usePointSpacing]
+   * @returns {number}
+   */
+  _zoomMinRange(bounds, usePointSpacing = true) {
+    const span = bounds.max - bounds.min;
+    if (!(span > 0) || !isFinite(span)) return 0;
+    let gap = 0;
+    if (usePointSpacing) {
+      const minXDiff = this.w.globals.minXDiff;
+      gap = minXDiff > 0 && isFinite(minXDiff) ? minXDiff : 0;
+    }
+    return Math.max(gap * 2, span * 1e-6);
+  }
+  /**
+   * Widen a selection-zoom window that is narrower than {@link _zoomMinRange}.
+   * The result stays inside the domain, the way a wheel zoom is clamped after
+   * it hits the same floor. Category axes already have their own minimum.
+   * @param {number} min
+   * @param {number} max
+   * @returns {{min:number, max:number}}
+   */
+  _floorSelectionZoom(min, max) {
+    const w = this.w;
+    if (w.config.xaxis.convertedCatToNumeric) return { min, max };
+    if (!isFinite(min) || !isFinite(max) || !(max > min)) return { min, max };
+    const rangeBar = !!w.axisFlags.isRangeBar;
+    const bounds = rangeBar ? this._rangeBarZoomBounds() : this._clampBounds();
+    if (!bounds) return { min, max };
+    const span = bounds.max - bounds.min;
+    let minRange = this._zoomMinRange(bounds, !rangeBar);
+    if (!(minRange > 0)) return { min, max };
+    if (minRange > span) minRange = span;
+    if (max - min >= minRange) return { min, max };
+    const mid = (min + max) / 2;
+    let lo = mid - minRange / 2;
+    let hi = lo + minRange;
+    if (lo < bounds.min) {
+      lo = bounds.min;
+      hi = lo + minRange;
+    }
+    if (hi > bounds.max) {
+      hi = bounds.max;
+      lo = hi - minRange;
+    }
+    if (lo < bounds.min) lo = bounds.min;
+    return { min: lo, max: hi };
+  }
+  /**
+   * Datetime extent of a range bar. `_clampBounds` is null there: time lives
+   * on the value axis, not in the raw-x stash.
+   * @returns {{min:number, max:number}|null}
+   */
+  _rangeBarZoomBounds() {
+    const r = this.w.rangeData;
+    if (!r) return null;
+    let lo = Infinity;
+    let hi = -Infinity;
+    const rows = (r.seriesRangeStart || []).concat(r.seriesRangeEnd || []);
+    rows.flat().forEach((y) => {
+      if (typeof y === "number" && isFinite(y)) {
+        if (y < lo) lo = y;
+        if (y > hi) hi = y;
+      }
+    });
+    if (!(hi > lo)) return null;
+    return { min: lo, max: hi };
+  }
+  /**
    * Raw data bounds to clamp against. When zoom-aware downsampling is active,
    * the raw stash tracks the full domain; fall back to the initial window.
    * Returns null for rangeBars (no raw-x clamp available).
@@ -5156,7 +5574,6 @@ class ZoomPanSelection extends Toolbar {
   }
   /** @param {any} e */
   _movePinch(e) {
-    const w = this.w;
     const p = this._m().pinch;
     if (!p || !this._hasPlot()) return;
     const t0 = e.touches[0];
@@ -5170,8 +5587,7 @@ class ZoomPanSelection extends Toolbar {
     let newMaxX = newMinX + newRange;
     const bounds = this._clampBounds();
     if (bounds) {
-      const minXDiff = w.globals.minXDiff > 0 && isFinite(w.globals.minXDiff) ? w.globals.minXDiff : 0;
-      const minRange = Math.max(minXDiff * 2, (bounds.max - bounds.min) * 1e-6);
+      const minRange = this._zoomMinRange(bounds);
       if (newMaxX - newMinX < minRange) {
         const mid = (newMinX + newMaxX) / 2;
         newMinX = mid - minRange / 2;
@@ -5321,16 +5737,22 @@ let Helpers$2 = class Helpers2 {
           /** @type {SVGGraphicsElement} */
           xAnno.getBBox()
         );
-        xAnno.setAttribute(
-          "x",
-          String(
-            parseFloat((_a = xAnno.getAttribute("x")) != null ? _a : "0") - xAnnoCoord.height + 4
-          )
+        const firstLine = xAnno.querySelector("tspan");
+        const firstLineHeight = firstLine ? firstLine.getBBox().height : xAnnoCoord.height;
+        const multilineOffset = (xAnnoCoord.height - firstLineHeight) / 2;
+        const textX = String(
+          parseFloat((_a = xAnno.getAttribute("x")) != null ? _a : "0") - (xAnnoCoord.height + firstLineHeight) / 2 + 4
         );
+        xAnno.setAttribute("x", textX);
+        xAnno.querySelectorAll("tspan[x]").forEach((line) => {
+          line.setAttribute("x", textX);
+        });
         const yOffset = anno.label.position === "top" ? xAnnoCoord.width : -xAnnoCoord.width;
         xAnno.setAttribute(
           "y",
-          String(parseFloat((_b = xAnno.getAttribute("y")) != null ? _b : "0") + yOffset)
+          String(
+            parseFloat((_b = xAnno.getAttribute("y")) != null ? _b : "0") + yOffset - multilineOffset
+          )
         );
         const { x: x2, y } = this.annoCtx.graphics.rotateAroundCenter(xAnno);
         xAnno.setAttribute("transform", `rotate(-90 ${x2} ${y})`);
@@ -12370,6 +12792,7 @@ class BarDataLabels {
       textRects,
       dataLabelsX,
       dataLabelsY,
+      dataLabelsConfig,
       barDataLabelsConfig,
       barTotalDataLabelsConfig,
       strokeWidth,
@@ -12487,6 +12910,17 @@ class BarDataLabels {
         dataLabelsY = 0 + strokeWidth;
       } else if (dataLabelsY + textRects.height / 3 > w.layout.gridHeight) {
         dataLabelsY = w.layout.gridHeight - strokeWidth;
+      }
+      const width = textRects.width;
+      if (!vertical && !w.axisFlags.isXNumeric && width + strokeWidth * 2 < w.layout.gridWidth) {
+        const anchorOffset = dataLabelsConfig.textAnchor === "start" ? 0 : dataLabelsConfig.textAnchor === "end" ? width : width / 2;
+        const minX = anchorOffset + strokeWidth;
+        const maxX = w.layout.gridWidth - (width - anchorOffset) - strokeWidth;
+        if (dataLabelsX - offX < minX) {
+          dataLabelsX = minX + offX;
+        } else if (dataLabelsX - offX > maxX) {
+          dataLabelsX = maxX + offX;
+        }
       }
     }
     return {
@@ -13391,7 +13825,7 @@ let Helpers$1 = class Helpers3 {
       y2 = a + len - insetCenter;
       x1 = v1 + 1e-3 + baseCenter * direction;
       tip = v2 + 1e-3 - strokeCenter * direction;
-      x2 = empty ? x1 : tip;
+      x2 = empty || (tip - x1) * (v2 - v1) < 0 ? x1 : tip;
       sl = graphics.line(x1, y2);
       squarePathTo = graphics.move(x1, y1) + graphics.line(x2, y1) + graphics.line(x2, y2) + sl + closing;
     } else {
@@ -13399,7 +13833,7 @@ let Helpers$1 = class Helpers3 {
       x2 = a + len - insetCenter;
       y1 = v1 + 1e-3 - baseCenter * direction;
       tip = v2 + 1e-3 + strokeCenter * direction;
-      y2 = empty ? y1 : tip;
+      y2 = empty || (tip - y1) * (v2 - v1) < 0 ? y1 : tip;
       sl = graphics.line(x2, y1);
       squarePathTo = graphics.move(x1, y1) + graphics.line(x1, y2) + graphics.line(x2, y2) + sl + closing;
     }
@@ -13496,7 +13930,8 @@ let Helpers$1 = class Helpers3 {
     if (w.config.chart.stacked) {
       const _ctx = this.barCtx.groupCtx;
       _ctx.yArrj.push(r.tip - strokeCenter * direction);
-      _ctx.yArrjF.push(Math.abs(y1 - y2 + r.strokeWidth * direction));
+      const tip = strokeWidth < insetWidth ? y2 : r.tip;
+      _ctx.yArrjF.push(Math.abs(y1 - tip + r.strokeWidth * direction));
       _ctx.yArrjVal.push((_c = this.barCtx.series[i][j]) != null ? _c : null);
     }
     return {
@@ -13721,8 +14156,8 @@ let Helpers$1 = class Helpers3 {
     }
     if (w.config.chart.stacked) {
       const _ctx = this.barCtx.groupCtx;
-      _ctx.xArrj.push(x2 + strokeCenter * direction);
-      _ctx.xArrjF.push(Math.abs(x1 - x2 - r.strokeWidth * direction));
+      _ctx.xArrj.push(r.tip + strokeCenter * direction);
+      _ctx.xArrjF.push(Math.abs(x1 - r.tip - r.strokeWidth * direction));
       _ctx.xArrjVal.push((_c = this.barCtx.series[i][j]) != null ? _c : null);
     }
     return {
@@ -21492,7 +21927,8 @@ class Radar {
             textAnchor: textPos.textAnchor,
             dropShadow: { enabled: false }
           }, xaxisLabelsConfig),
-          offsetCorrection: false
+          offsetCorrection: false,
+          ignoreEnabledOnSeries: true
         });
         dataLabelText.on("click", (e) => {
           if (typeof w.config.chart.events.xAxisLabelClick === "function") {
@@ -23273,11 +23709,6 @@ function generateNested(nodes, width, height, opts = {}) {
   return nodes;
 }
 const TreemapSquared = { generateNested };
-function nameAsHtml(name, out = name) {
-  const s = String(name != null ? name : "");
-  const tail = out === s ? "" : out === s + ": " ? ": " : null;
-  return tail === null ? out : s.replace(/&/g, "&amp;").replace(/</g, "&lt;") + tail;
-}
 function drilldownById(w, id) {
   const dd = w.config.drilldown;
   const list = dd && Array.isArray(dd.series) ? dd.series : [];
@@ -24909,7 +25340,6 @@ class TreemapChart {
    * @param {any} node
    */
   _showParentTooltip(e, node) {
-    var _a;
     const w = this.w;
     const t = this._tip();
     if (!t) return;
@@ -24920,28 +25350,33 @@ class TreemapChart {
     const cfg = this.w.config.plotOptions.treemap.parents;
     const leafCount = this._countLeaves(node);
     let fn = cfg && cfg.tooltip && cfg.tooltip.formatter;
-    if (typeof fn !== "function") fn = w.config.tooltip.custom;
-    let html = (_a = Array.isArray(fn) ? fn[node._si] : fn) == null ? void 0 : _a({
-      name: node.name,
+    const own = typeof fn === "function";
+    if (!own) fn = w.config.tooltip.custom;
+    const call = Array.isArray(fn) ? fn[node._si] : fn;
+    const run = (n) => call == null ? void 0 : call({
+      name: n.name,
       value: node._area,
       depth: node.depth || 0,
       leafCount,
       percentOfParent: +pctParent,
       percentOfTotal: +pctTotal,
-      node,
+      node: n,
       w,
       series: w.seriesData.series,
       seriesIndex: node._si,
       dataPointIndex: -1,
       ctx: this.ctx
     });
+    let html = own ? formatLabel(nodeAsInput(node), run) : run(node);
     if (html == null || html === false) {
-      const marker = this._parentChrome(node.depth || 0).headerBg;
+      const marker = cssColor(this._parentChrome(node.depth || 0).headerBg);
       const groupBg = w.config.tooltip.fillSeriesColor ? `background-color:${marker};` : "";
       html = `<div class="apexcharts-tooltip-series-group apexcharts-active" style="display:flex;${groupBg}"><div class="apexcharts-tooltip-text"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-label">${nameAsHtml(node.name)}: </span><span class="apexcharts-tooltip-text-y-value">${this._formatValue(
         node._area,
         node._si
       )}</span></div><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-label">${leafCount} items, </span><span class="apexcharts-tooltip-text-y-value">${pctParent}% of parent, ${pctTotal}% of total</span></div></div></div>`;
+    } else if (own) {
+      html = nameAsHtml(node.name, html);
     }
     if (html == null ? void 0 : html.nodeName) t.replaceChildren(html.cloneNode(true));
     else t.innerHTML = html;

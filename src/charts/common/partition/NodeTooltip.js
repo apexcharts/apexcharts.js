@@ -15,6 +15,11 @@
  * @module charts/common/partition/NodeTooltip
  */
 import { Environment } from '../../../utils/Environment.js'
+import {
+  nameAsHtml,
+  formatLabel,
+  nodeAsInput,
+} from '../../../utils/nameAsHtml.js'
 
 /**
  * Escape a data string for innerHTML, text or a quoted attribute alike.
@@ -105,10 +110,26 @@ export class NodeTooltip {
       // style attribute where a ';' would let it add declarations of its own.
       // tooltip.y.formatter when given (a node has no dataPointIndex, so it
       // gets -1 and the node itself), else the value without float noise.
+      // The formatter's result is markup, and it can read the node's names,
+      // which are data: it gets the node as given (with clean colours), and
+      // when its result holds harmful markup and those names can write
+      // markup, also a copy with those characters held, whose result is used
+      // when the names changed the markup (formatLabel). A hand-back of the
+      // raw name is escaped.
       const ty = w.config.tooltip.y
       const fmt = (Array.isArray(ty) ? ty[0] : ty)?.formatter
       const val = fmt
-        ? fmt(node.value, { seriesIndex: 0, dataPointIndex: -1, w, node })
+        ? nameAsHtml(
+            node.name,
+            formatLabel(nodeAsInput(node), (/** @type {any} */ n) =>
+              fmt(node.value, {
+                seriesIndex: 0,
+                dataPointIndex: -1,
+                w,
+                node: n,
+              }),
+            ),
+          )
         : +node.value.toPrecision(12)
 
       t.innerHTML =
