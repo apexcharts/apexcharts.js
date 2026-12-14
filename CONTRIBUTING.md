@@ -1,5 +1,7 @@
 # Contributing
 
+Before your first pull request can be merged, you sign the [Contributor License Agreement](CLA.md), once, by posting the comment the CLA check asks for. You keep the copyright in your work; the agreement lets ApexCharts distribute it under its license.
+
 To contribute to `apexcharts.js`, fork the repository and clone it to your machine. [See this GitHub help page for what forking and cloning means](https://help.github.com/articles/fork-a-repo/)
 
 ## Setup packages

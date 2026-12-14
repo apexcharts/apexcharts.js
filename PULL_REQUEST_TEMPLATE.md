@@ -15,6 +15,7 @@ Please delete options that are not relevant.
 
 ## Checklist:
 
+- [ ] I have signed the [Contributor License Agreement](https://github.com/apexcharts/apexcharts.js/blob/main/CLA.md) (the CLA check on this pull request tells you how)
 - [ ] My code follows the style guidelines of this project
 - [ ] I have performed a self-review of my own code
 - [ ] I have commented my code, particularly in hard-to-understand areas
