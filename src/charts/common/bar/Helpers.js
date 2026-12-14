@@ -3,6 +3,7 @@ import Graphics from '../../../modules/Graphics'
 import Series from '../../../modules/Series'
 import Fill from '../../../modules/Fill'
 import CoreUtils from '../../../modules/CoreUtils'
+import DimGrid from '../../../modules/dimensions/Grid'
 import Utils from '../../../utils/Utils'
 
 /**
@@ -102,7 +103,10 @@ export default class Helpers {
    *    to a 0.5 sentinel, so the slot fell back to the whole grid width and a
    *    single bar covered most of the chart. Range._handleSingleDataPoint pads
    *    the axis by ±2 units around a lone point (2 days for datetime, 2 for
-   *    numeric), so one unit is a quarter of the resulting span.
+   *    numeric), so one unit is a quarter of the resulting span. A user-set
+   *    datetime xaxis.min / max is not padded and can be a month or a year
+   *    wide: the slot is then DimGrid.loneDatetimeSlot on the initial window,
+   *    the one the edge pad is sized on, so zoom and pan keep the two in step.
    *
    * Cached: the merge below is O(points × series) and every series in a draw
    * pass asks the same question.
@@ -116,8 +120,11 @@ export default class Helpers {
 
     let slot = 0
     if (w.globals.dataPoints <= 1) {
+      // a datetime xaxis.min / max window: the slot its edge pad is sized on
+      const win =
+        w.config.xaxis.type === 'datetime' ? DimGrid.initialXSpan(w) : 0
       const span = w.globals.maxX - w.globals.minX
-      slot = span > 0 ? span / 4 : 0
+      slot = win > 0 ? DimGrid.loneDatetimeSlot(win) : span > 0 ? span / 4 : 0
     } else {
       slot = this._unionMinXGap()
       if (!(slot > 0) || !isFinite(slot)) {

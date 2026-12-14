@@ -400,7 +400,9 @@ class Bar {
           xArrj.push(x + (barWidth ?? 0) / 2)
         }
 
-        yArrj.push(y)
+        // A null bar is no point to hover: the tooltip skips a null y, as it
+        // does a line's gap, and finds the series that has a value there.
+        yArrj.push(w.seriesData.series[realIndex]?.[j] === null ? null : y)
 
         this.renderSeries({
           hl: hf?.bar(this, {
