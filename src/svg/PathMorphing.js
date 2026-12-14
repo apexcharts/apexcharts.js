@@ -4,7 +4,7 @@ import { Environment } from '../utils/Environment.js'
 
 /*!
  * Path morphing for SVG path animations
- * Based on svg.pathmorphing.js by Ulrich-Matthias Schäfer (MIT License)
+ * Based on svg.pathmorphing.js, Copyright (c) 2014 Fuzzy (MIT License; see NOTICE.md)
  * Refactored to be standalone (no SVG.js dependency)
  *
  * Two algorithms are exported:

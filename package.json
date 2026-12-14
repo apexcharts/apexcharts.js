@@ -346,7 +346,8 @@
     "dist/locales/*.json",
     "dist/features/*.js",
     "dist/features/*.js.map",
-    "types/*.d.ts"
+    "types/*.d.ts",
+    "NOTICE.md"
   ],
   "scripts": {
     "dev": "vite build --watch --mode development",

@@ -28,6 +28,7 @@ const year = new Date().getFullYear()
 const banner = `/*!
  * ApexCharts v${version}
  * (c) 2018-${year} ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */`
 
 // terser `compress` for the minified outputs. No `drop_console`: it deletes
