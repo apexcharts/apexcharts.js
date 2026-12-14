@@ -456,15 +456,16 @@ class Utils {
   }
 
   /**
-   * The alpha of an rgba() colour, after its last comma or its slash; NaN
-   * when it has none to read.
+   * The alpha of an rgba() colour, a number or a percentage after a comma or
+   * a slash, and 1 when it has none; for one parseColor cannot read (a var()
+   * channel), what follows its last comma; NaN when it has none to read.
    * @param {string} rgba
    */
   static getOpacityFromRGBA(rgba) {
-    const a = parseFloat(rgba.replace(/^.*,(.+)\)/, '$1'))
-    if (Number.isFinite(a)) return a
     const c = Utils.parseColor(rgba)
-    return c ? c[3] : NaN
+    if (c) return c[3]
+    const a = parseFloat(rgba.replace(/^.*,(.+)\)/, '$1'))
+    return Number.isFinite(a) ? a : NaN
   }
 
   /**

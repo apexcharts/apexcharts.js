@@ -216,6 +216,20 @@ describe('getOpacityFromRGBA', () => {
     expect(Utils.getOpacityFromRGBA('rgba(228 87 46)')).toBe(1)
   })
 
+  it('reads a percentage comma alpha as a share of 1', () => {
+    expect(Utils.getOpacityFromRGBA('rgba(228, 87, 46, 50%)')).toBe(0.5)
+    expect(Utils.getOpacityFromRGBA('rgba(228,87,46,25%)')).toBe(0.25)
+  })
+
+  it('reads an rgba() without an alpha as opaque, not its blue channel', () => {
+    expect(Utils.getOpacityFromRGBA('rgba(228, 87, 0)')).toBe(1)
+    expect(Utils.getOpacityFromRGBA('rgba(228, 87, 46)')).toBe(1)
+  })
+
+  it('still reads the comma alpha after a var() channel', () => {
+    expect(Utils.getOpacityFromRGBA('rgba(var(--r), 87, 46, 0.3)')).toBe(0.3)
+  })
+
   it('is NaN when there is nothing to read, so callers keep their own', () => {
     expect(Utils.getOpacityFromRGBA('rgba(from red r g b / alpha)')).toBeNaN()
   })
