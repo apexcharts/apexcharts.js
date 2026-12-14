@@ -16,7 +16,11 @@ import {
   cssColor,
 } from '../utils/nameAsHtml.js'
 import { Environment } from '../utils/Environment.js'
-import { getTreemapRoots } from './common/treemap/Nested'
+import {
+  getTreemapRoots,
+  isNestedTreemap,
+  resolveTreemapTree,
+} from './common/treemap/Nested'
 import { morphKey } from './common/Hierarchy'
 import { rafTween } from '../modules/animations/LengthTransition'
 import { resolveEasing } from '../modules/animations/Easing'
@@ -1313,6 +1317,47 @@ export default class TreemapChart {
     return drilldown && dd?.enabled && (dd.series?.length || dd.onDrillDown)
       ? null
       : z
+  }
+
+  /**
+   * Flatten nested treemap series (`children`) into leaf series before Data
+   * parses them. Exposed on the prototype (like `zoomLive`) so `Data` reaches
+   * it through the type registry without pulling `treemap/Nested` and
+   * `Hierarchy` into `apexcharts/core`.
+   *
+   * @param {any} w
+   * @param {any[]} ser
+   * @param {any} rows
+   * @returns {any[]}
+   */
+  flattenHierarchy(w, ser, rows) {
+    const gl = w.globals
+    // Nesting turned off by updateOptions: `ser` is the flattened leaves the
+    // last parse wrote back, so gate on the stash and hand back the input, as
+    // the alias types do. It becomes config.series, so appendData reaches it,
+    // and turning nesting on again re-stashes its levels.
+    let raw = gl.treemapRawSeries
+    if (!isNestedTreemap(w, raw || ser)) {
+      // Flat treemap: the renderer builds the two-level tree itself. Clear
+      // any tree left over from a previous (nested) data set.
+      gl.treemapRoots = null
+      if (raw && ser === rows) {
+        gl.treemapRawSeries = null
+        return raw
+      }
+      return ser
+    }
+    if (!raw) {
+      raw = gl.treemapRawSeries = ser.map((/** @type {any} */ s) => ({
+        ...s,
+        data: Array.isArray(s?.data) ? s.data.slice() : s?.data,
+      }))
+    }
+
+    const { roots, leafSeries, maxDepth } = resolveTreemapTree(w, raw)
+    gl.treemapRoots = roots
+    gl.treemapMaxDepth = maxDepth
+    return leafSeries
   }
 
   /** @returns {boolean} */

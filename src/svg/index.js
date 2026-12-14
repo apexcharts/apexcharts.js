@@ -4,16 +4,14 @@ import SVGContainer from './SVGContainer'
 import { Box, SVGNS } from './math'
 import { installFilterMethods } from './SVGFilter'
 import { installAnimationMethods } from './SVGAnimation'
-import { installDraggable } from './SVGDraggable'
-import { installSelectable } from './SVGSelectable'
 import { BrowserAPIs } from '../ssr/BrowserAPIs.js'
 import { Environment } from '../utils/Environment.js'
 
-// Install plugin methods on SVGElement prototype
+// Install plugin methods on SVGElement prototype. Draggable and selectable are
+// only used by ZoomPanSelection (features/toolbar) and installed there so
+// apexcharts/core does not ship them.
 installFilterMethods(SVGElement)
 installAnimationMethods(SVGElement)
-installDraggable(SVGElement)
-installSelectable(SVGElement)
 
 // SVG root factory — matches SVG.js's SVG() API
 function SVG() {

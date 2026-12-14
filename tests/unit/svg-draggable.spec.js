@@ -1,6 +1,8 @@
 import SVGElement from '../../src/svg/SVGElement.js'
+import { installDraggable } from '../../src/svg/SVGDraggable.js'
 import { SVGNS } from '../../src/svg/math.js'
-import '../../src/svg/index.js' // installs draggable() on SVGElement.prototype
+
+installDraggable(SVGElement)
 
 // Regression: draggable(false) during an active drag used to remove only the
 // element's mousedown/touchstart listeners, leaving the in-flight document

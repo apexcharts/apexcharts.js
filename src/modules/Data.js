@@ -9,10 +9,6 @@ import { getSeriesTransform } from './SeriesTransformRegistry'
 import warnMissingFeature from '../utils/MissingFeature.js'
 import { stashSeries } from './helpers/RawStash'
 import {
-  isNestedTreemap,
-  resolveTreemapTree,
-} from '../charts/common/treemap/Nested'
-import {
   RENDERER_ENTRIES,
   TYPE_ALIASES,
   TYPE_FEATURES,
@@ -2090,35 +2086,10 @@ export default class Data {
    */
   flattenTreemapHierarchy(ser) {
     const w = this.w
-    const gl = w.globals
     if (w.config.chart.type !== 'treemap' || !Array.isArray(ser)) return ser
-
-    // Nesting turned off by updateOptions: `ser` is the flattened leaves the
-    // last parse wrote back, so gate on the stash and hand back the input, as
-    // the alias types do. It becomes config.series, so appendData reaches it,
-    // and turning nesting on again re-stashes its levels.
-    let raw = gl.treemapRawSeries
-    if (!isNestedTreemap(w, raw || ser)) {
-      // Flat treemap: the renderer builds the two-level tree itself. Clear
-      // any tree left over from a previous (nested) data set.
-      gl.treemapRoots = null
-      if (raw && ser === this._rows) {
-        gl.treemapRawSeries = null
-        return raw
-      }
-      return ser
-    }
-    if (!raw) {
-      raw = gl.treemapRawSeries = ser.map((/** @type {any} */ s) => ({
-        ...s,
-        data: Array.isArray(s?.data) ? s.data.slice() : s?.data,
-      }))
-    }
-
-    const { roots, leafSeries, maxDepth } = resolveTreemapTree(w, raw)
-    gl.treemapRoots = roots
-    gl.treemapMaxDepth = maxDepth
-    return leafSeries
+    const Treemap = hasChartClass('treemap') ? getChartClass('treemap') : null
+    const flatten = Treemap?.prototype?.flattenHierarchy
+    return flatten ? flatten(w, ser, this._rows) : ser
   }
 
   /**
