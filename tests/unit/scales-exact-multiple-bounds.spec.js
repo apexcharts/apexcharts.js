@@ -27,6 +27,19 @@ describe('y-axis bounds on an exact multiple of the step', () => {
     ])
   })
 
+  it('keeps off-step data inside the axis at large offsets', () => {
+    const cases = [
+      [1e14 + 0.3, 1e14 + 0.7],
+      [29873769809393.55, 29873769809396.55],
+      [743376296132.8772, 743376296132.8822],
+    ]
+    cases.forEach((data) => {
+      const scale = ticks(data)
+      expect(scale[0]).toBeLessThanOrEqual(Math.min(...data))
+      expect(scale[scale.length - 1]).toBeGreaterThanOrEqual(Math.max(...data))
+    })
+  })
+
   it('still pads data between steps', () => {
     expect(ticks([0.31, 0.69])).toEqual([0.3, 0.4, 0.5, 0.6, 0.7])
   })
