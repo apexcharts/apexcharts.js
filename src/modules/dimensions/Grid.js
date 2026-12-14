@@ -6,6 +6,38 @@ import Utils from '../../utils/Utils'
 
 export default class DimGrid {
   /**
+   * The x span the numeric bar edge pad is sized on: the wider of the
+   * user-set xaxis.min / max window and the data's. Taken from the initial
+   * config, not the zoomed one, so zoom and pan keep the base pad stable.
+   *
+   * @param {any} w
+   * @returns {number}
+   */
+  static initialXSpan(w) {
+    const gl = w.globals
+    const { min: userMin, max: userMax } = gl.initialConfig?.xaxis || {}
+    const lo = typeof userMin === 'number' ? userMin : gl.initialMinX
+    const hi = typeof userMax === 'number' ? userMax : gl.initialMaxX
+    return Math.max(
+      Math.abs(hi - lo),
+      Math.abs(gl.initialMaxX - gl.initialMinX),
+    )
+  }
+
+  /**
+   * The slot of a lone datetime bar on that span: a day, as on a daily chart
+   * over a month, or a 31st of a longer window, and a quarter of it at most.
+   * BarHelpers.barSlotXSpan sizes the bar on the same slot, so the bar and
+   * its pad keep to one window through zoom and pan.
+   *
+   * @param {number} span
+   * @returns {number}
+   */
+  static loneDatetimeSlot(span) {
+    return Math.min(span / 4, Math.max(86400000, span / 31))
+  }
+
+  /**
    * @param {import('./Dimensions').default} dCtx
    */
   constructor(dCtx) {
@@ -55,16 +87,13 @@ export default class DimGrid {
     }
 
     const barsPresent = hasBar(type) || gl.comboBarCount > 0
-    // The wider of the user-set xaxis.min / max window and the data's. Taken
-    // from the initial config, not the zoomed one, to keep the base pad stable.
-    const { min: userMin, max: userMax } = gl.initialConfig?.xaxis || {}
-    const lo = typeof userMin === 'number' ? userMin : gl.initialMinX
-    const hi = typeof userMax === 'number' ? userMax : gl.initialMaxX
-    const span = Math.max(
-      Math.abs(hi - lo),
-      Math.abs(gl.initialMaxX - gl.initialMinX),
-    )
+    const span = DimGrid.initialXSpan(w)
     let xRange = span
+    // A lone point has no gap to measure (minXDiff is a 0.5 sentinel)
+    const minXDiff =
+      gl.dataPoints <= 1 && cnf.xaxis.type === 'datetime'
+        ? DimGrid.loneDatetimeSlot(span)
+        : gl.minXDiff
 
     if (
       barsPresent &&
@@ -78,8 +107,7 @@ export default class DimGrid {
       }
 
       const xRatio = xRange / gridWidth
-      let xDivision =
-        gl.minXDiff && gl.minXDiff / xRatio > 0 ? gl.minXDiff / xRatio : 0
+      let xDivision = minXDiff && minXDiff / xRatio > 0 ? minXDiff / xRatio : 0
 
       if (xDivision > gridWidth / 2) {
         xDivision /= 2
@@ -105,13 +133,13 @@ export default class DimGrid {
       // on the grid left once the pad comes off (s slots across the data, a
       // cw fraction of each): p = (cw / 2) * (g - 2p) / s, plus its stroke.
       const cw = parseInt(cnf.plotOptions.bar.columnWidth, 10) / 100 || 0
-      const s = gl.minXDiff > 0 ? span / gl.minXDiff : 1
+      const s = minXDiff > 0 ? span / minXDiff : 1
       const need = ((cw / 2) * gridWidth) / (s + cw) + 4
       barWidth = Math.min(barWidth, Math.max(need, gridWidth / 8))
 
       barWidth = Math.max(
         barWidth,
-        this._edgeNeedInWindow(cw, gridWidth, barWidth, span),
+        this._edgeNeedInWindow(cw, gridWidth, barWidth, span, minXDiff),
       )
 
       gl.barPadForNumericAxis = barWidth
@@ -137,8 +165,9 @@ export default class DimGrid {
    * @param {number} gridWidth the grid width before the pad comes off
    * @param {number} pad the pad sized from the full data range
    * @param {number} initialSpan the initial axis window's span
+   * @param {number} minXDiff the smallest x gap, a day for a lone date
    */
-  _edgeNeedInWindow(cw, gridWidth, pad, initialSpan) {
+  _edgeNeedInWindow(cw, gridWidth, pad, initialSpan, minXDiff) {
     const gl = this.w.globals
     const fullSpan = Math.max(
       initialSpan,
@@ -147,7 +176,7 @@ export default class DimGrid {
     const visibleSpan = Math.abs(gl.maxX - gl.minX)
     if (
       !(visibleSpan > 0 && visibleSpan < fullSpan) ||
-      !(gl.minXDiff > 0) ||
+      !(minXDiff > 0) ||
       // a px columnWidth is the same width at any zoom
       String(this.w.config.plotOptions.bar.columnWidth).indexOf('%') === -1
     ) {
@@ -155,7 +184,7 @@ export default class DimGrid {
     }
     // Under one slot across, the bar is wider than the window whatever the
     // pad, and solving for it would squeeze the plot to nothing.
-    const s = Math.max(visibleSpan / gl.minXDiff, 1)
+    const s = Math.max(visibleSpan / minXDiff, 1)
     const half = ((cw / 2) * gridWidth) / (s + cw)
     // The 4px stroke allowance ramps in over the last few px before the half
     // group reaches the pad, so the pad never steps mid-gesture, and a dense
