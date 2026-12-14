@@ -76,6 +76,32 @@ describe('single datetime bar in an xaxis.min / max window', () => {
     expect(right).toBeLessThanOrEqual(grid + pad)
   })
 
+  it('keeps the bar and its pad on one window through a zoom', () => {
+    // the bar was sized on the zoomed window and the pad on the initial
+    // one: a month zoom of a year gave an 8.7px bar in 56px of pad
+    const y0 = Date.UTC(2026, 0, 1)
+    const y1 = Date.UTC(2026, 11, 31)
+    const chart = column(
+      [{ name: 'a', data: [[Date.UTC(2026, 11, 11), 10]] }],
+      {
+        xaxis: { type: 'datetime', min: y0, max: y1 },
+      },
+    )
+    const before = layout(chart)
+    const z0 = Date.UTC(2026, 10, 20)
+    const z1 = Date.UTC(2026, 11, 20)
+    chart.zoomX(z0, z1)
+    const { barWidth, pad, grid } = layout(chart)
+    // the year's slot, a 31st of it, drawn on the zoomed window
+    const slot = (y1 - y0) / 31
+    expect(barWidth).toBeCloseTo((slot / (z1 - z0)) * grid * 0.7, 0)
+    const [[left, right]] = edges(chart)
+    expect(left).toBeGreaterThanOrEqual(-pad)
+    expect(right).toBeLessThanOrEqual(grid + pad)
+    chart.zoomX(y0, y1)
+    expect(layout(chart)).toEqual(before)
+  })
+
   it('is never wider than a window narrower than four days', () => {
     // one day of a two day window would be half the plot
     const chart = column([{ name: 'a', data: [[min + DAY, 10]] }], {
