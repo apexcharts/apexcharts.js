@@ -165,7 +165,7 @@ export default class HighlightFilter {
      * the next capture, and starts empty with every render.
      * Lines and areas also keep the area path (`a`) and its node (`m`), a
      * treemap tile its colour (`col`) and its share and colour as drawn.
-     * @type {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, n?: any, m?: any, c?: boolean, lf?: number, lo?: number, ls?: number, lc?: string, col?: string, run?: boolean, al?: number, la?: number, k?: number, lk?: number}>} */
+     * @type {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, n?: any, m?: any, c?: boolean, sa?: string | null, lf?: number, lo?: number, ls?: number, lc?: string, col?: string, run?: boolean, al?: number, la?: number, k?: number, lk?: number}>} */
     this._targets = new Map()
     /** The renderer drawing now. @type {any} */
     this._render = null
@@ -702,7 +702,7 @@ export default class HighlightFilter {
     this._targets = new Map()
   }
 
-  /** @returns {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, c?: boolean, al?: number, k?: number}> | undefined} */
+  /** @returns {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, c?: boolean, al?: number, k?: number, sa?: string | null}> | undefined} */
   _prev() {
     return /** @type {any} */ (this.w.globals).prevHighlightParts
   }
@@ -807,11 +807,7 @@ export default class HighlightFilter {
    * @param {boolean} has whether this series carries any part
    */
   _leavePlain(has) {
-    return (
-      !!this.w.globals.comboCharts &&
-      !has &&
-      this.cfg.others !== 'fade'
-    )
+    return !!this.w.globals.comboCharts && !has && this.cfg.others !== 'fade'
   }
 
   /**
@@ -844,8 +840,7 @@ export default class HighlightFilter {
     const cfg = this.cfg
     // Series-level, not this datum: a column that carries parts still fades
     // the points that have none. A series that carries none stays plain.
-    const has =
-      !!active && (hd.parts[realIndex] || []).some((v) => v != null)
+    const has = !!active && (hd.parts[realIndex] || []).some((v) => v != null)
     const leavePlain = this._leavePlain(has)
     const fadeTo = active && !leavePlain ? (cfg.fadeOpacity ?? 0.2) : 1
     const whole = w.seriesData.series[realIndex]?.[j]
@@ -891,9 +886,7 @@ export default class HighlightFilter {
         )
       }
       if (stacked && (cfg.dataLabels?.total ?? 'part') === 'part') {
-        const total = geo.total(
-          label.val != null ? label.val < 0 : whole < 0,
-        )
+        const total = geo.total(label.val != null ? label.val < 0 : whole < 0)
         if (!leavePlain || total) label.total = total
       }
       if (!leavePlain || label.total) hl.label = label
@@ -1381,7 +1374,9 @@ export default class HighlightFilter {
         sa = pp.areaPaths.join(' ')
         // No part here adds nothing to the part stack: the part above
         // bands on the last part below.
-        this._stkArea = sa ? areaMorph(prev?.sa || sa, sa) : stkBelow
+        this._stkArea = sa
+          ? areaMorph(prev?.sa || sa, sa, undefined, undefined, realIndex)
+          : stkBelow
       }
     }
     if (exit) {
@@ -1468,6 +1463,7 @@ export default class HighlightFilter {
           to.a,
           interp.a,
           num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY },
+          realIndex,
         )
         const band = banded && stkBelow?.to ? areaBand(own, stkBelow) : null
         const shape = band || own
@@ -1479,7 +1475,7 @@ export default class HighlightFilter {
           paint: ink,
           num: shape.num,
         })
-        if (m && band) markBand(m, band.mark)
+        if (m && band) markBand(m, band)
         if (banded) this._stkArea = own
       }
       if (strokeMark) {

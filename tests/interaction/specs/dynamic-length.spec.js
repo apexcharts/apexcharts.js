@@ -888,6 +888,10 @@ test.describe('Dynamic updates with changing data length', () => {
   // series below now reaches past it, or its own null splits it) lowers its
   // old floor along the area drawn below it, so its overlap eases in. It
   // used to land plain at once, a jump to full overlap on the first frame.
+  // Where the area below grows by padding (no reconciled pair: a monotone or
+  // step curve), its baseline corners rise to new data mid-morph and a
+  // lowered floor would leave it, opening holes; that fill lands plain at
+  // once, as an unstacked one does.
   const nulled = (rows, k, holes) =>
     rows.map((s, j) =>
       j === k
@@ -929,7 +933,11 @@ test.describe('Dynamic updates with changing data length', () => {
           await recordFrames(page, 600, () => window.__cover())
         ).filter(Boolean)
         expect(during.length).toBeGreaterThan(10)
-        expect(first.overlap - rest.overlap).toBeLessThan(4)
+        const pads =
+          label.includes('outgrows') &&
+          curve !== 'straight' &&
+          curve !== 'smooth'
+        if (!pads) expect(first.overlap - rest.overlap).toBeLessThan(4)
         const fold = curve === 'stepline' || curve === 'linestep' ? 16 : 3
         expect(
           Math.max(...during.map((f) => f.hole - f.plainHole)),
@@ -945,13 +953,21 @@ test.describe('Dynamic updates with changing data length', () => {
   // band must open no hole its plain fills do not: lowering the old
   // floor of a series that no longer has a fill left that region bare, and
   // a band over an area that grows in must cut out that area as it grows.
+  const negative = (rows) =>
+    rows.map((r) => ({ ...r, data: r.data.map(([x, y]) => [x, -y]) }))
   const typed = (k, type) =>
     stackRows([10, 10, 10]).map((s, i) => ({
       ...s,
       type: i === k ? type : 'area',
     }))
   for (const curve of stackCurves)
-    for (const [label, type, update, rows = stackRows([10, 10, 10])] of [
+    for (const [
+      label,
+      type,
+      update,
+      rows = stackRows([10, 10, 10]),
+      stackType,
+    ] of [
       ['the bottom series turns line', 'area', { series: typed(0, 'line') }],
       [
         'the middle series turns column',
@@ -969,12 +985,33 @@ test.describe('Dynamic updates with changing data length', () => {
         { hide: 'B' },
         stackRows([7, 10, 10]),
       ],
+      // The area below grows by padding: its baseline corners rise to new
+      // data mid-morph, so lowering the band's floor along it left holes.
+      [
+        'the bottom series outgrows a 100% stack',
+        'area',
+        { series: stackRows([12, 10, 10]) },
+        stackRows([10, 10, 10]),
+        '100%',
+      ],
+      [
+        'the bottom series outgrows a negative stack',
+        'area',
+        { series: negative(stackRows([12, 10, 10])) },
+        negative(stackRows([10, 10, 10])),
+      ],
     ]) {
       test(`stacked area opens no hole when ${label} (${curve})`, async ({
         page,
       }) => {
         await mountChart(page, {
-          chart: { type, stacked: true, height: 320, toolbar: { show: false } },
+          chart: {
+            type,
+            stacked: true,
+            stackType: stackType || 'normal',
+            height: 320,
+            toolbar: { show: false },
+          },
           dataLabels: { enabled: false },
           stroke: { curve, width: 2 },
           fill: { type: 'solid', opacity: 0.5 },
@@ -992,6 +1029,107 @@ test.describe('Dynamic updates with changing data length', () => {
               : window.chart.updateOptions(o),
           update,
         )
+        const during = (
+          await recordFrames(page, 600, () => window.__cover())
+        ).filter(Boolean)
+        expect(during.length).toBeGreaterThan(10)
+        const fold = curve === 'stepline' || curve === 'linestep' ? 16 : 3
+        expect(
+          Math.max(...during.map((f) => f.hole - f.plainHole)),
+        ).toBeLessThan(fold)
+      })
+    }
+
+  // A second update that lands while a fill is part way between band and
+  // plain goes on from the lower half drawn on that frame. Starting it again
+  // from the area below (or from the baseline) changed how many fills cover
+  // the stack in one frame: the overlap eased in so far vanished, or the one
+  // easing out came back.
+  const coverCounts = () => {
+    const fills = [
+      ...document.querySelectorAll(
+        '.apexcharts-area-series .apexcharts-series path.apexcharts-area',
+      ),
+    ].filter((p) => p.getAttribute('fill') !== 'none' && p.getAttribute('d'))
+    const { gridWidth, gridHeight } = window.chart.w.layout
+    const pt = fills[0].ownerSVGElement.createSVGPoint()
+    const cols = []
+    for (let x = 4; x < gridWidth - 4; x += 8) {
+      let col = ''
+      for (let y = 0; y < gridHeight - 2; y++) {
+        pt.x = x
+        pt.y = y
+        col += fills.filter((f) => f.isPointInFill(pt)).length
+      }
+      cols.push(col)
+    }
+    return cols
+  }
+  // The longest run in any column whose cover count changed.
+  const coverJump = (a, b) => {
+    let worst = 0
+    a.forEach((col, i) => {
+      let run = 0
+      for (let y = 0; y < col.length; y++) {
+        run = col[y] !== b[i][y] ? run + 1 : 0
+        worst = Math.max(worst, run)
+      }
+    })
+    return worst
+  }
+  for (const curve of stackCurves)
+    for (const [label, stacked, first, then] of [
+      [
+        'the middle series is cut short, then restored',
+        true,
+        { series: stackRows([10, 8, 10]) },
+        { series: stackRows([10, 10, 10]) },
+      ],
+      [
+        'the middle series gets nulls, then loses them',
+        true,
+        { series: nulled(stackRows([10, 10, 10]), 1, [4, 5]) },
+        { series: stackRows([10, 10, 10]) },
+      ],
+      [
+        'stacking turns on, then the values change',
+        false,
+        { chart: { stacked: true } },
+        { series: stackRows([10, 10, 10], 0.7) },
+      ],
+    ]) {
+      test(`stacked area keeps its cover through an update that interrupts ${label} (${curve})`, async ({
+        page,
+      }) => {
+        await mountChart(page, {
+          chart: {
+            type: 'area',
+            stacked,
+            height: 320,
+            toolbar: { show: false },
+          },
+          dataLabels: { enabled: false },
+          stroke: { curve, width: 2 },
+          fill: { type: 'solid', opacity: 0.5 },
+          xaxis: { type: 'datetime' },
+          series: stackRows([10, 10, 10]),
+        })
+        await page.evaluate(
+          (src) => (window.__cover = (0, eval)(`(${src})`)),
+          stackCover.toString(),
+        )
+        await page.evaluate(
+          (src) => (window.__counts = (0, eval)(`(${src})`)),
+          coverCounts.toString(),
+        )
+        await page.evaluate((o) => window.chart.updateOptions(o), first)
+        await recordFrames(page, 200, () => null)
+        const before = await page.evaluate(() => window.__counts())
+        await page.evaluate((o) => window.chart.updateOptions(o), then)
+        const next = await page.evaluate(() => window.__counts())
+        // The series' own areas go on from where they are drawn, so all that
+        // can change on this frame is a band's lower half.
+        expect(coverJump(before, next)).toBeLessThan(8)
         const during = (
           await recordFrames(page, 600, () => window.__cover())
         ).filter(Boolean)

@@ -582,17 +582,8 @@ export default class CanvasCompositor {
       }
       case 'rect': {
         const p = new Path2D()
-        if (
-          cmd.radius &&
-          typeof (/** @type {any} */ (p).roundRect) === 'function'
-        ) {
-          /** @type {any} */ ;(p).roundRect(
-            cmd.x1,
-            cmd.y1,
-            cmd.rw,
-            cmd.rh,
-            cmd.radius,
-          )
+        if (cmd.radius && typeof (/** @type {any} */ (p).roundRect) === 'function') {
+          /** @type {any} */ (p).roundRect(cmd.x1, cmd.y1, cmd.rw, cmd.rh, cmd.radius)
         } else {
           p.rect(cmd.x1, cmd.y1, cmd.rw, cmd.rh)
         }

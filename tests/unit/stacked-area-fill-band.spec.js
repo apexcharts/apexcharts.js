@@ -1,7 +1,11 @@
 import { createChartWithOptions } from './utils/utils.js'
 import ApexCharts from '../../src/entries/standard.js'
 import { parsePath } from '../../src/svg/PathMorphing.js'
-import { ownArea } from '../../src/charts/common/line/AreaBand.js'
+import {
+  ownArea,
+  splitBand,
+  shape,
+} from '../../src/charts/common/line/AreaBand.js'
 
 // A stacked area fills only the band between its line and the line below it
 // (#5466): its fill is its own area plus the area of the series below, both
@@ -376,6 +380,43 @@ describe('stacked area fill', () => {
     }
   })
 
+  // With every series under it hidden, the bottom shown series has no area
+  // to cut out: it is a plain area, not a band over A's flat collapsed one.
+  for (const animate of [false, true]) {
+    it(`keeps the bottom shown series plain when the one under it hides (animations ${animate ? 'on' : 'off'})`, async () => {
+      document.body.innerHTML = '<div id="chart" />'
+      const chart = new ApexCharts(document.querySelector('#chart'), {
+        chart: {
+          type: 'area',
+          stacked: true,
+          width: 600,
+          height: 300,
+          animations: { enabled: animate },
+        },
+        stroke: { curve: 'straight', width: 1 },
+        dataLabels: { enabled: false },
+        series: [
+          { name: 'A', data: A },
+          { name: 'B', data: B },
+          { name: 'C', data: C },
+        ],
+        xaxis: { categories: ['a', 'b', 'c', 'd', 'e'] },
+      })
+      await chart.render()
+      chart.hideSeries('A')
+      await new Promise((r) => setTimeout(r, animate ? 1200 : 0))
+      const fillB = areaEl(chart, 'B')
+      expect(subpaths(fillB.getAttribute('d'))).toHaveLength(1)
+      if (!animate) {
+        expect(fillB.hasAttribute('fill-rule')).toBe(false)
+        expect(fillB.hasAttribute('data:band')).toBe(false)
+      }
+      // C still bands on B.
+      expect(areaEl(chart, 'C').getAttribute('fill-rule')).toBe('evenodd')
+      chart.destroy()
+    })
+  }
+
   it('reads a captured band back as its own area', () => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'path')
     const own = 'M 0 10 L 5 8 L 5 20 L 0 20z'
@@ -387,5 +428,22 @@ describe('stacked area fill', () => {
     el.setAttribute('data:band', '2 1 2')
     expect(ownArea(el, `${own} ${below}`)).toBe(own)
     expect(ownArea(el, `${own} ${own} ${below}`)).toBe(`${own} ${own}`)
+  })
+
+  it('splits a captured band into its own area, the cut and its series', () => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    const own = 'M 0 10 L 5 8 L 5 20 L 0 20z'
+    const below = 'M 0 15 L 5 14 L 5 20 L 0 20z'
+    expect(splitBand(el, own)).toEqual([own])
+    el.setAttribute('data:band', '1 1 2 0')
+    expect(splitBand(el, `${own} ${below}`)).toEqual([own, below, 0])
+  })
+
+  // A tween drops a close and a fill closes anyway: two areas pair point for
+  // point whatever their closes.
+  it('reads the drawing commands of an area, closes aside', () => {
+    expect(shape('M 0 1 L 2 3 L 4 5z')).toBe(shape('M 0 1 L 2 3 L 4 5'))
+    expect(shape('M 0 1 L 2 3 Z')).toBe('ML')
+    expect(shape('M 0 1 C 1 1 2 2 3 3')).not.toBe(shape('M 0 1 L 3 3'))
   })
 })

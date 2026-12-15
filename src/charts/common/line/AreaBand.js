@@ -1,4 +1,5 @@
 import { morphPaths, parsePath } from '../../../svg/PathMorphing'
+import { prevRecords } from '../PreviousPaths'
 
 /**
  * Stacked area bands (#5466). A stacked fill closed on the baseline covers
@@ -11,7 +12,7 @@ import { morphPaths, parsePath } from '../../../svg/PathMorphing'
  * band's edges sit on the two areas every frame.
  */
 
-/** The attribute a band fill carries, read back by ownArea. */
+/** The attribute a band fill carries, read back by splitBand. */
 const BAND = 'data:band'
 
 /**
@@ -19,16 +20,21 @@ const BAND = 'data:band'
  * command in these paths uses that letter.
  * @param {string} d
  */
-function blocks(d) {
-  let n = 0
-  for (let k = d.indexOf('M'); k > -1; k = d.indexOf('M', k + 1)) n++
-  return n
-}
+const blocks = (d) => d.split('M').length - 1
 
 /**
- * @typedef {{ from: string, to: string, interp?: string, num?: any }} AreaMorph
+ * Its drawing commands: two paths with the same ones morph point for point.
+ * A close is left out, since a tween drops it and a fill closes anyway.
+ * @param {string} d
+ */
+export const shape = (d) => d.replace(/[^A-Y]/g, '')
+
+/**
+ * @typedef {{ from: string, to: string, interp?: string, num?: any, ri?: number, v?: boolean, s?: boolean }} AreaMorph
  * One area's render inputs: the d it morphs from, lands on, and tweens
- * toward when that differs from where it lands, and its canvas coordinates.
+ * toward when that differs from where it lands, its canvas coordinates, the
+ * series it belongs to, and (Line) whether a shown area is at or under it
+ * and whether its from is re-projected for a streaming scroll.
  */
 
 /**
@@ -38,14 +44,14 @@ function blocks(d) {
  * @param {string} to
  * @param {string} [interp]
  * @param {any} [num]
+ * @param {number} [ri]
  * @returns {AreaMorph}
  */
-export function areaMorph(from, to, interp, num) {
+export function areaMorph(from, to, interp, num, ri) {
   if (from && from.startsWith('M 0 0 ')) {
-    const m = to.match(/^M\s+[\d.-]+\s+[\d.-]+/)
-    if (m) from = from.replace(/^M\s+0\s+0/, m[0])
+    from = /^M \S+ \S+/.exec(to) + from.slice(5)
   }
-  return { from, to, interp, num }
+  return { from, to, interp, num, ri }
 }
 
 /**
@@ -59,14 +65,10 @@ export function areaMorph(from, to, interp, num) {
 function spans(d) {
   const out = []
   for (const b of d.split('M').slice(1)) {
-    if (!/[A-Za-z]/.test(b)) continue
-    const l = b.lastIndexOf('L')
-    if (l < 0 || !/z\s*$/i.test(b)) return null
-    const tail = b
-      .slice(Math.max(0, l - 80), l)
-      .trim()
-      .split(/[\s,]+/)
-    out.push([parseFloat(b), parseFloat(tail[tail.length - 2])])
+    if (!/[A-Z]/i.test(b)) continue
+    const e = /(\S+)\s+\S+\s+L[^L]*z\s*$/i.exec(b.slice(-80))
+    if (!e) return null
+    out.push([parseFloat(b), +e[1]])
   }
   return out
 }
@@ -77,13 +79,12 @@ function spans(d) {
  * @param {string} d
  * @param {number} y
  */
-export function flatArea(d, y) {
-  return parsePath(d)
+export const flatArea = (d, y) =>
+  parsePath(d)
     .map(([c, ...v]) =>
       [c, ...v.map((n, k) => (c === 'V' || k % 2 ? y : n))].join(' '),
     )
     .join(' ')
-}
 
 /**
  * The band fill of `own` over `below`: both areas as one path, or null where
@@ -94,86 +95,116 @@ export function flatArea(d, y) {
  * at both ends; otherwise each part is padded on its own here, as the engine
  * would pad that area alone.
  *
- * `lands` false is a fill that was a band and is not one now: the area
- * below only lowers away under it, and the fill lands on its own area.
+ * `lands` false lands on its own area alone: the area below only morphs
+ * away under it (a fill that stops being a band, or a series below that
+ * hides). `check` false skips the span test, for an area below that is
+ * already flattened onto the baseline.
  * @param {AreaMorph} own
  * @param {AreaMorph} below
  * @param {boolean} [lands]
+ * @param {boolean} [check]
  */
-export function areaBand(own, below, lands = true) {
+export function areaBand(own, below, lands = true, check = true) {
   const o = spans(own.to)
   const b = spans(below.to)
   if (
-    lands &&
-    (!o ||
-      !b ||
-      b.some(
-        ([b0, b1]) => !o.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5),
-      ))
+    check &&
+    !(
+      o &&
+      b &&
+      b.every(([b0, b1]) =>
+        o.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5),
+      )
+    )
   ) {
     return null
   }
   const parts = [own, below]
-  const ends = parts.map((p) => [blocks(p.from), blocks(p.interp || p.to)])
-  let from = `${own.from} ${below.from}`
+  const tgt = (/** @type {AreaMorph} */ p) => p.interp || p.to
+  const ends = parts.map((p) => [blocks(p.from), blocks(tgt(p))])
+  let from = own.from + ' ' + below.from
   let interp =
     own.interp || below.interp || !lands
-      ? `${own.interp || own.to} ${below.interp || below.to}`
+      ? tgt(own) + ' ' + tgt(below)
       : undefined
   if (ends.some(([f, t]) => f !== t)) {
     // The engine's own padding, read off its tween at both ends.
-    const s = parts.map((p) => morphPaths(p.from, p.interp || p.to))
+    const s = parts.map((p) => morphPaths(p.from, tgt(p)))
     from = s.map((f) => f(0)).join(' ')
     interp = s.map((f) => f(1)).join(' ')
   }
   const rest = blocks(own.to)
   return {
     from,
-    to: lands ? `${own.to} ${below.to}` : own.to,
+    to: lands ? own.to + ' ' + below.to : own.to,
     interp,
-    num: own.num && below.num ? { ...own.num, below: below.num } : undefined,
-    // Own subpaths while it morphs, at rest, and all subpaths at rest.
-    mark: `${Math.max(...ends[0])} ${rest} ${rest + (lands ? blocks(below.to) : 0)}`,
+    num: own.num && below.num && { ...own.num, below: below.num },
+    // Own subpaths while it morphs, at rest, all subpaths at rest, and the
+    // series whose area it cuts out.
+    mark: `${Math.max(...ends[0])} ${rest} ${lands ? rest + blocks(below.to) : rest} ${below.ri}`,
   }
 }
 
 /**
  * @param {any} el the band's element
- * @param {string} mark
- * @param {number} [below] realIndex of the series whose area it cuts out
+ * @param {{ mark: string }} band
  */
-export function markBand(el, mark, below) {
-  el.attr({
-    [BAND]: below == null ? mark : `${mark} ${below}`,
-    'fill-rule': 'evenodd',
-  })
+export function markBand(el, band) {
+  el.attr({ [BAND]: band.mark, 'fill-rule': 'evenodd' })
 }
 
 /**
- * The realIndex of the series a band fill cut out, or undefined.
- * @param {any} node
- */
-export function bandBelow(node) {
-  const v = node?.getAttribute?.(BAND)?.split(' ')[3]
-  return v == null ? undefined : Number(v)
-}
-
-/**
- * A captured fill's own area: a band's d without the area below it, so the
- * next render morphs from this series' shape alone. Anything else as given.
+ * A captured fill split into its own area, the area below it that it cut
+ * out, and that area's series: the next render morphs from this series'
+ * shape alone. Anything else comes back whole.
  * @param {any} node
  * @param {string} d
- * @returns {string}
+ * @returns {[string, string?, number?]}
  */
-export function ownArea(node, d) {
-  const mark = d && node?.getAttribute?.(BAND)
-  if (!mark) return d
-  const [morph, rest, all] = mark.split(' ').map(Number)
+export function splitBand(node, d) {
+  const mark = d && node.getAttribute(BAND)
+  if (!mark) return [d]
+  const [morph, rest, all, ri] = mark.split(' ').map(Number)
   const n = blocks(d) === all ? rest : morph
-  let k = -1
-  for (let c = 0; c <= n; c++) {
-    k = d.indexOf('M', k + 1)
-    if (k < 0) return d
-  }
-  return d.slice(0, k).trimEnd()
+  const s = d.split('M')
+  return s.length > n + 1
+    ? [
+        s
+          .slice(0, n + 1)
+          .join('M')
+          .trimEnd(),
+        'M' + s.slice(n + 1).join('M'),
+        ri,
+      ]
+    : [d]
 }
+
+/**
+ * A captured fill's own area (see splitBand).
+ * @param {any} node
+ * @param {string} d
+ */
+export const ownArea = (node, d) => splitBand(node, d)[0]
+
+/**
+ * The area below a stacked band this series drew last render, as `cut`, and
+ * that area's series as `below` (see Series' capture); undefined when its
+ * fill was a plain area.
+ * @param {any} w
+ * @param {number} ri
+ * @returns {{ cut: string, below: number } | undefined}
+ */
+export function prevCut(w, ri) {
+  for (const gpp of prevRecords(w, ri)) {
+    const p = gpp.type === 'area' && gpp.paths[0]
+    if (p && p.cut) return p
+  }
+}
+
+/**
+ * Whether this series drew an area last render.
+ * @param {any} w
+ * @param {number} ri
+ */
+export const hadArea = (w, ri) =>
+  prevRecords(w, ri).some((gpp) => gpp.type === 'area' && gpp.paths.length)

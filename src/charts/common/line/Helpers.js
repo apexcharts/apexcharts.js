@@ -102,32 +102,6 @@ export default class Helpers {
   }
 
   /**
-   * The area below a stacked band this series drew last render (see
-   * AreaBand) and the series it belonged to, or null when its fill was a
-   * plain area.
-   * @param {number} realIndex
-   * @returns {{ d: string, ri: number | undefined } | null}
-   */
-  previousAreaBelow(realIndex) {
-    for (const gpp of prevRecords(this.w, realIndex)) {
-      const p = gpp.type === 'area' && gpp.paths[0]
-      const d = p?.band && p.band.slice(p.d.length).trim()
-      if (d) return { d, ri: p.below }
-    }
-    return null
-  }
-
-  /**
-   * Whether this series drew an area last render.
-   * @param {number} realIndex
-   */
-  hadArea(realIndex) {
-    return prevRecords(this.w, realIndex).some(
-      (gpp) => gpp.type === 'area' && gpp.paths.length > 0,
-    )
-  }
-
-  /**
    * The range-area band this series drew last render, or null.
    *
    * checkPreviousPaths only knows line and area, so a range area never found
