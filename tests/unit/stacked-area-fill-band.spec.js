@@ -307,6 +307,41 @@ describe('stacked area fill', () => {
     }
   })
 
+  it('bands over a lone first point in the series below', () => {
+    // A's first point stands alone between nulls: a bare M that fills
+    // nothing, so it must not turn the band above off.
+    const chart = stackedArea({
+      series: [
+        { name: 'A', data: [12, null, 9, 22, 15] },
+        { name: 'B', data: B },
+        { name: 'C', data: C },
+      ],
+    })
+    const fillA = areaEl(chart, 'A')
+    expect(subpaths(fillA.getAttribute('d'))[0]).not.toMatch(/[LCz]/)
+    for (const name of ['B', 'C']) {
+      expect(areaEl(chart, name).getAttribute('fill-rule')).toBe('evenodd')
+    }
+    // Every point under the top line is painted once.
+    const fillsAll = ['A', 'B', 'C'].map((n) => areaEl(chart, n))
+    const bottom = chart.w.layout.gridHeight
+    for (const x of columns(chart, 7)) {
+      const yC = lineY(lineEl(chart, 'C'), x)
+      for (let y = yC + 2; y < bottom - 1; y += 3) {
+        const near = ['A', 'B'].some((n) =>
+          subpaths(lineEl(chart, n).getAttribute('d')).some((sp) =>
+            polygons(sp)[0].some(
+              ([vx, vy]) => Math.abs(vx - x) < 3 && Math.abs(vy - y) < 3,
+            ),
+          ),
+        )
+        if (near) continue
+        expect(fillsAll.filter((f) => fills(f, x, y)).length).toBe(1)
+      }
+    }
+    chart.destroy()
+  })
+
   it('keeps a fill split by its own null plain', () => {
     // Evenodd would fill the area below across the gap: no band there.
     const chart = stackedArea({

@@ -1379,7 +1379,9 @@ export default class HighlightFilter {
       this._stkPrev.push(pp.yArrj)
       if (banded) {
         sa = pp.areaPaths.join(' ')
-        this._stkArea = areaMorph(prev?.sa || sa, sa)
+        // No part here adds nothing to the part stack: the part above
+        // bands on the last part below.
+        this._stkArea = sa ? areaMorph(prev?.sa || sa, sa) : stkBelow
       }
     }
     if (exit) {
@@ -1467,7 +1469,7 @@ export default class HighlightFilter {
           interp.a,
           num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY },
         )
-        const band = banded && stkBelow ? areaBand(own, stkBelow) : null
+        const band = banded && stkBelow?.to ? areaBand(own, stkBelow) : null
         const shape = band || own
         m = this._emitPart(g, {
           ...base,

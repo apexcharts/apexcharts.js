@@ -51,13 +51,15 @@ export function areaMorph(from, to, interp, num) {
 /**
  * The x each subpath of a renderer-built area spans: from its M to the x its
  * curve ends at, where it drops to the baseline before `L x0 bottom z`.
- * Null for any other shape.
+ * A lone point between nulls is a bare M that fills nothing, so it spans
+ * nothing. Null for any other shape.
  * @param {string} d
  * @returns {number[][] | null}
  */
 function spans(d) {
   const out = []
   for (const b of d.split('M').slice(1)) {
+    if (!/[A-Za-z]/.test(b)) continue
     const l = b.lastIndexOf('L')
     if (l < 0 || !/z\s*$/i.test(b)) return null
     const tail = b
@@ -135,9 +137,25 @@ export function areaBand(own, below, lands = true) {
   }
 }
 
-/** @param {any} el the band's element @param {string} mark */
-export function markBand(el, mark) {
-  el.attr({ [BAND]: mark, 'fill-rule': 'evenodd' })
+/**
+ * @param {any} el the band's element
+ * @param {string} mark
+ * @param {number} [below] realIndex of the series whose area it cuts out
+ */
+export function markBand(el, mark, below) {
+  el.attr({
+    [BAND]: below == null ? mark : `${mark} ${below}`,
+    'fill-rule': 'evenodd',
+  })
+}
+
+/**
+ * The realIndex of the series a band fill cut out, or undefined.
+ * @param {any} node
+ */
+export function bandBelow(node) {
+  const v = node?.getAttribute?.(BAND)?.split(' ')[3]
+  return v == null ? undefined : Number(v)
 }
 
 /**

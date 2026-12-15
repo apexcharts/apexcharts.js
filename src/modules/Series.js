@@ -3,7 +3,7 @@ import Graphics from './Graphics'
 import Utils from '../utils/Utils'
 import { Environment } from '../utils/Environment'
 import { captureStreamFrame } from './animations/StreamScroll'
-import { ownArea } from '../charts/common/line/AreaBand'
+import { ownArea, bandBelow } from '../charts/common/line/AreaBand'
 import { captureAxisChrome } from './animations/AxisTransition'
 import { captureCircle } from './animations/CircleTransition'
 import { pendingUntilPaint } from './animations/LayoutTransition'
@@ -933,6 +933,7 @@ export default class Series {
           dArr.paths.push({
             d,
             band: d !== shown ? shown : undefined,
+            below: d !== shown ? bandBelow(paths[j]) : undefined,
             key: paths[j].getAttribute('data:pathKey'),
             fill: paths[j].getAttribute('fill'),
             flip:

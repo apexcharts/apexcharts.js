@@ -69,9 +69,10 @@ class Line {
      */
     this.prevSeriesYByX = new Map()
     /**
-     * The area of the last stacked series drawn, as it morphs: the lower
-     * half of the next stacked fill's band (see AreaBand).
-     * @type {import('./common/line/AreaBand').AreaMorph | null}
+     * The area of the last area series drawn, as it morphs, and its
+     * realIndex: the lower half of the next stacked fill's band (see
+     * AreaBand).
+     * @type {{ m: import('./common/line/AreaBand').AreaMorph, ri: number } | null}
      */
     this._areaBelow = null
     this.categoryAxisCorrection = 0
@@ -746,18 +747,22 @@ class Line {
   /**
    * A stacked fill over another fills only the band between them (see
    * AreaBand). A fill that was no band last render (an update that stacks
-   * it, a series it newly sits on) raises the area below from the baseline,
-   * and one that stops stacking lowers it away, so the overlap of
-   * see-through fills eases in and out instead of flipping on frame 0. A
-   * fill still stacked but no band now lands plain at once: the fills under
-   * it are still a stack, and lowering its old floor through them would
-   * open a gap no fill covers.
+   * it, a series it newly sits on) raises the area below from the
+   * baseline, which stays inside that area as it morphs, so the overlap of
+   * see-through fills eases out. An area below that is new (a line turned
+   * area) already grows from nothing, and is cut out as it grows. A fill
+   * that was a band and is not one now lowers its old floor along the area
+   * drawn below it now, flattened: that floor stays inside the area, which
+   * the fills under it cover, so the overlap eases in with no gap. With no
+   * area below now from the same series (it turned line or column), the
+   * fill lands plain at once, as an unstacked fill does.
    * @param {import('./common/line/AreaBand').AreaMorph} own
    * @param {boolean} stacked
    * @param {number} realIndex
    */
   _band(own, stacked, realIndex) {
-    const below = stacked ? this._areaBelow : null
+    const lower = this._areaBelow
+    const below = stacked ? lower?.m : null
     // Mount draws, a large chart fades: only a morph reads the pathFrom.
     const plan = new Graphics(this.w).revealPlan('apexcharts-area')
     const morphs =
@@ -765,21 +770,29 @@ class Line {
       plan.animate &&
       !plan.draw &&
       !plan.fade
-    const was = morphs ? this.lineHelpers.previousAreaBelow(realIndex) : null
+    const h = this.lineHelpers
+    const was = morphs ? h.previousAreaBelow(realIndex) : null
+    const raise = below && morphs && !was && h.hadArea(lower.ri)
     const band =
       below &&
       areaBand(
         own,
-        !morphs || was
-          ? below
-          : {
+        raise
+          ? {
               ...below,
               from: flatArea(below.interp || below.to, this.areaBottomY),
-            },
+            }
+          : below,
       )
-    if (band || !was || stacked) return band
-    const flat = flatArea(was, this.areaBottomY)
-    return areaBand(own, { from: was, to: flat }, false)
+    if (band || !was) return band
+    // A hidden series below has no fill left to cover its old floor.
+    if (!lower || lower.ri !== was.ri || this._hidden(lower.ri)) return null
+    const m = lower.m
+    return areaBand(
+      own,
+      { from: m.from, to: flatArea(m.interp || m.to, this.areaBottomY) },
+      false,
+    )
   }
 
   /** @param {{type: any, realIndex: any, i: any, paths: any}} opts */
@@ -1009,12 +1022,12 @@ class Line {
           strokeLinecap: null,
           fill: pathFill,
         })
-        if (band) markBand(renderedPath, band.mark)
+        if (band) markBand(renderedPath, band.mark, this._areaBelow.ri)
         this.elSeries.add(renderedPath)
         this.marks.push(renderedPath)
         // The highlight filter's part lands on this shape (see its line()).
         paths.areaMorph = own
-        if (stacked) this._areaBelow = own
+        this._areaBelow = { m: own, ri: realIndex }
       }
     }
 

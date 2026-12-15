@@ -884,6 +884,125 @@ test.describe('Dynamic updates with changing data length', () => {
       })
     }
 
+  // A fill that stops being a band while the chart stays stacked (the
+  // series below now reaches past it, or its own null splits it) lowers its
+  // old floor along the area drawn below it, so its overlap eases in. It
+  // used to land plain at once, a jump to full overlap on the first frame.
+  const nulled = (rows, k, holes) =>
+    rows.map((s, j) =>
+      j === k
+        ? {
+            ...s,
+            data: s.data.map((p, i) => (holes.includes(i) ? [p[0], null] : p)),
+          }
+        : s,
+    )
+  for (const curve of stackCurves)
+    for (const [label, series] of [
+      ['the series below outgrows it', stackRows([10, 12, 10])],
+      ['its own nulls split it', nulled(stackRows([10, 10, 10]), 1, [4, 5])],
+    ]) {
+      test(`stacked area eases in the overlap of a fill that stops being a band when ${label} (${curve})`, async ({
+        page,
+      }) => {
+        await mountChart(page, {
+          chart: {
+            type: 'area',
+            stacked: true,
+            height: 320,
+            toolbar: { show: false },
+          },
+          dataLabels: { enabled: false },
+          stroke: { curve, width: 2 },
+          fill: { type: 'solid', opacity: 0.5 },
+          xaxis: { type: 'datetime' },
+          series: stackRows([10, 10, 10]),
+        })
+        await page.evaluate(
+          (src) => (window.__cover = (0, eval)(`(${src})`)),
+          stackCover.toString(),
+        )
+        const rest = await page.evaluate(() => window.__cover())
+        await page.evaluate((s) => window.chart.updateSeries(s), series)
+        const first = await page.evaluate(() => window.__cover())
+        const during = (
+          await recordFrames(page, 600, () => window.__cover())
+        ).filter(Boolean)
+        expect(during.length).toBeGreaterThan(10)
+        expect(first.overlap - rest.overlap).toBeLessThan(4)
+        const fold = curve === 'stepline' || curve === 'linestep' ? 16 : 3
+        expect(
+          Math.max(...during.map((f) => f.hole - f.plainHole)),
+        ).toBeLessThan(fold)
+        // It lands plain, over the fill below.
+        expect(during.at(-1).overlap).toBeGreaterThan(20)
+      })
+    }
+
+  // A type change that leaves the stack: the series below turns line or
+  // column (the areas left unstack), or the whole chart turns from line to
+  // area; or the series below hides, past the end of the one under it. A
+  // band must open no hole its plain fills do not: lowering the old
+  // floor of a series that no longer has a fill left that region bare, and
+  // a band over an area that grows in must cut out that area as it grows.
+  const typed = (k, type) =>
+    stackRows([10, 10, 10]).map((s, i) => ({
+      ...s,
+      type: i === k ? type : 'area',
+    }))
+  for (const curve of stackCurves)
+    for (const [label, type, update, rows = stackRows([10, 10, 10])] of [
+      ['the bottom series turns line', 'area', { series: typed(0, 'line') }],
+      [
+        'the middle series turns column',
+        'area',
+        { series: typed(1, 'column') },
+      ],
+      [
+        'the chart turns from line to area',
+        'line',
+        { chart: { type: 'area' } },
+      ],
+      [
+        'the middle series hides over a shorter bottom one',
+        'area',
+        { hide: 'B' },
+        stackRows([7, 10, 10]),
+      ],
+    ]) {
+      test(`stacked area opens no hole when ${label} (${curve})`, async ({
+        page,
+      }) => {
+        await mountChart(page, {
+          chart: { type, stacked: true, height: 320, toolbar: { show: false } },
+          dataLabels: { enabled: false },
+          stroke: { curve, width: 2 },
+          fill: { type: 'solid', opacity: 0.5 },
+          xaxis: { type: 'datetime' },
+          series: rows,
+        })
+        await page.evaluate(
+          (src) => (window.__cover = (0, eval)(`(${src})`)),
+          stackCover.toString(),
+        )
+        await page.evaluate(
+          (o) =>
+            o.hide
+              ? window.chart.hideSeries(o.hide)
+              : window.chart.updateOptions(o),
+          update,
+        )
+        const during = (
+          await recordFrames(page, 600, () => window.__cover())
+        ).filter(Boolean)
+        expect(during.length).toBeGreaterThan(10)
+        const fold = curve === 'stepline' || curve === 'linestep' ? 16 : 3
+        expect(
+          Math.max(...during.map((f) => f.hole - f.plainHole)),
+        ).toBeLessThan(fold)
+      })
+    }
+
   test('markers ride the morphing line; data labels hold until it settles', async ({
     page,
     loadChart,
