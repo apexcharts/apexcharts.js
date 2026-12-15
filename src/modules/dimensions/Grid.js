@@ -38,6 +38,218 @@ export default class DimGrid {
   }
 
   /**
+   * Smallest positive gap between neighbouring x values once the series are
+   * merged onto one axis. A k-way merge over the series arrays, which needs
+   * each one ascending: a non-ascending array (newest-first data) is merged
+   * from a sorted copy, or every gap would read as one huge slot.
+   *
+   * A legend-collapsed series is left out. Its seriesX is not its own: Data
+   * hands it the x of the first visible series for the exit morph, which in
+   * a combo may be a line, and a line's 15 min would squeeze the columns. In
+   * a plain bar chart that first visible series is in the merge already, so
+   * leaving the borrowed copy out changes nothing there. Either way the
+   * hidden series' own spacing stops counting, so hiding the densest series
+   * widens the bars left to their own spacing.
+   *
+   * @param {any} w
+   * @param {number[]} [own] only these series (a combo renderer's own)
+   * @returns {number}
+   */
+  static unionMinXGap(w, own) {
+    const seriesX = w.seriesData?.seriesX || []
+    const collapsed = DimGrid.collapsedIndices(w)
+
+    /** @type {any[][]} */
+    const arrays = []
+    for (let i = 0; i < seriesX.length; i++) {
+      const xs = seriesX[i]
+      if (own && own.indexOf(i) < 0) continue
+      if (collapsed.indexOf(i) > -1) continue
+      if (Array.isArray(xs) && xs.length > 0) {
+        arrays.push(
+          xs.some((v, n) => v < xs[n - 1])
+            ? xs.filter((v) => v === +v).sort((a, b) => a - b)
+            : xs,
+        )
+      }
+    }
+    if (!arrays.length) return 0
+
+    const cursor = new Array(arrays.length).fill(0)
+    let prev = NaN
+    let min = Infinity
+
+    for (;;) {
+      let next = Infinity
+      let from = -1
+      for (let k = 0; k < arrays.length; k++) {
+        const xs = arrays[k]
+        // step over anything that is not a usable number
+        while (cursor[k] < xs.length && typeof xs[cursor[k]] !== 'number') {
+          cursor[k]++
+        }
+        if (cursor[k] >= xs.length) continue
+        const v = xs[cursor[k]]
+        if (v !== v) {
+          cursor[k]++
+          k--
+          continue
+        }
+        if (v < next) {
+          next = v
+          from = k
+        }
+      }
+      if (from === -1) break
+      cursor[from]++
+      if (prev === prev) {
+        const d = next - prev
+        if (d > 0 && d < min) min = d
+      }
+      prev = next
+    }
+
+    return isFinite(min) ? min : 0
+  }
+
+  /**
+   * Legend-collapsed series, outright or as an ancillary series whose y axis
+   * stays drawn: their seriesX is borrowed (see unionMinXGap).
+   *
+   * @param {any} w
+   * @returns {number[]}
+   */
+  static collapsedIndices(w) {
+    const gl = w.globals
+    return (gl.collapsedSeriesIndices || []).concat(
+      gl.ancillaryCollapsedSeriesIndices || [],
+    )
+  }
+
+  /**
+   * Smallest positive gap between neighbouring x values inside any ONE of
+   * `own`, the way Range takes minXDiff over every series, with collapsed
+   * series left out (their x is borrowed). It is minXDiff as the bar series
+   * alone would have it, so a combo's pad matches its columns alone.
+   *
+   * @param {any} w
+   * @param {number[]} own
+   * @returns {number}
+   */
+  static seriesMinXGap(w, own) {
+    const seriesX = w.seriesData?.seriesX || []
+    const collapsed = DimGrid.collapsedIndices(w)
+    let min = Infinity
+    for (const i of own) {
+      let xs = seriesX[i]
+      if (collapsed.indexOf(i) > -1 || !Array.isArray(xs)) continue
+      if (xs.some((v, n) => v < xs[n - 1])) {
+        xs = xs.filter((v) => v === +v).sort((a, b) => a - b)
+      }
+      for (let j = 1; j < xs.length; j++) {
+        const d = xs[j] - xs[j - 1]
+        if (d > 0 && d < min) min = d
+      }
+    }
+    return isFinite(min) ? min : 0
+  }
+
+  /**
+   * The x span one bar slot covers with 2+ points, for the bar renderer
+   * drawing `own` (every series outside a combo): its series' union gap, else
+   * the axis's minXDiff, else 0 (the category-style fallback).
+   *
+   * @param {any} w
+   * @param {number[]} [own]
+   * @returns {number}
+   */
+  static barSlot(w, own) {
+    let slot = DimGrid.unionMinXGap(w, own)
+    if (!(slot > 0) || !isFinite(slot)) {
+      // nothing usable in the x arrays: keep what the axis worked out
+      const min = w.globals.minXDiff
+      slot = min > 0 && isFinite(min) && min !== 0.5 ? min : 0
+    }
+    return slot
+  }
+
+  /**
+   * The series each bar renderer of a combo draws, bucketed as
+   * Core._classifySeriesByType hands them out; null outside a combo, where
+   * one renderer draws every series. Candlesticks and box plots share one
+   * renderer and so one slot, merged over both: on the same x that is the
+   * candle slot they always had, and boxes off the candle grid narrow both
+   * marks to the merged gap instead of overlapping the candles.
+   *
+   * @param {any} w
+   * @returns {number[][] | null}
+   */
+  static barGroups(w) {
+    const chartType = w.config.chart.type || 'line'
+    /** @type {Record<string, number[]>} */
+    const own = {}
+    let combo = w.globals.comboCharts
+    ;(w.config.series || []).forEach(
+      (/** @type {any} */ s, /** @type {number} */ i) => {
+        let type =
+          s?.type === 'column'
+            ? 'bar'
+            : s?.type || (chartType === 'column' ? 'bar' : chartType)
+        if (type !== chartType && type !== 'scatter') combo = true
+        if (!BAR_PATHWAY_TYPES.includes(type)) return
+        if (type === 'boxPlot') type = 'candlestick'
+        ;(own[type] ||= []).push(i)
+      },
+    )
+    if (!combo) return null
+    // Core drops horizontal bars from a combo, so they need no room
+    if (w.config.plotOptions.bar.horizontal) delete own.bar
+    return Object.values(own)
+  }
+
+  /**
+   * The series whose x gaps size the slot of a renderer drawing `own`: its
+   * whole renderer group in a combo (see barGroups), else `own` itself.
+   *
+   * @param {any} w
+   * @param {number[]} [own]
+   * @returns {number[] | undefined}
+   */
+  static slotSeries(w, own) {
+    if (!own || !own.length) return own
+    const groups = DimGrid.barGroups(w)
+    return (groups && groups.find((g) => g.includes(own[0]))) || own
+  }
+
+  /**
+   * The x gap a combo's numeric edge pad is sized on: minXDiff over each bar
+   * renderer's own series, as a chart of those series alone has it, not over
+   * every series, where a line's denser spacing left the edge columns
+   * hanging over the y axis (#5479). Each renderer draws on its own slot, so
+   * the pad takes the widest. 0 outside a combo, where the pad keeps minXDiff
+   * as it always had. A chart whose every series is a column under
+   * chart.type 'line' (or none) reads as a combo to Core but is a plain
+   * column chart: one group holding every series, so it gets 0 too.
+   *
+   * @param {any} w
+   * @returns {number}
+   */
+  static padBarSlot(w) {
+    const groups = DimGrid.barGroups(w)
+    if (!groups) return 0
+    const n = (w.config.series || []).length
+    if (groups.length === 1 && groups[0].length === n) return 0
+    let slot = 0
+    for (const g of groups) {
+      slot = Math.max(
+        slot,
+        DimGrid.seriesMinXGap(w, g) || DimGrid.barSlot(w, g),
+      )
+    }
+    return slot
+  }
+
+  /**
    * @param {import('./Dimensions').default} dCtx
    */
   constructor(dCtx) {
@@ -89,11 +301,6 @@ export default class DimGrid {
     const barsPresent = hasBar(type) || gl.comboBarCount > 0
     const span = DimGrid.initialXSpan(w)
     let xRange = span
-    // A lone point has no gap to measure (minXDiff is a 0.5 sentinel)
-    const minXDiff =
-      gl.dataPoints <= 1 && cnf.xaxis.type === 'datetime'
-        ? DimGrid.loneDatetimeSlot(span)
-        : gl.minXDiff
 
     if (
       barsPresent &&
@@ -102,6 +309,15 @@ export default class DimGrid {
       seriesLen > 0 &&
       xRange !== 0
     ) {
+      // A lone point has no gap to measure (minXDiff is a 0.5 sentinel);
+      // in a combo, minXDiff of the bar series alone (see padBarSlot)
+      const minXDiff =
+        gl.dataPoints <= 1
+          ? cnf.xaxis.type === 'datetime'
+            ? DimGrid.loneDatetimeSlot(span)
+            : gl.minXDiff
+          : DimGrid.padBarSlot(w) || gl.minXDiff
+
       if (xRange <= 3) {
         xRange = gl.dataPoints
       }
@@ -165,7 +381,7 @@ export default class DimGrid {
    * @param {number} gridWidth the grid width before the pad comes off
    * @param {number} pad the pad sized from the full data range
    * @param {number} initialSpan the initial axis window's span
-   * @param {number} minXDiff the smallest x gap, a day for a lone date
+   * @param {number} minXDiff the bars' slot, a day for a lone date
    */
   _edgeNeedInWindow(cw, gridWidth, pad, initialSpan, minXDiff) {
     const gl = this.w.globals

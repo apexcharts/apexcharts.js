@@ -40,6 +40,8 @@ export default class Helpers {
   initVariables(series, seriesIndex) {
     const w = this.w
     this.seriesIndex = seriesIndex
+    // each draw pass works out its slot afresh (see DimGrid.slotSeries)
+    this._slotXSpan = undefined
     this.barCtx.series = series
     this.barCtx.totalItems = 0
     this.barCtx.seriesLen = 0
@@ -108,8 +110,8 @@ export default class Helpers {
    *    wide: the slot is then DimGrid.loneDatetimeSlot on the initial window,
    *    the one the edge pad is sized on, so zoom and pan keep the two in step.
    *
-   * Cached: the merge below is O(points × series) and every series in a draw
-   * pass asks the same question.
+   * Cached: the merge (DimGrid.unionMinXGap) is O(points × series) and every
+   * series in a draw pass asks the same question.
    *
    * @returns {number}
    */
@@ -126,87 +128,14 @@ export default class Helpers {
       const span = w.globals.maxX - w.globals.minX
       slot = win > 0 ? DimGrid.loneDatetimeSlot(win) : span > 0 ? span / 4 : 0
     } else {
-      slot = this._unionMinXGap()
-      if (!(slot > 0) || !isFinite(slot)) {
-        // nothing usable in the x arrays: keep what the axis worked out
-        const min = w.globals.minXDiff
-        slot = min > 0 && isFinite(min) && min !== 0.5 ? min : 0
-      }
+      // In a combo only this renderer's own series count: a line's x values
+      // say nothing about how wide a column may be. DimGrid.padBarSlot sizes
+      // the edge pad on the same series.
+      slot = DimGrid.barSlot(w, DimGrid.slotSeries(w, this.seriesIndex))
     }
 
     this._slotXSpan = slot
     return slot
-  }
-
-  /**
-   * Smallest positive gap between neighbouring x values once every series is
-   * merged onto one axis. A k-way merge over the series arrays, which needs
-   * each one ascending: a non-ascending array (newest-first data) is merged
-   * from a sorted copy, or every gap would read as one huge slot.
-   *
-   * Collapsed series count too, exactly as they did for `minXDiff`. Skipping
-   * them would widen every bar the moment someone hid the tightest-spaced
-   * series from the legend, so bar geometry would depend on legend state.
-   * In a combo only this renderer's own series count: a line's x values say
-   * nothing about how wide a column may be.
-   *
-   * @returns {number}
-   */
-  _unionMinXGap() {
-    const w = this.w
-    const seriesX = w.seriesData.seriesX || []
-    const own = this.seriesIndex
-
-    /** @type {any[][]} */
-    const arrays = []
-    for (let i = 0; i < seriesX.length; i++) {
-      const xs = seriesX[i]
-      if (own && own.indexOf(i) < 0) continue
-      if (Array.isArray(xs) && xs.length > 0) {
-        arrays.push(
-          xs.some((v, n) => v < xs[n - 1])
-            ? xs.filter((v) => v === +v).sort((a, b) => a - b)
-            : xs,
-        )
-      }
-    }
-    if (!arrays.length) return 0
-
-    const cursor = new Array(arrays.length).fill(0)
-    let prev = NaN
-    let min = Infinity
-
-    for (;;) {
-      let next = Infinity
-      let from = -1
-      for (let k = 0; k < arrays.length; k++) {
-        const xs = arrays[k]
-        // step over anything that is not a usable number
-        while (cursor[k] < xs.length && typeof xs[cursor[k]] !== 'number') {
-          cursor[k]++
-        }
-        if (cursor[k] >= xs.length) continue
-        const v = xs[cursor[k]]
-        if (v !== v) {
-          cursor[k]++
-          k--
-          continue
-        }
-        if (v < next) {
-          next = v
-          from = k
-        }
-      }
-      if (from === -1) break
-      cursor[from]++
-      if (prev === prev) {
-        const d = next - prev
-        if (d > 0 && d < min) min = d
-      }
-      prev = next
-    }
-
-    return isFinite(min) ? min : 0
   }
 
   /**
