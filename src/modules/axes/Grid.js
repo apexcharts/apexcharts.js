@@ -190,7 +190,9 @@ class Grid {
       if (
         i === xCount - 1 &&
         w.globals.skipLastTimelinelabel &&
-        !w.config.xaxis.labels.formatter
+        (!w.config.xaxis.labels.formatter ||
+          (w.config.xaxis.labels.datetimeBoundaries &&
+            w.labelData.timescaleLabels.length > 0))
       )
         return false
       if (w.config.chart.type === 'radar') return false
@@ -477,7 +479,14 @@ class Grid {
       if (this.isRangeBar) {
         yTickAmount = w.labelData.labels.length
 
-        if (w.config.xaxis.tickAmount && w.config.xaxis.labels.formatter) {
+        if (
+          w.config.xaxis.tickAmount &&
+          w.config.xaxis.labels.formatter &&
+          !(
+            w.config.xaxis.labels.datetimeBoundaries &&
+            w.labelData.timescaleLabels.length > 0
+          )
+        ) {
           xCount = w.config.xaxis.tickAmount
         }
         if (

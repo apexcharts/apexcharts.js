@@ -35,6 +35,19 @@ export default class AxesUtils {
   }
 
   /**
+   * True when an x-axis label centred on `x` lies wholly left of the grid,
+   * so XAxis does not draw it. TimeScale asks the same question so that the
+   * tick it treats as the first drawn one is a tick that is drawn.
+   *
+   * @param {number} x label centre, in grid px
+   * @param {number} width the label's measured width
+   * @returns {boolean}
+   */
+  static isLeftOfGrid(x, width) {
+    return x + width / 2 < 0
+  }
+
+  /**
    * @param {import('../../types/internal').ChartStateW} w
    */
   constructor(w, { theme = null, timeScale = null } = {}) {
@@ -72,7 +85,14 @@ export default class AxesUtils {
     const xFormat = new Formatters(this.w)
     const timestamp = rawLabel
 
-    if (isLeafGroup) {
+    // A datetimeBoundaries time scale already ran the formatter per tick,
+    // and its text replaces this result below: skip the second call.
+    const formattedByTimeScale =
+      timescaleLabels.length > 0 &&
+      customFormatter !== undefined &&
+      w.config.xaxis.labels.datetimeBoundaries
+
+    if (isLeafGroup && !formattedByTimeScale) {
       label = /** @type {any} */ (xFormat).xLabelFormat(
         xlbFormatter,
         rawLabel,
@@ -106,19 +126,7 @@ export default class AxesUtils {
 
     label = Array.isArray(label) ? label : label.toString()
 
-    const graphics = new Graphics(this.w)
-    let textRect = {}
-    if (w.layout.rotateXLabels && isLeafGroup) {
-      textRect = graphics.getTextRects(
-        label,
-        parseInt(fontSize, 10).toString(),
-        null,
-        `rotate(${w.config.xaxis.labels.rotate} 0 0)`,
-        false,
-      )
-    } else {
-      textRect = graphics.getTextRects(label, parseInt(fontSize, 10).toString())
-    }
+    const textRect = this.labelTextRect(label, fontSize, isLeafGroup)
 
     const allowDuplicatesInTimeScale =
       !w.config.xaxis.labels.showDuplicates && this.timeScale
@@ -136,6 +144,29 @@ export default class AxesUtils {
       text: label,
       textRect,
     }
+  }
+
+  /**
+   * Size of an x-axis label as XAxis measures it, rotated when the layout
+   * rotates leaf labels.
+   *
+   * @param {any} label text, or lines of text
+   * @param {string} fontSize
+   * @param {boolean} [isLeafGroup]
+   */
+  labelTextRect(label, fontSize, isLeafGroup = true) {
+    const w = this.w
+    const graphics = new Graphics(w)
+    if (w.layout.rotateXLabels && isLeafGroup) {
+      return graphics.getTextRects(
+        label,
+        parseInt(fontSize, 10).toString(),
+        null,
+        `rotate(${w.config.xaxis.labels.rotate} 0 0)`,
+        false,
+      )
+    }
+    return graphics.getTextRects(label, parseInt(fontSize, 10).toString())
   }
 
   /**
