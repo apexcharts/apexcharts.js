@@ -373,16 +373,22 @@ describe('stacked area', () => {
       options: { stroke: { curve: 'straight' } },
     })
     const pathTo = (n) => n.getAttribute('pathTo')
+    const fillA = partsOf(c, 0).find((n) => /z\s*$/i.test(pathTo(n)))
     const fillB = partsOf(c, 1).find((n) => /z\s*$/i.test(pathTo(n)))
     const lineA = partsOf(c, 0).find((n) => !/z\s*$/i.test(pathTo(n)))
-    // The lowest edge of B's part fill at each x is A's part line there.
-    const bottom = new Map()
-    for (const [x, y] of points(pathTo(fillB))) {
-      const k = x.toFixed(1)
-      bottom.set(k, Math.max(bottom.get(k) ?? -Infinity, y))
-    }
+    // B's part is its own part area and A's part area under fill-rule
+    // evenodd: the band between the two part lines.
+    expect(fillB.getAttribute('fill-rule')).toBe('evenodd')
+    const subs = pathTo(fillB).split(/(?=M)/).map((x) => x.trim())
+    expect(subs).toHaveLength(2)
+    expect(subs[1]).toBe(pathTo(fillA))
+    // A's part area closes on the baseline under A's part line.
+    const bottom = Math.max(...points(pathTo(fillA)).map(([, y]) => y))
     for (const [x, y] of points(pathTo(lineA))) {
-      expect(bottom.get(x.toFixed(1))).toBeCloseTo(y, 1)
+      expect(points(subs[1]).some(([px, py]) => px === x && py === y)).toBe(
+        true,
+      )
+      expect(y).toBeLessThan(bottom)
     }
   })
 

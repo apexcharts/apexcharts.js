@@ -80,7 +80,37 @@ function pageLib() {
    * relative to the plot origin `o`. A shift of the whole plot area (the y-axis
    * labels changing width) is reported on its own, by noLayoutShift.
    */
-  const describe = (el, o) => {
+  const describe = (node, o) => {
+    // A stacked area band (AreaBand) is its own area plus the area below it,
+    // filled evenodd. Its own area moves exactly as an unbanded fill does, so
+    // that is the shape measured: sampling both subpaths as one outline
+    // would be no shape at all.
+    const band = node.getAttribute('data:band')
+    let el = node
+    if (band) {
+      const d = node.getAttribute('d') || ''
+      const [morph, rest, all] = band.split(' ').map(Number)
+      const n = (d.match(/M/g) || []).length === all ? rest : morph
+      let k = -1
+      for (let c = 0; c <= n; c++) {
+        const at = d.indexOf('M', k + 1)
+        if (at < 0) {
+          k = d.length
+          break
+        }
+        k = at
+      }
+      el = node.cloneNode(false)
+      el.setAttribute('d', d.slice(0, k))
+      node.parentNode.insertBefore(el, node)
+    }
+    try {
+      return describeOne(el, o)
+    } finally {
+      if (el !== node) el.remove()
+    }
+  }
+  const describeOne = (el, o) => {
     const tag = el.tagName.toLowerCase()
     const fill = el.getAttribute('fill')
     const stroke = el.getAttribute('stroke')

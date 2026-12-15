@@ -3,6 +3,7 @@ import Graphics from './Graphics'
 import Utils from '../utils/Utils'
 import { Environment } from '../utils/Environment'
 import { captureStreamFrame } from './animations/StreamScroll'
+import { ownArea } from '../charts/common/line/AreaBand'
 import { captureAxisChrome } from './animations/AxisTransition'
 import { captureCircle } from './animations/CircleTransition'
 import { pendingUntilPaint } from './animations/LayoutTransition'
@@ -906,10 +907,13 @@ export default class Series {
           // A line or area caught mid-morph moves on from where it is drawn,
           // not from where that morph was taking it. A legend-hidden one has
           // had its `d` cleared, and keeps its target.
-          const d =
+          const shown =
             ((type === 'line' || type === 'area') &&
               paths[j].getAttribute('d')) ||
             paths[j].getAttribute('pathTo')
+          // A stacked band is its own area, and keeps the whole band for a
+          // fill that stops being one to lower from (see AreaBand).
+          const d = ownArea(paths[j], shown)
           // A violin's box lane shares its body's datum key: ride on the
           // body's entry so the keyed join stays one path per datum.
           if (paths[j].classList.contains('apexcharts-raincloud-box')) {
@@ -928,6 +932,7 @@ export default class Series {
           // sat. See BarStacked's held-mirror handling.
           dArr.paths.push({
             d,
+            band: d !== shown ? shown : undefined,
             key: paths[j].getAttribute('data:pathKey'),
             fill: paths[j].getAttribute('fill'),
             flip:

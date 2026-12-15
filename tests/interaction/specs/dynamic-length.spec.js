@@ -19,6 +19,8 @@
  */
 
 import { test, expect } from '../fixtures/base.js'
+import { mountChart } from '../helpers/frames.js'
+import { recordFrames } from '../helpers/virtual-time.js'
 
 /** Trigger an update and sample the DOM every ~40ms, all inside the page. */
 function sampleDuringUpdate(page, updateArg, sampler, durationMs = 700) {
@@ -31,14 +33,19 @@ function sampleDuringUpdate(page, updateArg, sampler, durationMs = 700) {
         try {
           samples.push({ t: Math.round(performance.now() - t0), ...sample() })
         } catch (e) {
-          samples.push({ t: Math.round(performance.now() - t0), error: String(e) })
+          samples.push({
+            t: Math.round(performance.now() - t0),
+            error: String(e),
+          })
         }
       }, 40)
       window.chart.updateOptions(updateArg, false, true)
       await new Promise((r) => setTimeout(r, durationMs))
       clearInterval(timer)
       // Let animations fully settle before the caller asserts final state.
-      await new Promise((r) => setTimeout(r, 900 - durationMs > 0 ? 900 - durationMs : 200))
+      await new Promise((r) =>
+        setTimeout(r, 900 - durationMs > 0 ? 900 - durationMs : 200),
+      )
       return samples
     },
     { updateArg, samplerSrc: sampler.toString(), durationMs },
@@ -61,7 +68,18 @@ test.describe('Dynamic updates with changing data length', () => {
           { data: [35, 41, 36, 26, 45, 48, 52, 53, 41, 44] },
         ],
         xaxis: {
-          categories: ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+          categories: [
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun',
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+          ],
         },
       },
       () => {
@@ -92,7 +110,10 @@ test.describe('Dynamic updates with changing data length', () => {
     expect(finalH).toBeGreaterThan(0)
   })
 
-  test('removed columns exit via a shrinking ghost', async ({ page, loadChart }) => {
+  test('removed columns exit via a shrinking ghost', async ({
+    page,
+    loadChart,
+  }) => {
     await loadChart('column', 'basic-column')
 
     const samples = await sampleDuringUpdate(
@@ -147,7 +168,18 @@ test.describe('Dynamic updates with changing data length', () => {
             { data: [35, 41, 20, 36, 26, 45, 48, 52, 53, 41] },
           ],
           xaxis: {
-            categories: ['Feb', 'Mar', 'New', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+            categories: [
+              'Feb',
+              'Mar',
+              'New',
+              'Apr',
+              'May',
+              'Jun',
+              'Jul',
+              'Aug',
+              'Sep',
+              'Oct',
+            ],
           },
         },
         false,
@@ -164,7 +196,9 @@ test.describe('Dynamic updates with changing data length', () => {
       ]
       const byKey = {}
       bars.forEach((b) => {
-        byKey[b.getAttribute('data:pathKey')] = parseFloat(b.getAttribute('val'))
+        byKey[b.getAttribute('data:pathKey')] = parseFloat(
+          b.getAttribute('val'),
+        )
       })
       return byKey
     })
@@ -221,13 +255,15 @@ test.describe('Dynamic updates with changing data length', () => {
         let m
         while ((m = re.exec(s.d)) !== null) {
           if (m[1].toUpperCase() === 'Z') continue
-          const nums = (m[2].match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi) || []).map(
-            parseFloat,
-          )
+          const nums = (
+            m[2].match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi) || []
+          ).map(parseFloat)
           if (m[1] === 'C') {
-            for (let i = 0; i + 5 < nums.length; i += 6) pts.push([nums[i + 4], nums[i + 5]])
+            for (let i = 0; i + 5 < nums.length; i += 6)
+              pts.push([nums[i + 4], nums[i + 5]])
           } else {
-            for (let i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i + 1]])
+            for (let i = 0; i + 1 < nums.length; i += 2)
+              pts.push([nums[i], nums[i + 1]])
           }
         }
         for (let i = 1; i < pts.length; i++) {
@@ -340,6 +376,514 @@ test.describe('Dynamic updates with changing data length', () => {
       })
     }
 
+  // A series whose fill closes on the line below in one render and on the
+  // baseline in the next (its span or its null split changed) must morph
+  // between the two closings without opening a hole in the stack. Each frame,
+  // every point under the top line and above the baseline has to sit in some
+  // fill: the tallest uncovered run in any column is the gap.
+  const bandSwitch = (count, nulls) => {
+    const T0 = Date.UTC(2025, 5, 1)
+    const row = (n, base, phase, holes = []) =>
+      Array.from({ length: n }, (_, i) => [
+        T0 + i * 864e5,
+        holes.includes(i)
+          ? null
+          : Math.round(base + 6 * Math.sin(i / 2 + phase)),
+      ])
+    return [
+      { name: 'A', data: row(10, 40, 0) },
+      { name: 'B', data: row(10, 25, 1, nulls ? [4, 5] : []) },
+      { name: 'C', data: row(count, 15, 2) },
+    ]
+  }
+  //
+  // Each stacked band is its own area plus the area below it (AreaBand),
+  // and its own area morphs exactly as an unbanded fill does: `plain` is the
+  // same measure over those own areas alone, closed on the baseline, which
+  // is the stack as it was drawn before bands. A band must open no gap that
+  // its plain fills do not.
+  const stackGap = () => {
+    const ns = 'http://www.w3.org/2000/svg'
+    const fills = []
+    let top = null
+    let topIndex = -1
+    for (const g of document.querySelectorAll(
+      '.apexcharts-area-series .apexcharts-series',
+    )) {
+      const paths = [...g.querySelectorAll('path.apexcharts-area')]
+      fills.push(...paths.filter((p) => p.getAttribute('fill') !== 'none'))
+      const index = Number(g.getAttribute('data:realIndex'))
+      if (index > topIndex) {
+        topIndex = index
+        top = paths.find((p) => p.getAttribute('fill') === 'none')
+      }
+    }
+    const d = top?.getAttribute('d')
+    if (!d) return null
+    const nums = d.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi).map(Number)
+    const x0 = nums[0]
+    const x1 = nums[nums.length - 2]
+    const base = window.chart.w.layout.gridHeight
+    const temp = []
+    const add = (dd) => {
+      const el = document.createElementNS(ns, 'path')
+      el.setAttribute('d', dd)
+      top.parentNode.appendChild(el)
+      temp.push(el)
+      return el
+    }
+    const envelope = add(`${d} L ${x1} ${base} L ${x0} ${base} z`)
+    // A band's own area: its subpaths before the area below (AreaBand.ownArea).
+    const plain = fills.map((f) => {
+      const mark = f.getAttribute('data:band')
+      const fd = f.getAttribute('d') || ''
+      if (!mark) return f
+      const [morph, rest, all] = mark.split(' ').map(Number)
+      const n = (fd.match(/M/g) || []).length === all ? rest : morph
+      let k = -1
+      for (let c = 0; c <= n && k + 1 <= fd.length; c++) {
+        const at = fd.indexOf('M', k + 1)
+        if (at < 0) return add(fd)
+        k = at
+      }
+      return add(fd.slice(0, k))
+    })
+    const pt = top.ownerSVGElement.createSVGPoint()
+    const inside = (el, x, y) => {
+      pt.x = x
+      pt.y = y
+      return el.isPointInFill(pt)
+    }
+    const measure = (set) => {
+      let worst = 0
+      for (let x = Math.min(x0, x1) + 3; x < Math.max(x0, x1) - 3; x += 6) {
+        let run = 0
+        for (let y = 0; y < base - 2; y++) {
+          // Two pixels inside the envelope, clear of the antialiased edge.
+          const open =
+            inside(envelope, x, y) &&
+            inside(envelope, x, y - 2) &&
+            !set.some((f) => inside(f, x, y))
+          run = open ? run + 1 : 0
+          worst = Math.max(worst, run)
+        }
+      }
+      return worst
+    }
+    const out = { gap: measure(fills), plain: measure(plain) }
+    temp.forEach((el) => el.remove())
+    return out
+  }
+  for (const curve of ['straight', 'smooth'])
+    for (const [label, from, to] of [
+      ['the top series gains points', [10, false], [12, false]],
+      ['the top series loses points', [12, false], [10, false]],
+      ['nulls appear in the middle series', [10, false], [10, true]],
+      ['nulls leave the middle series', [10, true], [10, false]],
+    ]) {
+      test(`stacked area keeps no gap when ${label} (${curve})`, async ({
+        page,
+      }) => {
+        await mountChart(page, {
+          chart: {
+            type: 'area',
+            stacked: true,
+            height: 320,
+            toolbar: { show: false },
+          },
+          dataLabels: { enabled: false },
+          stroke: { curve, width: 2 },
+          fill: { type: 'solid', opacity: 0.5 },
+          xaxis: { type: 'datetime' },
+          series: bandSwitch(...from),
+        })
+        await page.evaluate(
+          (src) => (window.__gap = (0, eval)(`(${src})`)),
+          stackGap.toString(),
+        )
+        // The mounted stack has no gap to begin with.
+        expect((await page.evaluate(() => window.__gap())).gap).toBeLessThan(3)
+        await page.evaluate(
+          (series) => window.chart.updateSeries(series),
+          bandSwitch(...to),
+        )
+        const during = await recordFrames(page, 600, () => window.__gap())
+        const sampled = during.filter((g) => g !== null)
+        expect(sampled.length).toBeGreaterThan(10)
+        expect(Math.max(...sampled.map((g) => g.gap - g.plain))).toBeLessThan(3)
+      })
+    }
+
+  // Every curve: the middle series grows into a band while its line below
+  // morphs by padding (no reconciled pair for a monotone or step curve), and
+  // a percent stack, whose top line sits on the axis max as float noise in
+  // exponent form, updates its values.
+  const stackRows = (counts, shift = 0) => {
+    const T0 = Date.UTC(2025, 5, 1)
+    return counts.map((n, k) => ({
+      name: 'ABC'[k],
+      data: Array.from({ length: n }, (_, i) => [
+        T0 + i * 864e5,
+        Math.round(40 - 12 * k + 6 * Math.sin(i / 2 + k + shift)),
+      ]),
+    }))
+  }
+  for (const curve of [
+    'straight',
+    'smooth',
+    'monotoneCubic',
+    'stepline',
+    'linestep',
+  ])
+    for (const [label, stackType, from, to] of [
+      [
+        'the middle series gains points',
+        'normal',
+        stackRows([10, 8, 10]),
+        stackRows([10, 10, 10]),
+      ],
+      [
+        'a percent stack updates its values',
+        '100%',
+        stackRows([10, 10, 10]),
+        stackRows([10, 10, 10], 1.3),
+      ],
+      // The bottom fill closes on the baseline and morphs by padding: it
+      // must pad its line before that closing, or it folds open under the
+      // band above, which rides the padded line.
+      [
+        'the bottom series gains points',
+        'normal',
+        stackRows([8, 10, 10]),
+        stackRows([10, 10, 10]),
+      ],
+      [
+        'every series gains points',
+        'normal',
+        stackRows([10, 10, 10]),
+        stackRows([12, 12, 12]),
+      ],
+    ]) {
+      test(`stacked area keeps no gap when ${label} (${curve})`, async ({
+        page,
+      }) => {
+        await mountChart(page, {
+          chart: {
+            type: 'area',
+            stacked: true,
+            stackType,
+            height: 320,
+            toolbar: { show: false },
+          },
+          dataLabels: { enabled: false },
+          stroke: { curve, width: 2 },
+          fill: { type: 'solid', opacity: 0.5 },
+          xaxis: { type: 'datetime' },
+          series: from,
+        })
+        await page.evaluate(
+          (src) => (window.__gap = (0, eval)(`(${src})`)),
+          stackGap.toString(),
+        )
+        await page.evaluate((series) => window.chart.updateSeries(series), to)
+        const during = await recordFrames(page, 600, () => window.__gap())
+        const sampled = during.filter((g) => g !== null)
+        expect(sampled.length).toBeGreaterThan(10)
+        expect(Math.max(...sampled.map((g) => g.gap - g.plain))).toBeLessThan(3)
+        // At rest the two upper layers are bands, step curves included.
+        const bands = await page.evaluate(
+          () =>
+            document.querySelectorAll('path.apexcharts-area[data\\:band]')
+              .length,
+        )
+        expect(bands).toBe(2)
+      })
+    }
+
+  // Each fill against its own line, per frame: `spill` is the longest run of
+  // fill above the line, `hole` the longest run between the line and the
+  // baseline that no fill covers (a band lowering onto the baseline leaves
+  // the rest to the fills below it).
+  const ownFill = (baseline) => {
+    const base = window.chart.w.layout.gridHeight
+    const groups = document.querySelectorAll(
+      '.apexcharts-area-series .apexcharts-series',
+    )
+    const fills = [...groups].map((g) =>
+      [...g.querySelectorAll('path.apexcharts-area')].find(
+        (p) => p.getAttribute('fill') !== 'none',
+      ),
+    )
+    let spill = 0
+    let hole = 0
+    for (const g of groups) {
+      const paths = [...g.querySelectorAll('path.apexcharts-area')]
+      const fill = paths.find((p) => p.getAttribute('fill') !== 'none')
+      const line = paths.find((p) => p.getAttribute('fill') === 'none')
+      if (!fill || !line?.getAttribute('d')) continue
+      const pt = line.ownerSVGElement.createSVGPoint()
+      const inside = (x, y, f = fill) => {
+        pt.x = x
+        pt.y = y
+        return f.isPointInFill(pt)
+      }
+      const ys = new Map()
+      const length = line.getTotalLength()
+      for (let s = 0; s <= length; s += 0.5) {
+        const p = line.getPointAtLength(s)
+        const x = Math.round(p.x)
+        if (x % 3) continue
+        const [top, bottom] = ys.get(x) ?? [p.y, p.y]
+        ys.set(x, [Math.min(top, p.y), Math.max(bottom, p.y)])
+      }
+      // The end columns sit on the fill's own edge.
+      const lo = Math.min(...ys.keys()) + 3
+      const hi = Math.max(...ys.keys()) - 3
+      for (const [x, [top, bottom]] of ys) {
+        if (x < lo || x > hi) continue
+        let run = 0
+        for (let y = top - 3; y > 0; y--) {
+          run = inside(x, y) ? run + 1 : 0
+          spill = Math.max(spill, run)
+        }
+        if (!baseline) continue
+        run = 0
+        for (let y = bottom + 3; y < base - 2; y++) {
+          run = fills.some((f) => f && inside(x, y, f)) ? 0 : run + 1
+          hole = Math.max(hole, run)
+        }
+      }
+    }
+    return { spill, hole }
+  }
+  for (const curve of [
+    'straight',
+    'smooth',
+    'monotoneCubic',
+    'stepline',
+    'linestep',
+  ])
+    for (const stacked of [false, true]) {
+      test(`area fills stay on their lines when stacking turns ${
+        stacked ? 'on' : 'off'
+      } (${curve})`, async ({ page }) => {
+        await mountChart(page, {
+          chart: {
+            type: 'area',
+            stacked: !stacked,
+            height: 320,
+            toolbar: { show: false },
+          },
+          dataLabels: { enabled: false },
+          stroke: { curve, width: 2 },
+          fill: { type: 'solid', opacity: 0.5 },
+          xaxis: { type: 'datetime' },
+          series: stackRows([10, 10, 10]),
+        })
+        await page.evaluate(
+          (src) => (window.__own = (0, eval)(`(${src})`)),
+          ownFill.toString(),
+        )
+        await page.evaluate(
+          (on) => window.chart.updateOptions({ chart: { stacked: on } }),
+          stacked,
+        )
+        // Off: a band lowers onto the baseline under the line below it,
+        // never above its own line and never leaving a hole. On: a band
+        // must not start from a line below that sat above its own.
+        const during = await recordFrames(
+          page,
+          600,
+          (b) => window.__own(b),
+          !stacked,
+        )
+        expect(during.length).toBeGreaterThan(10)
+        expect(Math.max(...during.map((f) => f.spill))).toBeLessThan(3)
+        expect(Math.max(...during.map((f) => f.hole))).toBeLessThan(3)
+      })
+    }
+
+  // The whole stack, per frame, from the fills alone (a fill drawn without a
+  // stroke has no line to measure against): `hole` is the longest run in any
+  // column, below the first filled pixel and above the baseline, that no
+  // fill covers, and `overlap` the longest run two fills both cover. The
+  // `plain` pair measures the bands' own areas alone, closed on the baseline
+  // (see stackGap): the stack as drawn before bands.
+  const stackCover = () => {
+    const ns = 'http://www.w3.org/2000/svg'
+    const fills = [
+      ...document.querySelectorAll(
+        '.apexcharts-area-series .apexcharts-series path.apexcharts-area',
+      ),
+    ].filter((p) => p.getAttribute('fill') !== 'none' && p.getAttribute('d'))
+    if (!fills.length) return null
+    const temp = []
+    const plain = fills.map((f) => {
+      const mark = f.getAttribute('data:band')
+      const fd = f.getAttribute('d')
+      if (!mark) return f
+      const [morph, rest, all] = mark.split(' ').map(Number)
+      const n = (fd.match(/M/g) || []).length === all ? rest : morph
+      let k = -1
+      for (let c = 0; c <= n; c++) {
+        const at = fd.indexOf('M', k + 1)
+        if (at < 0) {
+          k = fd.length
+          break
+        }
+        k = at
+      }
+      const el = document.createElementNS(ns, 'path')
+      el.setAttribute('d', fd.slice(0, k))
+      f.parentNode.appendChild(el)
+      temp.push(el)
+      return el
+    })
+    const { gridWidth, gridHeight } = window.chart.w.layout
+    const pt = fills[0].ownerSVGElement.createSVGPoint()
+    const measure = (set) => {
+      let hole = 0
+      let overlap = 0
+      for (let x = 4; x < gridWidth - 4; x += 8) {
+        let top = false
+        let run = 0
+        let both = 0
+        for (let y = 0; y < gridHeight - 2; y++) {
+          pt.x = x
+          pt.y = y
+          let n = 0
+          for (const f of set) if (n < 2 && f.isPointInFill(pt)) n++
+          top ||= n > 0
+          run = top && !n ? run + 1 : 0
+          both = n > 1 ? both + 1 : 0
+          hole = Math.max(hole, run)
+          overlap = Math.max(overlap, both)
+        }
+      }
+      return { hole, overlap }
+    }
+    const out = measure(fills)
+    const was = measure(plain)
+    temp.forEach((el) => el.remove())
+    return { ...out, plainHole: was.hole, plainOverlap: was.overlap }
+  }
+  const stackCurves = [
+    'straight',
+    'smooth',
+    'monotoneCubic',
+    'stepline',
+    'linestep',
+  ]
+
+  // With no stroke the next render captures no line, so the fill keeps its
+  // own: without it each band morphed from a pathFrom built off the baseline
+  // while the bands beside it morphed from their own, and the stack opened
+  // up to 150px holes for half the morph.
+  for (const curve of stackCurves)
+    for (const [label, to] of [
+      ['gains points', [12, 12, 12]],
+      ['loses points', [8, 8, 8]],
+    ]) {
+      test(`stacked area without a stroke keeps no hole when every series ${label} (${curve})`, async ({
+        page,
+      }) => {
+        await mountChart(page, {
+          chart: {
+            type: 'area',
+            stacked: true,
+            height: 320,
+            toolbar: { show: false },
+          },
+          dataLabels: { enabled: false },
+          stroke: { show: false, curve },
+          fill: { type: 'solid', opacity: 0.5 },
+          xaxis: { type: 'datetime' },
+          series: stackRows([10, 10, 10]),
+        })
+        await page.evaluate(
+          (src) => (window.__cover = (0, eval)(`(${src})`)),
+          stackCover.toString(),
+        )
+        await page.evaluate(
+          (series) => window.chart.updateSeries(series),
+          stackRows(to, 0.7),
+        )
+        const during = (
+          await recordFrames(page, 600, () => window.__cover())
+        ).filter(Boolean)
+        expect(during.length).toBeGreaterThan(10)
+        // No hole and no double cover that the plain fills do not have. A
+        // step curve's padded morph can fold its own fill over itself for a
+        // few frames: twice-wound, the fold is filled under nonzero and empty
+        // under evenodd, so a band shows that fold as a short hole.
+        const fold = curve === 'stepline' || curve === 'linestep' ? 16 : 3
+        expect(
+          Math.max(...during.map((f) => f.hole - f.plainHole)),
+        ).toBeLessThan(fold)
+        expect(
+          Math.max(...during.map((f) => f.overlap - f.plainOverlap)),
+        ).toBeLessThan(3)
+        // A reconciled morph keeps the bands apart every frame.
+        if (curve === 'straight' || curve === 'smooth') {
+          expect(Math.max(...during.map((f) => f.overlap))).toBeLessThan(3)
+        }
+      })
+    }
+
+  // A band whose new fill closes on the baseline (stacking turns off, or
+  // the series below no longer spans it) starts as the band it was and
+  // lowers onto the baseline. Starting closed on the baseline covered the
+  // fills below on the first frame, a jump from clean bands to full overlap.
+  for (const curve of stackCurves)
+    for (const [label, update, lands] of [
+      ['stacking turns off', { chart: { stacked: false } }, true],
+      // The band stays one: past the series below it fills to the baseline.
+      [
+        'the series below loses points',
+        { series: stackRows([8, 10, 10]) },
+        false,
+      ],
+    ]) {
+      test(`stacked area band lowers onto the baseline without a jump when ${label} (${curve})`, async ({
+        page,
+      }) => {
+        await mountChart(page, {
+          chart: {
+            type: 'area',
+            stacked: true,
+            height: 320,
+            toolbar: { show: false },
+          },
+          dataLabels: { enabled: false },
+          stroke: { curve, width: 2 },
+          fill: { type: 'solid', opacity: 0.5 },
+          xaxis: { type: 'datetime' },
+          series: stackRows([10, 10, 10]),
+        })
+        await page.evaluate(
+          (src) => (window.__cover = (0, eval)(`(${src})`)),
+          stackCover.toString(),
+        )
+        const rest = await page.evaluate(() => window.__cover())
+        await page.evaluate((o) => window.chart.updateOptions(o), update)
+        const first = await page.evaluate(() => window.__cover())
+        const during = (
+          await recordFrames(page, 600, () => window.__cover())
+        ).filter(Boolean)
+        expect(during.length).toBeGreaterThan(10)
+        expect(first.overlap - rest.overlap).toBeLessThan(4)
+        expect(
+          Math.max(...during.map((f) => f.hole - f.plainHole)),
+        ).toBeLessThan(3)
+        expect(
+          Math.max(...during.map((f) => f.overlap - f.plainOverlap)),
+        ).toBeLessThan(3)
+        // Unstacked, the fills overlap once it lands; still a band, they don't.
+        if (lands) expect(during.at(-1).overlap).toBeGreaterThan(20)
+        else expect(during.at(-1).overlap).toBeLessThan(3)
+      })
+    }
+
   test('markers ride the morphing line; data labels hold until it settles', async ({
     page,
     loadChart,
@@ -358,12 +902,12 @@ test.describe('Dynamic updates with changing data length', () => {
         },
       },
       () => ({
-        tweening: [...document.querySelectorAll('.apexcharts-marker')].filter((n) =>
-          n.getAttribute('transform'),
+        tweening: [...document.querySelectorAll('.apexcharts-marker')].filter(
+          (n) => n.getAttribute('transform'),
         ).length,
-        labelsHidden: [...document.querySelectorAll('.apexcharts-datalabels')].some((n) =>
-          n.classList.contains('apexcharts-element-hidden'),
-        ),
+        labelsHidden: [
+          ...document.querySelectorAll('.apexcharts-datalabels'),
+        ].some((n) => n.classList.contains('apexcharts-element-hidden')),
       }),
     )
 
@@ -374,11 +918,11 @@ test.describe('Dynamic updates with changing data length', () => {
     expect(during.every((s) => s.labelsHidden)).toBe(true)
 
     const settled = await page.evaluate(() => ({
-      tweening: [...document.querySelectorAll('.apexcharts-marker')].filter((n) =>
-        n.getAttribute('transform'),
+      tweening: [...document.querySelectorAll('.apexcharts-marker')].filter(
+        (n) => n.getAttribute('transform'),
       ).length,
-      anyHidden: [...document.querySelectorAll('.apexcharts-datalabels')].some((n) =>
-        n.classList.contains('apexcharts-element-hidden'),
+      anyHidden: [...document.querySelectorAll('.apexcharts-datalabels')].some(
+        (n) => n.classList.contains('apexcharts-element-hidden'),
       ),
       markers: document.querySelectorAll('.apexcharts-marker').length,
     }))
@@ -403,7 +947,18 @@ test.describe('Dynamic updates with changing data length', () => {
           { data: [35, 41, 36, 26, 45, 48, 52, 53, 41, 44] },
         ],
         xaxis: {
-          categories: ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+          categories: [
+            'Feb',
+            'Mar',
+            'Apr',
+            'May',
+            'Jun',
+            'Jul',
+            'Aug',
+            'Sep',
+            'Oct',
+            'Nov',
+          ],
         },
       },
       () => {
@@ -418,7 +973,11 @@ test.describe('Dynamic updates with changing data length', () => {
         const nov = byTspan('Nov')
         return {
           marX: mar ? parseFloat(mar.getAttribute('x')) : null,
-          novOpacity: nov ? (nov.style.opacity === '' ? 1 : parseFloat(nov.style.opacity)) : null,
+          novOpacity: nov
+            ? nov.style.opacity === ''
+              ? 1
+              : parseFloat(nov.style.opacity)
+            : null,
         }
       },
     )

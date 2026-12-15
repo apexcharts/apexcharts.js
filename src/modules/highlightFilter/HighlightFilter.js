@@ -45,6 +45,12 @@ import {
 } from '../animations/StreamScroll'
 import { resolveEasing } from '../animations/Easing'
 import { seriesEmitter } from '../../renderers/Renderer'
+import {
+  areaMorph,
+  areaBand,
+  markBand,
+  ownArea,
+} from '../../charts/common/line/AreaBand'
 import { BrowserAPIs } from '../../ssr/BrowserAPIs'
 import { Environment } from '../../utils/Environment'
 import {
@@ -183,11 +189,11 @@ export default class HighlightFilter {
      */
     this._stkPrev = []
     /**
-     * The line of the last part on the part stack, which the next stacked
-     * area part closes its band on, as the renderer keeps `_lineBelow`.
+     * The area of the last part on the part stack, as it morphs: the lower
+     * half of the next stacked part's band, as Line keeps _areaBelow.
      * @type {any}
      */
-    this._stkLine = null
+    this._stkArea = null
     /** The parts' corner states this render (stacked), and whether a part
      * holds a mirror across it. @type {string[][] | null} */
     this._br = null
@@ -673,7 +679,7 @@ export default class HighlightFilter {
       prev.set(key, {
         ...t,
         d: (on && n.getAttribute('d')) || t.d,
-        a: (t.m?.isConnected && t.m.getAttribute('d')) || t.a,
+        a: (t.m?.isConnected && ownArea(t.m, t.m.getAttribute('d'))) || t.a,
         flip: on
           ? n.classList.contains(FLIP_Y) || n.classList.contains(FLIP_X)
           : t.flip,
@@ -926,7 +932,7 @@ export default class HighlightFilter {
     // group and category, stacked lines and areas by x.
     this._stk = new Map()
     this._stkPrev = []
-    this._stkLine = null
+    this._stkArea = null
     this._br = null
     this._held = false
     // Datums that left with this update are not drawn by it. Once the
@@ -1273,6 +1279,13 @@ export default class HighlightFilter {
     const hd = w.highlightData
     if (!hd || (type !== 'line' && type !== 'area')) return
     if (this._render !== ln) this._beginRender(ln, LINE)
+    // A stacked part fills the band over the part stack below it (see
+    // AreaBand). A series with no part there passes its whole on.
+    const stkBelow = this._stkArea
+    const banded = type === 'area' && ln.isStackedSeries(realIndex)
+    if (banded) {
+      this._stkArea = paths.areaMorph ?? null
+    }
     const prevMap = this._prev()
     const active = hd.active
     if (!active && !prevMap?.size) return
@@ -1359,10 +1372,15 @@ export default class HighlightFilter {
       (exit || (to && !prev?.d && (prev || this.cfg.enter === 'baseline')))
         ? this._lineBase(ln, type, series, i, realIndex, ti, has ? raw : null)
         : null
+    // The part stack's area here, for the next update's band above.
+    let sa = null
     if (pp && w.config.chart.stacked) {
       this._swap(ln, () => ln._recordStackTops(realIndex, pp.yArrj, pp.S[i]))
       this._stkPrev.push(pp.yArrj)
-      this._stkLine = { line: pp.linePaths, from: pp.pathFromLine }
+      if (banded) {
+        sa = pp.areaPaths.join(' ')
+        this._stkArea = areaMorph(prev?.sa || sa, sa)
+      }
     }
     if (exit) {
       to = active
@@ -1413,7 +1431,9 @@ export default class HighlightFilter {
         cover = true
         from = {
           d: strokeMark?.node.getAttribute('pathFrom') || to.d,
-          a: fillMark?.node.getAttribute('pathFrom') || to.a,
+          a:
+            ownArea(fillMark?.node, fillMark?.node.getAttribute('pathFrom')) ||
+            to.a,
         }
       }
     }
@@ -1441,14 +1461,24 @@ export default class HighlightFilter {
         scroll: !!scroll,
       }
       if (fillMark) {
+        const own = areaMorph(
+          from.a,
+          to.a,
+          interp.a,
+          num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY },
+        )
+        const band = banded && stkBelow ? areaBand(own, stkBelow) : null
+        const shape = band || own
         m = this._emitPart(g, {
           ...base,
-          from: from.a,
-          to: to.a,
-          interp: interp.a,
+          from: shape.from,
+          to: shape.to,
+          interp: shape.interp,
           paint: ink,
-          num: num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY },
+          num: shape.num,
         })
+        if (m && band) markBand(m, band.mark)
+        if (banded) this._stkArea = own
       }
       if (strokeMark) {
         const stroke = {
@@ -1514,6 +1544,7 @@ export default class HighlightFilter {
       n: exit ? n?.node : null,
       m: exit ? m?.node : null,
       c: !active,
+      sa,
     }
     this._targets.set(key, rec)
     // The area part's alpha: the whole's while it starts on (or lands on) the
@@ -1622,8 +1653,7 @@ export default class HighlightFilter {
   }
 
   /**
-   * Run `fn` with the renderer's stack (the tops by x, the rows so far, and
-   * the line below)
+   * Run `fn` with the renderer's stack (the tops by x, and the rows so far)
    * swapped for the part stack, in a stacked chart; the renderer's own is
    * handed back after. Returns what `fn` returns.
    * @template T
@@ -1632,14 +1662,13 @@ export default class HighlightFilter {
    */
   _swap(ln, fn) {
     if (!this.w.config.chart.stacked) return fn()
-    const keep = [ln.prevSeriesYByX, ln.prevSeriesY, ln._lineBelow]
+    const keep = [ln.prevSeriesYByX, ln.prevSeriesY]
     ln.prevSeriesYByX = this._stk
     ln.prevSeriesY = this._stkPrev
-    ln._lineBelow = this._stkLine
     try {
       return fn()
     } finally {
-      ;[ln.prevSeriesYByX, ln.prevSeriesY, ln._lineBelow] = keep
+      ;[ln.prevSeriesYByX, ln.prevSeriesY] = keep
     }
   }
 

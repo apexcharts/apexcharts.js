@@ -1,0 +1,161 @@
+import { morphPaths, parsePath } from '../../../svg/PathMorphing'
+
+/**
+ * Stacked area bands (#5466). A stacked fill closed on the baseline covers
+ * every layer below it, so see-through fills blend. Each stacked fill is
+ * drawn instead as its own area plus the area of the series below it, both
+ * closed on the baseline exactly as a plain area is, under fill-rule
+ * evenodd: the symmetric difference of two areas on one baseline is the
+ * band between their top edges, whatever their signs. No path is reversed,
+ * and each subpath morphs exactly as that series' own area does, so the
+ * band's edges sit on the two areas every frame.
+ */
+
+/** The attribute a band fill carries, read back by ownArea. */
+const BAND = 'data:band'
+
+/**
+ * Subpaths in a d string: every one opens with an absolute M, and no other
+ * command in these paths uses that letter.
+ * @param {string} d
+ */
+function blocks(d) {
+  let n = 0
+  for (let k = d.indexOf('M'); k > -1; k = d.indexOf('M', k + 1)) n++
+  return n
+}
+
+/**
+ * @typedef {{ from: string, to: string, interp?: string, num?: any }} AreaMorph
+ * One area's render inputs: the d it morphs from, lands on, and tweens
+ * toward when that differs from where it lands, and its canvas coordinates.
+ */
+
+/**
+ * The morph inputs as renderPaths will use them: a pathFrom at M 0 0 starts
+ * at the pathTo's first point (Graphics.renderPaths does the same).
+ * @param {string} from
+ * @param {string} to
+ * @param {string} [interp]
+ * @param {any} [num]
+ * @returns {AreaMorph}
+ */
+export function areaMorph(from, to, interp, num) {
+  if (from && from.startsWith('M 0 0 ')) {
+    const m = to.match(/^M\s+[\d.-]+\s+[\d.-]+/)
+    if (m) from = from.replace(/^M\s+0\s+0/, m[0])
+  }
+  return { from, to, interp, num }
+}
+
+/**
+ * The x each subpath of a renderer-built area spans: from its M to the x its
+ * curve ends at, where it drops to the baseline before `L x0 bottom z`.
+ * Null for any other shape.
+ * @param {string} d
+ * @returns {number[][] | null}
+ */
+function spans(d) {
+  const out = []
+  for (const b of d.split('M').slice(1)) {
+    const l = b.lastIndexOf('L')
+    if (l < 0 || !/z\s*$/i.test(b)) return null
+    const tail = b
+      .slice(Math.max(0, l - 80), l)
+      .trim()
+      .split(/[\s,]+/)
+    out.push([parseFloat(b), parseFloat(tail[tail.length - 2])])
+  }
+  return out
+}
+
+/**
+ * A path with every point moved onto the baseline `y`: the same commands,
+ * so a morph between the two only lowers or raises it.
+ * @param {string} d
+ * @param {number} y
+ */
+export function flatArea(d, y) {
+  return parsePath(d)
+    .map(([c, ...v]) =>
+      [c, ...v.map((n, k) => (c === 'V' || k % 2 ? y : n))].join(' '),
+    )
+    .join(' ')
+}
+
+/**
+ * The band fill of `own` over `below`: both areas as one path, or null where
+ * the area below reaches an x this one does not cover (a null gap, a shorter
+ * series), since evenodd would fill the area below there; that fill stays
+ * plain. The morph engine pairs subpaths in order and pads within each, so
+ * the two parts morph independently while every part has as many subpaths
+ * at both ends; otherwise each part is padded on its own here, as the engine
+ * would pad that area alone.
+ *
+ * `lands` false is a fill that was a band and is not one now: the area
+ * below only lowers away under it, and the fill lands on its own area.
+ * @param {AreaMorph} own
+ * @param {AreaMorph} below
+ * @param {boolean} [lands]
+ */
+export function areaBand(own, below, lands = true) {
+  const o = spans(own.to)
+  const b = spans(below.to)
+  if (
+    lands &&
+    (!o ||
+      !b ||
+      b.some(
+        ([b0, b1]) => !o.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5),
+      ))
+  ) {
+    return null
+  }
+  const parts = [own, below]
+  const ends = parts.map((p) => [blocks(p.from), blocks(p.interp || p.to)])
+  let from = `${own.from} ${below.from}`
+  let interp =
+    own.interp || below.interp || !lands
+      ? `${own.interp || own.to} ${below.interp || below.to}`
+      : undefined
+  if (ends.some(([f, t]) => f !== t)) {
+    // The engine's own padding, read off its tween at both ends.
+    const s = parts.map((p) => morphPaths(p.from, p.interp || p.to))
+    from = s.map((f) => f(0)).join(' ')
+    interp = s.map((f) => f(1)).join(' ')
+  }
+  const rest = blocks(own.to)
+  return {
+    from,
+    to: lands ? `${own.to} ${below.to}` : own.to,
+    interp,
+    num: own.num && below.num ? { ...own.num, below: below.num } : undefined,
+    // Own subpaths while it morphs, at rest, and all subpaths at rest.
+    mark: `${Math.max(...ends[0])} ${rest} ${rest + (lands ? blocks(below.to) : 0)}`,
+  }
+}
+
+/** @param {any} el the band's element @param {string} mark */
+export function markBand(el, mark) {
+  el.attr({ [BAND]: mark, 'fill-rule': 'evenodd' })
+}
+
+/**
+ * A captured fill's own area: a band's d without the area below it, so the
+ * next render morphs from this series' shape alone. Anything else as given.
+ * @param {any} node
+ * @param {string} d
+ * @returns {string}
+ */
+export function ownArea(node, d) {
+  const mark = d && node?.getAttribute?.(BAND)
+  if (!mark) return d
+  const [morph, rest, all] = mark.split(' ').map(Number)
+  const n = blocks(d) === all ? rest : morph
+  let k = -1
+  for (let c = 0; c <= n; c++) {
+    k = d.indexOf('M', k + 1)
+    if (k < 0) return d
+  }
+  return d.slice(0, k).trimEnd()
+}
