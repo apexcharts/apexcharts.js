@@ -274,7 +274,10 @@ class Line {
       translationsIndex,
     })
     prevY = firstPrevY.prevY
-    if (w.config.stroke.curve === 'monotoneCubic' && series[i][0] === null) {
+    if (
+      this._seriesCurve(realIndex) === 'monotoneCubic' &&
+      series[i][0] === null
+    ) {
       // we have to discard the y position if 1st dataPoint is null as it
       // causes issues with monotoneCubic path creation
       yArrj.push(null)
@@ -1038,6 +1041,23 @@ class Line {
     }
   }
 
+  /**
+   * The stroke.curve of one series. Compare this, never the option itself:
+   * with an array, `w.config.stroke.curve === 'monotoneCubic'` is never
+   * true, and a gap keeps the y of its empty point while its x is null,
+   * which writes `null` into the path and stops it there (#5480).
+   *
+   * Keyed by realIndex, like stroke.width: the index within a combo chart's
+   * type group picks another series' curve, and the highlight filter's
+   * part build passes no seriesIndex to map it back.
+   * @param {number} realIndex
+   * @returns {any}
+   */
+  _seriesCurve(realIndex) {
+    const curve = this.w.config.stroke.curve
+    return Array.isArray(curve) ? curve[realIndex] : curve
+  }
+
   _iterateOverDataPoints(
     /** @type {any} */ {
       type,
@@ -1099,14 +1119,7 @@ class Line {
 
     const stackSeries = this.isStackedSeries(realIndex)
 
-    let curve = w.config.stroke.curve
-    if (Array.isArray(curve)) {
-      if (Array.isArray(seriesIndex)) {
-        curve = curve[seriesIndex[i]]
-      } else {
-        curve = curve[i]
-      }
-    }
+    const curve = this._seriesCurve(realIndex)
 
     let pathState = 0
     let segmentStartX
@@ -1294,11 +1307,7 @@ class Line {
       xArrj.push(series[i][j + 1] === null ? null : xj)
 
       // push current Y that will be used as next series's bottom position
-      if (
-        isNull &&
-        (w.config.stroke.curve === 'smooth' ||
-          w.config.stroke.curve === 'monotoneCubic')
-      ) {
+      if (isNull && (curve === 'smooth' || curve === 'monotoneCubic')) {
         yArrj.push(null)
         y2Arrj.push(null)
       } else {
