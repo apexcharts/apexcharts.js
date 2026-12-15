@@ -204,9 +204,11 @@ chart.addEventListener('mounted', function() {})
 const _render: Promise<ApexCharts>         = chart.render()
 const _update: Promise<ApexCharts>         = chart.updateOptions({})
 const _dataURI: Promise<{ imgURI: string } | { blob: Blob }> = chart.dataURI()
+const _svgUrl: Promise<string>             = chart.exports.svgUrl()
+const _toggleSeries: boolean               = chart.toggleSeries('Sales')
 const _state: ApexCharts.ChartState        = chart.getState()
 const _synced: ApexCharts[]                = chart.getSyncedCharts()
-void _render; void _update; void _dataURI; void _state; void _synced
+void _render; void _update; void _dataURI; void _svgUrl; void _toggleSeries; void _state; void _synced
 
 // ---------------------------------------------------------------------------
 // 10. Sub-type exports — all must be accessible as ApexCharts.* without cast

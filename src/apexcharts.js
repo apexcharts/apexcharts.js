@@ -2519,7 +2519,7 @@ export default class ApexCharts {
    * Mirrors a click on the corresponding legend item.
    *
    * @param {string} seriesName
-   * @returns {object | undefined} The collapsed series object, if now hidden.
+   * @returns {boolean} True if the series was hidden before the call.
    */
   toggleSeries(seriesName) {
     return this.series.toggleSeries(seriesName)

@@ -207,7 +207,7 @@ declare class ApexCharts {
   appendData(data: Array<{ data: any[] }>, overwriteInitialSeries?: boolean): Promise<ApexCharts>
 
   /** Toggles (show/hide) the series by name. Mirrors a click on the legend item. */
-  toggleSeries(seriesName: string): object | undefined
+  toggleSeries(seriesName: string): boolean
 
   /**
    * Linked Views (#4): clears crossfilter dimming across this chart and every
@@ -685,7 +685,7 @@ declare class ApexCharts {
 
   exports: {
     cleanup(): string
-    svgUrl(): string
+    svgUrl(): Promise<string>
     dataURI(options?: { scale?: number; width?: number }): Promise<{ imgURI: string } | { blob: Blob }>
     exportToSVG(): void
     exportToPng(): void
