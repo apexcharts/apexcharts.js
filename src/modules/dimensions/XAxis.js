@@ -425,10 +425,22 @@ export default class DimXAxis {
           ).width
         }
 
+        // Upright labels are centred on their tick. Rotated ones
+        // (`rotateAlways`; timescale labels never set `rotateXLabels`) are
+        // turned in `xAxisLabelCorrections` about a point 1px right of and
+        // 1px above their centre, with `text-anchor: end`: the text ends at
+        // its tick and only its rotated height reaches past it (#5483).
+        let lastReach = lastWidth / 1.75
+        if (cnf.xaxis.labels.rotateAlways) {
+          const rad = (cnf.xaxis.labels.rotate * Math.PI) / 180
+          const cos = Math.cos(rad)
+          lastReach =
+            1 +
+            Math.max(-cos, -(lastWidth + 1) * cos) +
+            Math.abs(Math.sin(rad)) * (xaxisLabelCoords.height / 2 + 1)
+        }
         const lastLabelPosition =
-          lastTimescaleLabel.position +
-          lastWidth / 1.75 -
-          this.dCtx.yAxisWidthRight
+          lastTimescaleLabel.position + lastReach - this.dCtx.yAxisWidthRight
 
         const firstLabelPosition =
           firstimescaleLabel.position -
