@@ -9,7 +9,7 @@ import {
   BREADCRUMB_HEIGHT,
   BREADCRUMB_HEIGHT_FULL,
   breadcrumbConfig,
-} from '../../charts/common/Breadcrumb'
+} from '../../charts/common/breadcrumbConfig'
 import { getChartClass } from '../ChartFactory'
 
 /**
