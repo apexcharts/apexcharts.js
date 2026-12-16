@@ -530,19 +530,11 @@ class CoreUtils {
     // line drawn unstacked over a 100% bar stack is not one of its slices
     // (#2429) and is not summed into it.
     const kinds = CoreUtils.percentStackKinds(w.config)
-    // Each series group is its own stack, so it normalises to its own total.
-    // A bar stacks per group in any chart, a line or area only in a combo
-    // (Core draws each group separately there; otherwise one pass).
-    const combo = CoreUtils.checkComboSeries(
-      w.config.series,
-      w.config.chart.type,
-    ).comboCharts
+    // Each series group is its own stack, so it normalises to its own total:
+    // bars, lines and areas all stack per group (#5482).
     const gi = w.labelData.seriesGroupIndex
     /** @param {number} i */
-    const stackOf = (i) => {
-      const k = kinds[i] || 'none'
-      return k === 'bar' || combo ? k + ' ' + gi[i] : k
-    }
+    const stackOf = (i) => (kinds[i] || 'none') + ' ' + gi[i]
     // On a numeric axis each point takes its share of the stack at its own
     // x (CoreUtils.stackKey), else of the stack at its index.
     /** @param {number} i @param {number} j */

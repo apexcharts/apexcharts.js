@@ -5,7 +5,13 @@ import Toolbar from './Toolbar'
 import AxisMapping from './AxisMapping'
 import TooltipUtils from './tooltip/Utils'
 import { Box } from '../svg/index'
+import SVGElement from '../svg/SVGElement'
+import { installDraggable } from '../svg/SVGDraggable'
+import { installSelectable } from '../svg/SVGSelectable'
 import { BrowserAPIs } from '../ssr/BrowserAPIs.js'
+
+installDraggable(SVGElement)
+installSelectable(SVGElement)
 
 // Wheel-zoom feel: scrolling this many deltaY pixels doubles (or halves) the
 // visible x-window. 240px is about two discrete wheel notches per 2x zoom

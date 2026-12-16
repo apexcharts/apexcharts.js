@@ -526,14 +526,16 @@ export default class HighlightFilter {
     // Unstacked, each part reaches its own value. Stacked bars: the parts
     // form their own diverging stack per series group and x, as the renderer
     // stacks its wholes (_barKey). Stacked lines and areas add up every
-    // series in one running sum per x, whatever its sign, as Line stacks
-    // its wholes (Line._stackKey: the x value on a numeric axis, else the
-    // category).
+    // series of a group in one running sum per x, whatever its sign, as Line
+    // stacks its wholes (Line._stackKey: the group, then the x value on a
+    // numeric axis, else the category).
     /** @type {any} */
     let keyOf = null
     if (stacked) {
       keyOf = (/** @type {number} */ i, /** @type {number} */ j) =>
-        barLike(i) ? this._barKey(i, j) : String(CoreUtils.stackKey(w, i, j))
+        barLike(i)
+          ? this._barKey(i, j)
+          : w.labelData.seriesGroupIndex[i] + '/' + CoreUtils.stackKey(w, i, j)
     }
     const ext = extend ? this._runningExt(parts, keyOf, barLike) : null
     this._publish(parts, ext)

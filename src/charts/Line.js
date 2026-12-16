@@ -72,8 +72,8 @@ class Line {
     /** @type {any} */
     this.prevSeriesY = []
     /**
-     * Top of the stack so far, keyed by x identity rather than by data-point
-     * ordinal. See _stackKey / _recordStackTops.
+     * Top of the stack so far, keyed by series group and x identity rather
+     * than by data-point ordinal. See _stackKey / _recordStackTops.
      * @type {Map<any, number>}
      */
     this.prevSeriesYByX = new Map()
@@ -130,24 +130,39 @@ class Line {
     this.prevSeriesY = []
     this.prevSeriesYByX = new Map()
     this._areaBelow = null
-    // Ragged stacked x: the sorted union of the shown series' x, so each edge
-    // can pass through the stack at an x it lacks (see _iterateOverDataPoints)
-    /** @type {any[] | null} */
+    // Ragged stacked x: per series group, the sorted union of the shown
+    // series' x, so each edge can pass through the stack at an x it lacks
+    // (see _iterateOverDataPoints)
+    /** @type {Map<number, any[]> | null} */
     this._stackXs = null
     if (w.config.chart.stacked && w.axisFlags.isXNumeric) {
-      const xs = series
-        .map((_, i) =>
-          w.globals.comboCharts ? /** @type {any} */ (seriesIndex)[i] : i,
-        )
-        .filter((ri) => !this._hidden(ri))
-        .map((ri) => w.seriesData.seriesX[ri] || [])
-      if (
-        xs.some(
-          (a) => a.length !== xs[0].length || a.some((v, k) => v !== xs[0][k]),
-        )
-      ) {
-        this._stackXs = [...new Set(xs.flat())].sort((a, b) => a - b)
-      }
+      // Per series group: each group is its own stack (#5482), so an x only
+      // another group has is no vertex of this one.
+      /** @type {Map<number, any[][]>} */
+      const byGroup = new Map()
+      series.forEach((_, i) => {
+        const ri = w.globals.comboCharts
+          ? /** @type {any} */ (seriesIndex)[i]
+          : i
+        if (this._hidden(ri)) return
+        const g = this._stackGroup(ri)
+        if (!byGroup.has(g)) byGroup.set(g, [])
+        byGroup.get(g)?.push(w.seriesData.seriesX[ri] || [])
+      })
+      byGroup.forEach((xs, g) => {
+        if (
+          xs.some(
+            (a) =>
+              a.length !== xs[0].length || a.some((v, k) => v !== xs[0][k]),
+          )
+        ) {
+          if (!this._stackXs) this._stackXs = new Map()
+          this._stackXs.set(
+            g,
+            [...new Set(xs.flat())].sort((a, b) => a - b),
+          )
+        }
+      })
     }
 
     // push all series in an array, so we can draw in reverse order
@@ -619,7 +634,8 @@ class Line {
   }
 
   /**
-   * The identity a stacked baseline is looked up by.
+   * The identity a stacked baseline is looked up by: the series group, then
+   * the x.
    *
    * On a numeric or datetime axis each series carries its own x array, and two
    * series' Nth points are not the same x when one of them is missing an entry.
@@ -635,7 +651,20 @@ class Line {
    * @returns {any}
    */
   _stackKey(realIndex, ordinal) {
-    return CoreUtils.stackKey(this.w, realIndex, ordinal)
+    const x = CoreUtils.stackKey(this.w, realIndex, ordinal)
+    if (x === undefined || x === null) return x
+    return this._stackGroup(realIndex) + '/' + x
+  }
+
+  /**
+   * The series group a series stacks in. Each group is its own stack, as
+   * for columns and as Range sizes the y axis (#5482): a series with no
+   * `group` is grouped by its y axis (Data.js).
+   * @param {number} realIndex
+   * @returns {number}
+   */
+  _stackGroup(realIndex) {
+    return this.w.labelData.seriesGroupIndex[realIndex] ?? 0
   }
 
   /**
@@ -1281,7 +1310,10 @@ class Line {
     // x it lacks, so its edge passes through the stack top there (the axis
     // when nothing below has that x), or the layers cross. midsAt[j] holds
     // those vertices before point j.
-    const ks = stackSeries ? this._stackXs : null
+    const ks = stackSeries
+      ? (this._stackXs?.get(this._stackGroup(realIndex)) ?? null)
+      : null
+    const ksGroup = this._stackGroup(realIndex) + '/'
     let kp = 0
     /** @type {any[][]} */
     const midsAt = []
@@ -1323,7 +1355,7 @@ class Line {
           while (ks[kp] < sX) {
             m.push([
               (ks[kp] - w.globals.minX) / this.xRatio,
-              this.prevSeriesYByX.get(ks[kp++]) ?? this.zeroY,
+              this.prevSeriesYByX.get(ksGroup + ks[kp++]) ?? this.zeroY,
             ])
           }
           if (m.length) midsAt[j + 1] = m

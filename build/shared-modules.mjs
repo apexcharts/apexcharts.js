@@ -254,8 +254,6 @@ export const sharedModules = {
       { named: { SVGAnimationRunner: '__apex_SVGAnimation_SVGAnimationRunner', installAnimationMethods: '__apex_SVGAnimation_installAnimationMethods' } },
     [resolve(__dirname, 'src/svg/SVGContainer.js')]:
       { default: '__apex_SVGContainer' },
-    [resolve(__dirname, 'src/svg/SVGDraggable.js')]:
-      { named: { installDraggable: '__apex_SVGDraggable_installDraggable' } },
     [resolve(__dirname, 'src/svg/SVGElement.js')]:
       { default: '__apex_SVGElement' },
     [resolve(__dirname, 'src/svg/SVGFilter.js')]:
@@ -264,8 +262,6 @@ export const sharedModules = {
       { named: { SVGGradient: '__apex_SVGGradient_SVGGradient' } },
     [resolve(__dirname, 'src/svg/SVGPattern.js')]:
       { named: { SVGPattern: '__apex_SVGPattern_SVGPattern' } },
-    [resolve(__dirname, 'src/svg/SVGSelectable.js')]:
-      { named: { installSelectable: '__apex_SVGSelectable_installSelectable' } },
     [resolve(__dirname, 'src/svg/index.js')]:
       { named: { SVG: '__apex_index_SVG', Box: '__apex_index_Box' } },
     [resolve(__dirname, 'src/svg/math.js')]:
