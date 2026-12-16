@@ -667,6 +667,9 @@ test.describe('Dynamic updates with changing data length', () => {
       test(`area fills stay on their lines when stacking turns ${
         stacked ? 'on' : 'off'
       } (${curve})`, async ({ page }) => {
+        // The per-frame pixel scan is slow on curved paths: about 8 s
+        // locally for smooth, past the 15 s limit on CI runners.
+        if (curve === 'smooth' || curve === 'monotoneCubic') test.slow()
         await mountChart(page, {
           chart: {
             type: 'area',
