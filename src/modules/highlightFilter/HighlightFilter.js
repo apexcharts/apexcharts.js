@@ -189,11 +189,12 @@ export default class HighlightFilter {
      */
     this._stkPrev = []
     /**
-     * The area of the last part on the part stack, as it morphs: the lower
-     * half of the next stacked part's band, as Line keeps _areaBelow.
-     * @type {any}
+     * Per series group: the area of the last part on that part stack, as it
+     * morphs, the lower half of the next stacked part's band, as Line keeps
+     * _areaBelow.
+     * @type {Map<number, any>}
      */
-    this._stkArea = null
+    this._stkArea = new Map()
     /** The parts' corner states this render (stacked), and whether a part
      * holds a mirror across it. @type {string[][] | null} */
     this._br = null
@@ -934,7 +935,7 @@ export default class HighlightFilter {
     // group and category, stacked lines and areas by x.
     this._stk = new Map()
     this._stkPrev = []
-    this._stkArea = null
+    this._stkArea = new Map()
     this._br = null
     this._held = false
     // Datums that left with this update are not drawn by it. Once the
@@ -1283,10 +1284,11 @@ export default class HighlightFilter {
     if (this._render !== ln) this._beginRender(ln, LINE)
     // A stacked part fills the band over the part stack below it (see
     // AreaBand). A series with no part there passes its whole on.
-    const stkBelow = this._stkArea
+    const sg = ln._stackGroup(realIndex)
+    const stkBelow = this._stkArea.get(sg)
     const banded = type === 'area' && ln.isStackedSeries(realIndex)
     if (banded) {
-      this._stkArea = paths.areaMorph ?? null
+      this._stkArea.set(sg, paths.areaMorph ?? null)
     }
     const prevMap = this._prev()
     const active = hd.active
@@ -1383,9 +1385,12 @@ export default class HighlightFilter {
         sa = pp.areaPaths.join(' ')
         // No part here adds nothing to the part stack: the part above
         // bands on the last part below.
-        this._stkArea = sa
-          ? areaMorph(prev?.sa || sa, sa, undefined, undefined, realIndex)
-          : stkBelow
+        this._stkArea.set(
+          sg,
+          sa
+            ? areaMorph(prev?.sa || sa, sa, undefined, undefined, realIndex)
+            : stkBelow,
+        )
       }
     }
     if (exit) {
@@ -1485,7 +1490,7 @@ export default class HighlightFilter {
           num: shape.num,
         })
         if (m && band) markBand(m, band)
-        if (banded) this._stkArea = own
+        if (banded) this._stkArea.set(sg, own)
       }
       if (strokeMark) {
         const stroke = {

@@ -78,12 +78,13 @@ class Line {
      */
     this.prevSeriesYByX = new Map()
     /**
-     * The area of the last area series drawn, as it morphs: the lower half
-     * of the next stacked fill's band (see AreaBand). `v`: a shown series'
-     * area is at or under it.
-     * @type {import('./common/line/AreaBand').AreaMorph | null}
+     * Per series group (each is its own stack, see _stackGroup): the area of
+     * the last area series drawn there, as it morphs, the lower half of the
+     * next stacked fill's band (see AreaBand). `v`: a shown series' area is
+     * at or under it.
+     * @type {Map<number, import('./common/line/AreaBand').AreaMorph>}
      */
-    this._areaBelow = null
+    this._areaBelow = new Map()
     this.categoryAxisCorrection = 0
     this.yaxisIndex = 0
     /** @type {number} */ this.xDivision = 0
@@ -129,7 +130,7 @@ class Line {
     // We call draw() for each series group
     this.prevSeriesY = []
     this.prevSeriesYByX = new Map()
-    this._areaBelow = null
+    this._areaBelow = new Map()
     // Ragged stacked x: per series group, the sorted union of the shown
     // series' x, so each edge can pass through the stack at an x it lacks
     // (see _iterateOverDataPoints)
@@ -813,7 +814,7 @@ class Line {
    * @param {number} realIndex
    */
   _band(own, stacked, realIndex) {
-    const lower = this._areaBelow
+    const lower = this._areaBelow.get(this._stackGroup(realIndex))
     if (!lower || this.zeroY < this.areaBottomY) return null
     const w = this.w
     // Mount draws, a large chart fades: only a morph reads the pathFrom.
@@ -1095,17 +1096,20 @@ class Line {
         this.marks.push(renderedPath)
         // The highlight filter's part lands on this shape (see its line()).
         paths.areaMorph = own
-        const lower = this._areaBelow
+        const g = this._stackGroup(realIndex)
+        const lower = this._areaBelow.get(g)
         own.v = !this._hidden(realIndex) || !!(lower && lower.v)
         own.s = !!streamScroll
         // A hidden series lies on the shown area below in its own curve:
         // with another curve, the band above cuts out that area itself.
         const c = (/** @type {number} */ k) =>
           [].concat(w.config.stroke.curve)[k] ?? w.config.stroke.curve[0]
-        this._areaBelow =
+        this._areaBelow.set(
+          g,
           this._hidden(realIndex) && lower?.v && c(realIndex) !== c(lower.ri)
             ? lower
-            : own
+            : own,
+        )
       }
     }
 

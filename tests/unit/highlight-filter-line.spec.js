@@ -367,7 +367,11 @@ describe('stacked area', () => {
     const c = chart({
       chart: { type: 'area', stacked: true },
       series: [
-        { name: 'A', data: [12, 18, 9, 22, 15], highlightData: [6, 9, 3, 10, 7] },
+        {
+          name: 'A',
+          data: [12, 18, 9, 22, 15],
+          highlightData: [6, 9, 3, 10, 7],
+        },
         { name: 'B', data: [5, 9, 14, 8, 11], highlightData: [2, 4, 5, 3, 5] },
       ],
       options: { stroke: { curve: 'straight' } },
@@ -379,7 +383,9 @@ describe('stacked area', () => {
     // B's part is its own part area and A's part area under fill-rule
     // evenodd: the band between the two part lines.
     expect(fillB.getAttribute('fill-rule')).toBe('evenodd')
-    const subs = pathTo(fillB).split(/(?=M)/).map((x) => x.trim())
+    const subs = pathTo(fillB)
+      .split(/(?=M)/)
+      .map((x) => x.trim())
     expect(subs).toHaveLength(2)
     expect(subs[1]).toBe(pathTo(fillA))
     // A's part area closes on the baseline under A's part line.
@@ -414,6 +420,45 @@ describe('stacked area', () => {
       .split(/(?=M)/)
       .map((x) => x.trim())
     expect(fillOf(2).getAttribute('fill-rule')).toBe('evenodd')
+    expect(subs).toHaveLength(2)
+    expect(subs[1]).toBe(pathTo(fillOf(0)))
+    c.destroy()
+  })
+
+  test('a part bands on the part below it in its own series group', () => {
+    const c = chart({
+      chart: { type: 'area', stacked: true },
+      series: [
+        {
+          name: 'A',
+          group: 'g1',
+          data: [12, 18, 9, 22, 15],
+          highlightData: [6, 9, 3, 10, 7],
+        },
+        {
+          name: 'C',
+          group: 'g2',
+          data: [4, 6, 5, 7, 3],
+          highlightData: [1, 2, 3, 2, 1],
+        },
+        {
+          name: 'B',
+          group: 'g1',
+          data: [5, 9, 14, 8, 11],
+          highlightData: [2, 4, 5, 3, 5],
+        },
+      ],
+      options: { stroke: { curve: 'straight' } },
+    })
+    const pathTo = (n) => n.getAttribute('pathTo')
+    const fillOf = (ri) =>
+      partsOf(c, ri).find((n) => /z\s*$/i.test(pathTo(n) || ''))
+    // C's part is the first of its group: plain, from the axis.
+    expect(fillOf(1).hasAttribute('fill-rule')).toBe(false)
+    // B's part cuts out A's, not C's drawn just before it.
+    const subs = pathTo(fillOf(2))
+      .split(/(?=M)/)
+      .map((x) => x.trim())
     expect(subs).toHaveLength(2)
     expect(subs[1]).toBe(pathTo(fillOf(0)))
     c.destroy()

@@ -231,6 +231,32 @@ describe('stacked area fill', () => {
     }
   })
 
+  it('closes each layer on the one below it in its own series group', () => {
+    // Interleaved, so the series drawn just before is in the other group.
+    const chart = stackedArea({
+      series: [
+        { name: 'A', group: 'g1', data: A },
+        { name: 'C', group: 'g2', data: C },
+        { name: 'B', group: 'g1', data: B },
+        { name: 'D', group: 'g2', data: A },
+      ],
+    })
+    // Each group's first area stacks from the axis, plain.
+    for (const name of ['A', 'C']) {
+      const el = areaEl(chart, name)
+      expect(el.hasAttribute('fill-rule')).toBe(false)
+      expect(subpaths(el.getAttribute('d'))).toHaveLength(1)
+    }
+    for (const [name, below] of [
+      ['B', 'A'],
+      ['D', 'C'],
+    ]) {
+      const d = areaEl(chart, name).getAttribute('d')
+      expect(subpaths(d)).toHaveLength(2)
+      expect(subpaths(d)[1]).toBe(areaEl(chart, below).getAttribute('d'))
+    }
+  })
+
   it('starts the entrance from a band of the same shape', async () => {
     document.body.innerHTML = '<div id="chart" />'
     const chart = new ApexCharts(document.querySelector('#chart'), {

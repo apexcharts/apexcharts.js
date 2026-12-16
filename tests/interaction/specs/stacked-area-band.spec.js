@@ -70,18 +70,27 @@ const coverage = () => {
   const bad = []
   for (const { x, tops, cut } of xs.values()) {
     if (cut || x < 2 || x > gridWidth - 2) continue
-    // The stack's edges at this x, bottom up, from the baseline.
-    const edges = [base]
-    for (const ri of order)
+    // Each series group is its own stack: its edges at this x, bottom up,
+    // from the baseline.
+    const stacks = new Map()
+    for (const ri of order) {
+      const g = w.labelData.seriesGroupIndex[ri] ?? 0
+      if (!stacks.has(g)) stacks.set(g, [base])
+      const edges = stacks.get(g)
       edges.push(tops.has(ri) ? tops.get(ri) : edges.at(-1))
+    }
     for (let y = 1; y < gridHeight - 1; y += 2) {
-      if (edges.some((e) => Math.abs(e - y) < 1.5)) continue
+      let near = false
       let want = 0
-      for (let k = 1; k < edges.length; k++) {
-        const lo = Math.min(edges[k - 1], edges[k])
-        const hi = Math.max(edges[k - 1], edges[k])
-        if (y > lo && y < hi) want++
+      for (const edges of stacks.values()) {
+        if (edges.some((e) => Math.abs(e - y) < 1.5)) near = true
+        for (let k = 1; k < edges.length; k++) {
+          const lo = Math.min(edges[k - 1], edges[k])
+          const hi = Math.max(edges[k - 1], edges[k])
+          if (y > lo && y < hi) want++
+        }
       }
+      if (near) continue
       pt.x = x
       pt.y = y
       const got = fills.filter((f) => f.isPointInFill(pt)).length
@@ -126,7 +135,9 @@ const SCENARIOS = {
       { name: 'C', data: [10, 15, 12, 16, 14, 9, 11] },
     ],
   },
+  // Each group is its own stack: only C (on A) is a band.
   'grouped series': {
+    bands: 1,
     series: [
       { name: 'A', group: 'g1', data: [20, 22, 21, 23, 20, 18, 24] },
       { name: 'B', group: 'g2', data: [20, 19, 22, 20, 21, 25, 18] },
@@ -205,7 +216,7 @@ for (const curve of ['straight', 'smooth'])
       expect(errors).toEqual([])
       expect(r.points).toBeGreaterThan(100)
       expect(r.bad).toEqual([])
-      // Every fill above the bottom one is a band.
+      // Every fill above the bottom one of its stack is a band.
       const rules = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
@@ -215,7 +226,7 @@ for (const curve of ['straight', 'smooth'])
           .filter((p) => p.getAttribute('fill') !== 'none')
           .map((p) => p.getAttribute('fill-rule')),
       )
-      expect(rules.filter((r) => r === 'evenodd')).toHaveLength(2)
+      expect(rules.filter((r) => r === 'evenodd')).toHaveLength(sc.bands ?? 2)
     })
   }
 
