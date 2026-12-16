@@ -66,6 +66,28 @@ type ApexCoincidentPoint = {
 }
 
 /**
+ * Opts of `xaxis.labels.formatter`. On a `datetime` axis with
+ * `xaxis.labels.datetimeBoundaries` on, each tick's call also carries the
+ * boundary fields below; elsewhere (and in tooltip calls) they are absent.
+ */
+type ApexXAxisLabelFormatterOpts = ApexFormatterOpts & {
+  /** Index of the tick or label. */
+  i?: number
+  /** Formats a Date with a `datetimeFormatter` style pattern. */
+  dateFormatter?: (date: Date, format: string) => string
+  /**
+   * The coarser calendar unit this tick starts or enters (`'day'` on
+   * midnight on an hourly axis, `'year'` on Jan 1), the coarsest one when
+   * it starts several, or `null` on a plain tick.
+   */
+  boundary?: 'year' | 'month' | 'day' | 'hour' | 'minute' | null
+  /** True on the first tick the axis draws, which carries the date context. */
+  isFirst?: boolean
+  /** The label `datetimeBoundaries` would draw for this tick. */
+  defaultLabel?: string
+}
+
+/**
  * Opts object passed to most value formatters (dataLabels, tooltip y,
  * etc.). `series` is included for tooltip formatters; ignore it elsewhere.
  */
@@ -5367,7 +5389,17 @@ type ApexXAxis = {
     offsetX?: number
     offsetY?: number
     format?: string
-    formatter?(value: string | number, timestamp?: number, opts?: ApexFormatterOpts): string | string[]
+    /**
+     * Text for each x axis label. On a `datetime` axis a formatter turns the
+     * time scale off, unless `datetimeBoundaries` is on: then the time scale
+     * stays and the formatter is called once per tick with the tick's
+     * timestamp as `value` and `timestamp`, and `opts.boundary`,
+     * `opts.isFirst` and `opts.defaultLabel` (see
+     * ApexXAxisLabelFormatterOpts). It runs before overlapping labels are
+     * thinned and edge labels that do not fit are dropped, so it can be
+     * called for ticks that end up hidden, and more than once per render.
+     */
+    formatter?(value: string | number, timestamp?: number, opts?: ApexXAxisLabelFormatterOpts): string | string[]
     datetimeUTC?: boolean
     datetimeFormatter?: {
       year?: string
@@ -5377,6 +5409,44 @@ type ApexXAxis = {
       minute?: string
       second?: string
     }
+    /**
+     * Label a datetime tick that lands on a coarser calendar boundary with
+     * that unit's `datetimeFormatter`, the coarsest one it lands on: Jan 1
+     * takes `year`, the 1st takes `month`, midnight takes `day` (and on
+     * minute or second ticks, the top of the hour takes `hour`). The first
+     * drawn tick carries the context: it uses the full date the option-off
+     * axis would draw, and when the range spans months the date also gains
+     * the month if the `day` format has none (`18 Jan` with `day: 'dd'`,
+     * `30 Jan 06:00` on an hourly axis). A `day` format that shows only a
+     * weekday (`ddd`, `dddd`) names no date, so these labels show the date
+     * in its place (`18 Jan`, `31 Dec 2026 19:00`), while the plain day
+     * labels keep the weekday.
+     * Every other tick uses the plain formatter for the tick unit, with no
+     * day or year prefix, so a 6-hour axis reads
+     * `14 Dec 06:00, 12:00, 18:00, 15 Dec, 06:00`. Tick positions do not
+     * change. The coarsest boundary wins, so on an hourly axis Jan 1 00:00
+     * reads `2027` (the `year` format) rather than a date. A tick that
+     * enters a new day, month or year without landing on its start (a
+     * 2-day stride over Jan 1, a day that DST starts at 01:00) keeps the
+     * date in its label, completed the same way (`12 Apr` with
+     * `day: 'dd'`). A boundary label that is drawn first adds the coarser
+     * periods the range spans (`31 Dec 2026` on an axis running into 2027).
+     * When the axis has to drop overlapping labels, boundary labels win,
+     * then the first drawn tick, then plain labels. If the first label is
+     * dropped, is too wide to fit at the edge, or lies wholly left of the
+     * plot (a tick before the first data point), the next drawn tick
+     * carries the context instead, with the full date and the period a
+     * dropped boundary label named (`31 Dec 03:00` when `31 Dec` does not
+     * fit, `Feb 2027` when `2027` lies left of the plot).
+     *
+     * Boundary labels get the class `apexcharts-xaxis-label-boundary` and a
+     * `data-boundary` attribute (`year`, `month`, `day`, `hour` or
+     * `minute`) for styling; nothing changes their look by default.
+     * With a `formatter`, the time scale stays and the formatter receives
+     * the boundary (see `formatter`). Ignored when `format` is set.
+     * @default false
+     */
+    datetimeBoundaries?: boolean
   }
   group?: {
     groups?: { title: string, cols: number }[],

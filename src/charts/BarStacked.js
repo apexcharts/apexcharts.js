@@ -193,7 +193,11 @@ class BarStacked extends Bar {
         x = paths.x
 
         xArrValues.push(x)
-        yArrValues.push(y)
+        // a null segment is no point to hover, as in Bar.js. The raw data,
+        // since a 100% stack draws from seriesPercent, where null is a number.
+        yArrValues.push(
+          w.seriesData.series[realIndex]?.[j] === null ? null : y,
+        )
 
         const pathFill = this.barHelpers.getPathFillColor(
           series,

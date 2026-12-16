@@ -1175,9 +1175,12 @@ export default class Core {
         new Crosshairs(this.w).drawYCrosshairs()
       }
 
+      const xl = w.config.xaxis.labels
+      // A formatter turns the time scale off, unless datetimeBoundaries asks
+      // for it: TimeScale then calls the formatter per tick with the boundary.
       if (
         w.config.xaxis.type === 'datetime' &&
-        w.config.xaxis.labels.formatter === undefined
+        (xl.formatter === undefined || (xl.datetimeBoundaries && !xl.format))
       ) {
         this.ctx.timeScale = new TimeScale(this.w, this.ctx)
         let formattedTimeScale = []

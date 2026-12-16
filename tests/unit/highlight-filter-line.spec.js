@@ -917,3 +917,30 @@ describe('renderers and scope', () => {
     c.destroy()
   })
 })
+
+describe('highlight filter: per-series curve in a combo chart', () => {
+  // The part build passes no seriesIndex, so a curve looked up by the index
+  // within the line group took the column's entry: the part of a
+  // monotoneCubic line came out straight, and the other way round (#5480).
+  for (const curve of [
+    ['straight', 'monotoneCubic'],
+    ['straight', 'smooth'],
+    ['monotoneCubic', 'straight'],
+  ]) {
+    test(`stroke.curve ${JSON.stringify(curve)}: the part follows its own series' curve`, () => {
+      const data = [33, 26, 20, 15, 10]
+      const c = chart({
+        series: [
+          { name: 'Sales', type: 'column', data: [40, 15, 14, 20, 11] },
+          { name: 'Trend', type: 'line', data, highlightData: data },
+        ],
+        options: { stroke: { curve, width: [0, 3] } },
+      })
+      samePath(
+        partsOf(c, 1)[0].getAttribute('d'),
+        wholeOf(c, 1, 'line')[0].getAttribute('d'),
+      )
+      c.destroy()
+    })
+  }
+})

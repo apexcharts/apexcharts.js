@@ -297,7 +297,12 @@ export default class YAxis {
         timescaleLabels.length ? i < timescaleLabels.length : i >= 0;
         timescaleLabels.length ? i++ : i--
       ) {
-        let val = lbFormatter?.(labels[i], i, w)
+        // A datetimeBoundaries time scale has its text already (and ran any
+        // formatter on the timestamps), so skip handing it the label object.
+        let val =
+          timescaleLabels.length && w.config.xaxis.labels.datetimeBoundaries
+            ? ''
+            : lbFormatter?.(labels[i], i, w)
         let x =
           w.layout.gridWidth +
           w.globals.padHorizontal -
@@ -320,6 +325,11 @@ export default class YAxis {
             val = ''
         }
 
+        const boundary =
+          timescaleLabels.length && val !== ''
+            ? timescaleLabels[i]?.boundary
+            : null
+
         const elTick = graphics.drawText({
           x,
           y:
@@ -338,8 +348,11 @@ export default class YAxis {
           fontFamily: this.axisFontFamily,
           fontWeight: w.config.xaxis.labels.style.fontWeight,
           isPlainText: false,
-          cssClass: `apexcharts-xaxis-label ${w.config.xaxis.labels.style.cssClass}`,
+          cssClass:
+            `apexcharts-xaxis-label ${w.config.xaxis.labels.style.cssClass}` +
+            (boundary ? ' apexcharts-xaxis-label-boundary' : ''),
         })
+        if (boundary) elTick.attr('data-boundary', boundary)
 
         elXaxisTexts.add(elTick)
         this.addTooltip(elTick, val)

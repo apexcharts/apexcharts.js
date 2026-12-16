@@ -3813,6 +3813,12 @@ export const optionsPattern = {
               type: Boolean,
               default: true,
             },
+            datetimeBoundaries: {
+              title:
+                "Labels a tick on a coarser calendar boundary (midnight, the 1st, Jan 1) with that unit's datetimeFormatter. The first drawn tick keeps the full date; the other ticks drop the date prefix",
+              type: Boolean,
+              default: false,
+            },
             datetimeFormatter: {
               title:
                 'For the default timescale that is generated automatically based on the datetime difference, the below specifiers are used by default',

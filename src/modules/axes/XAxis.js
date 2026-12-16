@@ -316,8 +316,13 @@ export default class XAxis {
       // the unrendered fringe ticks would otherwise emit empty <text> nodes at
       // negative x or past gridWidth).
       const labelRectWidth = /** @type {any} */ (label.textRect)?.width ?? 0
-      const halfWidth = labelRectWidth / 2
-      const fullyOutsideGrid = label.x + halfWidth < 0
+      const fullyOutsideGrid = AxesUtils.isLeftOfGrid(label.x, labelRectWidth)
+
+      // datetimeBoundaries: a CSS hook on the labels that mark a boundary.
+      const boundary =
+        isLeafGroup && label.text !== ''
+          ? w.labelData.timescaleLabels[i]?.boundary
+          : null
 
       if (w.config.xaxis.labels.show && !fullyOutsideGrid) {
         const elText = graphics.drawText({
@@ -341,8 +346,11 @@ export default class XAxis {
           cssClass:
             (isLeafGroup
               ? 'apexcharts-xaxis-label '
-              : 'apexcharts-xaxis-group-label ') + cssClass,
+              : 'apexcharts-xaxis-group-label ') +
+            cssClass +
+            (boundary ? ' apexcharts-xaxis-label-boundary' : ''),
         })
+        if (boundary) elText.attr('data-boundary', boundary)
         elXaxisTexts.add(elText)
 
         /**

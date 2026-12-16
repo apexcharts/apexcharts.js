@@ -2782,6 +2782,11 @@ export default class Options {
             minute: 'HH:mm',
             second: 'HH:mm:ss',
           },
+          // Opt-in: a tick on a coarser boundary (midnight, the 1st, Jan 1)
+          // takes that unit's datetimeFormatter; the first drawn tick keeps
+          // the full date and the rest drop the context prefix. Off keeps
+          // one uniform format per render.
+          datetimeBoundaries: false,
         },
         group: {
           groups: [],

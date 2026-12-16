@@ -98,29 +98,58 @@ export const spline = {
    */
   points(points) {
     const tgts = tangents(points)
+    const n = tgts.length
+    const pts = new Array(n)
+    pts[0] = points[0]
 
-    const p = points[1]
-    const p0 = points[0]
-    const pts = []
-    const t = tgts[1]
-    const t0 = tgts[0]
+    /**
+     * The share of point `i`'s tangent (of x length `len`) that its handle
+     * on the side of neighbour `j` may use: all of it, or what keeps the
+     * handle within a third of that segment's width. The tangent is sized
+     * from both neighbours, so after a long interval it could reach past
+     * the start of a short one and the curve ran backwards in x (#5480).
+     * Within a third of their own segment, two handles can't cross, so x
+     * never goes back; on monotone data the slope bounds of tangents() then
+     * also keep each segment within the y of its end points. The cap never
+     * applies to evenly spaced points, so their curve is exactly as before.
+     * A flat tangent between two equal intervals lands exactly on the cap,
+     * so the comparison allows rounding error: pixel positions are never
+     * exactly evenly spaced, and a cap applied by an ulp would turn that
+     * point's 'S' into a 'C' for no visible change.
+     * @param {number} i
+     * @param {number} j
+     * @param {number} len
+     */
+    const fit = (i, j, len) => {
+      const cap = Math.abs(points[j][0] - points[i][0]) / 3
+      return len > cap * (1 + 1e-9) ? cap / len : 1
+    }
 
-    // Add starting 'M' and 'C' points
-    pts.push(p0, [
-      p0[0] + t0[0],
-      p0[1] + t0[1],
-      p[0] - t[0],
-      p[1] - t[1],
-      p[0],
-      p[1],
-    ])
-
-    // Add 'S' points
-    for (let i = 2, n = tgts.length; i < n; i++) {
+    // The previous point's out handle, and whether it was the same as that
+    // point's in handle: 'S' mirrors the in handle through the point, so it
+    // only stands for the segment when the two are equal; otherwise 'C'.
+    let ox = 0
+    let oy = 0
+    let same = true
+    for (let i = 0; i < n; i++) {
       const p = points[i]
       const t = tgts[i]
+      const len = Math.abs(t[0])
+      const kIn = i > 0 ? fit(i, i - 1, len) : 1
+      const kOut = i < n - 1 ? fit(i, i + 1, len) : 1
 
-      pts.push([p[0] - t[0], p[1] - t[1], p[0], p[1]])
+      if (i > 0) {
+        const a = points[i - 1]
+        const cx = p[0] - t[0] * kIn
+        const cy = p[1] - t[1] * kIn
+        pts[i] =
+          i > 1 && same
+            ? [cx, cy, p[0], p[1]]
+            : [a[0] + ox, a[1] + oy, cx, cy, p[0], p[1]]
+      }
+      same = kIn === kOut
+      ox = t[0] * kOut
+      oy = t[1] * kOut
     }
 
     return pts
@@ -176,6 +205,10 @@ function finiteDifferences(points) {
   let d = (m[0] = slope(p0, p1))
   let i = 1
 
+  // A peak keeps the average of its two slopes. Fritsch-Carlson's flat
+  // tangent there would stop the small overshoot past it, but each stacked
+  // layer is splined on its own: a layer arriving flat at its peak under
+  // one still rising made the upper curve dip ~20px through the lower (#5480).
   for (let n = points.length - 1; i < n; i++) {
     p0 = p1
     p1 = points[i + 1]

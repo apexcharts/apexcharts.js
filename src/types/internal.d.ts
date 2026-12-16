@@ -300,7 +300,13 @@ export interface StreamgraphData {
 export interface LabelData {
   labels: string[]
   categoryLabels: string[]
-  timescaleLabels: Array<{ value: string; position: number; unit: string }>
+  timescaleLabels: Array<{
+    value: string
+    position: number
+    unit: string
+    // datetimeBoundaries only: the boundary the label marks.
+    boundary?: string | null
+  }>
   hasXaxisGroups: boolean
   groups: Array<{ title: string; cols: number }>
   seriesGroups: string[][]

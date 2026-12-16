@@ -407,14 +407,32 @@ export default class DimXAxis {
         const lastTimescaleLabel =
           this.dCtx.timescaleLabels[this.dCtx.timescaleLabels.length - 1]
 
+        // datetimeBoundaries mixes "Tuesday 15 December" with "18h", so the
+        // widest label would drop a short edge label that fits. Measure the
+        // two edge labels themselves there; one shared width otherwise.
+        let firstWidth = lbWidth
+        let lastWidth = lbWidth
+        if (cnf.xaxis.labels.datetimeBoundaries && !cnf.xaxis.labels.format) {
+          const graphics = new Graphics(w)
+          const fontSize = cnf.xaxis.labels.style.fontSize
+          firstWidth = graphics.getTextRects(
+            firstimescaleLabel.value,
+            fontSize,
+          ).width
+          lastWidth = graphics.getTextRects(
+            lastTimescaleLabel.value,
+            fontSize,
+          ).width
+        }
+
         const lastLabelPosition =
           lastTimescaleLabel.position +
-          lbWidth / 1.75 -
+          lastWidth / 1.75 -
           this.dCtx.yAxisWidthRight
 
         const firstLabelPosition =
           firstimescaleLabel.position -
-          lbWidth / 1.75 +
+          firstWidth / 1.75 +
           this.dCtx.yAxisWidthLeft
 
         const lgRightRectWidth =
@@ -432,7 +450,7 @@ export default class DimXAxis {
           firstLabelPosition <
           -((!yaxe.show || yaxe.floating) &&
           BAR_PATHWAY_TYPES.includes(cnf.chart.type)
-            ? lbWidth / 1.75
+            ? firstWidth / 1.75
             : 10)
         ) {
           gl.skipFirstTimelinelabel = true
