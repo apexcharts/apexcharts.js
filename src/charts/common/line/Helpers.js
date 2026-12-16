@@ -164,9 +164,19 @@ export default class Helpers {
       // the first value in the current series is null
       if (stackSeries && i > 0 && typeof series[i][0] === 'undefined') {
         // check for undefined value (undefined value will occur when we clear the series while user clicks on legend to hide serieses)
+        const lc = this.lineCtx
+        // A combo chart draws each series group on its own; otherwise the
+        // series below must be in this one's group (#5482).
+        const sameStack = (/** @type {number} */ s) =>
+          lc.w.globals.comboCharts ||
+          lc._stackGroup(s) === lc._stackGroup(realIndex)
         for (let s = i - 1; s >= 0; s--) {
           // for loop to get to 1st previous value until we get it
-          if (series[s][0] !== null && typeof series[s][0] !== 'undefined') {
+          if (
+            series[s][0] !== null &&
+            typeof series[s][0] !== 'undefined' &&
+            sameStack(s)
+          ) {
             lineYPosition = this.lineCtx.prevSeriesY[s][0]
             prevY = lineYPosition
             break
