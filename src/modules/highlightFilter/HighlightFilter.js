@@ -807,7 +807,11 @@ export default class HighlightFilter {
    * @param {boolean} has whether this series carries any part
    */
   _leavePlain(has) {
-    return !!this.w.globals.comboCharts && !has && this.cfg.others !== 'fade'
+    return (
+      !!this.w.globals.comboCharts &&
+      !has &&
+      this.cfg.others !== 'fade'
+    )
   }
 
   /**
@@ -840,7 +844,8 @@ export default class HighlightFilter {
     const cfg = this.cfg
     // Series-level, not this datum: a column that carries parts still fades
     // the points that have none. A series that carries none stays plain.
-    const has = !!active && (hd.parts[realIndex] || []).some((v) => v != null)
+    const has =
+      !!active && (hd.parts[realIndex] || []).some((v) => v != null)
     const leavePlain = this._leavePlain(has)
     const fadeTo = active && !leavePlain ? (cfg.fadeOpacity ?? 0.2) : 1
     const whole = w.seriesData.series[realIndex]?.[j]
@@ -886,7 +891,9 @@ export default class HighlightFilter {
         )
       }
       if (stacked && (cfg.dataLabels?.total ?? 'part') === 'part') {
-        const total = geo.total(label.val != null ? label.val < 0 : whole < 0)
+        const total = geo.total(
+          label.val != null ? label.val < 0 : whole < 0,
+        )
         if (!leavePlain || total) label.total = total
       }
       if (!leavePlain || label.total) hl.label = label

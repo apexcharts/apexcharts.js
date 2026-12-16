@@ -2,9 +2,11 @@ import { createChartWithOptions } from './utils/utils.js'
 import ApexCharts from '../../src/entries/standard.js'
 import { parsePath } from '../../src/svg/PathMorphing.js'
 import {
+  fits,
   ownArea,
   splitBand,
   shape,
+  within,
 } from '../../src/charts/common/line/AreaBand.js'
 
 // A stacked area fills only the band between its line and the line below it
@@ -378,6 +380,55 @@ describe('stacked area fill', () => {
       expect(fills(fillC, x, (yA + yC) / 2)).toBe(true)
       expect(fills(fillC, x, (yA + bottom) / 2)).toBe(false)
     }
+  })
+
+  // B's collapsed area lies on A's points in B's own curve: with another
+  // curve, C cuts out A's area itself, so its edge follows A's line.
+  it('closes on the visible series below in its own curve', () => {
+    const chart = stackedArea({
+      curve: ['straight', 'smooth', 'straight'],
+      series: [
+        { name: 'A', data: A },
+        { name: 'B', data: B },
+        { name: 'C', data: C },
+      ],
+      collapsed: 'B',
+    })
+    const fillC = areaEl(chart, 'C')
+    expect(fillC.getAttribute('data:band').split(' ')[3]).toBe('0')
+    for (const x of columns(chart, 7)) {
+      const yA = lineY(lineEl(chart, 'A'), x)
+      expect(fills(fillC, x, yA - 1.5)).toBe(true)
+      expect(fills(fillC, x, yA + 1.5)).toBe(false)
+    }
+  })
+
+  // Closed on the plot bottom, a negative fill already covers the band
+  // below it, so it stays a plain area.
+  it('keeps fills closed on the plot bottom plain over a negative stack', () => {
+    const chart = stackedArea({
+      series: [
+        { name: 'A', data: A.map((v) => -v) },
+        { name: 'B', data: B.map((v) => -v) },
+      ],
+      extra: { plotOptions: { area: { fillTo: 'end' } } },
+    })
+    const fillB = areaEl(chart, 'B')
+    expect(fillB.hasAttribute('fill-rule')).toBe(false)
+    expect(subpaths(fillB.getAttribute('d'))).toHaveLength(1)
+  })
+
+  // A tweened path closes with a point back at its start: the x it spans
+  // still ends where its curve does.
+  it('holds the area below inside the fill, however a path closes', () => {
+    const own = 'M 0 10 L 50 8 L 50 20 L 0 20 L 0 10z'
+    const long = 'M 0 15 L 50 14 L 80 12 L 80 20 L 0 20 L 0 15z'
+    expect(fits(own, long)).toBe(false)
+    expect(fits(own, own)).toBe(true)
+    const held = within(own, long)
+    expect(shape(held)).toBe(shape(long))
+    expect(Math.max(...parsePath(held).flatMap(([, x]) => x ?? []))).toBe(50)
+    expect(within(own, own)).toBe(own)
   })
 
   // With every series under it hidden, the bottom shown series has no area

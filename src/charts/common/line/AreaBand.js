@@ -55,22 +55,58 @@ export function areaMorph(from, to, interp, num, ri) {
 }
 
 /**
- * The x each subpath of a renderer-built area spans: from its M to the x its
- * curve ends at, where it drops to the baseline before `L x0 bottom z`.
- * A lone point between nulls is a bare M that fills nothing, so it spans
- * nothing. Null for any other shape.
+ * The x each subpath of an area spans, however it closes (a tweened path
+ * adds a point back at its start). A lone point between nulls is a bare M
+ * that fills nothing, so it spans nothing.
  * @param {string} d
- * @returns {number[][] | null}
  */
 function spans(d) {
   const out = []
   for (const b of d.split('M').slice(1)) {
     if (!/[A-Z]/i.test(b)) continue
-    const e = /(\S+)\s+\S+\s+L[^L]*z\s*$/i.exec(b.slice(-80))
-    if (!e) return null
-    out.push([parseFloat(b), +e[1]])
+    const xs = parsePath('M' + b).flatMap(([c, ...v]) =>
+      c === 'V' ? [] : v.filter((_, k) => !(k % 2)),
+    )
+    out.push([Math.min(...xs), Math.max(...xs)])
   }
   return out
+}
+
+/**
+ * Whether area `b` spans only x that area `a` covers: evenodd would fill the
+ * rest of `b` (a null gap, a shorter series).
+ * @param {string} a
+ * @param {string} b
+ */
+export function fits(a, b) {
+  const o = spans(a)
+  return spans(b).every(([b0, b1]) =>
+    o.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5),
+  )
+}
+
+/**
+ * Area `b` held inside the x that area `a` spans: points past its ends move
+ * onto them, so evenodd never fills `b` beyond `a`. `b` as it is when it
+ * already fits.
+ * @param {string} a
+ * @param {string} b
+ */
+export function within(a, b) {
+  const o = spans(a).flat()
+  if (!o.length || fits(a, b)) return b
+  const lo = Math.min(...o)
+  const hi = Math.max(...o)
+  return parsePath(b)
+    .map(([c, ...v]) =>
+      [
+        c,
+        ...v.map((n, k) =>
+          c === 'V' || k % 2 ? n : Math.min(Math.max(n, lo), hi),
+        ),
+      ].join(' '),
+    )
+    .join(' ')
 }
 
 /**
@@ -105,20 +141,7 @@ export const flatArea = (d, y) =>
  * @param {boolean} [check]
  */
 export function areaBand(own, below, lands = true, check = true) {
-  const o = spans(own.to)
-  const b = spans(below.to)
-  if (
-    check &&
-    !(
-      o &&
-      b &&
-      b.every(([b0, b1]) =>
-        o.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5),
-      )
-    )
-  ) {
-    return null
-  }
+  if (check && !fits(own.to, below.to)) return null
   const parts = [own, below]
   const tgt = (/** @type {AreaMorph} */ p) => p.interp || p.to
   const ends = parts.map((p) => [blocks(p.from), blocks(tgt(p))])

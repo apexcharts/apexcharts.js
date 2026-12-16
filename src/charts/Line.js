@@ -13,6 +13,7 @@ import {
   areaBand,
   markBand,
   flatArea,
+  within,
   shape,
   prevCut,
   hadArea,
@@ -754,33 +755,34 @@ class Line {
 
   /**
    * A stacked fill over another fills only the band between them (see
-   * AreaBand). Its lower half morphs as the area below does, except where
+   * AreaBand). Its lower half morphs as the area below does, held inside
+   * this fill's own x span at both ends (AreaBand.within), or evenodd would
+   * paint the area below past this fill's ends while one is longer. Where
    * the fill starts or stops being a band:
    * - One caught mid-change goes on from the lower half it drew last frame,
    *   when that pairs point for point with the area below (a streaming
    *   scroll re-projects the area below, so it does not).
-   * - A plain fill turning band (an update that stacks it) raises the area
-   *   below from the baseline along that area's own morph, inside it, so the
-   *   overlap of see-through fills eases out. An area below that is new (a
-   *   line turned area) already grows from nothing, and is cut out as it is.
-   *   One that shrinks by padding is cut out as it is too: its old points
-   *   sink to its new baseline corners, so a raised copy would leave it.
+   * - A plain fill turning band raises the area below from the baseline
+   *   along that area's own morph, inside it, so the overlap of see-through
+   *   fills eases out. An area below that is new (a line turned area)
+   *   already grows from nothing, and one that shrinks by padding sinks its
+   *   old points to new baseline corners, so either is cut out as it is.
    * - A band turning plain lowers its lower half onto the baseline along the
-   *   area below's own morph: it stays inside that area, which the fills
-   *   under it cover, so the overlap eases in with no gap. Where that area
-   *   grows by padding (its old baseline points then rise to new data, so
-   *   its floor leaves the baseline mid-morph), or the series below is no
-   *   longer an area or is hidden, it lands plain at once, as an unstacked
-   *   fill does.
+   *   area below's own morph, inside that area, so the overlap eases in with
+   *   no gap. Where either series is hidden, the series below is no longer an
+   *   area, or its area grows by padding, it lands plain at once, as an
+   *   unstacked fill does.
    * - Over no shown area (every series below hidden) it follows their
    *   collapse and lands plain.
+   * A fill closed on the plot bottom over a negative stack (fillTo 'end')
+   * already covers the band below it, so it stays plain.
    * @param {import('./common/line/AreaBand').AreaMorph} own
    * @param {boolean} stacked
    * @param {number} realIndex
    */
   _band(own, stacked, realIndex) {
     const lower = this._areaBelow
-    if (!lower) return null
+    if (!lower || this.zeroY < this.areaBottomY) return null
     const w = this.w
     // Mount draws, a large chart fades: only a morph reads the pathFrom.
     const plan = new Graphics(w).revealPlan('apexcharts-area')
@@ -793,27 +795,38 @@ class Line {
     // An unstacked fill only lowers a band it drew away.
     if (stacked ? !lower.v && !morphs : !was) return null
     const ri = /** @type {number} */ (lower.ri)
-    const to = lower.interp || lower.to
+    const y = this.areaBottomY
+    const tgt = lower.interp || lower.to
     const n = (/** @type {string} */ d) => shape(d).length
-    const from = was
-      ? was.below === ri &&
-        !lower.s &&
-        (was.cut === lower.from || shape(was.cut) === shape(lower.from))
+    const lf = within(own.from, lower.from)
+    const from = !was
+      ? morphs && hadArea(w, ri) && n(lower.from) <= n(tgt)
+        ? flatArea(lf, y)
+        : lf
+      : was.below === ri &&
+          !lower.s &&
+          shape(was.cut) === shape(lower.from)
         ? was.cut
-        : lower.from
-      : morphs && hadArea(w, ri) && n(lower.from) <= n(to)
-        ? flatArea(lower.from, this.areaBottomY)
-        : lower.from
+        : lf
     const band = stacked && areaBand(own, { ...lower, from }, lower.v)
-    if (band || !was || was.below !== ri || this._hidden(ri)) return band
-    return (
-      n(from) >= n(to) &&
-      areaBand(
-        own,
-        { from, to: flatArea(to, this.areaBottomY), ri },
-        false,
-        false,
-      )
+    if (
+      band ||
+      !was ||
+      was.below !== ri ||
+      this._hidden(ri) ||
+      this._hidden(realIndex)
+    ) {
+      return band
+    }
+    // An area below that grows by padding (monotone and step curves) lifts
+    // its old baseline corners to new data mid-morph: a sinking copy would
+    // leave it there, so the fill lands plain at once.
+    if (n(lower.from) < n(tgt)) return null
+    return areaBand(
+      own,
+      { from, to: flatArea(within(own.interp || own.to, tgt), y), ri },
+      false,
+      false,
     )
   }
 
@@ -1053,7 +1066,14 @@ class Line {
         const lower = this._areaBelow
         own.v = !this._hidden(realIndex) || !!(lower && lower.v)
         own.s = !!streamScroll
-        this._areaBelow = own
+        // A hidden series lies on the shown area below in its own curve:
+        // with another curve, the band above cuts out that area itself.
+        const c = (/** @type {number} */ k) =>
+          [].concat(w.config.stroke.curve)[k] ?? w.config.stroke.curve[0]
+        this._areaBelow =
+          this._hidden(realIndex) && lower?.v && c(realIndex) !== c(lower.ri)
+            ? lower
+            : own
       }
     }
 
@@ -1385,10 +1405,8 @@ class Line {
       let yj = y
       if (jitterPx) {
         const seed = realIndex * 100003 + (j + 1)
-        if (jitterPx.x)
-          xj = x + (hash01(seed * 7919 + 13) - 0.5) * 2 * jitterPx.x
-        if (jitterPx.y)
-          yj = y + (hash01(seed * 6271 + 97) - 0.5) * 2 * jitterPx.y
+        if (jitterPx.x) xj = x + (hash01(seed * 7919 + 13) - 0.5) * 2 * jitterPx.x
+        if (jitterPx.y) yj = y + (hash01(seed * 6271 + 97) - 0.5) * 2 * jitterPx.y
       }
 
       // push current X
