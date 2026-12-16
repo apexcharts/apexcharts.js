@@ -25,7 +25,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function render(labels = {}, grid = {}) {
+function render(labels = {}, grid = {}, xaxis = {}) {
   mockTextRects()
   chart = createChartWithOptions({
     chart: { type: 'line', height: 300, width: 470 },
@@ -45,6 +45,7 @@ function render(labels = {}, grid = {}) {
         hideOverlappingLabels: false,
         ...labels,
       },
+      ...xaxis,
     },
   })
   return chart.w.globals.skipLastTimelinelabel
@@ -62,6 +63,15 @@ describe('#5483 rotated datetime labels: last label at the right edge', () => {
   it('still drops it when even the rotated text crosses the edge', () => {
     // No right padding: the rotated label reaches past the chart's edge.
     expect(render({}, { right: 0 })).toBe(true)
+  })
+
+  it('counts a positive xaxis.offsetX in the reach', () => {
+    // Shifted 20px right, the label would end past the edge and be clipped.
+    expect(render({}, {}, { offsetX: 20 })).toBe(true)
+    // With 20px more padding it fits again.
+    expect(render({}, { right: 30 }, { offsetX: 20 })).toBe(false)
+    // A shift left only moves it away from the edge.
+    expect(render({}, {}, { offsetX: -20 })).toBe(false)
   })
 
   it('still judges upright labels as centred on their tick', () => {

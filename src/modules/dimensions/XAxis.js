@@ -439,6 +439,8 @@ export default class DimXAxis {
             Math.max(-cos, -(lastWidth + 1) * cos) +
             Math.abs(Math.sin(rad)) * (xaxisLabelCoords.height / 2 + 1)
         }
+        // `xaxis.offsetX` moves every label; only a shift right adds reach.
+        lastReach += Math.max(0, Number(cnf.xaxis.offsetX) || 0)
         const lastLabelPosition =
           lastTimescaleLabel.position + lastReach - this.dCtx.yAxisWidthRight
 
