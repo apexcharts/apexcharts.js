@@ -95,6 +95,7 @@ class Range {
    * @param {number} [lowestY]
    * @param {number} [highestY]
    * @param {number | null} [endingSeriesIndex]
+   * @param {Set<number> | null} [skip] series left out of the extent
    * @returns {{minY: number, maxY: number, lowestY: number, highestY: number}}
    */
   getMinYMaxY(
@@ -102,6 +103,7 @@ class Range {
     lowestY = Number.MAX_VALUE,
     highestY = -Number.MAX_VALUE,
     endingSeriesIndex = null,
+    skip = null,
   ) {
     const cnf = this.w.config
     const gl = this.w.globals
@@ -139,6 +141,10 @@ class Range {
         autoScaleYaxis = true
       }
     }
+
+    // set when a skipped series still has points inside the window, so it
+    // does not count as "no visible data" either
+    let skippedInWindow = false
 
     for (let i = startingSeriesIndex; i < endingSeriesIndex; i++) {
       gl.dataPoints = Math.max(gl.dataPoints, series[i].length)
@@ -214,6 +220,13 @@ class Range {
             if (v < 0 && v < minY) minY = v
           }
         }
+      }
+      // A skipped series' values are not where it is drawn (a stacked line or
+      // area: setYRange). Its parts above are, as a running stack already.
+      if (skip && skip.has(i)) {
+        if (maxY > highestY) highestY = maxY
+        if (lastXIndex >= firstXIndex) skippedInWindow = true
+        continue
       }
       // Fast lane for plain numeric series (line/area/scatter/column with
       // scalar y values): the general loop below pays several function calls
@@ -468,7 +481,7 @@ class Range {
       }
     }
 
-    if (droppedForWindow && maxY === -Number.MAX_VALUE) {
+    if (droppedForWindow && !skippedInWindow && maxY === -Number.MAX_VALUE) {
       // Every series was dropped, i.e. the window holds no data at all: someone
       // panned or zoomed past the end of the series. Scaling to nothing would
       // leave the axis on its sentinels and print a domain unrelated to the
@@ -481,6 +494,7 @@ class Range {
           Number.MAX_VALUE,
           -Number.MAX_VALUE,
           endingSeriesIndex,
+          skip,
         )
       } finally {
         this._ignoreAutoScaleWindow = false
@@ -522,6 +536,23 @@ class Range {
       undefined,
       this.w.seriesData.series.length,
     )
+    // A stacked line or area is drawn on top of the series below it, so its
+    // own values are not where it is drawn: its extent comes from the running
+    // tops of its stack (_setStackedMinMax), not from its values (#5487).
+    // Multiple y axes are sized per axis in scaleMultipleYAxes instead.
+    const running =
+      cnf.chart.stacked && !gl.isMultipleYAxis
+        ? this._runningStackSeries()
+        : null
+    if (running && running.size) {
+      minYMaxY = this.getMinYMaxY(
+        0,
+        lowestYInAllSeries,
+        undefined,
+        this.w.seriesData.series.length,
+        running,
+      )
+    }
     if (cnf.chart.type === 'bar') {
       gl.minY = minYMaxY.minY
       gl.maxY = minYMaxY.maxY
@@ -1070,9 +1101,51 @@ class Range {
     }
   }
 
-  _setStackedMinMax() {
+  /**
+   * Whether a series is part of the stack on a stacked chart: every series,
+   * except the non-bar series of a combo with `stackOnlyBar` (as
+   * Line.isStackedSeries draws them).
+   * @param {any} serie
+   * @returns {boolean}
+   */
+  _isStackedSeries(serie) {
+    const cnf = this.w.config
+    return (
+      cnf.chart.stacked &&
+      (!this.w.globals.comboCharts ||
+        !cnf.chart.stackOnlyBar ||
+        serie?.type === 'bar' ||
+        serie?.type === 'column')
+    )
+  }
+
+  /**
+   * The stacked line and area series. Line.js draws each of them on top of
+   * the series before it in its stack (the same type and group) at that x,
+   * whatever the sign: a running total, unlike bars, which stack positive
+   * and negative values apart.
+   * @returns {Set<number>}
+   */
+  _runningStackSeries() {
+    const cnf = this.w.config
+    /** @type {Set<number>} */
+    const out = new Set()
+    cnf.series.forEach((/** @type {any} */ serie, /** @type {number} */ i) => {
+      const t = serie?.type || cnf.chart.type
+      if ((t === 'line' || t === 'area') && this._isStackedSeries(serie)) {
+        out.add(i)
+      }
+    })
+    return out
+  }
+
+  /**
+   * @param {boolean} [windowed]
+   * @returns {void}
+   */
+  _setStackedMinMax(windowed = this._autoScaleYEnabled()) {
     const gl = this.w.globals
-    const windowed = this._autoScaleYEnabled()
+    const cnf = this.w.config
     // for stacked charts, we calculate each series's parallel values.
     // i.e, series[0][j] + series[1][j] .... [series[i.length][j]]
     // and get the max out of it
@@ -1085,45 +1158,67 @@ class Range {
     const byX = this.w.axisFlags.isXNumeric
     /** @type {Map<string, number[]>} */
     const stacks = new Map()
+    // Lines and areas: the running top per stack (type, group, x), and the
+    // highest and lowest top reached, from the baseline 0 (#5487).
+    const running = this._runningStackSeries()
+    /** @type {Map<string, number>} */
+    const tops = new Map()
+    let topMax = 0
+    let topMin = 0
+    let seen = false
 
-    this.w.config.series.forEach(
-      (/** @type {any} */ serie, /** @type {number} */ i) => {
-        // autoScaleYaxis: only points inside the zoomed window may raise the
-        // stacked total. Summing the whole series here left gl.maxY on the
-        // full-data maximum, so zooming a stacked chart moved the x axis and
-        // nothing else (#1260).
-        const bounds = windowed ? this._autoScaleXBounds(i) : null
-        const xs = this.w.seriesData.seriesX[i]
-        const hasX = !!(bounds && xs && xs.length)
-        const stackSeries =
-          this.w.config.chart.stacked &&
-          (!gl.comboCharts ||
-            !this.w.config.chart.stackOnlyBar ||
-            serie?.type === 'bar' ||
-            serie?.type === 'column')
+    cnf.series.forEach((/** @type {any} */ serie, /** @type {number} */ i) => {
+      // autoScaleYaxis: only points inside the zoomed window may raise the
+      // stacked total. Summing the whole series here left gl.maxY on the
+      // full-data maximum, so zooming a stacked chart moved the x axis and
+      // nothing else (#1260).
+      const bounds = windowed ? this._autoScaleXBounds(i) : null
+      const xs = this.w.seriesData.seriesX[i]
+      const hasX = !!(bounds && xs && xs.length)
+      const stackSeries = this._isStackedSeries(serie)
+      const type = running.has(i) && (serie?.type || cnf.chart.type)
 
-        const len = this.w.seriesData.series[gl.maxValsInArrayIndex].length
-        const row = this.w.seriesData.series[i]
-        for (let j = 0; j < len; j++) {
-          if (hasX && (xs[j] < bounds.lo || xs[j] > bounds.hi)) continue
-          const key = (gIdx[i] || 0) + '|' + (byX && xs ? xs[j] : j)
-          let st = stacks.get(key)
-          if (!st) stacks.set(key, (st = [0, 0]))
-
-          const v = row[j]
-          // what Utils.isNumber answers for a parsed value, without its
-          // three string round trips per point
-          if (stackSeries && Number.isFinite(v)) {
-            v > 0 ? (st[0] += v * 1.000001) : (st[1] += +v)
-          }
+      const len = this.w.seriesData.series[gl.maxValsInArrayIndex].length
+      const row = this.w.seriesData.series[i]
+      for (let j = 0; j < len; j++) {
+        if (hasX && (xs[j] < bounds.lo || xs[j] > bounds.hi)) continue
+        const key = (gIdx[i] || 0) + '|' + (byX && xs ? xs[j] : j)
+        const v = row[j]
+        // what Utils.isNumber answers for a parsed value, without its
+        // three string round trips per point
+        const finite = Number.isFinite(v)
+        seen = seen || finite
+        if (type) {
+          // a null leaves the top where the series below put it, as
+          // Line._recordStackTops does
+          if (!finite) continue
+          const top = (tops.get(type + key) || 0) + v
+          tops.set(type + key, top)
+          topMax = Math.max(topMax, top)
+          topMin = Math.min(topMin, top)
+          continue
         }
-      },
-    )
+        let st = stacks.get(key)
+        if (!st) stacks.set(key, (st = [0, 0]))
+        if (stackSeries && finite) {
+          v > 0 ? (st[0] += v * 1.000001) : (st[1] += +v)
+        }
+      }
+    })
+
+    // Panned or zoomed past the end of the data: nothing is in the window,
+    // so the running stacks measure their whole extent, as getMinYMaxY falls
+    // back to for the others.
+    if (windowed && running.size && !seen) return this._setStackedMinMax(false)
 
     stacks.forEach((st) => {
       gl.maxY = Math.max(gl.maxY, st[0])
       gl.minY = Math.min(gl.minY, st[1])
     })
+    if (tops.size) {
+      gl.maxY = Math.max(gl.maxY, topMax * 1.000001)
+      gl.minY = Math.min(gl.minY, topMin)
+    }
   }
 }
 
