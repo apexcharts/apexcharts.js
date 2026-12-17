@@ -43,4 +43,14 @@ describe('y-axis bounds on an exact multiple of the step', () => {
   it('still pads data between steps', () => {
     expect(ticks([0.31, 0.69])).toEqual([0.3, 0.4, 0.5, 0.6, 0.7])
   })
+
+  it('keeps more than one tick when the spread is far narrower than a step', () => {
+    expect(
+      ticks([99.9999999999999, 100.0000000000001, 100], { stepSize: 10 }),
+    ).toEqual([90, 100, 110])
+
+    const scale = ticks([1e8 - 1e-7, 1e8, 1e8 + 1e-7], { stepSize: 1 })
+    expect(scale.length).toBeGreaterThan(1)
+    expect(scale[0]).toBeLessThan(scale[scale.length - 1])
+  })
 })

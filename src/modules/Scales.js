@@ -323,8 +323,16 @@ export default class Scales {
             yMin = -stepSize * tiks
           }
         } else {
-          yMin = stepSize * floorSteps(yMin, stepSize)
-          yMax = stepSize * ceilSteps(yMax, stepSize)
+          let lo = floorSteps(yMin, stepSize)
+          let hi = ceilSteps(yMax, stepSize)
+          if (lo >= hi) {
+            // A spread far narrower than a step can snap both bounds to the
+            // same multiple; plain floor and ceil keep the axis a range.
+            lo = Math.floor(yMin / stepSize)
+            hi = Math.ceil(yMax / stepSize)
+          }
+          yMin = stepSize * lo
+          yMax = stepSize * hi
         }
       } else if (gotMax) {
         if (gotTickAmount) {
@@ -332,6 +340,9 @@ export default class Scales {
         } else {
           const yMinPrev = yMin
           yMin = stepSize * floorSteps(yMin, stepSize)
+          if (yMin >= yMax) {
+            yMin = stepSize * Math.floor(yMinPrev / stepSize)
+          }
           if (
             Math.abs(yMax - yMin) / Utils.getGCD(range, stepSize) >
             maxTicks
@@ -347,6 +358,9 @@ export default class Scales {
         } else {
           const yMaxPrev = yMax
           yMax = stepSize * ceilSteps(yMax, stepSize)
+          if (yMax <= yMin) {
+            yMax = stepSize * Math.ceil(yMaxPrev / stepSize)
+          }
           if (
             Math.abs(yMax - yMin) / Utils.getGCD(range, stepSize) >
             maxTicks
