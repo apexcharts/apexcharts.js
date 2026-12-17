@@ -230,6 +230,34 @@ describe('rgb() in the space, decimal and percentage syntax reads as hex does', 
     expect(areaGradient(rgbSlash)[0]).toBe('rgba(228,87,46,0.3)|0.3')
   })
 
+  it('an rgba() with a var() channel counts its own alpha once, as hex does', () => {
+    // The hex stop paints at the stop's opacity, then stop-opacity applies it
+    // again. A var() colour already paints at its alpha, so it is not blended
+    // by that alpha a second time.
+    expect(areaGradient('rgba(228,87,46,0.3)')[0]).toBe(
+      'rgba(228,87,46,0.3)|0.3',
+    )
+    for (const [c, a] of [
+      ['rgba(var(--r), 87, 46, 0.3)', '0.3'],
+      ['rgba(var(--r), 87, 46, 50%)', '0.5'],
+      ['rgba(var(--r) 87 46 / 0.2)', '0.2'],
+    ])
+      expect(areaGradient(c)[0]).toBe(`${c}|${a}`)
+  })
+
+  it('a var() rgba() stop is blended down to a lower stop opacity', () => {
+    const c = 'rgba(var(--r), 87, 46, 0.8)'
+    const out = stops('#e4572e', {
+      chart: { type: 'area' },
+      fill: {
+        type: 'gradient',
+        gradient: { gradientFrom: c, opacityFrom: 0.4 },
+      },
+    })
+    // 0.8 blended at 50% paints at 0.4, the stop's opacity.
+    expect(out[0]).toBe(`color-mix(in srgb, ${c} 50%, transparent)|0.4`)
+  })
+
   it('legacy comma rgb() with a fourth value still ignores it (v8.7.0)', () => {
     expect(solidFill('rgb(228,87,46,0.3)')).toBe('rgba(228,87,46,0.5)')
   })

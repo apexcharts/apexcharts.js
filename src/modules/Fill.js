@@ -590,10 +590,17 @@ class Fill {
     // Named and hsl() colours stay as given. At opacity 0 the stop-opacity
     // hides it already, and the raw colour keeps its hue for the gradient to
     // fade through (as hexToRgba(hex, 0) does), not 'transparent' black.
-    const toStop = (/** @type {string} */ c, /** @type {number} */ o) =>
-      c.indexOf('rgb') > -1 || MODERN_COLOR.test(c)
-        ? Utils.rgb2hex(c) || (o > 0 ? Utils.applyOpacityToColor(c, o) : c)
-        : c
+    // An rgba() the hex maths cannot read (a var() channel) already paints
+    // at its own alpha, so it is blended only by what is left to reach the
+    // stop's opacity: at its own alpha, not at alpha times the opacity.
+    const toStop = (/** @type {string} */ c, /** @type {number} */ o) => {
+      if (c.indexOf('rgb') < 0 && !MODERN_COLOR.test(c)) return c
+      const hex = Utils.rgb2hex(c)
+      if (hex) return hex
+      if (!(o > 0)) return c
+      const own = hasOwnAlpha(c) ? Utils.getOpacityFromRGBA(c) : NaN
+      return Utils.applyOpacityToColor(c, own > 0 ? o / own : o)
+    }
     gradientFrom = toStop(gradientFrom, opacityFrom)
     gradientTo = toStop(gradientTo, opacityTo)
 
