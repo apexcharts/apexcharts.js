@@ -228,6 +228,19 @@ describe('getOpacityFromRGBA', () => {
 
   it('still reads the comma alpha after a var() channel', () => {
     expect(Utils.getOpacityFromRGBA('rgba(var(--r), 87, 46, 0.3)')).toBe(0.3)
+    expect(Utils.getOpacityFromRGBA('rgba(var(--rgb), 0.4)')).toBe(0.4)
+  })
+
+  it('reads a percentage alpha or no alpha after a var() channel', () => {
+    expect(Utils.getOpacityFromRGBA('rgba(var(--r), 87, 46, 50%)')).toBe(0.5)
+    expect(Utils.getOpacityFromRGBA('rgba(var(--r), 87, 46)')).toBe(1)
+    expect(Utils.getOpacityFromRGBA('rgb(var(--r) 87 46 / 20%)')).toBe(0.2)
+    expect(Utils.getOpacityFromRGBA('rgb(var(--r) 87 46)')).toBeNaN()
+  })
+
+  it('clamps an out-of-range alpha', () => {
+    expect(Utils.getOpacityFromRGBA('rgba(1, 2, 3, 1.5)')).toBe(1)
+    expect(Utils.getOpacityFromRGBA('rgba(1, 2, 3, -0.2)')).toBe(0)
   })
 
   it('is NaN when there is nothing to read, so callers keep their own', () => {
