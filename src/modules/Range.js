@@ -805,8 +805,8 @@ class Range {
         gl.minX = cnf.xaxis.min
       }
 
-      // if range is provided, adjust the new minX
-      if (cnf.xaxis.range !== undefined) {
+      // A scrolling range applies outside an explicit zoom window.
+      if (cnf.xaxis.range !== undefined && !this.w.interact.zoomed) {
         gl.minX = gl.maxX - cnf.xaxis.range
       }
 

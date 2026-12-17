@@ -599,8 +599,15 @@ export default class UpdateHelpers {
    *
    * @param {any[]} newSeries - New series which will override the existing
    * @param {boolean} animate
+   * @param {boolean} overwriteInitialSeries
+   * @param {boolean} forceFullUpdate - Resetting an axis requires a full render.
    */
-  _updateSeries(newSeries, animate, overwriteInitialSeries = false) {
+  _updateSeries(
+    newSeries,
+    animate,
+    overwriteInitialSeries = false,
+    forceFullUpdate = false,
+  ) {
     return new Promise((resolve, reject) => {
       const w = this.w
 
@@ -724,6 +731,7 @@ export default class UpdateHelpers {
       // same series count, same data lengths, same chart type, axis chart,
       // no series collapse in progress.
       if (
+        !forceFullUpdate &&
         this._canUseFastPath(newSeries, prevSeriesCount, prevDataLengths, w) &&
         categorySignature(w) === prevCategorySig &&
         legendSignature(w) === prevLegendSig
