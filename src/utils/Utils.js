@@ -456,15 +456,43 @@ class Utils {
   }
 
   /**
-   * The alpha of an rgba() colour, after its last comma or its slash; NaN
-   * when it has none to read.
+   * The alpha of an rgba() colour, clamped to 0..1:
+   * - the parsed alpha, a number or a percentage after a comma or a slash
+   * - 1 when the colour has no alpha
+   * - for a colour parseColor cannot read (a var() channel), the same rules
+   *   applied to its arguments: the part after a slash or a fourth comma
+   *   value, else 1 for three comma values
+   * - NaN when there is nothing to read
    * @param {string} rgba
    */
   static getOpacityFromRGBA(rgba) {
-    const a = parseFloat(rgba.replace(/^.*,(.+)\)/, '$1'))
-    if (Number.isFinite(a)) return a
+    const clamp = (/** @type {number} */ a) => Math.min(1, Math.max(0, a))
     const c = Utils.parseColor(rgba)
-    return c ? c[3] : NaN
+    if (c) return clamp(c[3])
+    const str = String(rgba)
+    const args = str.slice(str.indexOf('(') + 1, str.lastIndexOf(')'))
+    // split on commas outside var(...)
+    const parts = []
+    let depth = 0
+    let start = 0
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '(') depth++
+      else if (args[i] === ')') depth--
+      else if (args[i] === ',' && depth === 0) {
+        parts.push(args.slice(start, i))
+        start = i + 1
+      }
+    }
+    parts.push(args.slice(start))
+    const slash = parts.length === 1 ? args.lastIndexOf('/') : -1
+    let alpha
+    if (slash > args.lastIndexOf(')')) alpha = args.slice(slash + 1)
+    else if (parts.length === 3) return 1
+    else if (parts.length > 1) alpha = parts[parts.length - 1]
+    else return NaN
+    const a = parseFloat(alpha)
+    if (!Number.isFinite(a)) return NaN
+    return clamp(alpha.trim().slice(-1) === '%' ? a / 100 : a)
   }
 
   /**
