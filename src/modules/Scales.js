@@ -32,7 +32,8 @@ function nearestWhole(value, step) {
  */
 function floorSteps(value, step) {
   const n = nearestWhole(value, step)
-  return n === null ? Math.floor(value / step) : n
+  if (n === null || Utils.stripNumber(n * step, 7) > value) return Math.floor(value / step)
+  return n
 }
 /**
  * @param {number} value
@@ -40,7 +41,8 @@ function floorSteps(value, step) {
  */
 function ceilSteps(value, step) {
   const n = nearestWhole(value, step)
-  return n === null ? Math.ceil(value / step) : n
+  if (n === null || Utils.stripNumber(n * step, 7) < value) return Math.ceil(value / step)
+  return n
 }
 
 export default class Scales {
@@ -340,7 +342,7 @@ export default class Scales {
         } else {
           const yMinPrev = yMin
           yMin = stepSize * floorSteps(yMin, stepSize)
-          if (yMin >= yMax) {
+          if (yMin >= yMax || (yMin > yMinPrev && yMax - yMin < stepSize)) {
             yMin = stepSize * Math.floor(yMinPrev / stepSize)
           }
           if (
@@ -358,7 +360,7 @@ export default class Scales {
         } else {
           const yMaxPrev = yMax
           yMax = stepSize * ceilSteps(yMax, stepSize)
-          if (yMax <= yMin) {
+          if (yMax <= yMin || (yMax < yMaxPrev && yMax - yMin < stepSize)) {
             yMax = stepSize * Math.ceil(yMaxPrev / stepSize)
           }
           if (

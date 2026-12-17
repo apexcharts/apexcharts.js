@@ -53,4 +53,26 @@ describe('y-axis bounds on an exact multiple of the step', () => {
     expect(scale.length).toBeGreaterThan(1)
     expect(scale[0]).toBeLessThan(scale[scale.length - 1])
   })
+
+  it('keeps more than one tick when only one bound is set and spread is far narrower than a step', () => {
+    // main gives [100, 110]; after fix should also give at least 2 ticks
+    const s1 = ticks([99.9999999999999, 100.0000000000001, 100], {
+      min: 99.9999999999999,
+      stepSize: 10,
+    })
+    expect(s1.length).toBeGreaterThan(1)
+    expect(s1[s1.length - 1]).toBeGreaterThanOrEqual(110)
+
+    const s2 = ticks([1e8 - 1e-7, 1e8, 1e8 + 1e-7], {
+      min: 1e8 - 1e-7,
+      stepSize: 1,
+    })
+    expect(s2.length).toBeGreaterThan(1)
+    expect(s2[s2.length - 1]).toBeGreaterThan(s2[0])
+  })
+
+  it('does not show a tick label above the data min when stripNumber rounds the snap upward', () => {
+    const scale = ticks([12345.675, 12345.7, 12345.75], { stepSize: 0.025 })
+    expect(scale[0]).toBeLessThanOrEqual(12345.675)
+  })
 })
