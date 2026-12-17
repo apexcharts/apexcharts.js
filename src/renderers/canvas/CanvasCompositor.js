@@ -526,20 +526,12 @@ export default class CanvasCompositor {
    * @param {any} cmd
    */
   _paintNumericPath(ctx, cmd) {
-    const xs = cmd.nxs
-    const ys = cmd.nys
-    const n = xs.length
-    if (!n) return
+    if (!cmd.nxs.length) return
     ctx.beginPath()
-    ctx.moveTo(xs[0], ys[0])
-    for (let k = 1; k < n; k++) {
-      ctx.lineTo(xs[k], ys[k])
-    }
-    if (cmd.ncloseY != null) {
-      ctx.lineTo(xs[n - 1], cmd.ncloseY)
-      ctx.lineTo(xs[0], cmd.ncloseY)
-      ctx.closePath()
-    }
+    this._numericPolygon(ctx, cmd.nxs, cmd.nys, cmd.ncloseY)
+    // A stacked band: the area below as a second subpath (see AreaBand).
+    const b = cmd.nbelow
+    if (b?.xs.length) this._numericPolygon(ctx, b.xs, b.ys, b.closeY)
     if (this._applyFill(ctx, cmd)) {
       ctx.fill(cmd.fillRule === 'evenodd' ? 'evenodd' : 'nonzero')
     }
@@ -547,6 +539,23 @@ export default class CanvasCompositor {
       ctx.stroke()
     }
     ctx.globalAlpha = 1
+  }
+
+  /**
+   * One numeric polyline, closed down to `closeY` when it is an area.
+   * @param {any} ctx @param {any} xs @param {any} ys @param {number} [closeY]
+   */
+  _numericPolygon(ctx, xs, ys, closeY) {
+    const n = xs.length
+    ctx.moveTo(xs[0], ys[0])
+    for (let k = 1; k < n; k++) {
+      ctx.lineTo(xs[k], ys[k])
+    }
+    if (closeY != null) {
+      ctx.lineTo(xs[n - 1], closeY)
+      ctx.lineTo(xs[0], closeY)
+      ctx.closePath()
+    }
   }
 
   /**

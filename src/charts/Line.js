@@ -8,6 +8,16 @@ import Scatter from './Scatter'
 import Series from '../modules/Series'
 import Utils from '../utils/Utils'
 import Helpers from './common/line/Helpers'
+import {
+  areaMorph,
+  areaBand,
+  markBand,
+  flatArea,
+  within,
+  shape,
+  prevCut,
+  hadArea,
+} from './common/line/AreaBand'
 import { hash01 } from './common/Jitter'
 import { svgPath, spline } from '../libs/monotone-cubic'
 import { seriesEmitter } from '../renderers/Renderer'
@@ -67,6 +77,14 @@ class Line {
      * @type {Map<any, number>}
      */
     this.prevSeriesYByX = new Map()
+    /**
+     * Per series group (each is its own stack, see _stackGroup): the area of
+     * the last area series drawn there, as it morphs, the lower half of the
+     * next stacked fill's band (see AreaBand). `v`: a shown series' area is
+     * at or under it.
+     * @type {Map<number, import('./common/line/AreaBand').AreaMorph>}
+     */
+    this._areaBelow = new Map()
     this.categoryAxisCorrection = 0
     this.yaxisIndex = 0
     /** @type {number} */ this.xDivision = 0
@@ -112,6 +130,7 @@ class Line {
     // We call draw() for each series group
     this.prevSeriesY = []
     this.prevSeriesYByX = new Map()
+    this._areaBelow = new Map()
     // Ragged stacked x: per series group, the sorted union of the shown
     // series' x, so each edge can pass through the stack at an x it lacks
     // (see _iterateOverDataPoints)
@@ -767,6 +786,83 @@ class Line {
     }
   }
 
+  /**
+   * A stacked fill over another fills only the band between them (see
+   * AreaBand). Its lower half morphs as the area below does, held inside
+   * this fill's own x span at both ends (AreaBand.within), or evenodd would
+   * paint the area below past this fill's ends while one is longer. Where
+   * the fill starts or stops being a band:
+   * - One caught mid-change goes on from the lower half it drew last frame,
+   *   when that pairs point for point with the area below (a streaming
+   *   scroll re-projects the area below, so it does not).
+   * - A plain fill turning band raises the area below from the baseline
+   *   along that area's own morph, inside it, so the overlap of see-through
+   *   fills eases out. An area below that is new (a line turned area)
+   *   already grows from nothing, and one that shrinks by padding sinks its
+   *   old points to new baseline corners, so either is cut out as it is.
+   * - A band turning plain lowers its lower half onto the baseline along the
+   *   area below's own morph, inside that area, so the overlap eases in with
+   *   no gap. Where either series is hidden, the series below is no longer an
+   *   area, or its area grows by padding, it lands plain at once, as an
+   *   unstacked fill does.
+   * - Over no shown area (every series below hidden) it follows their
+   *   collapse and lands plain.
+   * A fill closed on the plot bottom over a negative stack (fillTo 'end')
+   * already covers the band below it, so it stays plain.
+   * @param {import('./common/line/AreaBand').AreaMorph} own
+   * @param {boolean} stacked
+   * @param {number} realIndex
+   */
+  _band(own, stacked, realIndex) {
+    const lower = this._areaBelow.get(this._stackGroup(realIndex))
+    if (!lower || this.zeroY < this.areaBottomY) return null
+    const w = this.w
+    // Mount draws, a large chart fades: only a morph reads the pathFrom.
+    const plan = new Graphics(w).revealPlan('apexcharts-area')
+    const morphs =
+      w.globals.previousPaths.length > 0 &&
+      plan.animate &&
+      !plan.draw &&
+      !plan.fade
+    const was = morphs && prevCut(w, realIndex)
+    // An unstacked fill only lowers a band it drew away.
+    if (stacked ? !lower.v && !morphs : !was) return null
+    const ri = /** @type {number} */ (lower.ri)
+    const y = this.areaBottomY
+    const tgt = lower.interp || lower.to
+    const n = (/** @type {string} */ d) => shape(d).length
+    const lf = within(own.from, lower.from)
+    const from = !was
+      ? morphs && hadArea(w, ri) && n(lower.from) <= n(tgt)
+        ? flatArea(lf, y)
+        : lf
+      : was.below === ri &&
+          !lower.s &&
+          shape(was.cut) === shape(lower.from)
+        ? was.cut
+        : lf
+    const band = stacked && areaBand(own, { ...lower, from }, lower.v)
+    if (
+      band ||
+      !was ||
+      was.below !== ri ||
+      this._hidden(ri) ||
+      this._hidden(realIndex)
+    ) {
+      return band
+    }
+    // An area below that grows by padding (monotone and step curves) lifts
+    // its old baseline corners to new data mid-morph: a sinking copy would
+    // leave it there, so the fill lands plain at once.
+    if (n(lower.from) < n(tgt)) return null
+    return areaBand(
+      own,
+      { from, to: flatArea(within(own.interp || own.to, tgt), y), ri },
+      false,
+      false,
+    )
+  }
+
   /** @param {{type: any, realIndex: any, i: any, paths: any}} opts */
   _handlePaths({ type, realIndex, i, paths }) {
     const w = this.w
@@ -964,29 +1060,56 @@ class Line {
         seriesNumber: realIndex,
       })
 
+      const stacked = this.isStackedSeries(realIndex)
       for (let p = 0; p < areaPathsToDraw.length; p++) {
-        const renderedPath = emit.renderPaths({
-          ...defaultRenderedPathOptions,
-          pathFrom: streamScroll
+        const own = areaMorph(
+          streamScroll
             ? projectPathToPrevFrame(areaPathsToDraw[p], streamScroll)
             : (reconcile?.area?.from ?? paths.pathFromArea),
-          pathTo: areaPathsToDraw[p],
-          pathToNumeric: numericXY
+          areaPathsToDraw[p],
+          reconcile?.area?.toInterp,
+          numericXY
             ? {
                 xs: numericXY.xs,
                 ys: numericXY.ys,
                 closeY: numericXY.areaCloseY,
               }
             : undefined,
-          pathToInterp: reconcile?.area?.toInterp,
+          realIndex,
+        )
+        const band = this._band(own, stacked, realIndex)
+        const shape = band || own
+        const renderedPath = emit.renderPaths({
+          ...defaultRenderedPathOptions,
+          pathFrom: shape.from,
+          pathTo: shape.to,
+          pathToNumeric: shape.num,
+          pathToInterp: shape.interp,
           scrollMorph: !!streamScroll,
           stroke: 'none',
           strokeWidth: 0,
           strokeLinecap: null,
           fill: pathFill,
         })
+        if (band) markBand(renderedPath, band)
         this.elSeries.add(renderedPath)
         this.marks.push(renderedPath)
+        // The highlight filter's part lands on this shape (see its line()).
+        paths.areaMorph = own
+        const g = this._stackGroup(realIndex)
+        const lower = this._areaBelow.get(g)
+        own.v = !this._hidden(realIndex) || !!(lower && lower.v)
+        own.s = !!streamScroll
+        // A hidden series lies on the shown area below in its own curve:
+        // with another curve, the band above cuts out that area itself.
+        const c = (/** @type {number} */ k) =>
+          [].concat(w.config.stroke.curve)[k] ?? w.config.stroke.curve[0]
+        this._areaBelow.set(
+          g,
+          this._hidden(realIndex) && lower?.v && c(realIndex) !== c(lower.ri)
+            ? lower
+            : own,
+        )
       }
     }
 

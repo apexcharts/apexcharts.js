@@ -363,6 +363,124 @@ describe('stacked area', () => {
     plain.destroy()
   })
 
+  test('a part fill closes its band on the part line below it', () => {
+    const c = chart({
+      chart: { type: 'area', stacked: true },
+      series: [
+        {
+          name: 'A',
+          data: [12, 18, 9, 22, 15],
+          highlightData: [6, 9, 3, 10, 7],
+        },
+        { name: 'B', data: [5, 9, 14, 8, 11], highlightData: [2, 4, 5, 3, 5] },
+      ],
+      options: { stroke: { curve: 'straight' } },
+    })
+    const pathTo = (n) => n.getAttribute('pathTo')
+    const fillA = partsOf(c, 0).find((n) => /z\s*$/i.test(pathTo(n)))
+    const fillB = partsOf(c, 1).find((n) => /z\s*$/i.test(pathTo(n)))
+    const lineA = partsOf(c, 0).find((n) => !/z\s*$/i.test(pathTo(n)))
+    // B's part is its own part area and A's part area under fill-rule
+    // evenodd: the band between the two part lines.
+    expect(fillB.getAttribute('fill-rule')).toBe('evenodd')
+    const subs = pathTo(fillB)
+      .split(/(?=M)/)
+      .map((x) => x.trim())
+    expect(subs).toHaveLength(2)
+    expect(subs[1]).toBe(pathTo(fillA))
+    // A's part area closes on the baseline under A's part line.
+    const bottom = Math.max(...points(pathTo(fillA)).map(([, y]) => y))
+    for (const [x, y] of points(pathTo(lineA))) {
+      expect(points(subs[1]).some(([px, py]) => px === x && py === y)).toBe(
+        true,
+      )
+      expect(y).toBeLessThan(bottom)
+    }
+  })
+
+  test('a part bands on the last part below when the series between has none', () => {
+    const c = chart({
+      chart: { type: 'area', stacked: true },
+      series: [
+        {
+          name: 'A',
+          data: [12, 18, 9, 22, 15],
+          highlightData: [6, 9, 3, 10, 7],
+        },
+        { name: 'B', data: [5, 9, 14, 8, 11] },
+        { name: 'C', data: [4, 6, 5, 7, 3], highlightData: [1, 2, 3, 2, 1] },
+      ],
+      options: { stroke: { curve: 'straight' } },
+    })
+    const pathTo = (n) => n.getAttribute('pathTo')
+    const fillOf = (ri) =>
+      partsOf(c, ri).find((n) => /z\s*$/i.test(pathTo(n) || ''))
+    // B adds nothing to the part stack, so C's part cuts out A's part.
+    const subs = pathTo(fillOf(2))
+      .split(/(?=M)/)
+      .map((x) => x.trim())
+    expect(fillOf(2).getAttribute('fill-rule')).toBe('evenodd')
+    expect(subs).toHaveLength(2)
+    expect(subs[1]).toBe(pathTo(fillOf(0)))
+    c.destroy()
+  })
+
+  test('a part bands on the part below it in its own series group', () => {
+    const c = chart({
+      chart: { type: 'area', stacked: true },
+      series: [
+        {
+          name: 'A',
+          group: 'g1',
+          data: [12, 18, 9, 22, 15],
+          highlightData: [6, 9, 3, 10, 7],
+        },
+        {
+          name: 'C',
+          group: 'g2',
+          data: [4, 6, 5, 7, 3],
+          highlightData: [1, 2, 3, 2, 1],
+        },
+        {
+          name: 'B',
+          group: 'g1',
+          data: [5, 9, 14, 8, 11],
+          highlightData: [2, 4, 5, 3, 5],
+        },
+      ],
+      options: { stroke: { curve: 'straight' } },
+    })
+    const pathTo = (n) => n.getAttribute('pathTo')
+    const fillOf = (ri) =>
+      partsOf(c, ri).find((n) => /z\s*$/i.test(pathTo(n) || ''))
+    // C's part is the first of its group: plain, from the axis.
+    expect(fillOf(1).hasAttribute('fill-rule')).toBe(false)
+    // B's part cuts out A's, not C's drawn just before it.
+    const subs = pathTo(fillOf(2))
+      .split(/(?=M)/)
+      .map((x) => x.trim())
+    expect(subs).toHaveLength(2)
+    expect(subs[1]).toBe(pathTo(fillOf(0)))
+    c.destroy()
+  })
+
+  test('a part over a series with no part stays plain at the bottom', () => {
+    const c = chart({
+      chart: { type: 'area', stacked: true },
+      series: [
+        { name: 'A', data: [12, 18, 9, 22, 15] },
+        { name: 'B', data: [5, 9, 14, 8, 11], highlightData: [2, 4, 5, 3, 5] },
+      ],
+      options: { stroke: { curve: 'straight' } },
+    })
+    const fill = partsOf(c, 1).find((n) =>
+      /z\s*$/i.test(n.getAttribute('pathTo') || ''),
+    )
+    expect(fill.hasAttribute('fill-rule')).toBe(false)
+    expect(fill.getAttribute('pathTo')).not.toMatch(/\s$/)
+    c.destroy()
+  })
+
   test('a null part adds nothing to the part stack below a negative axis', () => {
     // A straight curve parks a null at the axis minimum; the part above must
     // stand on the parts below, exactly as if the null part were 0.

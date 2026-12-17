@@ -1035,6 +1035,8 @@ export default class CanvasGraphics {
       cmd.nxs = opts.pathToNumeric.xs
       cmd.nys = opts.pathToNumeric.ys
       cmd.ncloseY = opts.pathToNumeric.closeY
+      // A stacked band's second area (Line, AreaBand), filled evenodd.
+      cmd.nbelow = opts.pathToNumeric.below
     }
     cmd.stroke = opts.stroke
     cmd.strokeWidth = opts.strokeWidth

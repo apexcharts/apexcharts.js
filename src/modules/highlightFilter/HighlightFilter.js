@@ -45,6 +45,12 @@ import {
 } from '../animations/StreamScroll'
 import { resolveEasing } from '../animations/Easing'
 import { seriesEmitter } from '../../renderers/Renderer'
+import {
+  areaMorph,
+  areaBand,
+  markBand,
+  ownArea,
+} from '../../charts/common/line/AreaBand'
 import { BrowserAPIs } from '../../ssr/BrowserAPIs'
 import { Environment } from '../../utils/Environment'
 import {
@@ -159,7 +165,7 @@ export default class HighlightFilter {
      * the next capture, and starts empty with every render.
      * Lines and areas also keep the area path (`a`) and its node (`m`), a
      * treemap tile its colour (`col`) and its share and colour as drawn.
-     * @type {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, n?: any, m?: any, c?: boolean, lf?: number, lo?: number, ls?: number, lc?: string, col?: string, run?: boolean, al?: number, la?: number, k?: number, lk?: number}>} */
+     * @type {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, n?: any, m?: any, c?: boolean, sa?: string | null, lf?: number, lo?: number, ls?: number, lc?: string, col?: string, run?: boolean, al?: number, la?: number, k?: number, lk?: number}>} */
     this._targets = new Map()
     /** The renderer drawing now. @type {any} */
     this._render = null
@@ -182,6 +188,13 @@ export default class HighlightFilter {
      * @type {any[]}
      */
     this._stkPrev = []
+    /**
+     * Per series group: the area of the last part on that part stack, as it
+     * morphs, the lower half of the next stacked part's band, as Line keeps
+     * _areaBelow.
+     * @type {Map<number, any>}
+     */
+    this._stkArea = new Map()
     /** The parts' corner states this render (stacked), and whether a part
      * holds a mirror across it. @type {string[][] | null} */
     this._br = null
@@ -669,7 +682,7 @@ export default class HighlightFilter {
       prev.set(key, {
         ...t,
         d: (on && n.getAttribute('d')) || t.d,
-        a: (t.m?.isConnected && t.m.getAttribute('d')) || t.a,
+        a: (t.m?.isConnected && ownArea(t.m, t.m.getAttribute('d'))) || t.a,
         flip: on
           ? n.classList.contains(FLIP_Y) || n.classList.contains(FLIP_X)
           : t.flip,
@@ -692,7 +705,7 @@ export default class HighlightFilter {
     this._targets = new Map()
   }
 
-  /** @returns {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, c?: boolean, al?: number, k?: number}> | undefined} */
+  /** @returns {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, c?: boolean, al?: number, k?: number, sa?: string | null}> | undefined} */
   _prev() {
     return /** @type {any} */ (this.w.globals).prevHighlightParts
   }
@@ -922,6 +935,7 @@ export default class HighlightFilter {
     // group and category, stacked lines and areas by x.
     this._stk = new Map()
     this._stkPrev = []
+    this._stkArea = new Map()
     this._br = null
     this._held = false
     // Datums that left with this update are not drawn by it. Once the
@@ -1268,6 +1282,14 @@ export default class HighlightFilter {
     const hd = w.highlightData
     if (!hd || (type !== 'line' && type !== 'area')) return
     if (this._render !== ln) this._beginRender(ln, LINE)
+    // A stacked part fills the band over the part stack below it (see
+    // AreaBand). A series with no part there passes its whole on.
+    const sg = ln._stackGroup(realIndex)
+    const stkBelow = this._stkArea.get(sg)
+    const banded = type === 'area' && ln.isStackedSeries(realIndex)
+    if (banded) {
+      this._stkArea.set(sg, paths.areaMorph ?? null)
+    }
     const prevMap = this._prev()
     const active = hd.active
     if (!active && !prevMap?.size) return
@@ -1354,9 +1376,22 @@ export default class HighlightFilter {
       (exit || (to && !prev?.d && (prev || this.cfg.enter === 'baseline')))
         ? this._lineBase(ln, type, series, i, realIndex, ti, has ? raw : null)
         : null
+    // The part stack's area here, for the next update's band above.
+    let sa = null
     if (pp && w.config.chart.stacked) {
       this._swap(ln, () => ln._recordStackTops(realIndex, pp.yArrj, pp.S[i]))
       this._stkPrev.push(pp.yArrj)
+      if (banded) {
+        sa = pp.areaPaths.join(' ')
+        // No part here adds nothing to the part stack: the part above
+        // bands on the last part below.
+        this._stkArea.set(
+          sg,
+          sa
+            ? areaMorph(prev?.sa || sa, sa, undefined, undefined, realIndex)
+            : stkBelow,
+        )
+      }
     }
     if (exit) {
       to = active
@@ -1407,7 +1442,9 @@ export default class HighlightFilter {
         cover = true
         from = {
           d: strokeMark?.node.getAttribute('pathFrom') || to.d,
-          a: fillMark?.node.getAttribute('pathFrom') || to.a,
+          a:
+            ownArea(fillMark?.node, fillMark?.node.getAttribute('pathFrom')) ||
+            to.a,
         }
       }
     }
@@ -1435,14 +1472,25 @@ export default class HighlightFilter {
         scroll: !!scroll,
       }
       if (fillMark) {
+        const own = areaMorph(
+          from.a,
+          to.a,
+          interp.a,
+          num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY },
+          realIndex,
+        )
+        const band = banded && stkBelow?.to ? areaBand(own, stkBelow) : null
+        const shape = band || own
         m = this._emitPart(g, {
           ...base,
-          from: from.a,
-          to: to.a,
-          interp: interp.a,
+          from: shape.from,
+          to: shape.to,
+          interp: shape.interp,
           paint: ink,
-          num: num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY },
+          num: shape.num,
         })
+        if (m && band) markBand(m, band)
+        if (banded) this._stkArea.set(sg, own)
       }
       if (strokeMark) {
         const stroke = {
@@ -1508,6 +1556,7 @@ export default class HighlightFilter {
       n: exit ? n?.node : null,
       m: exit ? m?.node : null,
       c: !active,
+      sa,
     }
     this._targets.set(key, rec)
     // The area part's alpha: the whole's while it starts on (or lands on) the
