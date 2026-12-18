@@ -885,15 +885,15 @@ class Radial extends Pie {
   }
 
   /**
-   * Where a ring's value arc ends for value `v`, in whole degrees. An arc
-   * that would close on itself stops just short.
+   * Where a ring's value arc ends for value `v`, in degrees. An arc that
+   * would close on itself stops just short.
    *
    * @param {any} v
    * @returns {number}
    */
   _arcEnd(v) {
     const end =
-      Math.round(this.totalAngle * this._fraction(v)) + this.startAngle
+      this.totalAngle * this._fraction(v) + this.startAngle
     return Math.abs(end) + Math.abs(this.startAngle) > 360 ? end - 0.01 : end
   }
 
