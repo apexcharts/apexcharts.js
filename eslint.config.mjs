@@ -26,6 +26,10 @@ export default [
       '.claude/**',
       '*.config.js',
       '*.config.mjs',
+      // Written by build/write-release.mjs at the bump, never by hand. Its own
+      // eslint-disable line is for repos that lint it; here it would warn as
+      // unused.
+      'src/release.generated.js',
     ],
   },
 

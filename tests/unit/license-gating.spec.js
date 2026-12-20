@@ -16,7 +16,12 @@ import '../../src/features/history.js'
 import '../../src/features/perspectives.js'
 import '../../src/features/raincloud.js'
 import { LicenseManager } from 'apex-commons'
-import { installTestSigningKey, signedKey, forgedKey } from './utils/license-keys.js'
+import {
+  installTestSigningKey,
+  signedKey,
+  forgedKey,
+  communityKey,
+} from './utils/license-keys.js'
 import {
   premiumFeaturesInUse,
   premiumFeatureInUse,
@@ -429,6 +434,76 @@ describe('License gating', () => {
       const premium = raincloud()
       expect(hasWatermark(premium)).toBe(false)
       premium.destroy()
+    })
+
+    // A free Community key (APEX2-) is a real, signed key: valid, and quiet on
+    // free charts, but its plan is below Premium, so premium features keep the
+    // trial watermark (LicenseEnforcer PREMIUM_PLANS).
+    describe('Community key', () => {
+      const community = communityKey('2026-01-01', '2099-01-01')
+
+      it('is a valid key once its signature verifies', async () => {
+        const result = LicenseManager.validateKey(community)
+        expect(result.valid).toBe(true)
+        expect(result.data.plan).toBe('community')
+        await vi.waitFor(() =>
+          expect(LicenseManager.validateKey(community).signatureVerified).toBe(true),
+        )
+        expect(LicenseManager.validateKey(community).valid).toBe(true)
+      })
+
+      it('setLicense(community) keeps the premium watermark, with an upgrade warning', async () => {
+        ApexCharts.setLicense(community)
+        const chart = premiumLineChart({ ink: { enabled: true } })
+        expect(hasWatermark(chart)).toBe(true)
+        expect(
+          warnSpy.mock.calls.some((c) =>
+            /Premium or OEM.*community plan/i.test(String(c[0])),
+          ),
+        ).toBe(true)
+        expect(errorSpy).not.toHaveBeenCalled()
+        // And still after the verdict lands (a verified key is still community).
+        await vi.waitFor(() =>
+          expect(LicenseManager.validateKey(community).signatureVerified).toBe(true),
+        )
+        expect(hasWatermark(chart)).toBe(true)
+        chart.destroy()
+      })
+
+      it('chart.license and Apex.license community keys keep it too', () => {
+        const perChart = premiumLineChart({
+          license: community,
+          ink: { enabled: true },
+        })
+        expect(hasWatermark(perChart)).toBe(true)
+        perChart.destroy()
+
+        window.Apex = window.Apex || {}
+        window.Apex.license = community
+        const viaGlobal = premiumLineChart({ ink: { enabled: true } })
+        expect(hasWatermark(viaGlobal)).toBe(true)
+        viaGlobal.destroy()
+      })
+
+      it('a free chart with a community key has no watermark and no noise', () => {
+        ApexCharts.setLicense(community)
+        warnSpy.mockClear()
+        const chart = premiumLineChart()
+        expect(hasWatermark(chart)).toBe(false)
+        expect(warnSpy).not.toHaveBeenCalled()
+        expect(errorSpy).not.toHaveBeenCalled()
+        chart.destroy()
+      })
+
+      it('the unit chart type stays watermarked under a community key', () => {
+        ApexCharts.setLicense(community)
+        const unit = createChartWithOptions({
+          chart: { type: 'unit' },
+          series: [{ name: 'A', data: [12] }],
+        })
+        expect(hasWatermark(unit)).toBe(true)
+        unit.destroy()
+      })
     })
 
     it('a late upgrade from pro to premium clears the watermark', async () => {

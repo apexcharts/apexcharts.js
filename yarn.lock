@@ -921,10 +921,10 @@ ansi-styles@^4.0.0, ansi-styles@^4.1.0:
   dependencies:
     color-convert "^2.0.1"
 
-apex-commons@^0.11.0:
-  version "0.11.1"
-  resolved "https://registry.npmjs.org/apex-commons/-/apex-commons-0.11.1.tgz#c697e1cf8fabc0deb9b8f76897a2c5c1342e5f78"
-  integrity sha512-NZSuYHD8Yhag7c9a7eeRoYjd01XaIRQ5bE2KBgZU3J59FSs9CzZa7kzYIIs5ibLfEGES3ShbD8aDYhqrMisKSQ==
+apex-commons@^0.13.0:
+  version "0.13.0"
+  resolved "https://registry.npmjs.org/apex-commons/-/apex-commons-0.13.0.tgz#fc384321fc5b4975695dfa2182634ff22fe46e4a"
+  integrity sha512-35zB4u0nWaRm9U+S059Re3IwoANdqExXXyinJKCLm28qLTDIK+FWDC5jAUd4nx+GKGWH4mWeeYoQC1Ou46IREA==
 
 append-transform@^2.0.0:
   version "2.0.0"

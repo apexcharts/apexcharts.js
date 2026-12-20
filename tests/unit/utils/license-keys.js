@@ -35,6 +35,9 @@ export function installTestSigningKey() {
     })
   }
   LicenseManager.publicKeysSpki = [TEST_PUBLIC_KEY_SPKI]
+  // Community (`APEX2-`) keys verify against their own list. One test pair
+  // signs both formats; the canonical strings' `v1|`/`v2|` tags keep them apart.
+  LicenseManager.publicKeysSpkiV2 = [TEST_PUBLIC_KEY_SPKI]
   LicenseManager._resetSignatureState()
 }
 
@@ -86,6 +89,24 @@ export function unsignedKey(issueDate, expiryDate, plan = 'standard', domains) {
   if (domains && domains.length > 0) data.domains = domains
 
   return envelope(data)
+}
+
+/**
+ * A correctly signed Community key, `APEX2-<base64url(JSON)>.<base64url(sig)>`,
+ * signed over `v2|iat|exp|community|domains|project` as apex-commons verifies it.
+ */
+export function communityKey(iat, exp, { domains, project } = {}) {
+  const data = { v: 2, tier: 'community', iat, exp }
+  if (domains && domains.length > 0) data.domains = domains
+  if (project) data.project = project
+  const message = `v2|${iat}|${exp}|community|${
+    domains && domains.length > 0 ? domains.join(',') : ''
+  }|${project ?? ''}`
+  const signature = sign('sha256', Buffer.from(message, 'utf8'), {
+    dsaEncoding: 'ieee-p1363',
+    key: privateKey,
+  })
+  return `APEX2-${base64url(Buffer.from(JSON.stringify(data), 'utf8'))}.${base64url(signature)}`
 }
 
 /** Decode a key's payload. */

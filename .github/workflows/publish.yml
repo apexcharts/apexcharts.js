@@ -100,12 +100,27 @@ jobs:
       - run: yarn check:license-enforcement
         if: steps.check.outputs.triggered == 'true'
 
+      # The keyless console notice, in each built bundle on a fake clock: one
+      # line 2s after a keyless render on a production URL, none on localhost,
+      # with a key, or under the trial watermark. The min build drops bare
+      # console calls, so only running the bundle proves the call survived.
+      - run: yarn check:keyless-notice
+        if: steps.check.outputs.triggered == 'true'
+
       # After the build, before the publish: an over-budget bundle cannot ship.
       # The fix is a commit raising build/size-budget.json that says what the
       # bytes buy, then the release commit again (npm never saw the version, so
       # it is free to reuse). `npm run check:size` before the release commit
       # catches this on the laptop instead.
       - run: yarn check:size
+        if: steps.check.outputs.triggered == 'true'
+
+      # The RELEASE apex-commons is told about (src/release.generated.js) and
+      # package.json's releaseDate were written at the bump (`npm run cdn:pin`)
+      # for this version, on a real UTC date no later than today, with the
+      # badge flag the major calls for. A hand bump that skipped cdn:pin stops
+      # here, before npm sees a build that reports the previous release.
+      - run: yarn check:release
         if: steps.check.outputs.triggered == 'true'
 
       - run: npm publish --provenance --tag ${{ steps.check.outputs.tag }}

@@ -68,6 +68,20 @@ const FORGED = () =>
     sig: Buffer.alloc(64, 7).toString('base64'),
   })
 
+// A Community key (APEX2-) in the shape the issuer signs, with a nonsense
+// signature: provisionally valid until the verdict lands, like FORGED above.
+const b64url = (buf) =>
+  buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const COMMUNITY = () =>
+  'APEX2-' +
+  b64url(
+    Buffer.from(
+      JSON.stringify({ v: 2, tier: 'community', iat: '2026-01-01', exp: '2099-12-31' }),
+    ),
+  ) +
+  '.' +
+  b64url(Buffer.alloc(64, 7))
+
 const CASES = {
   // THE regression case. A forged key on a chart with no chart.id.
   'forged-no-id': { watermark: true, premium: true, id: false, key: FORGED },
@@ -88,6 +102,17 @@ const CASES = {
       envelope({ issueDate: '2019-01-01', expiryDate: '2020-01-01', plan: 'premium' }),
   },
   'no-key': { watermark: true, premium: true, id: false, key: () => null },
+  // A Community key is below Premium: the watermark shows at once, while the
+  // key still reads as valid (before the verdict), which is the plan gate
+  // rather than the signature at work. A forged premium key shows none then.
+  'community-plan': {
+    watermark: true,
+    immediately: true,
+    premium: true,
+    id: false,
+    key: COMMUNITY,
+    planWarning: 'the community plan does not include',
+  },
   // A chart using nothing premium is never watermarked, whatever the key says.
   // Without this, a bundle that watermarked everything would pass every case
   // above while being catastrophically wrong for free users.
@@ -228,6 +253,11 @@ async function runCase(bundlePath, caseName) {
   const container = document.createElement('div')
   document.body.appendChild(container)
 
+  // The enforcer names the plan when a VALID key is below Premium; that is how
+  // a case tells the plan gate apart from a key that never parsed.
+  const warnings = []
+  console.warn = (...a) => warnings.push(a.map(String).join(' '))
+
   const key = spec.key()
   if (key !== null) ApexCharts.setLicense(key)
 
@@ -301,7 +331,10 @@ async function runCase(bundlePath, caseName) {
   for (let i = 0; i < 25; i++) await new Promise((r) => setTimeout(r, 4))
 
   const settled = !!container.querySelector(WATERMARK)
-  return { rendered, immediately, settled }
+  const planWarning = spec.planWarning
+    ? warnings.some((w) => w.includes(spec.planWarning))
+    : undefined
+  return { rendered, immediately, settled, planWarning }
 }
 
 /* ── driver ───────────────────────────────────────────────────────────────── */
@@ -369,6 +402,19 @@ for (const bundlePath of bundles) {
       failed = true
       console.log(
         `  ✗ ${caseName}: FIXTURE DID NOT RENDER (no <svg>), so the result proves nothing`,
+      )
+    } else if (spec.planWarning && !out.planWarning) {
+      failed = true
+      console.log(
+        `  ✗ ${caseName}: no "${spec.planWarning}" warning, so the key was not read as a valid Community key`,
+      )
+    } else if (
+      spec.immediately !== undefined &&
+      out.immediately !== spec.immediately
+    ) {
+      failed = true
+      console.log(
+        `  ✗ ${caseName}: watermark at render ${out.immediately} but expected ${spec.immediately}`,
       )
     } else if (out.settled !== spec.watermark) {
       failed = true

@@ -15,10 +15,14 @@
  *   node build/cdn-pin.mjs --check --online
  *                                    also fetch every pinned URL (after publish)
  *
- * Run it in the `chore: bump` step. Only README.md is in this repo; the other
- * files are read from the sibling checkouts (`../website`,
- * `../apexcharts-skill`) and skipped when absent, so CI checks the README alone
- * (`tests/unit/cdn-pin.spec.js`).
+ * Run it in the `chore: bump` step. It also dates the release: when the version
+ * has moved, it runs `build/write-release.mjs`, which writes `releaseDate` into
+ * package.json and `src/release.generated.js` (the `RELEASE` apex-commons is
+ * told about); `npm run check:release` verifies both before publish.
+ *
+ * Only README.md is in this repo; the other files are read from the sibling
+ * checkouts (`../website`, `../apexcharts-skill`) and skipped when absent, so
+ * CI checks the README alone (`tests/unit/cdn-pin.spec.js`).
  *
  * After every major release, `--check --online` is required, not optional: the
  * pins move at the bump, before any CDN has the version, and cdnjs mirrors on
@@ -34,8 +38,66 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import {
+  defaultOut,
+  majorOf,
+  parseModule,
+  productOf,
+  renderModule,
+  utcToday,
+} from './write-release.mjs'
 
 const root = () => fileURLToPath(new URL('..', import.meta.url))
+
+/** The first ApexCharts major that draws the keyless badge (`RELEASE.badge`). */
+export const BADGE_FROM = 9
+
+/**
+ * `package.json` text with `releaseDate` set, touching that one line only.
+ * write-release.mjs re-serialises the whole file, which reflows the compact
+ * `typesVersions` arrays and turns a one-line bump into a 100-line diff.
+ */
+export function withReleaseDateLine(text, date) {
+  const field = /^([ \t]*)"releaseDate":\s*"[^"]*"/m
+  if (field.test(text))
+    return text.replace(
+      field,
+      (_, indent) => `${indent}"releaseDate": "${date}"`,
+    )
+  const version = /^([ \t]*)"version":\s*"[^"]*",[ \t]*$/m
+  if (!version.test(text)) throw new Error('package.json has no "version" line')
+  return text.replace(
+    version,
+    (line, indent) => `${line}\n${indent}"releaseDate": "${date}",`,
+  )
+}
+
+/**
+ * Write `src/release.generated.js` and `releaseDate` in package.json when the
+ * version has moved since they were last written, so the bump step dates the
+ * release. Running `cdn:pin` again on the same version keeps the date: it is
+ * the bump date, and a re-run after the release must not move it. The output
+ * is exactly what write-release.mjs writes (its `--check` reads it back).
+ * @returns {object | null} the release written, or null when already current
+ */
+export function stampRelease(dir, version, date = utcToday()) {
+  const out = defaultOut(dir)
+  const current = existsSync(out)
+    ? parseModule(readFileSync(out, 'utf-8'))
+    : null
+  if (current && current.version === version) return null
+  const pkgFile = path.join(dir, 'package.json')
+  const text = readFileSync(pkgFile, 'utf-8')
+  const release = {
+    product: productOf(JSON.parse(text)),
+    version,
+    date,
+    badge: majorOf(version) >= BADGE_FROM,
+  }
+  writeFileSync(pkgFile, withReleaseDateLine(text, date))
+  writeFileSync(out, renderModule(release, out))
+  return release
+}
 
 export const TARGETS = [
   { file: 'README.md', required: true },
@@ -98,6 +160,14 @@ async function main() {
   const { version } = JSON.parse(
     readFileSync(path.join(dir, 'package.json'), 'utf-8'),
   )
+  // Prereleases too: a 9.0.0-beta reports its own RELEASE to apex-commons.
+  if (!check) {
+    const release = stampRelease(dir, version)
+    if (release)
+      console.log(
+        `cdn-pin: dated ${version} ${release.date} in src/release.generated.js`,
+      )
+  }
   if (isPrerelease(version)) {
     console.log(
       `cdn-pin: ${version} is a prerelease; pins stay on the last stable release`,

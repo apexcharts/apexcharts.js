@@ -78,6 +78,21 @@ export function untrackChart(ctx) {
   enforced.delete(ctx)
 }
 
+/**
+ * Whether any live chart on the page shows the premium trial watermark now.
+ * Every watermarked chart is in `enforced` (tracked on premium usage, before
+ * the paint), and `enforced` lives on the shared globalThis slot, so this sees
+ * charts from every copy of this module.
+ * @returns {boolean}
+ */
+export function trialWatermarkShown() {
+  for (const ctx of enforced) {
+    const elWrap = ctx && ctx.w && ctx.w.dom && ctx.w.dom.elWrap
+    if (ctx._wmPainted && elWrap && elWrap.isConnected !== false) return true
+  }
+  return false
+}
+
 /** Test-only: how many charts are being reconciled. */
 export function _enforcedCount() {
   return enforced.size
@@ -187,7 +202,7 @@ export function premiumFeatureInUse(w, ctx) {
  * @param {any} w
  * @returns {string | null}
  */
-function resolveKey(w) {
+export function resolveKey(w) {
   const perChart = w && w.config && w.config.chart && w.config.chart.license
   if (perChart) return perChart
   const singleton = LicenseManager.getKey()

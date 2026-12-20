@@ -1,6 +1,7 @@
 {
   "name": "apexcharts",
   "version": "8.10.2",
+  "releaseDate": "2026-12-12",
   "description": "A JavaScript Chart Library",
   "repository": {
     "type": "git",
@@ -365,9 +366,11 @@
     "preunit": "node scripts/check-node.js",
     "unit": "vitest run tests/unit/",
     "check:license-enforcement": "node tests/license/check-license-enforcement.mjs",
+    "check:keyless-notice": "node tests/license/check-keyless-notice.mjs",
     "check:size": "node build/check-size.mjs",
     "cdn:pin": "node build/cdn-pin.mjs",
     "check:cdn-pin": "node build/cdn-pin.mjs --check",
+    "check:release": "node build/write-release.mjs . --check --badge-from 9",
     "e2e": "node tests/e2e/samples.js test",
     "e2e:update": "node tests/e2e/samples.js update",
     "e2e:ci": "node tests/e2e/samples.js test:ci",
@@ -384,7 +387,7 @@
     "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   },
   "dependencies": {
-    "apex-commons": "^0.11.0"
+    "apex-commons": "^0.13.0"
   },
   "devDependencies": {
     "@blazediff/core": "1.0.0",

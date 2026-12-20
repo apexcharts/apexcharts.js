@@ -72,6 +72,7 @@ import {
   untrackChart,
   reevaluateLicenseAcrossCharts,
 } from './modules/license/LicenseEnforcer'
+import { noticeKeylessChart } from './modules/license/ChartBadge'
 
 /**
  *
@@ -951,6 +952,9 @@ export default class ApexCharts {
       // License: show/remove the trial watermark for gated premium features.
       // Runs last, after the DOM cache (w.dom.elWrap) is populated.
       enforceLicense(w, me)
+      // Keyless production page: one console line per page (apex-commons
+      // dedupes it), after the enforcer so the trial watermark is known.
+      noticeKeylessChart(w)
 
       resolve(me)
     })
