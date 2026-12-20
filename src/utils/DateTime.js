@@ -115,12 +115,12 @@ class DateTime {
     format = format.replace(/(^|[^\\])ss+/g, '$1' + ii(s))
     format = format.replace(/(^|[^\\])s/g, '$1' + s)
 
-    let f = utc ? date.getUTCMilliseconds() : date.getMilliseconds()
+    const f = utc ? date.getUTCMilliseconds() : date.getMilliseconds()
     format = format.replace(/(^|[^\\])fff+/g, '$1' + ii(f, 3))
-    f = Math.round(f / 10)
-    format = format.replace(/(^|[^\\])ff/g, '$1' + ii(f))
-    f = Math.round(f / 10)
-    format = format.replace(/(^|[^\\])f/g, '$1' + f)
+    // ff and f are the leading digits of fff, truncated: rounding took 995 ms
+    // to ".100" and 950 ms to ".10" without carrying into the seconds.
+    format = format.replace(/(^|[^\\])ff/g, '$1' + ii(Math.floor(f / 10)))
+    format = format.replace(/(^|[^\\])f/g, '$1' + Math.floor(f / 100))
 
     const T = H < 12 ? 'AM' : 'PM'
     format = format.replace(/(^|[^\\])TT+/g, '$1' + T)
