@@ -196,3 +196,69 @@ describe('getNearestValues on a category axis', () => {
     expect(hover(chart, 10, w.layout.gridHeight).j).toBe(4)
   })
 })
+
+describe("getNearestValues on a 'between' category axis with several series", () => {
+  // apexcharts.js#4122: the axis is not converted to numeric, so no series
+  // was captured and markerClick named series 0 and click series -1.
+  const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms))
+
+  function mount(events) {
+    return createChartWithOptions({
+      chart: {
+        type: 'line',
+        height: 300,
+        width: 600,
+        events: {
+          markerClick: (_e, _c, cfg) =>
+            events.push(['markerClick', cfg.seriesIndex, cfg.dataPointIndex]),
+          click: (_e, _c, cfg) =>
+            events.push(['click', cfg.seriesIndex, +cfg.dataPointIndex]),
+        },
+      },
+      xaxis: { categories: [1, 2, 3, 4, 5], tickPlacement: 'between' },
+      markers: { size: 5 },
+      series: [
+        { name: 'A', data: [10, 20, 30, 40, 50] },
+        { name: 'B', data: [60, 50, 40, 30, 20] },
+      ],
+    })
+  }
+
+  it('captures the series under the pointer', () => {
+    const chart = mount([])
+    const g = chart.w.globals
+    for (const [i, k] of [
+      [0, 0],
+      [1, 0],
+      [1, 3],
+      [0, 4],
+    ]) {
+      const res = hover(chart, g.seriesXvalues[i][k], g.seriesYvalues[i][k])
+      expect(res.capturedSeries).toBe(i)
+      expect(res.j).toBe(k)
+    }
+  })
+
+  it('names that series in markerClick and click', async () => {
+    const events = []
+    const chart = mount(events)
+    await tick()
+    const w = chart.w
+    const px = w.globals.seriesXvalues[1][3]
+    const py = w.globals.seriesYvalues[1][3]
+    for (const type of ['mousemove', 'mousedown', 'mouseup']) {
+      const ev = new MouseEvent(type, {
+        bubbles: true,
+        button: 0,
+        clientX: w.layout.translateX + px,
+        clientY: w.layout.translateY + py,
+      })
+      Object.defineProperty(ev, 'which', { value: 1 })
+      w.dom.Paper.node.dispatchEvent(ev)
+    }
+    await tick()
+    expect(events).toContainEqual(['markerClick', 1, 3])
+    expect(events).toContainEqual(['click', 1, 3])
+    chart.destroy()
+  })
+})
