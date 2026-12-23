@@ -337,12 +337,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, coding conventions, and PR gui
 
 ## License
 
-ApexCharts uses a **$2M threshold license**:
+ApexCharts uses a **revenue-threshold license**. The threshold is **$1M from February 1, 2027 ($2M until then)**, for every version of ApexCharts:
 
-- **Free** for individuals, and organizations with **under $2M USD in annual revenue, operating budget, funding, or equivalent financial resources**, including commercial and internal use. No registration required.
-- **Commercial license required** once you, your parent company, affiliates, or any entity under common control reach $2M USD or more on any of those measures.
+- **Free** for individuals, and organizations with **under $1M USD in annual revenue, operating budget, funding, or equivalent financial resources** from February 1, 2027 ($2M until then), including commercial and internal use. No registration required.
+- **Commercial license required** once you, your parent company, affiliates, or any entity under common control reach $1M USD or more on any of those measures (from February 1, 2027; $2M until then).
 - **OEM license required**, whatever your size, to ship ApexCharts inside a product you distribute to customers, or inside a hosted product where users build, customize, or configure charts. A hosted app that only shows predefined charts does not need one.
-- **Free for open-source projects**: a free project under an OSI-approved license, with no paid edition and maintained by individuals or an organization under $2M, can bundle and redistribute ApexCharts without an OEM license. Anyone using the project in their own app or product still follows the terms above. See [Open-Source Projects](https://apexcharts.com/license/#open-source).
+- **Free for open-source projects**: a free project under an OSI-approved license, with no paid edition and maintained by individuals or an organization under $1M from February 1, 2027 ($2M until then), can bundle and redistribute ApexCharts without an OEM license. Anyone using the project in their own app or product still follows the terms above. See [Open-Source Projects](https://apexcharts.com/license/#open-source).
 
 Full terms: [apexcharts.com/license](https://apexcharts.com/license)
 
