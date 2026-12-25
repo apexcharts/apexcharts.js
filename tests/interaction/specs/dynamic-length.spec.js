@@ -53,6 +53,12 @@ function sampleDuringUpdate(page, updateArg, sampler, durationMs = 700) {
 }
 
 test.describe('Dynamic updates with changing data length', () => {
+  // The per-frame pixel scans below are slow on curved paths (about 8 s
+  // locally for smooth), past the 15 s limit on CI runners: the smooth and
+  // monotoneCubic cases get the slow timeout. The chart itself is not slower.
+  test.beforeEach(async ({ page: _page }, testInfo) => {
+    if (/\((smooth|monotoneCubic)\b/.test(testInfo.title)) test.slow()
+  })
   test('appended columns grow from the baseline while survivors reflow together', async ({
     page,
     loadChart,
@@ -667,9 +673,6 @@ test.describe('Dynamic updates with changing data length', () => {
       test(`area fills stay on their lines when stacking turns ${
         stacked ? 'on' : 'off'
       } (${curve})`, async ({ page }) => {
-        // The per-frame pixel scan is slow on curved paths: about 8 s
-        // locally for smooth, past the 15 s limit on CI runners.
-        if (curve === 'smooth' || curve === 'monotoneCubic') test.slow()
         await mountChart(page, {
           chart: {
             type: 'area',
