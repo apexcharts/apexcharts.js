@@ -75,6 +75,46 @@ describe('scatter ticks', () => {
       '1.5',
     ])
   })
+  it('keeps neighbouring k and M ticks apart', async () => {
+    await mount([{ name: 'A', data: [12000, 12200] }], {
+      xMin: 12000,
+      xMax: 12200,
+      tickAmount: 5,
+    })
+    expect(q('.apexcharts-unit-tick').map((t) => t.textContent)).toEqual([
+      '12k',
+      '12.05k',
+      '12.1k',
+      '12.15k',
+      '12.2k',
+    ])
+    chart.destroy()
+    await mount([{ name: 'A', data: [1.2e6, 1.24e6] }], {
+      xMin: 1.2e6,
+      xMax: 1.24e6,
+      tickAmount: 5,
+    })
+    expect(q('.apexcharts-unit-tick').map((t) => t.textContent)).toEqual([
+      '1.2M',
+      '1.21M',
+      '1.22M',
+      '1.23M',
+      '1.24M',
+    ])
+  })
+
+  it('does not label a tick just under a million as 1000k', async () => {
+    await mount([{ name: 'A', data: [999900, 1000000] }], {
+      xMin: 999900,
+      xMax: 1000000,
+      tickAmount: 3,
+    })
+    expect(q('.apexcharts-unit-tick').map((t) => t.textContent)).toEqual([
+      '999.9k',
+      '999.95k',
+      '1M',
+    ])
+  })
 })
 
 describe('2D scatter with a pinned window', () => {

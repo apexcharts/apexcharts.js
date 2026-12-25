@@ -2470,11 +2470,20 @@ export default class Unit {
   _formatTick(v, ticks) {
     if (!isFinite(v)) return ''
     const a = Math.abs(v)
-    if (a >= 1e6) return `${+(v / 1e6).toFixed(1)}M`
-    if (a >= 1e4) return `${+(v / 1e3).toFixed(1)}k`
+    const step = Math.abs(ticks[1] - ticks[0])
+    // Decimals of `v / scale` that keep neighbouring ticks apart; without a
+    // usable step, one decimal for k/M (the old fixed precision).
+    const scaled = (/** @type {number} */ scale) =>
+      +(v / scale).toFixed(
+        step ? Math.min(20, Math.max(1, 1 - Math.floor(Math.log10(step / scale)))) : 1
+      )
+    if (a >= 1e4) {
+      const k = a < 1e6 ? scaled(1e3) : Infinity
+      // Pick the unit after rounding, so a tick that rounds to 1000k reads 1M.
+      return Math.abs(k) < 1e3 ? `${k}k` : `${scaled(1e6)}M`
+    }
     if (Number.isInteger(v)) return String(v)
-    const step = Math.abs(ticks[1] - ticks[0]) || 1
-    return String(+v.toFixed(Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(step))))))
+    return String(+v.toFixed(Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(step || 1))))))
   }
 
   /**
