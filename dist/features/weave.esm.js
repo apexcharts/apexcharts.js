@@ -16,8 +16,9 @@ var __spreadValues = (a, b) => {
 };
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as ApexCharts from "apexcharts/core";
 import ApexCharts__default from "apexcharts/core";

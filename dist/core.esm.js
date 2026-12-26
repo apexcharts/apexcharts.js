@@ -52,8 +52,9 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 class Environment {
   /**
@@ -1043,15 +1044,42 @@ let Utils$1 = class Utils {
     return [ch(v[0]), ch(v[1]), ch(v[2]), n2[3] ? Math.min(1, v[3]) : 1];
   }
   /**
-   * The alpha of an rgba() colour, after its last comma or its slash; NaN
-   * when it has none to read.
+   * The alpha of an rgba() colour, clamped to 0..1:
+   * - the parsed alpha, a number or a percentage after a comma or a slash
+   * - 1 when the colour has no alpha
+   * - for a colour parseColor cannot read (a var() channel), the same rules
+   *   applied to its arguments: the part after a slash or a fourth comma
+   *   value, else 1 for three comma values
+   * - NaN when there is nothing to read
    * @param {string} rgba
    */
   static getOpacityFromRGBA(rgba) {
-    const a2 = parseFloat(rgba.replace(/^.*,(.+)\)/, "$1"));
-    if (Number.isFinite(a2)) return a2;
+    const clamp = (a3) => Math.min(1, Math.max(0, a3));
     const c2 = Utils.parseColor(rgba);
-    return c2 ? c2[3] : NaN;
+    if (c2) return clamp(c2[3]);
+    const str = String(rgba);
+    const args = str.slice(str.indexOf("(") + 1, str.lastIndexOf(")"));
+    const parts = [];
+    let depth = 0;
+    let start = 0;
+    for (let i2 = 0; i2 < args.length; i2++) {
+      if (args[i2] === "(") depth++;
+      else if (args[i2] === ")") depth--;
+      else if (args[i2] === "," && depth === 0) {
+        parts.push(args.slice(start, i2));
+        start = i2 + 1;
+      }
+    }
+    parts.push(args.slice(start));
+    const slash = parts.length === 1 ? args.lastIndexOf("/") : -1;
+    let alpha;
+    if (slash > args.lastIndexOf(")")) alpha = args.slice(slash + 1);
+    else if (parts.length === 3) return 1;
+    else if (parts.length > 1) alpha = parts[parts.length - 1];
+    else return NaN;
+    const a2 = parseFloat(alpha);
+    if (!Number.isFinite(a2)) return NaN;
+    return clamp(alpha.trim().slice(-1) === "%" ? a2 / 100 : a2);
   }
   /**
    * Parse a #RGB or #RRGGBB hex colour string into [r,g,b] in 0–255.
@@ -1108,12 +1136,6 @@ let Utils$1 = class Utils {
    * @param {any} rgb
    */
   static rgb2hex(rgb) {
-    const m2 = rgb.match(
-      /^rgba?[\s+]?\([\s+]?(\d+)[\s+]?,[\s+]?(\d+)[\s+]?,[\s+]?(\d+)[\s+]?/i
-    );
-    if (m2 && m2.length === 4) {
-      return "#" + ("0" + parseInt(m2[1], 10).toString(16)).slice(-2) + ("0" + parseInt(m2[2], 10).toString(16)).slice(-2) + ("0" + parseInt(m2[3], 10).toString(16)).slice(-2);
-    }
     const c2 = /^\s*rgba?\(/i.test(rgb) ? Utils.parseColor(rgb) : null;
     return c2 ? "#" + c2.slice(0, 3).map(
       (v) => (Math.round(Math.min(255, Math.max(0, v))) | 256).toString(16).slice(1)
@@ -1529,12 +1551,10 @@ class DateTime {
     const s2 = utc ? date.getUTCSeconds() : date.getSeconds();
     format = format.replace(/(^|[^\\])ss+/g, "$1" + ii(s2));
     format = format.replace(/(^|[^\\])s/g, "$1" + s2);
-    let f2 = utc ? date.getUTCMilliseconds() : date.getMilliseconds();
+    const f2 = utc ? date.getUTCMilliseconds() : date.getMilliseconds();
     format = format.replace(/(^|[^\\])fff+/g, "$1" + ii(f2, 3));
-    f2 = Math.round(f2 / 10);
-    format = format.replace(/(^|[^\\])ff/g, "$1" + ii(f2));
-    f2 = Math.round(f2 / 10);
-    format = format.replace(/(^|[^\\])f/g, "$1" + f2);
+    format = format.replace(/(^|[^\\])ff/g, "$1" + ii(Math.floor(f2 / 10)));
+    format = format.replace(/(^|[^\\])f/g, "$1" + Math.floor(f2 / 100));
     const T2 = H < 12 ? "AM" : "PM";
     format = format.replace(/(^|[^\\])TT+/g, "$1" + T2);
     format = format.replace(/(^|[^\\])T/g, "$1" + T2.charAt(0));
@@ -4877,7 +4897,12 @@ class Options {
             hour: "HH:mm",
             minute: "HH:mm",
             second: "HH:mm:ss"
-          }
+          },
+          // Opt-in: a tick on a coarser boundary (midnight, the 1st, Jan 1)
+          // takes that unit's datetimeFormatter; the first drawn tick keeps
+          // the full date and the rest drop the context prefix. Off keeps
+          // one uniform format per render.
+          datetimeBoundaries: false
         },
         group: {
           groups: [],
@@ -5338,15 +5363,8 @@ class CoreUtils {
   getPercentSeries() {
     const w = this.w;
     const kinds = CoreUtils.percentStackKinds(w.config);
-    const combo = CoreUtils.checkComboSeries(
-      w.config.series,
-      w.config.chart.type
-    ).comboCharts;
     const gi = w.labelData.seriesGroupIndex;
-    const stackOf = (i2) => {
-      const k = kinds[i2] || "none";
-      return k === "bar" || combo ? k + " " + gi[i2] : k;
-    };
+    const stackOf = (i2) => (kinds[i2] || "none") + " " + gi[i2];
     const key = (i2, j) => stackOf(i2) + " " + CoreUtils.stackKey(w, i2, j);
     const totals = /* @__PURE__ */ new Map();
     w.seriesData.series.forEach((s2, i2) => {
@@ -10197,7 +10215,7 @@ class Box {
 }
 /*!
  * Path morphing for SVG path animations
- * Based on svg.pathmorphing.js by Ulrich-Matthias Schäfer (MIT License)
+ * Based on svg.pathmorphing.js, Copyright (c) 2014 Fuzzy (MIT License; see NOTICE.md)
  * Refactored to be standalone (no SVG.js dependency)
  *
  * Two algorithms are exported:
@@ -11884,6 +11902,18 @@ const _AxesUtils = class _AxesUtils {
     return count > maxLabels ? Math.ceil(count / maxLabels) : 1;
   }
   /**
+   * True when an x-axis label centred on `x` lies wholly left of the grid,
+   * so XAxis does not draw it. TimeScale asks the same question so that the
+   * tick it treats as the first drawn one is a tick that is drawn.
+   *
+   * @param {number} x label centre, in grid px
+   * @param {number} width the label's measured width
+   * @returns {boolean}
+   */
+  static isLeftOfGrid(x, width) {
+    return x + width / 2 < 0;
+  }
+  /**
    * @param {import('../../types/internal').ChartStateW} w
    */
   constructor(w, { theme = null, timeScale = null } = {}) {
@@ -11907,7 +11937,8 @@ const _AxesUtils = class _AxesUtils {
     const customFormatter = w.config.xaxis.labels.formatter;
     const xFormat = new Formatters(this.w);
     const timestamp = rawLabel;
-    if (isLeafGroup) {
+    const formattedByTimeScale = timescaleLabels.length > 0 && customFormatter !== void 0 && w.config.xaxis.labels.datetimeBoundaries;
+    if (isLeafGroup && !formattedByTimeScale) {
       label = /** @type {any} */
       xFormat.xLabelFormat(
         xlbFormatter,
@@ -11937,19 +11968,7 @@ const _AxesUtils = class _AxesUtils {
     }
     if (typeof label === "undefined") label = "";
     label = Array.isArray(label) ? label : label.toString();
-    const graphics = new Graphics(this.w);
-    let textRect = {};
-    if (w.layout.rotateXLabels && isLeafGroup) {
-      textRect = graphics.getTextRects(
-        label,
-        parseInt(fontSize, 10).toString(),
-        null,
-        `rotate(${w.config.xaxis.labels.rotate} 0 0)`,
-        false
-      );
-    } else {
-      textRect = graphics.getTextRects(label, parseInt(fontSize, 10).toString());
-    }
+    const textRect = this.labelTextRect(label, fontSize, isLeafGroup);
     const allowDuplicatesInTimeScale = !w.config.xaxis.labels.showDuplicates && this.timeScale;
     if (!Array.isArray(label) && (String(label) === "NaN" || drawnLabels.indexOf(label) >= 0 && allowDuplicatesInTimeScale)) {
       label = "";
@@ -11959,6 +11978,28 @@ const _AxesUtils = class _AxesUtils {
       text: label,
       textRect
     };
+  }
+  /**
+   * Size of an x-axis label as XAxis measures it, rotated when the layout
+   * rotates leaf labels.
+   *
+   * @param {any} label text, or lines of text
+   * @param {string} fontSize
+   * @param {boolean} [isLeafGroup]
+   */
+  labelTextRect(label, fontSize, isLeafGroup = true) {
+    const w = this.w;
+    const graphics = new Graphics(w);
+    if (w.layout.rotateXLabels && isLeafGroup) {
+      return graphics.getTextRects(
+        label,
+        parseInt(fontSize, 10).toString(),
+        null,
+        `rotate(${w.config.xaxis.labels.rotate} 0 0)`,
+        false
+      );
+    }
+    return graphics.getTextRects(label, parseInt(fontSize, 10).toString());
   }
   /**
    * @param {number} i
@@ -12316,7 +12357,7 @@ class XAxis {
    * @param {any} colWidthCb
    */
   drawXAxisLabelAndGroup(isLeafGroup, graphics, elXaxisTexts, labels, isXNumeric, colWidthCb, overwriteStyles = {}) {
-    var _a, _b;
+    var _a, _b, _c;
     const drawnLabels = [];
     const drawnLabelsRects = [];
     const w = this.w;
@@ -12384,8 +12425,8 @@ class XAxis {
         /** @type {any} */
         (_b = (_a = label.textRect) == null ? void 0 : _a.width) != null ? _b : 0
       );
-      const halfWidth = labelRectWidth / 2;
-      const fullyOutsideGrid = label.x + halfWidth < 0;
+      const fullyOutsideGrid = AxesUtils.isLeftOfGrid(label.x, labelRectWidth);
+      const boundary = isLeafGroup && label.text !== "" ? (_c = w.labelData.timescaleLabels[i2]) == null ? void 0 : _c.boundary : null;
       if (w.config.xaxis.labels.show && !fullyOutsideGrid) {
         const elText = graphics.drawText({
           x: label.x,
@@ -12397,8 +12438,9 @@ class XAxis {
           fontFamily: xaxisFontFamily,
           foreColor: Array.isArray(xaxisForeColors) ? getCatForeColor() : xaxisForeColors,
           isPlainText: false,
-          cssClass: (isLeafGroup ? "apexcharts-xaxis-label " : "apexcharts-xaxis-group-label ") + cssClass
+          cssClass: (isLeafGroup ? "apexcharts-xaxis-label " : "apexcharts-xaxis-group-label ") + cssClass + (boundary ? " apexcharts-xaxis-label-boundary" : "")
         });
+        if (boundary) elText.attr("data-boundary", boundary);
         elXaxisTexts.add(elText);
         elText.on("click", (e2) => {
           if (typeof w.config.chart.events.xAxisLabelClick === "function") {
@@ -12925,6 +12967,7 @@ class YAxis {
    * @param {number} realIndex
    */
   drawYaxisInversed(realIndex) {
+    var _a;
     const w = this.w;
     const graphics = new Graphics(this.w);
     const elXaxis = graphics.group({
@@ -12950,7 +12993,7 @@ class YAxis {
     }
     if (w.config.xaxis.labels.show) {
       for (let i2 = timescaleLabels.length ? 0 : tickAmount; timescaleLabels.length ? i2 < timescaleLabels.length : i2 >= 0; timescaleLabels.length ? i2++ : i2--) {
-        let val = lbFormatter == null ? void 0 : lbFormatter(labels[i2], i2, w);
+        let val = timescaleLabels.length && w.config.xaxis.labels.datetimeBoundaries ? "" : lbFormatter == null ? void 0 : lbFormatter(labels[i2], i2, w);
         let x = w.layout.gridWidth + w.globals.padHorizontal - (l2 - labelsDivider + w.config.xaxis.labels.offsetX);
         if (timescaleLabels.length) {
           const label = this.axesUtils.getLabel(
@@ -12968,6 +13011,7 @@ class YAxis {
           if (i2 === labels.length - 1 && w.globals.skipLastTimelinelabel)
             val = "";
         }
+        const boundary = timescaleLabels.length && val !== "" ? (_a = timescaleLabels[i2]) == null ? void 0 : _a.boundary : null;
         const elTick = graphics.drawText({
           x,
           y: this.xAxisoffX + w.config.xaxis.labels.offsetY + 30 - (w.config.xaxis.position === "top" ? w.layout.xAxisHeight + w.config.xaxis.axisTicks.height - 2 : 0),
@@ -12978,8 +13022,9 @@ class YAxis {
           fontFamily: this.axisFontFamily,
           fontWeight: w.config.xaxis.labels.style.fontWeight,
           isPlainText: false,
-          cssClass: `apexcharts-xaxis-label ${w.config.xaxis.labels.style.cssClass}`
+          cssClass: `apexcharts-xaxis-label ${w.config.xaxis.labels.style.cssClass}` + (boundary ? " apexcharts-xaxis-label-boundary" : "")
         });
+        if (boundary) elTick.attr("data-boundary", boundary);
         elXaxisTexts.add(elTick);
         this.addTooltip(elTick, val);
         l2 += labelsDivider;
@@ -13468,7 +13513,7 @@ class Grid {
     const w = this.w;
     const shouldDraw = () => {
       if (i2 === 0 && w.globals.skipFirstTimelinelabel) return false;
-      if (i2 === xCount - 1 && w.globals.skipLastTimelinelabel && !w.config.xaxis.labels.formatter)
+      if (i2 === xCount - 1 && w.globals.skipLastTimelinelabel && (!w.config.xaxis.labels.formatter || w.config.xaxis.labels.datetimeBoundaries && w.labelData.timescaleLabels.length > 0))
         return false;
       if (w.config.chart.type === "radar") return false;
       return true;
@@ -13708,7 +13753,7 @@ class Grid {
       xCount = this.xaxisLabels.length;
       if (this.isRangeBar) {
         yTickAmount = w.labelData.labels.length;
-        if (w.config.xaxis.tickAmount && w.config.xaxis.labels.formatter) {
+        if (w.config.xaxis.tickAmount && w.config.xaxis.labels.formatter && !(w.config.xaxis.labels.datetimeBoundaries && w.labelData.timescaleLabels.length > 0)) {
           xCount = w.config.xaxis.tickAmount;
         }
         if (((_c = (_b = (_a = gl.yAxisScale) == null ? void 0 : _a[gridAxisIndex]) == null ? void 0 : _b.result) == null ? void 0 : _c.length) > 0 && w.config.xaxis.type !== "datetime") {
@@ -14015,6 +14060,20 @@ function trimStreamingSeries(newSeries, w) {
     while (idx < data.length && ((_a = xOf(data[idx])) != null ? _a : cutoff) < cutoff) idx++;
     if (idx > 0) s2.data = data.slice(idx);
   });
+}
+const BAND = "data:band";
+const blocks = (d2) => d2.split("M").length - 1;
+function splitBand(node, d2) {
+  const mark = d2 && node.getAttribute(BAND);
+  if (!mark) return [d2];
+  const [morph, rest, all, ri] = mark.split(" ").map(Number);
+  const n2 = blocks(d2) === all ? rest : morph;
+  const s2 = d2.split("M");
+  return s2.length > n2 + 1 ? [
+    s2.slice(0, n2 + 1).join("M").trimEnd(),
+    "M" + s2.slice(n2 + 1).join("M"),
+    ri
+  ] : [d2];
 }
 function readTranslate(el) {
   const t2 = (el.getAttribute("transform") || "").trim();
@@ -16204,7 +16263,10 @@ const _Series = class _Series {
       };
       for (let j = 0; j < paths.length; j++) {
         if (paths[j].hasAttribute("pathTo")) {
-          const d2 = (type === "line" || type === "area") && paths[j].getAttribute("d") || paths[j].getAttribute("pathTo");
+          const [d2, cut, below] = splitBand(
+            paths[j],
+            (type === "line" || type === "area") && paths[j].getAttribute("d") || paths[j].getAttribute("pathTo")
+          );
           if (paths[j].classList.contains("apexcharts-raincloud-box")) {
             const body = dArr.paths[dArr.paths.length - 1];
             if (body) (body.box || (body.box = [])).push(d2);
@@ -16212,6 +16274,8 @@ const _Series = class _Series {
           }
           dArr.paths.push({
             d: d2,
+            cut,
+            below,
             key: paths[j].getAttribute("data:pathKey"),
             fill: paths[j].getAttribute("fill"),
             flip: paths[j].classList.contains("apexcharts-flip-y") || paths[j].classList.contains("apexcharts-flip-x")
@@ -18083,13 +18147,34 @@ class DimXAxis {
       if (this.dCtx.timescaleLabels && this.dCtx.timescaleLabels.length) {
         const firstimescaleLabel = this.dCtx.timescaleLabels[0];
         const lastTimescaleLabel = this.dCtx.timescaleLabels[this.dCtx.timescaleLabels.length - 1];
-        const lastLabelPosition = lastTimescaleLabel.position + lbWidth / 1.75 - this.dCtx.yAxisWidthRight;
-        const firstLabelPosition = firstimescaleLabel.position - lbWidth / 1.75 + this.dCtx.yAxisWidthLeft;
+        let firstWidth = lbWidth;
+        let lastWidth = lbWidth;
+        if (cnf.xaxis.labels.datetimeBoundaries && !cnf.xaxis.labels.format) {
+          const graphics = new Graphics(w);
+          const fontSize = cnf.xaxis.labels.style.fontSize;
+          firstWidth = graphics.getTextRects(
+            firstimescaleLabel.value,
+            fontSize
+          ).width;
+          lastWidth = graphics.getTextRects(
+            lastTimescaleLabel.value,
+            fontSize
+          ).width;
+        }
+        let lastReach = lastWidth / 1.75;
+        if (cnf.xaxis.labels.rotateAlways) {
+          const rad = cnf.xaxis.labels.rotate * Math.PI / 180;
+          const cos = Math.cos(rad);
+          lastReach = 1 + Math.max(-cos, -(lastWidth + 1) * cos) + Math.abs(Math.sin(rad)) * (xaxisLabelCoords.height / 2 + 1);
+        }
+        lastReach += Math.max(0, Number(cnf.xaxis.offsetX) || 0);
+        const lastLabelPosition = lastTimescaleLabel.position + lastReach - this.dCtx.yAxisWidthRight;
+        const firstLabelPosition = firstimescaleLabel.position - firstWidth / 1.75 + this.dCtx.yAxisWidthLeft;
         const lgRightRectWidth = w.config.legend.position === "right" && this.dCtx.lgRect.width > 0 ? this.dCtx.lgRect.width : 0;
         if (lastLabelPosition > gl.svgWidth - w.layout.translateX - lgRightRectWidth) {
           gl.skipLastTimelinelabel = true;
         }
-        if (firstLabelPosition < -((!yaxe.show || yaxe.floating) && BAR_PATHWAY_TYPES.includes(cnf.chart.type) ? lbWidth / 1.75 : 10)) {
+        if (firstLabelPosition < -((!yaxe.show || yaxe.floating) && BAR_PATHWAY_TYPES.includes(cnf.chart.type) ? firstWidth / 1.75 : 10)) {
           gl.skipFirstTimelinelabel = true;
         }
       } else if (xtype === "datetime") {
@@ -18278,6 +18363,230 @@ class DimYAxis {
 }
 class DimGrid {
   /**
+   * The x span the numeric bar edge pad is sized on: the wider of the
+   * user-set xaxis.min / max window and the data's. Taken from the initial
+   * config, not the zoomed one, so zoom and pan keep the base pad stable.
+   *
+   * @param {any} w
+   * @returns {number}
+   */
+  static initialXSpan(w) {
+    var _a;
+    const gl = w.globals;
+    const { min: userMin, max: userMax } = ((_a = gl.initialConfig) == null ? void 0 : _a.xaxis) || {};
+    const lo = typeof userMin === "number" ? userMin : gl.initialMinX;
+    const hi = typeof userMax === "number" ? userMax : gl.initialMaxX;
+    return Math.max(
+      Math.abs(hi - lo),
+      Math.abs(gl.initialMaxX - gl.initialMinX)
+    );
+  }
+  /**
+   * The slot of a lone datetime bar on that span: a day, as on a daily chart
+   * over a month, or a 31st of a longer window, and a quarter of it at most.
+   * BarHelpers.barSlotXSpan sizes the bar on the same slot, so the bar and
+   * its pad keep to one window through zoom and pan.
+   *
+   * @param {number} span
+   * @returns {number}
+   */
+  static loneDatetimeSlot(span) {
+    return Math.min(span / 4, Math.max(864e5, span / 31));
+  }
+  /**
+   * Smallest positive gap between neighbouring x values once the series are
+   * merged onto one axis. A k-way merge over the series arrays, which needs
+   * each one ascending: a non-ascending array (newest-first data) is merged
+   * from a sorted copy, or every gap would read as one huge slot.
+   *
+   * A legend-collapsed series is left out. Its seriesX is not its own: Data
+   * hands it the x of the first visible series for the exit morph, which in
+   * a combo may be a line, and a line's 15 min would squeeze the columns. In
+   * a plain bar chart that first visible series is in the merge already, so
+   * leaving the borrowed copy out changes nothing there. Either way the
+   * hidden series' own spacing stops counting, so hiding the densest series
+   * widens the bars left to their own spacing.
+   *
+   * @param {any} w
+   * @param {number[]} [own] only these series (a combo renderer's own)
+   * @returns {number}
+   */
+  static unionMinXGap(w, own) {
+    var _a;
+    const seriesX = ((_a = w.seriesData) == null ? void 0 : _a.seriesX) || [];
+    const collapsed = DimGrid.collapsedIndices(w);
+    const arrays = [];
+    for (let i2 = 0; i2 < seriesX.length; i2++) {
+      const xs = seriesX[i2];
+      if (own && own.indexOf(i2) < 0) continue;
+      if (collapsed.indexOf(i2) > -1) continue;
+      if (Array.isArray(xs) && xs.length > 0) {
+        arrays.push(
+          xs.some((v, n2) => v < xs[n2 - 1]) ? xs.filter((v) => v === +v).sort((a2, b) => a2 - b) : xs
+        );
+      }
+    }
+    if (!arrays.length) return 0;
+    const cursor = new Array(arrays.length).fill(0);
+    let prev = NaN;
+    let min = Infinity;
+    for (; ; ) {
+      let next = Infinity;
+      let from = -1;
+      for (let k = 0; k < arrays.length; k++) {
+        const xs = arrays[k];
+        while (cursor[k] < xs.length && typeof xs[cursor[k]] !== "number") {
+          cursor[k]++;
+        }
+        if (cursor[k] >= xs.length) continue;
+        const v = xs[cursor[k]];
+        if (v !== v) {
+          cursor[k]++;
+          k--;
+          continue;
+        }
+        if (v < next) {
+          next = v;
+          from = k;
+        }
+      }
+      if (from === -1) break;
+      cursor[from]++;
+      if (prev === prev) {
+        const d2 = next - prev;
+        if (d2 > 0 && d2 < min) min = d2;
+      }
+      prev = next;
+    }
+    return isFinite(min) ? min : 0;
+  }
+  /**
+   * Legend-collapsed series, outright or as an ancillary series whose y axis
+   * stays drawn: their seriesX is borrowed (see unionMinXGap).
+   *
+   * @param {any} w
+   * @returns {number[]}
+   */
+  static collapsedIndices(w) {
+    const gl = w.globals;
+    return (gl.collapsedSeriesIndices || []).concat(
+      gl.ancillaryCollapsedSeriesIndices || []
+    );
+  }
+  /**
+   * Smallest positive gap between neighbouring x values inside any ONE of
+   * `own`, the way Range takes minXDiff over every series, with collapsed
+   * series left out (their x is borrowed). It is minXDiff as the bar series
+   * alone would have it, so a combo's pad matches its columns alone.
+   *
+   * @param {any} w
+   * @param {number[]} own
+   * @returns {number}
+   */
+  static seriesMinXGap(w, own) {
+    var _a;
+    const seriesX = ((_a = w.seriesData) == null ? void 0 : _a.seriesX) || [];
+    const collapsed = DimGrid.collapsedIndices(w);
+    let min = Infinity;
+    for (const i2 of own) {
+      let xs = seriesX[i2];
+      if (collapsed.indexOf(i2) > -1 || !Array.isArray(xs)) continue;
+      if (xs.some((v, n2) => v < xs[n2 - 1])) {
+        xs = xs.filter((v) => v === +v).sort((a2, b) => a2 - b);
+      }
+      for (let j = 1; j < xs.length; j++) {
+        const d2 = xs[j] - xs[j - 1];
+        if (d2 > 0 && d2 < min) min = d2;
+      }
+    }
+    return isFinite(min) ? min : 0;
+  }
+  /**
+   * The x span one bar slot covers with 2+ points, for the bar renderer
+   * drawing `own` (every series outside a combo): its series' union gap, else
+   * the axis's minXDiff, else 0 (the category-style fallback).
+   *
+   * @param {any} w
+   * @param {number[]} [own]
+   * @returns {number}
+   */
+  static barSlot(w, own) {
+    let slot = DimGrid.unionMinXGap(w, own);
+    if (!(slot > 0) || !isFinite(slot)) {
+      const min = w.globals.minXDiff;
+      slot = min > 0 && isFinite(min) && min !== 0.5 ? min : 0;
+    }
+    return slot;
+  }
+  /**
+   * The series each bar renderer of a combo draws, bucketed as
+   * Core._classifySeriesByType hands them out; null outside a combo, where
+   * one renderer draws every series. Candlesticks and box plots share one
+   * renderer and so one slot, merged over both: on the same x that is the
+   * candle slot they always had, and boxes off the candle grid narrow both
+   * marks to the merged gap instead of overlapping the candles.
+   *
+   * @param {any} w
+   * @returns {number[][] | null}
+   */
+  static barGroups(w) {
+    const chartType = w.config.chart.type || "line";
+    const own = {};
+    let combo = w.globals.comboCharts;
+    (w.config.series || []).forEach(
+      (s2, i2) => {
+        let type = (s2 == null ? void 0 : s2.type) === "column" ? "bar" : (s2 == null ? void 0 : s2.type) || (chartType === "column" ? "bar" : chartType);
+        if (type !== chartType && type !== "scatter") combo = true;
+        if (!BAR_PATHWAY_TYPES.includes(type)) return;
+        if (type === "boxPlot") type = "candlestick";
+        (own[type] || (own[type] = [])).push(i2);
+      }
+    );
+    if (!combo) return null;
+    if (w.config.plotOptions.bar.horizontal) delete own.bar;
+    return Object.values(own);
+  }
+  /**
+   * The series whose x gaps size the slot of a renderer drawing `own`: its
+   * whole renderer group in a combo (see barGroups), else `own` itself.
+   *
+   * @param {any} w
+   * @param {number[]} [own]
+   * @returns {number[] | undefined}
+   */
+  static slotSeries(w, own) {
+    if (!own || !own.length) return own;
+    const groups = DimGrid.barGroups(w);
+    return groups && groups.find((g2) => g2.includes(own[0])) || own;
+  }
+  /**
+   * The x gap a combo's numeric edge pad is sized on: minXDiff over each bar
+   * renderer's own series, as a chart of those series alone has it, not over
+   * every series, where a line's denser spacing left the edge columns
+   * hanging over the y axis (#5479). Each renderer draws on its own slot, so
+   * the pad takes the widest. 0 outside a combo, where the pad keeps minXDiff
+   * as it always had. A chart whose every series is a column under
+   * chart.type 'line' (or none) reads as a combo to Core but is a plain
+   * column chart: one group holding every series, so it gets 0 too.
+   *
+   * @param {any} w
+   * @returns {number}
+   */
+  static padBarSlot(w) {
+    const groups = DimGrid.barGroups(w);
+    if (!groups) return 0;
+    const n2 = (w.config.series || []).length;
+    if (groups.length === 1 && groups[0].length === n2) return 0;
+    let slot = 0;
+    for (const g2 of groups) {
+      slot = Math.max(
+        slot,
+        DimGrid.seriesMinXGap(w, g2) || DimGrid.barSlot(w, g2)
+      );
+    }
+    return slot;
+  }
+  /**
    * @param {import('./Dimensions').default} dCtx
    */
   constructor(dCtx) {
@@ -18288,7 +18597,6 @@ class DimGrid {
    * @param {number} gridWidth
    */
   gridPadForColumnsInNumericAxis(gridWidth) {
-    var _a;
     const { w } = this;
     const { config: cnf, globals: gl } = w;
     if (gl.noData || gl.collapsedSeries.length + gl.ancillaryCollapsedSeries.length === cnf.series.length) {
@@ -18310,20 +18618,15 @@ class DimGrid {
       seriesLen = 1;
     }
     const barsPresent = hasBar(type) || gl.comboBarCount > 0;
-    const { min: userMin, max: userMax } = ((_a = gl.initialConfig) == null ? void 0 : _a.xaxis) || {};
-    const lo = typeof userMin === "number" ? userMin : gl.initialMinX;
-    const hi = typeof userMax === "number" ? userMax : gl.initialMaxX;
-    const span = Math.max(
-      Math.abs(hi - lo),
-      Math.abs(gl.initialMaxX - gl.initialMinX)
-    );
+    const span = DimGrid.initialXSpan(w);
     let xRange = span;
     if (barsPresent && w.axisFlags.isXNumeric && !gl.isBarHorizontal && seriesLen > 0 && xRange !== 0) {
+      const minXDiff = gl.dataPoints <= 1 ? cnf.xaxis.type === "datetime" ? DimGrid.loneDatetimeSlot(span) : gl.minXDiff : DimGrid.padBarSlot(w) || gl.minXDiff;
       if (xRange <= 3) {
         xRange = gl.dataPoints;
       }
       const xRatio = xRange / gridWidth;
-      let xDivision = gl.minXDiff && gl.minXDiff / xRatio > 0 ? gl.minXDiff / xRatio : 0;
+      let xDivision = minXDiff && minXDiff / xRatio > 0 ? minXDiff / xRatio : 0;
       if (xDivision > gridWidth / 2) {
         xDivision /= 2;
       }
@@ -18332,12 +18635,12 @@ class DimGrid {
         barWidth = 1;
       }
       const cw = parseInt(cnf.plotOptions.bar.columnWidth, 10) / 100 || 0;
-      const s2 = gl.minXDiff > 0 ? span / gl.minXDiff : 1;
+      const s2 = minXDiff > 0 ? span / minXDiff : 1;
       const need = cw / 2 * gridWidth / (s2 + cw) + 4;
       barWidth = Math.min(barWidth, Math.max(need, gridWidth / 8));
       barWidth = Math.max(
         barWidth,
-        this._edgeNeedInWindow(cw, gridWidth, barWidth, span)
+        this._edgeNeedInWindow(cw, gridWidth, barWidth, span, minXDiff)
       );
       gl.barPadForNumericAxis = barWidth;
     }
@@ -18360,19 +18663,20 @@ class DimGrid {
    * @param {number} gridWidth the grid width before the pad comes off
    * @param {number} pad the pad sized from the full data range
    * @param {number} initialSpan the initial axis window's span
+   * @param {number} minXDiff the bars' slot, a day for a lone date
    */
-  _edgeNeedInWindow(cw, gridWidth, pad, initialSpan) {
+  _edgeNeedInWindow(cw, gridWidth, pad, initialSpan, minXDiff) {
     const gl = this.w.globals;
     const fullSpan = Math.max(
       initialSpan,
       Math.abs(gl.initialMaxX - gl.initialMinX)
     );
     const visibleSpan = Math.abs(gl.maxX - gl.minX);
-    if (!(visibleSpan > 0 && visibleSpan < fullSpan) || !(gl.minXDiff > 0) || // a px columnWidth is the same width at any zoom
+    if (!(visibleSpan > 0 && visibleSpan < fullSpan) || !(minXDiff > 0) || // a px columnWidth is the same width at any zoom
     String(this.w.config.plotOptions.bar.columnWidth).indexOf("%") === -1) {
       return 0;
     }
-    const s2 = Math.max(visibleSpan / gl.minXDiff, 1);
+    const s2 = Math.max(visibleSpan / minXDiff, 1);
     const half = cw / 2 * gridWidth / (s2 + cw);
     return half + Math.min(4, Math.max(0, half - pad + 4));
   }
@@ -18831,6 +19135,22 @@ class Dimensions {
     }
   }
 }
+function nearestWhole(value, step) {
+  const q = value / step;
+  const n2 = Math.round(q);
+  const tol = Math.min(8 * Number.EPSILON * Math.max(1, Math.abs(n2)), 1e-6);
+  return Math.abs(q - n2) <= tol ? n2 : null;
+}
+function floorSteps(value, step) {
+  const n2 = nearestWhole(value, step);
+  if (n2 === null || Utils$1.stripNumber(n2 * step, 7) > value) return Math.floor(value / step);
+  return n2;
+}
+function ceilSteps(value, step) {
+  const n2 = nearestWhole(value, step);
+  if (n2 === null || Utils$1.stripNumber(n2 * step, 7) < value) return Math.ceil(value / step);
+  return n2;
+}
 class Scales {
   /**
    * @param {import('../types/internal').ChartStateW} w
@@ -18999,7 +19319,7 @@ class Scales {
     } else {
       if (!gotMin && !gotMax) {
         if (gl.isMultipleYAxis && gotTickAmount) {
-          const tMin = stepSize * Math.floor(yMin / stepSize);
+          const tMin = stepSize * floorSteps(yMin, stepSize);
           let tMax = tMin + stepSize * tiks;
           if (tMax < yMax) {
             stepSize *= 2;
@@ -19017,15 +19337,24 @@ class Scales {
             yMin = -stepSize * tiks;
           }
         } else {
-          yMin = stepSize * Math.floor(yMin / stepSize);
-          yMax = stepSize * Math.ceil(yMax / stepSize);
+          let lo = floorSteps(yMin, stepSize);
+          let hi = ceilSteps(yMax, stepSize);
+          if (lo >= hi) {
+            lo = Math.floor(yMin / stepSize);
+            hi = Math.ceil(yMax / stepSize);
+          }
+          yMin = stepSize * lo;
+          yMax = stepSize * hi;
         }
       } else if (gotMax) {
         if (gotTickAmount) {
           yMin = yMax - stepSize * tiks;
         } else {
           const yMinPrev = yMin;
-          yMin = stepSize * Math.floor(yMin / stepSize);
+          yMin = stepSize * floorSteps(yMin, stepSize);
+          if (yMin >= yMax || yMin > yMinPrev && yMax - yMin < stepSize) {
+            yMin = stepSize * Math.floor(yMinPrev / stepSize);
+          }
           if (Math.abs(yMax - yMin) / Utils$1.getGCD(range, stepSize) > maxTicks) {
             yMin = yMax - stepSize * ticks;
             yMin += stepSize * Math.floor((yMinPrev - yMin) / stepSize);
@@ -19036,7 +19365,10 @@ class Scales {
           yMax = yMin + stepSize * tiks;
         } else {
           const yMaxPrev = yMax;
-          yMax = stepSize * Math.ceil(yMax / stepSize);
+          yMax = stepSize * ceilSteps(yMax, stepSize);
+          if (yMax <= yMin || yMax < yMaxPrev && yMax - yMin < stepSize) {
+            yMax = stepSize * Math.ceil(yMaxPrev / stepSize);
+          }
           if (Math.abs(yMax - yMin) / Utils$1.getGCD(range, stepSize) > maxTicks) {
             yMax = yMin + stepSize * ticks;
             yMax += stepSize * Math.ceil((yMaxPrev - yMax) / stepSize);
@@ -19093,6 +19425,7 @@ class Scales {
     const err = stepSize * jsPrecision;
     do {
       val += stepSize;
+      if (Math.abs(val) < err) val = 0;
       result.push(preservePrecision ? val : Utils$1.stripNumber(val, 7));
     } while (yMax - val > err);
     return {
@@ -19638,9 +19971,10 @@ class Range {
    * @param {number} [lowestY]
    * @param {number} [highestY]
    * @param {number | null} [endingSeriesIndex]
+   * @param {Set<number> | null} [skip] series left out of the extent
    * @returns {{minY: number, maxY: number, lowestY: number, highestY: number}}
    */
-  getMinYMaxY(startingSeriesIndex, lowestY = Number.MAX_VALUE, highestY = -Number.MAX_VALUE, endingSeriesIndex = null) {
+  getMinYMaxY(startingSeriesIndex, lowestY = Number.MAX_VALUE, highestY = -Number.MAX_VALUE, endingSeriesIndex = null, skip = null) {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l;
     const cnf = this.w.config;
     const gl = this.w.globals;
@@ -19672,6 +20006,7 @@ class Range {
         autoScaleYaxis = true;
       }
     }
+    let skippedInWindow = false;
     for (let i2 = startingSeriesIndex; i2 < endingSeriesIndex; i2++) {
       gl.dataPoints = Math.max(gl.dataPoints, series[i2].length);
       const seriesType = (
@@ -19716,6 +20051,11 @@ class Range {
             if (v < 0 && v < minY) minY = v;
           }
         }
+      }
+      if (skip && skip.has(i2)) {
+        if (maxY > highestY) highestY = maxY;
+        if (lastXIndex >= firstXIndex) skippedInWindow = true;
+        continue;
       }
       const plainNumeric = seriesMin === series && seriesMax === series && cnf.chart.type !== "boxPlot" && seriesType !== "candlestick" && seriesType !== "boxPlot" && seriesType !== "violin" && seriesType !== "rangeArea" && seriesType !== "rangeBar" && // Data allocates a series' goals only once one of its points has some
       !this.w.seriesData.seriesGoals[i2];
@@ -19885,14 +20225,15 @@ class Range {
         minY = 0;
       }
     }
-    if (droppedForWindow && maxY === -Number.MAX_VALUE) {
+    if (droppedForWindow && !skippedInWindow && maxY === -Number.MAX_VALUE) {
       this._ignoreAutoScaleWindow = true;
       try {
         return this.getMinYMaxY(
           startingSeriesIndex,
           Number.MAX_VALUE,
           -Number.MAX_VALUE,
-          endingSeriesIndex
+          endingSeriesIndex,
+          skip
         );
       } finally {
         this._ignoreAutoScaleWindow = false;
@@ -19927,6 +20268,16 @@ class Range {
       void 0,
       this.w.seriesData.series.length
     );
+    const running = cnf.chart.stacked && !gl.isMultipleYAxis ? this._runningStackSeries() : null;
+    if (running && running.size) {
+      minYMaxY = this.getMinYMaxY(
+        0,
+        lowestYInAllSeries,
+        void 0,
+        this.w.seriesData.series.length,
+        running
+      );
+    }
     if (cnf.chart.type === "bar") {
       gl.minY = minYMaxY.minY;
       gl.maxY = minYMaxY.maxY;
@@ -20275,37 +20626,89 @@ class Range {
       });
     }
   }
-  _setStackedMinMax() {
+  /**
+   * Whether a series is part of the stack on a stacked chart: every series,
+   * except the non-bar series of a combo with `stackOnlyBar` (as
+   * Line.isStackedSeries draws them).
+   * @param {any} serie
+   * @returns {boolean}
+   */
+  _isStackedSeries(serie) {
+    const cnf = this.w.config;
+    return cnf.chart.stacked && (!this.w.globals.comboCharts || !cnf.chart.stackOnlyBar || (serie == null ? void 0 : serie.type) === "bar" || (serie == null ? void 0 : serie.type) === "column");
+  }
+  /**
+   * The stacked line and area series. Line.js draws each of them on top of
+   * the series before it in its stack (the same type and group) at that x,
+   * whatever the sign: a running total, unlike bars, which stack positive
+   * and negative values apart.
+   * @returns {Set<number>}
+   */
+  _runningStackSeries() {
+    const cnf = this.w.config;
+    const out = /* @__PURE__ */ new Set();
+    cnf.series.forEach((serie, i2) => {
+      const t2 = (serie == null ? void 0 : serie.type) || cnf.chart.type;
+      if ((t2 === "line" || t2 === "area") && this._isStackedSeries(serie)) {
+        out.add(i2);
+      }
+    });
+    return out;
+  }
+  /**
+   * @param {boolean} [windowed]
+   * @returns {void}
+   */
+  _setStackedMinMax(windowed = this._autoScaleYEnabled()) {
     const gl = this.w.globals;
-    const windowed = this._autoScaleYEnabled();
+    const cnf = this.w.config;
     if (!this.w.seriesData.series.length) return;
     const gIdx = this.w.labelData.seriesGroupIndex;
     const byX = this.w.axisFlags.isXNumeric;
     const stacks = /* @__PURE__ */ new Map();
-    this.w.config.series.forEach(
-      (serie, i2) => {
-        const bounds = windowed ? this._autoScaleXBounds(i2) : null;
-        const xs = this.w.seriesData.seriesX[i2];
-        const hasX = !!(bounds && xs && xs.length);
-        const stackSeries = this.w.config.chart.stacked && (!gl.comboCharts || !this.w.config.chart.stackOnlyBar || (serie == null ? void 0 : serie.type) === "bar" || (serie == null ? void 0 : serie.type) === "column");
-        const len = this.w.seriesData.series[gl.maxValsInArrayIndex].length;
-        const row = this.w.seriesData.series[i2];
-        for (let j = 0; j < len; j++) {
-          if (hasX && (xs[j] < bounds.lo || xs[j] > bounds.hi)) continue;
-          const key = (gIdx[i2] || 0) + "|" + (byX && xs ? xs[j] : j);
-          let st = stacks.get(key);
-          if (!st) stacks.set(key, st = [0, 0]);
-          const v = row[j];
-          if (stackSeries && Number.isFinite(v)) {
-            v > 0 ? st[0] += v * 1.000001 : st[1] += +v;
-          }
+    const running = this._runningStackSeries();
+    const tops = /* @__PURE__ */ new Map();
+    let topMax = 0;
+    let topMin = 0;
+    let seen = false;
+    cnf.series.forEach((serie, i2) => {
+      const bounds = windowed ? this._autoScaleXBounds(i2) : null;
+      const xs = this.w.seriesData.seriesX[i2];
+      const hasX = !!(bounds && xs && xs.length);
+      const stackSeries = this._isStackedSeries(serie);
+      const type = running.has(i2) && ((serie == null ? void 0 : serie.type) || cnf.chart.type);
+      const len = this.w.seriesData.series[gl.maxValsInArrayIndex].length;
+      const row = this.w.seriesData.series[i2];
+      for (let j = 0; j < len; j++) {
+        if (hasX && (xs[j] < bounds.lo || xs[j] > bounds.hi)) continue;
+        const key = (gIdx[i2] || 0) + "|" + (byX && xs ? xs[j] : j);
+        const v = row[j];
+        const finite = Number.isFinite(v);
+        seen = seen || finite;
+        if (type) {
+          if (!finite) continue;
+          const top = (tops.get(type + key) || 0) + v;
+          tops.set(type + key, top);
+          topMax = Math.max(topMax, top);
+          topMin = Math.min(topMin, top);
+          continue;
+        }
+        let st = stacks.get(key);
+        if (!st) stacks.set(key, st = [0, 0]);
+        if (stackSeries && finite) {
+          v > 0 ? st[0] += v * 1.000001 : st[1] += +v;
         }
       }
-    );
+    });
+    if (windowed && running.size && !seen) return this._setStackedMinMax(false);
     stacks.forEach((st) => {
       gl.maxY = Math.max(gl.maxY, st[0]);
       gl.minY = Math.min(gl.minY, st[1]);
     });
+    if (tops.size) {
+      gl.maxY = Math.max(gl.maxY, topMax * 1.000001);
+      gl.minY = Math.min(gl.minY, topMin);
+    }
   }
 }
 const SECOND = 1e3;
@@ -20357,6 +20760,8 @@ class TimeScale {
     this.tickInterval = null;
     this.timeScaleArray = [];
     this.utc = w.config.xaxis.labels.datetimeUTC;
+    this.labelRanks = null;
+    this.labelFirst = -1;
   }
   /**
    * Compute raw ticks for a datetime axis spanning [minX, maxX]. Single
@@ -20456,12 +20861,63 @@ class TimeScale {
    */
   recalcDimensionsBasedOnFormat(rawTicks) {
     const w = this.w;
-    const formatted = this.formatDates(rawTicks);
-    const filtered = this.removeOverlappingTS(formatted);
-    w.labelData.timescaleLabels = filtered.slice();
-    const dimensions = new Dimensions(this.w, this.ctx);
-    const layoutState = dimensions.plotCoords();
-    this.ctx._writeLayoutCoords(layoutState.layout);
+    const excluded = /* @__PURE__ */ new Set();
+    const live = (list) => list.filter((_, i2) => !excluded.has(i2));
+    const thin = () => {
+      const formatted = this.formatDates(rawTicks, excluded);
+      const ranks = this.labelRanks;
+      const filtered = ranks ? this.removeOverlappingTS(live(formatted), live(ranks)) : this.removeOverlappingTS(formatted);
+      return { formatted, ranks, filtered };
+    };
+    for (let pass = 0; ; pass++) {
+      let { formatted, ranks, filtered } = thin();
+      while (ranks && this.labelFirst >= 0) {
+        if (filtered.includes(formatted[this.labelFirst])) break;
+        excluded.add(this.labelFirst);
+        ({ formatted, ranks, filtered } = thin());
+      }
+      w.labelData.timescaleLabels = filtered.slice();
+      const dimensions = new Dimensions(this.w, this.ctx);
+      const layoutState = dimensions.plotCoords();
+      this.ctx._writeLayoutCoords(layoutState.layout);
+      if (!ranks || filtered.length < 2) return;
+      const capped = pass >= MAX_EDGE_PASSES;
+      const before = excluded.size;
+      if (w.globals.skipFirstTimelinelabel || this._leftOfGrid(filtered[0])) {
+        const first = formatted.indexOf(filtered[0]);
+        let to = first + 1;
+        if (capped) {
+          const next = formatted.indexOf(filtered[1]);
+          const reach = new Graphics(w).getTextRects(
+            filtered[0].value,
+            w.config.xaxis.labels.style.fontSize
+          ).width / 1.75;
+          while (to < next && formatted[to].position < reach) to++;
+        }
+        for (let i2 = first; i2 < to; i2++) excluded.add(i2);
+      }
+      if (!capped && w.globals.skipLastTimelinelabel) {
+        excluded.add(formatted.indexOf(filtered[filtered.length - 1]));
+      }
+      if (excluded.size === before) return;
+    }
+  }
+  /**
+   * datetimeBoundaries: true when XAxis will skip this label as lying wholly
+   * left of the grid (a tick before the first data point), so it cannot be
+   * the tick that carries the date.
+   *
+   * @param {any} label
+   * @returns {boolean}
+   */
+  _leftOfGrid(label) {
+    const w = this.w;
+    if (w.globals.isBarHorizontal) return false;
+    const rect = new AxesUtils(w).labelTextRect(
+      label.value,
+      w.config.xaxis.labels.style.fontSize
+    );
+    return AxesUtils.isLeftOfGrid(label.position, rect.width);
   }
   /**
    * Format each raw tick into a display label. All ticks share one
@@ -20473,9 +20929,11 @@ class TimeScale {
    * overrides everything.
    *
    * @param {Array<any>} rawTicks
+   * @param {Set<number> | null} [excluded] datetimeBoundaries: indices the
+   *   layout will not draw, so they cannot be the tick that carries the date
    * @returns {Array<any>}
    */
-  formatDates(rawTicks) {
+  formatDates(rawTicks, excluded = null) {
     const w = this.w;
     const dt = new DateTime(w);
     const userFormat = w.config.xaxis.labels.format;
@@ -20483,18 +20941,37 @@ class TimeScale {
     const isUTC = this.utc;
     const pad = (n2, len = 2) => String(n2).padStart(len, "0");
     const effectiveFormat = userFormat ? userFormat : this._effectiveFormat(rawTicks, dtFmt);
-    return rawTicks.map((tick) => {
+    const boundaries = !userFormat && w.config.xaxis.labels.datetimeBoundaries ? this._boundaryFormats(rawTicks, dtFmt, excluded) : null;
+    const formats = boundaries && boundaries.formats;
+    const kinds = boundaries && boundaries.kinds;
+    const first = boundaries ? boundaries.first : -1;
+    this.labelRanks = boundaries && boundaries.ranks;
+    this.labelFirst = first;
+    const userFormatter = kinds && w.config.xaxis.labels.formatter;
+    const dateFormatter = dt.formatDate.bind(dt);
+    return rawTicks.map((tick, i2) => {
       const date = dt.getDate(tick.timestamp);
-      const value = dt.formatDate(date, effectiveFormat);
+      let value = dt.formatDate(date, formats ? formats[i2] : effectiveFormat);
+      if (kinds && typeof userFormatter === "function") {
+        const out = userFormatter(tick.timestamp, tick.timestamp, {
+          i: i2,
+          dateFormatter,
+          w,
+          boundary: kinds[i2],
+          isFirst: i2 === first,
+          defaultLabel: value
+        });
+        value = out == null ? "" : Array.isArray(out) ? out : String(out);
+      }
       const ds = `${tick.year}-${pad(tick.month)}-${pad(tick.day)}T${pad(tick.hour)}:${pad(tick.minute)}:${pad(tick.second)}.000${isUTC ? "Z" : ""}`;
-      return {
+      return __spreadValues({
         dateString: ds,
         position: tick.position,
         value,
         unit: tick.unit,
         year: tick.year,
         month: tick.month
-      };
+      }, kinds && { boundary: kinds[i2] });
     });
   }
   /**
@@ -20505,20 +20982,20 @@ class TimeScale {
    *
    * @param {Array<any>} rawTicks
    * @param {Record<string, string>} dtFmt
+   * @param {string} [unitOverride] datetimeBoundaries: fold a boundary
+   *   unit's format instead of the stride's
+   * @param {string | null} [minSpan] datetimeBoundaries: fold at least this
+   *   coarser unit, as if the range spanned it
    * @returns {string}
    */
-  _effectiveFormat(rawTicks, dtFmt) {
+  _effectiveFormat(rawTicks, dtFmt, unitOverride, minSpan) {
     if (rawTicks.length === 0) return dtFmt.day || "dd MMM";
-    const unit = this.tickInterval && this.tickInterval.unit || rawTicks[0].unit;
+    const unit = unitOverride || this.tickInterval && this.tickInterval.unit || rawTicks[0].unit;
     const base = dtFmt[unit === "week" ? "day" : unit] || dtFmt.day || "dd MMM";
-    const first = rawTicks[0];
-    const last = rawTicks[rawTicks.length - 1];
-    const spansYears = first.year !== last.year;
-    const spansMonths = spansYears || first.month !== last.month;
-    const spansDays = spansMonths || first.day !== last.day;
-    const hasYearToken = /y/i.test(base);
-    const hasMonthToken = /M/.test(base);
-    const hasDayToken = /d/i.test(base);
+    const { spansYears, spansDays } = rangeSpans(rawTicks, minSpan);
+    const hasYearToken = /(^|[^\\])y/.test(base);
+    const hasMonthToken = /(^|[^\\])M/.test(base);
+    const hasDayToken = /(^|[^\\])d/.test(base);
     if (unit === "month" || unit === "week") {
       if (spansYears && !hasYearToken) return base + " yyyy";
       return base;
@@ -20529,12 +21006,124 @@ class TimeScale {
     }
     if (unit === "hour" || unit === "minute" || unit === "second") {
       if (spansDays && !hasDayToken && !hasMonthToken) {
-        const prefix = spansYears ? "dd MMM yyyy" : "dd MMM";
-        return prefix + " " + base;
+        const dayFormat = dtFmt.day || "dd MMM";
+        const needsYear = spansYears && !hasYearToken && !/(^|[^\\])y/.test(dayFormat);
+        const prefix = dayFormat.replace(/(^|[^\\])((?:\\\\)*\\)$/, "$1$2\\");
+        return needsYear ? prefix + " yyyy " + base : prefix + " " + base;
       }
       return base;
     }
     return base;
+  }
+  /**
+   * datetimeBoundaries: `_effectiveFormat`, plus the month when the `day`
+   * format has none (`dd`), so a label that opens the axis or crosses into
+   * a month names it. The plain v8 fold adds only the year. A weekday-only
+   * format (`ddd`) names no date, so these labels show the date in its
+   * place (`24 Feb`, not `Wed 24 Feb`): it is fixed here, never shortened
+   * during layout, and plain ticks keep the weekday. Hour and minute
+   * strides put that date before the time (`01 Feb 03:00`), as the v8 fold
+   * does with the bare `day` format.
+   *
+   * @param {Array<any>} ticks
+   * @param {Record<string, string>} dtFmt
+   * @param {string} [unitOverride]
+   * @param {string | null} [minSpan]
+   * @returns {string}
+   */
+  _foldedFormat(ticks, dtFmt, unitOverride, minSpan) {
+    const unit = unitOverride || this.tickInterval && this.tickInterval.unit || ticks[0].unit;
+    let day = dtFmt.day || "dd MMM";
+    const { spansYears, spansMonths } = rangeSpans(ticks, minSpan);
+    if (spansMonths && !/(^|[^\\])M/.test(day)) {
+      const userYear = /(^|[^\\])y/.test(day);
+      if (!/(^|[^d])d{1,2}(?!d)/.test(day.replace(/\\./g, ""))) day = "dd";
+      const year = (spansYears || userYear) && !/(^|[^\\])y/.test(day) ? " yyyy" : "";
+      if (unit === "day" || unit === "week") return day + " MMM" + year;
+      const base = dtFmt[unit];
+      if ((unit === "hour" || unit === "minute" || unit === "second") && base && !/(^|[^\\])[dMy]/.test(base)) {
+        const prefix = day.replace(/(^|[^\\])((?:\\\\)*\\)$/, "$1$2\\");
+        return prefix + " MMM" + year + " " + base;
+      }
+    }
+    return this._effectiveFormat(ticks, dtFmt, unitOverride, minSpan);
+  }
+  /**
+   * Per-tick formats for `xaxis.labels.datetimeBoundaries`. Positions stay on
+   * the uniform stride; only the text changes. A tick on a boundary of a
+   * unit coarser than the stride takes that unit's formatter, the rest take
+   * the bare stride formatter.
+   *
+   * A tick that enters a new coarser period without landing on its start (a
+   * 2-day stride over Jan 1, or every day after DST skips midnight and the
+   * stride drifts to 01:00) takes the folded format for that crossing, so
+   * the year, month or date is not lost. The first drawn tick keeps the
+   * folded format of the whole range, so the axis never opens on a bare
+   * "06:00" (with nothing crossed, that format equals the bare one); a
+   * boundary label there folds its own unit's format the same way. Ticks
+   * dropped before it pass on the boundaries they marked.
+   *
+   * Ranks order the labels for overlap thinning: labels that add context
+   * by the unit they mark, then the first drawn tick, plain stride labels
+   * last.
+   *
+   * Ticks keep reporting the stride unit: the label text is all that differs.
+   *
+   * @param {Array<any>} rawTicks
+   * @param {Record<string, string>} dtFmt
+   * @param {Set<number> | null} [excluded] ticks the layout will not draw
+   * @returns {{ formats: string[], ranks: number[], kinds: Array<string | null>, first: number }}
+   */
+  _boundaryFormats(rawTicks, dtFmt, excluded = null) {
+    var _a;
+    if (rawTicks.length === 0) {
+      return { formats: [], ranks: [], kinds: [], first: -1 };
+    }
+    const unit = this.tickInterval && this.tickInterval.unit || rawTicks[0].unit;
+    const base = dtFmt[unit === "week" ? "day" : unit] || dtFmt.day || "dd MMM";
+    const rank = (_a = UNIT_RANK[unit]) != null ? _a : Infinity;
+    const ranks = [];
+    const kinds = [];
+    let firstDrawn = -1;
+    let firstHit = false;
+    const formats = rawTicks.map((tick, i2) => {
+      const isFirst = firstDrawn < 0 && (!excluded || !excluded.has(i2));
+      if (isFirst) firstDrawn = i2;
+      const b = boundaryUnit(tick);
+      const hit = b && UNIT_RANK[b] > rank && dtFmt[b] ? b : null;
+      const c2 = i2 > 0 ? crossedUnit(rawTicks[i2 - 1], tick) : null;
+      const crossed = c2 && UNIT_RANK[c2] > rank ? c2 : null;
+      if (crossed && (!hit || UNIT_RANK[crossed] > UNIT_RANK[hit])) {
+        const fmt = this._foldedFormat([rawTicks[i2 - 1], tick], dtFmt);
+        if (fmt !== base) {
+          ranks.push(UNIT_RANK[crossed] + 1);
+          kinds.push(crossed);
+          return fmt;
+        }
+      }
+      if (isFirst) firstHit = !!hit;
+      ranks.push(hit ? UNIT_RANK[hit] + 1 : 0);
+      kinds.push(hit);
+      return hit ? dtFmt[hit] : base;
+    });
+    if (firstDrawn >= 0) {
+      let lost = null;
+      for (let i2 = 0; i2 < firstDrawn; i2++) {
+        const k = kinds[i2];
+        if (k && (!lost || UNIT_RANK[k] > UNIT_RANK[lost])) lost = k;
+      }
+      formats[firstDrawn] = this._foldedFormat(
+        rawTicks,
+        dtFmt,
+        firstHit ? (
+          /** @type {string} */
+          kinds[firstDrawn]
+        ) : void 0,
+        lost
+      );
+      if (!kinds[firstDrawn]) ranks[firstDrawn] = FIRST_RANK;
+    }
+    return { formats, ranks, kinds, first: firstDrawn };
   }
   /**
    * Drop labels that would overlap their predecessor (when
@@ -20543,12 +21132,16 @@ class TimeScale {
    * length, in which case one measurement is reused.
    *
    * @param {Array<any>} arr
+   * @param {number[] | null} [ranks] label priorities from datetimeBoundaries
    * @returns {Array<any>}
    */
-  removeOverlappingTS(arr) {
+  removeOverlappingTS(arr, ranks = null) {
     if (arr.length === 0) return [];
     const w = this.w;
     const graphics = new Graphics(w);
+    if (ranks && w.config.xaxis.labels.hideOverlappingLabels) {
+      return this._thinByRank(arr, ranks, graphics);
+    }
     let equalLabelLengthFlag = false;
     let constantLabelWidth;
     if (arr[0].value && arr.every((lb) => lb.value.length === arr[0].value.length)) {
@@ -20579,6 +21172,70 @@ class TimeScale {
     }).filter((f2) => f2 !== null);
     return filtered;
   }
+  /**
+   * Overlap thinning for mixed label widths (datetimeBoundaries). Labels are
+   * placed in rank order, so a day or year label wins over the plain stride
+   * labels around it, and each is tested as centred text, the way the axis
+   * draws it and AxesUtils.checkForOverflowingLabels later checks it.
+   *
+   * @param {Array<any>} arr
+   * @param {number[]} ranks
+   * @param {Graphics} graphics
+   * @returns {Array<any>}
+   */
+  _thinByRank(arr, ranks, graphics) {
+    const fontSize = this.w.config.xaxis.labels.style.fontSize;
+    const widths = arr.map(
+      (lb) => graphics.getTextRects(lb.value, fontSize).width
+    );
+    const clear = (a2, b) => Math.abs(arr[a2].position - arr[b].position) >= (widths[a2] + widths[b]) / 2 + AxesUtils.X_LABEL_GAP;
+    const order = arr.map((_, i2) => i2).sort((a2, b) => ranks[b] - ranks[a2] || a2 - b);
+    const kept = [];
+    for (const i2 of order) {
+      let k = 0;
+      while (k < kept.length && kept[k] < i2) k++;
+      if ((k === 0 || clear(kept[k - 1], i2)) && (k === kept.length || clear(kept[k], i2))) {
+        kept.splice(k, 0, i2);
+      }
+    }
+    return kept.map((i2) => arr[i2]);
+  }
+}
+const MAX_EDGE_PASSES = 3;
+const FIRST_RANK = 1;
+const UNIT_RANK = {
+  second: 0,
+  minute: 1,
+  hour: 2,
+  day: 3,
+  week: 3.5,
+  month: 4,
+  year: 5
+};
+function boundaryUnit(tick) {
+  if (tick.second) return null;
+  if (tick.minute) return "minute";
+  if (tick.hour) return "hour";
+  if (tick.day !== 1) return "day";
+  if (tick.month !== 1) return "month";
+  return "year";
+}
+function rangeSpans(ticks, minSpan) {
+  const first = ticks[0];
+  const last = ticks[ticks.length - 1];
+  const min = minSpan ? UNIT_RANK[minSpan] : -1;
+  const spansYears = first.year !== last.year || min >= UNIT_RANK.year;
+  const spansMonths = spansYears || first.month !== last.month || min >= UNIT_RANK.month;
+  const spansDays = spansMonths || first.day !== last.day || min >= UNIT_RANK.day;
+  return { spansYears, spansMonths, spansDays };
+}
+function crossedUnit(a2, b) {
+  if (a2.year !== b.year) return "year";
+  if (a2.month !== b.month) return "month";
+  if (a2.day !== b.day) return "day";
+  if (a2.hour !== b.hour) return "hour";
+  if (a2.minute !== b.minute) return "minute";
+  return null;
 }
 function pickInterval(span, targetCount) {
   if (!Number.isFinite(targetCount) || targetCount <= 0) {
@@ -21410,7 +22067,8 @@ class Core {
       if (w.config.yaxis[0].crosshairs.position === "back") {
         new Crosshairs(this.w).drawYCrosshairs();
       }
-      if (w.config.xaxis.type === "datetime" && w.config.xaxis.labels.formatter === void 0) {
+      const xl = w.config.xaxis.labels;
+      if (w.config.xaxis.type === "datetime" && (xl.formatter === void 0 || xl.datetimeBoundaries && !xl.format)) {
         this.ctx.timeScale = new TimeScale(this.w, this.ctx);
         let formattedTimeScale = [];
         if (isFinite(w.globals.minX) && isFinite(w.globals.maxX) && !w.globals.isBarHorizontal) {
@@ -21608,164 +22266,6 @@ function stashSeries(ser, gl) {
     }
     return __spreadProps(__spreadValues({}, rest), { data: Array.isArray(data) ? data.slice() : data });
   });
-}
-function drilldownById(w, id) {
-  const dd = w.config.drilldown;
-  const list = dd && Array.isArray(dd.series) ? dd.series : [];
-  return list.find((s2) => s2 && s2.id === id);
-}
-function segment(name2, seen) {
-  var _a;
-  const n2 = String(name2).replace(/\//g, "%2F");
-  const o2 = ((_a = seen.get(n2)) != null ? _a : -1) + 1;
-  seen.set(n2, o2);
-  return `${o2}:${n2}`;
-}
-function toNode(w, d2, i2, paletteFromParent, parentKey, seenIds = null, opts = {}, seen = /* @__PURE__ */ new Map()) {
-  var _a, _b, _c;
-  const isObj = d2 && typeof d2 === "object";
-  const name2 = isObj ? (_b = (_a = d2.x) != null ? _a : d2.name) != null ? _b : "" : "";
-  const raw = isObj ? (_c = d2.y) != null ? _c : d2.value : d2;
-  const value = raw == null || raw === "" ? NaN : Number(raw);
-  const node = {
-    name: String(name2),
-    value: isNaN(value) ? null : value,
-    color: isObj && d2.color ? d2.color : void 0,
-    _key: `${parentKey}/${segment(name2, seen)}`
-  };
-  if (paletteFromParent && !node.color) {
-    node.color = paletteFromParent[i2 % paletteFromParent.length];
-  }
-  if (opts.keepDatum) node._datum = d2;
-  const kids = /* @__PURE__ */ new Map();
-  if (isObj && Array.isArray(d2.children) && d2.children.length) {
-    node.children = d2.children.map(
-      (c2, j) => toNode(w, c2, j, null, node._key, seenIds, opts, kids)
-    );
-  } else if (isObj && d2.drilldown != null && opts.expandDrilldown !== false) {
-    const visited = seenIds || /* @__PURE__ */ new Set();
-    if (!visited.has(d2.drilldown)) {
-      const dd = drilldownById(w, d2.drilldown);
-      if (dd && Array.isArray(dd.data) && dd.data.length) {
-        const nextSeen = new Set(visited);
-        nextSeen.add(d2.drilldown);
-        const palette = Array.isArray(dd.colors) ? dd.colors : null;
-        node.children = dd.data.map(
-          (c2, j) => toNode(w, c2, j, palette, node._key, nextSeen, opts, kids)
-        );
-      }
-    }
-  }
-  return node;
-}
-function buildSeriesRoots(w, series, opts = {}) {
-  const cfgSeries = (
-    /** @type {any} */
-    series || w.config.series
-  );
-  if (!Array.isArray(cfgSeries)) return [];
-  const seen = /* @__PURE__ */ new Map();
-  return cfgSeries.map((s2, i2) => {
-    var _a, _b;
-    const data = s2 && Array.isArray(s2.data) ? s2.data : [];
-    const key = segment((_a = s2 == null ? void 0 : s2.name) != null ? _a : "", seen);
-    const kids = /* @__PURE__ */ new Map();
-    const root = {
-      name: String((_b = s2 == null ? void 0 : s2.name) != null ? _b : ""),
-      value: null,
-      color: (s2 == null ? void 0 : s2.color) || void 0,
-      _key: key,
-      _seriesIndex: i2,
-      children: data.map(
-        (d2, j) => toNode(w, d2, j, null, key, null, opts, kids)
-      )
-    };
-    return root;
-  });
-}
-function fillValues(node) {
-  if (node.children && node.children.length) {
-    node.children.forEach((c2) => fillValues(c2));
-    if (node.value == null || isNaN(node.value)) {
-      node.value = node.children.reduce(
-        (s2, c2) => s2 + Math.max(0, c2.value || 0),
-        0
-      );
-    }
-  }
-  if (node.value == null || isNaN(node.value)) node.value = 0;
-}
-function hasNesting(series, opts = {}) {
-  if (!Array.isArray(series)) return false;
-  const countDrilldown = opts.drilldown !== false;
-  for (let i2 = 0; i2 < series.length; i2++) {
-    const data = series[i2] && series[i2].data;
-    if (!Array.isArray(data)) continue;
-    for (let j = 0; j < data.length; j++) {
-      const d2 = data[j];
-      if (!d2 || typeof d2 !== "object") continue;
-      if (Array.isArray(d2.children) && d2.children.length) return true;
-      if (countDrilldown && d2.drilldown != null) return true;
-    }
-  }
-  return false;
-}
-function drilldownAsLevels(w) {
-  var _a, _b, _c, _d;
-  return !!((_d = (_c = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.nested) == null ? void 0 : _d.drilldownAsLevels);
-}
-function isNestedTreemap(w, series) {
-  var _a, _b, _c;
-  const nestedCfg = (_c = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.nested;
-  if (nestedCfg && nestedCfg.enabled === false) return false;
-  return hasNesting(series, { drilldown: drilldownAsLevels(w) });
-}
-function annotate(roots) {
-  const leaves = [];
-  let maxDepth = 0;
-  roots.forEach((root, si) => {
-    const seriesLeaves = [];
-    const walk = (node, depth, parent) => {
-      node._parent = parent;
-      node._depth = depth;
-      node._si = si;
-      node._leaf = !(node.children && node.children.length);
-      if (depth > maxDepth) maxDepth = depth;
-      if (node._leaf) {
-        node._di = seriesLeaves.length;
-        seriesLeaves.push(node);
-      } else {
-        node._di = -1;
-        node.children.forEach(
-          (c2) => walk(c2, depth + 1, node)
-        );
-      }
-    };
-    walk(root, 0, null);
-    leaves.push(seriesLeaves);
-  });
-  return { leaves, maxDepth };
-}
-function leafRow(node) {
-  const d2 = node._datum;
-  if (d2 && typeof d2 === "object") {
-    const row = __spreadProps(__spreadValues({}, d2), { x: node.name, y: node.value });
-    delete row.children;
-    return row;
-  }
-  return { x: node.name, y: node.value };
-}
-function resolveTreemapTree(w, series) {
-  const roots = buildSeriesRoots(w, series, {
-    keepDatum: true,
-    expandDrilldown: drilldownAsLevels(w)
-  });
-  roots.forEach(fillValues);
-  const { leaves, maxDepth } = annotate(roots);
-  const leafSeries = series.map((s2, i2) => __spreadProps(__spreadValues({}, s2), {
-    data: (leaves[i2] || []).map(leafRow)
-  }));
-  return { roots, leafSeries, maxDepth };
 }
 const RAW_SAMPLE_TYPES = (
   /** @type {Record<string, boolean>} */
@@ -23235,27 +23735,12 @@ class Data {
    * @returns {any[]}
    */
   flattenTreemapHierarchy(ser) {
+    var _a;
     const w = this.w;
-    const gl = w.globals;
     if (w.config.chart.type !== "treemap" || !Array.isArray(ser)) return ser;
-    let raw = gl.treemapRawSeries;
-    if (!isNestedTreemap(w, raw || ser)) {
-      gl.treemapRoots = null;
-      if (raw && ser === this._rows) {
-        gl.treemapRawSeries = null;
-        return raw;
-      }
-      return ser;
-    }
-    if (!raw) {
-      raw = gl.treemapRawSeries = ser.map((s2) => __spreadProps(__spreadValues({}, s2), {
-        data: Array.isArray(s2 == null ? void 0 : s2.data) ? s2.data.slice() : s2 == null ? void 0 : s2.data
-      }));
-    }
-    const { roots, leafSeries, maxDepth } = resolveTreemapTree(w, raw);
-    gl.treemapRoots = roots;
-    gl.treemapMaxDepth = maxDepth;
-    return leafSeries;
+    const Treemap = hasChartClass("treemap") ? getChartClass("treemap") : null;
+    const flatten = (_a = Treemap == null ? void 0 : Treemap.prototype) == null ? void 0 : _a.flattenHierarchy;
+    return flatten ? flatten(w, ser, this._rows) : ser;
   }
   /**
    * Scatter strip-plot support. When `plotOptions.scatter.jitter.enabled` and a
@@ -31859,268 +32344,8 @@ function installFilterMethods(ElementClass) {
     return this._filter;
   };
 }
-function installDraggable(ElementClass) {
-  ElementClass.prototype.draggable = function(opts) {
-    if (opts === false) {
-      if (this._dragCleanup) {
-        this._dragCleanup();
-        this._dragCleanup = null;
-      }
-      return this;
-    }
-    const el = this;
-    const constraints = opts || {};
-    const onPointerDown = (e2) => {
-      if (e2.button && e2.button !== 0) return;
-      e2.stopPropagation();
-      const isTouch = e2.type === "touchstart";
-      const ev = isTouch ? e2.touches[0] : e2;
-      const svgEl = el.node;
-      const startAttrX = parseFloat(svgEl.getAttribute("x")) || 0;
-      const startAttrY = parseFloat(svgEl.getAttribute("y")) || 0;
-      const startClientX = ev.clientX;
-      const startClientY = ev.clientY;
-      const svgRoot = svgEl.ownerSVGElement;
-      let ctm = null;
-      if (svgRoot) {
-        ctm = svgRoot.getScreenCTM();
-      }
-      const onMove = (me2) => {
-        const mev = me2.type === "touchmove" ? me2.touches[0] : me2;
-        let dx = mev.clientX - startClientX;
-        let dy = mev.clientY - startClientY;
-        if (ctm) {
-          dx = dx / ctm.a;
-          dy = dy / ctm.d;
-        }
-        let newX = startAttrX + dx;
-        let newY = startAttrY + dy;
-        const w = parseFloat(svgEl.getAttribute("width")) || 0;
-        const h2 = parseFloat(svgEl.getAttribute("height")) || 0;
-        if (constraints.minX !== void 0 && newX < constraints.minX)
-          newX = constraints.minX;
-        if (constraints.minY !== void 0 && newY < constraints.minY)
-          newY = constraints.minY;
-        if (constraints.maxX !== void 0 && newX + w > constraints.maxX)
-          newX = constraints.maxX - w;
-        if (constraints.maxY !== void 0 && newY + h2 > constraints.maxY)
-          newY = constraints.maxY - h2;
-        const box = {
-          x: newX,
-          y: newY,
-          w,
-          h: h2,
-          x2: newX + w,
-          y2: newY + h2
-        };
-        const event = new CustomEvent("dragmove", {
-          detail: {
-            handler: {
-              /**
-               * @param {number} x
-               * @param {number} y
-               */
-              move: function(x, y2) {
-                svgEl.setAttribute("x", x);
-                svgEl.setAttribute("y", y2);
-              }
-            },
-            box
-          }
-        });
-        svgEl.dispatchEvent(event);
-      };
-      const onUp = () => {
-        if (Environment.isBrowser()) {
-          document.removeEventListener("mousemove", onMove);
-          document.removeEventListener("touchmove", onMove);
-          document.removeEventListener("mouseup", onUp);
-          document.removeEventListener("touchend", onUp);
-        }
-        el._activeDrag = null;
-      };
-      if (Environment.isBrowser()) {
-        document.addEventListener("mousemove", onMove);
-        document.addEventListener("touchmove", onMove);
-        document.addEventListener("mouseup", onUp);
-        document.addEventListener("touchend", onUp);
-        el._activeDrag = { onMove, onUp };
-      }
-    };
-    el.node.addEventListener("mousedown", onPointerDown);
-    el.node.addEventListener("touchstart", onPointerDown);
-    el._dragCleanup = () => {
-      el.node.removeEventListener("mousedown", onPointerDown);
-      el.node.removeEventListener("touchstart", onPointerDown);
-      if (el._activeDrag && Environment.isBrowser()) {
-        document.removeEventListener("mousemove", el._activeDrag.onMove);
-        document.removeEventListener("touchmove", el._activeDrag.onMove);
-        document.removeEventListener("mouseup", el._activeDrag.onUp);
-        document.removeEventListener("touchend", el._activeDrag.onUp);
-        el._activeDrag = null;
-      }
-    };
-    return el;
-  };
-}
-function installSelectable(ElementClass) {
-  ElementClass.prototype.select = function(opts) {
-    if (opts === false) {
-      if (this._selectCleanup) {
-        this._selectCleanup();
-        this._selectCleanup = null;
-      }
-      return this;
-    }
-    const el = this;
-    const { createHandle, updateHandle } = opts;
-    const handleGroup = document.createElementNS(SVGNS$1, "g");
-    handleGroup.setAttribute("class", "svg_select_points");
-    const parent = el.node.parentNode;
-    if (parent) {
-      parent.appendChild(handleGroup);
-    }
-    const handles = {};
-    const handleNames = ["t", "b", "l", "r", "lt", "rt", "lb", "rb"];
-    handleNames.forEach((name2, index) => {
-      const subGroup = new SVGContainer(document.createElementNS(SVGNS$1, "g"));
-      handleGroup.appendChild(subGroup.node);
-      const handle = createHandle(subGroup, [0, 0], index, [], name2);
-      handles[name2] = { group: subGroup, handle };
-    });
-    const updatePositions = () => {
-      const x = parseFloat(el.attr("x")) || 0;
-      const y2 = parseFloat(el.attr("y")) || 0;
-      const w = parseFloat(el.attr("width")) || 0;
-      const h2 = parseFloat(el.attr("height")) || 0;
-      const elTransform = el.node.getAttribute("transform");
-      if (elTransform) {
-        handleGroup.setAttribute("transform", elTransform);
-      } else {
-        handleGroup.removeAttribute("transform");
-      }
-      const positions = {
-        t: [x + w / 2, y2],
-        b: [x + w / 2, y2 + h2],
-        l: [x, y2 + h2 / 2],
-        r: [x + w, y2 + h2 / 2],
-        lt: [x, y2],
-        rt: [x + w, y2],
-        lb: [x, y2 + h2],
-        rb: [x + w, y2 + h2]
-      };
-      handleNames.forEach((name2) => {
-        if (handles[name2] && positions[name2]) {
-          updateHandle(handles[name2].group, positions[name2]);
-        }
-      });
-    };
-    updatePositions();
-    el._selectHandles = handleGroup;
-    el._selectHandlesMap = handles;
-    el._updateSelectPositions = updatePositions;
-    el._selectCleanup = () => {
-      if (handleGroup.parentNode) {
-        handleGroup.parentNode.removeChild(handleGroup);
-      }
-      el._selectHandles = null;
-      el._selectHandlesMap = null;
-      el._updateSelectPositions = null;
-    };
-    return el;
-  };
-  ElementClass.prototype.resize = function(enable) {
-    if (enable === false) {
-      if (this._resizeCleanup) {
-        this._resizeCleanup();
-        this._resizeCleanup = null;
-      }
-      return this;
-    }
-    const el = this;
-    const handles = el._selectHandlesMap;
-    if (!handles) return el;
-    const cleanupFns = [];
-    const makeHandleDraggable = (name2) => {
-      const handleInfo = handles[name2];
-      if (!handleInfo || !handleInfo.group || !handleInfo.group.node) return;
-      const handleNode = handleInfo.group.node;
-      const onPointerDown = (e2) => {
-        if (e2.button && e2.button !== 0) return;
-        e2.stopPropagation();
-        const isTouch = e2.type === "touchstart";
-        const ev = isTouch ? e2.touches[0] : e2;
-        const startClientX = ev.clientX;
-        const svgRoot = el.node.ownerSVGElement;
-        let ctm = null;
-        if (svgRoot) {
-          ctm = svgRoot.getScreenCTM();
-        }
-        const startX = parseFloat(el.attr("x")) || 0;
-        const startW = parseFloat(el.attr("width")) || 0;
-        const onMove = (me2) => {
-          const mev = me2.type === "touchmove" ? me2.touches[0] : me2;
-          let dx = mev.clientX - startClientX;
-          if (ctm) dx = dx / /** @type {any} */
-          ctm.a;
-          let newX = startX;
-          let newW = startW;
-          if (name2 === "l") {
-            newX = startX + dx;
-            newW = startW - dx;
-          } else if (name2 === "r") {
-            newW = startW + dx;
-          }
-          if (newW < 0) {
-            newW = 0;
-          }
-          el.attr({ x: newX, width: newW });
-          if (el._updateSelectPositions) {
-            el._updateSelectPositions();
-          }
-          const event = new CustomEvent("resize", {
-            detail: { el }
-          });
-          el.node.dispatchEvent(event);
-        };
-        const onUp = () => {
-          if (Environment.isBrowser()) {
-            document.removeEventListener("mousemove", onMove);
-            document.removeEventListener("touchmove", onMove);
-            document.removeEventListener("mouseup", onUp);
-            document.removeEventListener("touchend", onUp);
-          }
-          const event = new CustomEvent("resize", {
-            detail: { el }
-          });
-          el.node.dispatchEvent(event);
-        };
-        if (Environment.isBrowser()) {
-          document.addEventListener("mousemove", onMove);
-          document.addEventListener("touchmove", onMove);
-          document.addEventListener("mouseup", onUp);
-          document.addEventListener("touchend", onUp);
-        }
-      };
-      handleNode.addEventListener("mousedown", onPointerDown);
-      handleNode.addEventListener("touchstart", onPointerDown);
-      cleanupFns.push(() => {
-        handleNode.removeEventListener("mousedown", onPointerDown);
-        handleNode.removeEventListener("touchstart", onPointerDown);
-      });
-    };
-    makeHandleDraggable("l");
-    makeHandleDraggable("r");
-    el._resizeCleanup = () => {
-      cleanupFns.forEach((fn) => fn());
-    };
-    return el;
-  };
-}
 installFilterMethods(SVGElement);
 installAnimationMethods(SVGElement);
-installDraggable(SVGElement);
-installSelectable(SVGElement);
 function SVG() {
   const svgEl = BrowserAPIs.createElementNS(SVGNS$1, "svg");
   const svg = new SVGContainer(svgEl);
@@ -33823,8 +34048,12 @@ class Graphics {
       useBBox,
       fontWeight
     ].join("\0");
-    const cache = w.globals.textRectsCache;
-    if (cache && cache.has(cacheKey)) {
+    let cache = w.globals.textRectsCache;
+    if (!(cache instanceof Map)) {
+      cache = /* @__PURE__ */ new Map();
+      w.globals.textRectsCache = cache;
+    }
+    if (cache.has(cacheKey)) {
       return (
         /** @type {{ width: number, height: number }} */
         cache.get(cacheKey)
@@ -33861,9 +34090,7 @@ class Graphics {
       // Only populated when useBBox=true (the default).
       centerOffset: useBBox ? bboxY + rect.height / 2 - -200 : 0
     };
-    if (cache) {
-      cache.set(cacheKey, result);
-    }
+    cache.set(cacheKey, result);
     return result;
   }
   /**
@@ -34286,7 +34513,14 @@ class Fill {
       gradientFrom = gradientTo;
       gradientTo = t2;
     }
-    const toStop = (c2, o2) => c2.indexOf("rgb") > -1 || MODERN_COLOR.test(c2) ? Utils$1.rgb2hex(c2) || (o2 > 0 ? Utils$1.applyOpacityToColor(c2, o2) : c2) : c2;
+    const toStop = (c2, o2) => {
+      if (c2.indexOf("rgb") < 0 && !MODERN_COLOR.test(c2)) return c2;
+      const hex = Utils$1.rgb2hex(c2);
+      if (hex) return hex;
+      if (!(o2 > 0)) return c2;
+      const own = hasOwnAlpha(c2) ? Utils$1.getOpacityFromRGBA(c2) : NaN;
+      return Utils$1.applyOpacityToColor(c2, own > 0 ? o2 / own : o2);
+    };
     gradientFrom = toStop(gradientFrom, opacityFrom);
     gradientTo = toStop(gradientTo, opacityTo);
     return graphics.drawGradient(
@@ -37467,7 +37701,7 @@ class ApexCharts {
    * Mirrors a click on the corresponding legend item.
    *
    * @param {string} seriesName
-   * @returns {object | undefined} The collapsed series object, if now hidden.
+   * @returns {boolean} True if the series was hidden before the call.
    */
   toggleSeries(seriesName) {
     return this.series.toggleSeries(seriesName);
@@ -38306,14 +38540,12 @@ export {
   SVGAnimationRunner as __apex_SVGAnimation_SVGAnimationRunner,
   installAnimationMethods as __apex_SVGAnimation_installAnimationMethods,
   SVGContainer as __apex_SVGContainer,
-  installDraggable as __apex_SVGDraggable_installDraggable,
   SVGElement as __apex_SVGElement,
   FilterBuilder as __apex_SVGFilter_FilterBuilder,
   SVGFilter as __apex_SVGFilter_SVGFilter,
   installFilterMethods as __apex_SVGFilter_installFilterMethods,
   SVGGradient as __apex_SVGGradient_SVGGradient,
   SVGPattern as __apex_SVGPattern_SVGPattern,
-  installSelectable as __apex_SVGSelectable_installSelectable,
   Scales as __apex_Scales,
   Series as __apex_Series,
   Theme as __apex_Theme,

@@ -30,8 +30,9 @@ var __objRest = (source, exclude) => {
   return target;
 };
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
@@ -1177,8 +1178,10 @@ class Helpers {
       prevY = lineYPosition - series[i][0] / this.lineCtx.yRatio[translationsIndex] + (this.lineCtx.isReversed ? series[i][0] / this.lineCtx.yRatio[translationsIndex] : 0) * 2;
     } else {
       if (stackSeries && i > 0 && typeof series[i][0] === "undefined") {
+        const lc = this.lineCtx;
+        const sameStack = (s) => lc.w.globals.comboCharts || lc._stackGroup(s) === lc._stackGroup(realIndex);
         for (let s = i - 1; s >= 0; s--) {
-          if (series[s][0] !== null && typeof series[s][0] !== "undefined") {
+          if (series[s][0] !== null && typeof series[s][0] !== "undefined" && sameStack(s)) {
             lineYPosition = this.lineCtx.prevSeriesY[s][0];
             prevY = lineYPosition;
             break;
@@ -1192,6 +1195,85 @@ class Helpers {
     };
   }
 }
+const parsePath = _core.__apex_PathMorphing_parsePath;
+const morphPaths = _core.__apex_PathMorphing_morphPaths;
+const arrayToPath = _core.__apex_PathMorphing_arrayToPath;
+const BAND = "data:band";
+const blocks = (d) => d.split("M").length - 1;
+const shape = (d) => d.replace(/[^A-Y]/g, "");
+function areaMorph(from, to, interp, num, ri) {
+  if (from && from.startsWith("M 0 0 ")) {
+    from = /^M \S+ \S+/.exec(to) + from.slice(5);
+  }
+  return { from, to, interp, num, ri };
+}
+function spans(d) {
+  const out = [];
+  for (const b of d.split("M").slice(1)) {
+    if (!/[A-Z]/i.test(b)) continue;
+    const xs = parsePath("M" + b).flatMap(
+      ([c, ...v]) => c === "V" ? [] : v.filter((_, k) => !(k % 2))
+    );
+    out.push([Math.min(...xs), Math.max(...xs)]);
+  }
+  return out;
+}
+function fits(a, b) {
+  const o = spans(a);
+  return spans(b).every(
+    ([b0, b1]) => o.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5)
+  );
+}
+function within(a, b) {
+  const o = spans(a).flat();
+  if (!o.length || fits(a, b)) return b;
+  const lo = Math.min(...o);
+  const hi = Math.max(...o);
+  return parsePath(b).map(
+    ([c, ...v]) => [
+      c,
+      ...v.map(
+        (n, k) => c === "V" || k % 2 ? n : Math.min(Math.max(n, lo), hi)
+      )
+    ].join(" ")
+  ).join(" ");
+}
+const flatArea = (d, y) => parsePath(d).map(
+  ([c, ...v]) => [c, ...v.map((n, k) => c === "V" || k % 2 ? y : n)].join(" ")
+).join(" ");
+function areaBand(own, below, lands = true, check = true) {
+  if (check && !fits(own.to, below.to)) return null;
+  const parts = [own, below];
+  const tgt = (p) => p.interp || p.to;
+  const ends = parts.map((p) => [blocks(p.from), blocks(tgt(p))]);
+  let from = own.from + " " + below.from;
+  let interp = own.interp || below.interp || !lands ? tgt(own) + " " + tgt(below) : void 0;
+  if (ends.some(([f, t]) => f !== t)) {
+    const s = parts.map((p) => morphPaths(p.from, tgt(p)));
+    from = s.map((f) => f(0)).join(" ");
+    interp = s.map((f) => f(1)).join(" ");
+  }
+  const rest = blocks(own.to);
+  return {
+    from,
+    to: lands ? own.to + " " + below.to : own.to,
+    interp,
+    num: own.num && below.num && __spreadProps(__spreadValues({}, own.num), { below: below.num }),
+    // Own subpaths while it morphs, at rest, all subpaths at rest, and the
+    // series whose area it cuts out.
+    mark: `${Math.max(...ends[0])} ${rest} ${lands ? rest + blocks(below.to) : rest} ${below.ri}`
+  };
+}
+function markBand(el, band) {
+  el.attr({ [BAND]: band.mark, "fill-rule": "evenodd" });
+}
+function prevCut(w, ri) {
+  for (const gpp of prevRecords(w, ri)) {
+    const p = gpp.type === "area" && gpp.paths[0];
+    if (p && p.cut) return p;
+  }
+}
+const hadArea = (w, ri) => prevRecords(w, ri).some((gpp) => gpp.type === "area" && gpp.paths.length);
 function hash01(n) {
   let h = (n ^ 2654435769) >>> 0;
   h = Math.imul(h ^ h >>> 16, 73244475);
@@ -1249,23 +1331,31 @@ const spline = {
    */
   points(points) {
     const tgts = tangents(points);
-    const p = points[1];
-    const p0 = points[0];
-    const pts = [];
-    const t = tgts[1];
-    const t0 = tgts[0];
-    pts.push(p0, [
-      p0[0] + t0[0],
-      p0[1] + t0[1],
-      p[0] - t[0],
-      p[1] - t[1],
-      p[0],
-      p[1]
-    ]);
-    for (let i = 2, n = tgts.length; i < n; i++) {
-      const p2 = points[i];
-      const t2 = tgts[i];
-      pts.push([p2[0] - t2[0], p2[1] - t2[1], p2[0], p2[1]]);
+    const n = tgts.length;
+    const pts = new Array(n);
+    pts[0] = points[0];
+    const fit = (i, j, len) => {
+      const cap = Math.abs(points[j][0] - points[i][0]) / 3;
+      return len > cap * (1 + 1e-9) ? cap / len : 1;
+    };
+    let ox = 0;
+    let oy = 0;
+    let same = true;
+    for (let i = 0; i < n; i++) {
+      const p = points[i];
+      const t = tgts[i];
+      const len = Math.abs(t[0]);
+      const kIn = i > 0 ? fit(i, i - 1, len) : 1;
+      const kOut = i < n - 1 ? fit(i, i + 1, len) : 1;
+      if (i > 0) {
+        const a = points[i - 1];
+        const cx = p[0] - t[0] * kIn;
+        const cy = p[1] - t[1] * kIn;
+        pts[i] = i > 1 && same ? [cx, cy, p[0], p[1]] : [a[0] + ox, a[1] + oy, cx, cy, p[0], p[1]];
+      }
+      same = kIn === kOut;
+      ox = t[0] * kOut;
+      oy = t[1] * kOut;
     }
     return pts;
   },
@@ -1463,8 +1553,6 @@ function projectPathToPrevFrame(d, t) {
 const Animations = _core.__apex_Animations;
 const BrowserAPIs = _core.__apex_BrowserAPIs_BrowserAPIs;
 const resolveEasing = _core.__apex_Easing_resolveEasing;
-const parsePath = _core.__apex_PathMorphing_parsePath;
-const arrayToPath = _core.__apex_PathMorphing_arrayToPath;
 function buildUnionEntries(join, oldN) {
   const exitSet = new Set(join.exits);
   const entries = [];
@@ -1944,6 +2032,7 @@ class Line {
     this.markers = new Markers(this.w, this.ctx);
     this.prevSeriesY = [];
     this.prevSeriesYByX = /* @__PURE__ */ new Map();
+    this._areaBelow = /* @__PURE__ */ new Map();
     this.categoryAxisCorrection = 0;
     this.yaxisIndex = 0;
     this.xDivision = 0;
@@ -1987,19 +2076,32 @@ class Line {
     series = this._percentRows(series, type, seriesIndex);
     this.prevSeriesY = [];
     this.prevSeriesYByX = /* @__PURE__ */ new Map();
+    this._areaBelow = /* @__PURE__ */ new Map();
     this._stackXs = null;
     if (w.config.chart.stacked && w.axisFlags.isXNumeric) {
-      const xs = series.map(
-        (_, i) => w.globals.comboCharts ? (
+      const byGroup = /* @__PURE__ */ new Map();
+      series.forEach((_, i) => {
+        var _a2;
+        const ri = w.globals.comboCharts ? (
           /** @type {any} */
           seriesIndex[i]
-        ) : i
-      ).filter((ri) => !this._hidden(ri)).map((ri) => w.seriesData.seriesX[ri] || []);
-      if (xs.some(
-        (a) => a.length !== xs[0].length || a.some((v, k) => v !== xs[0][k])
-      )) {
-        this._stackXs = [...new Set(xs.flat())].sort((a, b) => a - b);
-      }
+        ) : i;
+        if (this._hidden(ri)) return;
+        const g = this._stackGroup(ri);
+        if (!byGroup.has(g)) byGroup.set(g, []);
+        (_a2 = byGroup.get(g)) == null ? void 0 : _a2.push(w.seriesData.seriesX[ri] || []);
+      });
+      byGroup.forEach((xs, g) => {
+        if (xs.some(
+          (a) => a.length !== xs[0].length || a.some((v, k) => v !== xs[0][k])
+        )) {
+          if (!this._stackXs) this._stackXs = /* @__PURE__ */ new Map();
+          this._stackXs.set(
+            g,
+            [...new Set(xs.flat())].sort((a, b) => a - b)
+          );
+        }
+      });
     }
     const allSeries = [];
     for (let i = 0; i < series.length; i++) {
@@ -2094,7 +2196,7 @@ class Line {
       translationsIndex
     });
     prevY = firstPrevY.prevY;
-    if (w.config.stroke.curve === "monotoneCubic" && series[i][0] === null) {
+    if (this._seriesCurve(realIndex) === "monotoneCubic" && series[i][0] === null) {
       yArrj.push(null);
     } else {
       yArrj.push(prevY);
@@ -2317,7 +2419,8 @@ class Line {
     return { prevY, pathFromLine, pathFromArea };
   }
   /**
-   * The identity a stacked baseline is looked up by.
+   * The identity a stacked baseline is looked up by: the series group, then
+   * the x.
    *
    * On a numeric or datetime axis each series carries its own x array, and two
    * series' Nth points are not the same x when one of them is missing an entry.
@@ -2333,7 +2436,20 @@ class Line {
    * @returns {any}
    */
   _stackKey(realIndex, ordinal) {
-    return CoreUtils.stackKey(this.w, realIndex, ordinal);
+    const x = CoreUtils.stackKey(this.w, realIndex, ordinal);
+    if (x === void 0 || x === null) return x;
+    return this._stackGroup(realIndex) + "/" + x;
+  }
+  /**
+   * The series group a series stacks in. Each group is its own stack, as
+   * for columns and as Range sizes the y axis (#5482): a series with no
+   * `group` is grouped by its y axis (Data.js).
+   * @param {number} realIndex
+   * @returns {number}
+   */
+  _stackGroup(realIndex) {
+    var _a;
+    return (_a = this.w.labelData.seriesGroupIndex[realIndex]) != null ? _a : 0;
   }
   /**
    * Pixel y of the top of the stack at one point of the series being drawn, or
@@ -2429,6 +2545,62 @@ class Line {
       if (!Utils.isNumber(y) || (row == null ? void 0 : row[j]) == null) continue;
       this.prevSeriesYByX.set(key, y);
     }
+  }
+  /**
+   * A stacked fill over another fills only the band between them (see
+   * AreaBand). Its lower half morphs as the area below does, held inside
+   * this fill's own x span at both ends (AreaBand.within), or evenodd would
+   * paint the area below past this fill's ends while one is longer. Where
+   * the fill starts or stops being a band:
+   * - One caught mid-change goes on from the lower half it drew last frame,
+   *   when that pairs point for point with the area below (a streaming
+   *   scroll re-projects the area below, so it does not).
+   * - A plain fill turning band raises the area below from the baseline
+   *   along that area's own morph, inside it, so the overlap of see-through
+   *   fills eases out. An area below that is new (a line turned area)
+   *   already grows from nothing, and one that shrinks by padding sinks its
+   *   old points to new baseline corners, so either is cut out as it is.
+   * - A band turning plain lowers its lower half onto the baseline along the
+   *   area below's own morph, inside that area, so the overlap eases in with
+   *   no gap. Where either series is hidden, the series below is no longer an
+   *   area, or its area grows by padding, it lands plain at once, as an
+   *   unstacked fill does.
+   * - Over no shown area (every series below hidden) it follows their
+   *   collapse and lands plain.
+   * A fill closed on the plot bottom over a negative stack (fillTo 'end')
+   * already covers the band below it, so it stays plain.
+   * @param {import('./common/line/AreaBand').AreaMorph} own
+   * @param {boolean} stacked
+   * @param {number} realIndex
+   */
+  _band(own, stacked, realIndex) {
+    const lower = this._areaBelow.get(this._stackGroup(realIndex));
+    if (!lower || this.zeroY < this.areaBottomY) return null;
+    const w = this.w;
+    const plan = new Graphics(w).revealPlan("apexcharts-area");
+    const morphs = w.globals.previousPaths.length > 0 && plan.animate && !plan.draw && !plan.fade;
+    const was = morphs && prevCut(w, realIndex);
+    if (stacked ? !lower.v && !morphs : !was) return null;
+    const ri = (
+      /** @type {number} */
+      lower.ri
+    );
+    const y = this.areaBottomY;
+    const tgt = lower.interp || lower.to;
+    const n = (d) => shape(d).length;
+    const lf = within(own.from, lower.from);
+    const from = !was ? morphs && hadArea(w, ri) && n(lower.from) <= n(tgt) ? flatArea(lf, y) : lf : was.below === ri && !lower.s && shape(was.cut) === shape(lower.from) ? was.cut : lf;
+    const band = stacked && areaBand(own, __spreadProps(__spreadValues({}, lower), { from }), lower.v);
+    if (band || !was || was.below !== ri || this._hidden(ri) || this._hidden(realIndex)) {
+      return band;
+    }
+    if (n(lower.from) < n(tgt)) return null;
+    return areaBand(
+      own,
+      { from, to: flatArea(within(own.interp || own.to, tgt), y), ri },
+      false,
+      false
+    );
   }
   /** @param {{type: any, realIndex: any, i: any, paths: any}} opts */
   _handlePaths({ type, realIndex, i, paths }) {
@@ -2538,24 +2710,48 @@ class Line {
       const pathFill = fill.fillPath({
         seriesNumber: realIndex
       });
+      const stacked = this.isStackedSeries(realIndex);
       for (let p = 0; p < areaPathsToDraw.length; p++) {
-        const renderedPath = emit.renderPaths(__spreadProps(__spreadValues({}, defaultRenderedPathOptions), {
-          pathFrom: streamScroll ? projectPathToPrevFrame(areaPathsToDraw[p], streamScroll) : (_c = (_b = reconcile == null ? void 0 : reconcile.area) == null ? void 0 : _b.from) != null ? _c : paths.pathFromArea,
-          pathTo: areaPathsToDraw[p],
-          pathToNumeric: numericXY ? {
+        const own = areaMorph(
+          streamScroll ? projectPathToPrevFrame(areaPathsToDraw[p], streamScroll) : (_c = (_b = reconcile == null ? void 0 : reconcile.area) == null ? void 0 : _b.from) != null ? _c : paths.pathFromArea,
+          areaPathsToDraw[p],
+          (_d = reconcile == null ? void 0 : reconcile.area) == null ? void 0 : _d.toInterp,
+          numericXY ? {
             xs: numericXY.xs,
             ys: numericXY.ys,
             closeY: numericXY.areaCloseY
           } : void 0,
-          pathToInterp: (_d = reconcile == null ? void 0 : reconcile.area) == null ? void 0 : _d.toInterp,
+          realIndex
+        );
+        const band = this._band(own, stacked, realIndex);
+        const shape2 = band || own;
+        const renderedPath = emit.renderPaths(__spreadProps(__spreadValues({}, defaultRenderedPathOptions), {
+          pathFrom: shape2.from,
+          pathTo: shape2.to,
+          pathToNumeric: shape2.num,
+          pathToInterp: shape2.interp,
           scrollMorph: !!streamScroll,
           stroke: "none",
           strokeWidth: 0,
           strokeLinecap: null,
           fill: pathFill
         }));
+        if (band) markBand(renderedPath, band);
         this.elSeries.add(renderedPath);
         this.marks.push(renderedPath);
+        paths.areaMorph = own;
+        const g = this._stackGroup(realIndex);
+        const lower = this._areaBelow.get(g);
+        own.v = !this._hidden(realIndex) || !!(lower && lower.v);
+        own.s = !!streamScroll;
+        const c = (k) => {
+          var _a2;
+          return (_a2 = [].concat(w.config.stroke.curve)[k]) != null ? _a2 : w.config.stroke.curve[0];
+        };
+        this._areaBelow.set(
+          g,
+          this._hidden(realIndex) && (lower == null ? void 0 : lower.v) && c(realIndex) !== c(lower.ri) ? lower : own
+        );
       }
     }
     if (w.config.stroke.show && !this.pointsChart) {
@@ -2625,6 +2821,22 @@ class Line {
       }
     }
   }
+  /**
+   * The stroke.curve of one series. Compare this, never the option itself:
+   * with an array, `w.config.stroke.curve === 'monotoneCubic'` is never
+   * true, and a gap keeps the y of its empty point while its x is null,
+   * which writes `null` into the path and stops it there (#5480).
+   *
+   * Keyed by realIndex, like stroke.width: the index within a combo chart's
+   * type group picks another series' curve, and the highlight filter's
+   * part build passes no seriesIndex to map it back.
+   * @param {number} realIndex
+   * @returns {any}
+   */
+  _seriesCurve(realIndex) {
+    const curve = this.w.config.stroke.curve;
+    return Array.isArray(curve) ? curve[realIndex] : curve;
+  }
   _iterateOverDataPoints({
     type,
     series,
@@ -2647,7 +2859,7 @@ class Line {
     isRangeStart,
     seriesRangeEnd
   }) {
-    var _a;
+    var _a, _b, _c;
     const w = this.w;
     const graphics = new Graphics(this.w);
     const yRatio = this.yRatio;
@@ -2664,14 +2876,7 @@ class Line {
     };
     let y2 = y;
     const stackSeries = this.isStackedSeries(realIndex);
-    let curve = w.config.stroke.curve;
-    if (Array.isArray(curve)) {
-      if (Array.isArray(seriesIndex)) {
-        curve = curve[seriesIndex[i]];
-      } else {
-        curve = curve[i];
-      }
-    }
+    const curve = this._seriesCurve(realIndex);
     let pathState = 0;
     let segmentStartX;
     const jitterPx = this.pointsChart ? this._scatterJitterPx(realIndex) : null;
@@ -2697,7 +2902,8 @@ class Line {
       });
       if (fast) return fast;
     }
-    const ks = stackSeries ? this._stackXs : null;
+    const ks = stackSeries ? (_b = (_a = this._stackXs) == null ? void 0 : _a.get(this._stackGroup(realIndex))) != null ? _b : null : null;
+    const ksGroup = this._stackGroup(realIndex) + "/";
     let kp = 0;
     const midsAt = [];
     if (!this._shapeOnly && !this.pointsChart && iterations > 0 && series[i].length && w.seriesData.series[i].length > 1 && (w.globals.dataChanged || w.globals.resized || w.globals.markers.batched)) {
@@ -2719,7 +2925,7 @@ class Line {
           while (ks[kp] < sX) {
             m.push([
               (ks[kp] - w.globals.minX) / this.xRatio,
-              (_a = this.prevSeriesYByX.get(ks[kp++])) != null ? _a : this.zeroY
+              (_c = this.prevSeriesYByX.get(ksGroup + ks[kp++])) != null ? _c : this.zeroY
             ]);
           }
           if (m.length) midsAt[j + 1] = m;
@@ -2766,7 +2972,7 @@ class Line {
         if (jitterPx.y) yj = y + (hash01(seed * 6271 + 97) - 0.5) * 2 * jitterPx.y;
       }
       xArrj.push(series[i][j + 1] === null ? null : xj);
-      if (isNull && (w.config.stroke.curve === "smooth" || w.config.stroke.curve === "monotoneCubic")) {
+      if (isNull && (curve === "smooth" || curve === "monotoneCubic")) {
         yArrj.push(null);
         y2Arrj.push(null);
       } else {

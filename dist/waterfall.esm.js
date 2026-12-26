@@ -30,8 +30,9 @@ var __objRest = (source, exclude) => {
   return target;
 };
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
@@ -1065,6 +1066,7 @@ class BarDataLabels {
 }
 const Series = _core.__apex_Series;
 const Fill = _core.__apex_Fill;
+const DimGrid = _core.__apex_dimensions_Grid;
 function isHistogramOverlay(w) {
   var _a, _b, _c, _d, _e, _f, _g;
   if (((_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.chart) == null ? void 0 : _b.requestedType) !== "histogram") return false;
@@ -1086,6 +1088,7 @@ class Helpers {
   initVariables(series, seriesIndex) {
     const w = this.w;
     this.seriesIndex = seriesIndex;
+    this._slotXSpan = void 0;
     this.barCtx.series = series;
     this.barCtx.totalItems = 0;
     this.barCtx.seriesLen = 0;
@@ -1100,7 +1103,7 @@ class Helpers {
     const labels = w.labelData.labels;
     this.rows = w.globals.isBarHorizontal && w.axisFlags.isXNumeric && !this.barCtx.isRangeBar && w.seriesData.seriesX.some((s) => s == null ? void 0 : s.some((x, j) => x !== labels[j])) ? new Map(labels.map((x, r) => [x, r])) : null;
     this.arrBorderRadius = this.createBorderRadiusArr(w.seriesData.series);
-    if (Utils.isSafari()) {
+    if (Utils.isSafari() && w.config.chart.stacked) {
       this.arrBorderRadius = this.arrBorderRadius.map(
         (brArr) => (
           /**
@@ -1130,10 +1133,13 @@ class Helpers {
    *    to a 0.5 sentinel, so the slot fell back to the whole grid width and a
    *    single bar covered most of the chart. Range._handleSingleDataPoint pads
    *    the axis by ±2 units around a lone point (2 days for datetime, 2 for
-   *    numeric), so one unit is a quarter of the resulting span.
+   *    numeric), so one unit is a quarter of the resulting span. A user-set
+   *    datetime xaxis.min / max is not padded and can be a month or a year
+   *    wide: the slot is then DimGrid.loneDatetimeSlot on the initial window,
+   *    the one the edge pad is sized on, so zoom and pan keep the two in step.
    *
-   * Cached: the merge below is O(points × series) and every series in a draw
-   * pass asks the same question.
+   * Cached: the merge (DimGrid.unionMinXGap) is O(points × series) and every
+   * series in a draw pass asks the same question.
    *
    * @returns {number}
    */
@@ -1142,79 +1148,14 @@ class Helpers {
     if (this._slotXSpan !== void 0) return this._slotXSpan;
     let slot = 0;
     if (w.globals.dataPoints <= 1) {
+      const win = w.config.xaxis.type === "datetime" ? DimGrid.initialXSpan(w) : 0;
       const span = w.globals.maxX - w.globals.minX;
-      slot = span > 0 ? span / 4 : 0;
+      slot = win > 0 ? DimGrid.loneDatetimeSlot(win) : span > 0 ? span / 4 : 0;
     } else {
-      slot = this._unionMinXGap();
-      if (!(slot > 0) || !isFinite(slot)) {
-        const min = w.globals.minXDiff;
-        slot = min > 0 && isFinite(min) && min !== 0.5 ? min : 0;
-      }
+      slot = DimGrid.barSlot(w, DimGrid.slotSeries(w, this.seriesIndex));
     }
     this._slotXSpan = slot;
     return slot;
-  }
-  /**
-   * Smallest positive gap between neighbouring x values once every series is
-   * merged onto one axis. A k-way merge over the series arrays, which needs
-   * each one ascending: a non-ascending array (newest-first data) is merged
-   * from a sorted copy, or every gap would read as one huge slot.
-   *
-   * Collapsed series count too, exactly as they did for `minXDiff`. Skipping
-   * them would widen every bar the moment someone hid the tightest-spaced
-   * series from the legend, so bar geometry would depend on legend state.
-   * In a combo only this renderer's own series count: a line's x values say
-   * nothing about how wide a column may be.
-   *
-   * @returns {number}
-   */
-  _unionMinXGap() {
-    const w = this.w;
-    const seriesX = w.seriesData.seriesX || [];
-    const own = this.seriesIndex;
-    const arrays = [];
-    for (let i = 0; i < seriesX.length; i++) {
-      const xs = seriesX[i];
-      if (own && own.indexOf(i) < 0) continue;
-      if (Array.isArray(xs) && xs.length > 0) {
-        arrays.push(
-          xs.some((v, n) => v < xs[n - 1]) ? xs.filter((v) => v === +v).sort((a, b) => a - b) : xs
-        );
-      }
-    }
-    if (!arrays.length) return 0;
-    const cursor = new Array(arrays.length).fill(0);
-    let prev = NaN;
-    let min = Infinity;
-    for (; ; ) {
-      let next = Infinity;
-      let from = -1;
-      for (let k = 0; k < arrays.length; k++) {
-        const xs = arrays[k];
-        while (cursor[k] < xs.length && typeof xs[cursor[k]] !== "number") {
-          cursor[k]++;
-        }
-        if (cursor[k] >= xs.length) continue;
-        const v = xs[cursor[k]];
-        if (v !== v) {
-          cursor[k]++;
-          k--;
-          continue;
-        }
-        if (v < next) {
-          next = v;
-          from = k;
-        }
-      }
-      if (from === -1) break;
-      cursor[from]++;
-      if (prev === prev) {
-        const d = next - prev;
-        if (d > 0 && d < min) min = d;
-      }
-      prev = next;
-    }
-    return isFinite(min) ? min : 0;
   }
   /**
    * How many bars a column slot is divided by: the data points on a category
@@ -2748,7 +2689,7 @@ class Bar {
    * @return {Element} element which is supplied to parent chart draw method for appending
    **/
   draw(series, seriesIndex) {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f;
     const w = this.w;
     const graphics = new Graphics(this.w);
     const coreUtils = new CoreUtils(this.w);
@@ -2922,7 +2863,7 @@ class Bar {
         if (j > 0) {
           xArrj.push(x + (barWidth != null ? barWidth : 0) / 2);
         }
-        yArrj.push(y);
+        yArrj.push(((_f = w.seriesData.series[realIndex]) == null ? void 0 : _f[j]) === null ? null : y);
         this.renderSeries(__spreadProps(__spreadValues({
           hl: hf == null ? void 0 : hf.bar(this, {
             i,
@@ -3836,6 +3777,7 @@ class BarStacked extends Bar {
    * @param {number} seriesIndex
    */
   draw(series, seriesIndex) {
+    var _a;
     const w = this.w;
     this.graphics = new Graphics(this.w);
     const coreUtils = new CoreUtils(this.w);
@@ -3971,7 +3913,9 @@ class BarStacked extends Bar {
         y = paths.y;
         x = paths.x;
         xArrValues.push(x);
-        yArrValues.push(y);
+        yArrValues.push(
+          ((_a = w.seriesData.series[realIndex]) == null ? void 0 : _a[j]) === null ? null : y
+        );
         const pathFill = this.barHelpers.getPathFillColor(
           series,
           i,

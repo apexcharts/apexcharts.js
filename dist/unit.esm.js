@@ -18,8 +18,9 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
@@ -1958,11 +1959,16 @@ class Unit {
   _formatTick(v, ticks) {
     if (!isFinite(v)) return "";
     const a = Math.abs(v);
-    if (a >= 1e6) return `${+(v / 1e6).toFixed(1)}M`;
-    if (a >= 1e4) return `${+(v / 1e3).toFixed(1)}k`;
+    const step = Math.abs(ticks[1] - ticks[0]);
+    const scaled = (scale) => +(v / scale).toFixed(
+      step ? Math.min(20, Math.max(1, 1 - Math.floor(Math.log10(step / scale)))) : 1
+    );
+    if (a >= 1e4) {
+      const k = a < 1e6 ? scaled(1e3) : Infinity;
+      return Math.abs(k) < 1e3 ? `${k}k` : `${scaled(1e6)}M`;
+    }
     if (Number.isInteger(v)) return String(v);
-    const step = Math.abs(ticks[1] - ticks[0]) || 1;
-    return String(+v.toFixed(Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(step))))));
+    return String(+v.toFixed(Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(step || 1))))));
   }
   /**
    * Distribute `total` whole cells across `counts` in proportion to each value,

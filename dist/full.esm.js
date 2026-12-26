@@ -51,8 +51,9 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import ApexCharts from "apexcharts";
 import { default as default2 } from "apexcharts";
@@ -69,6 +70,7 @@ const BrowserAPIs = _core.__apex_BrowserAPIs_BrowserAPIs;
 const Environment = _core.__apex_Environment_Environment;
 const resolveEasing = _core.__apex_Easing_resolveEasing;
 const parsePath = _core.__apex_PathMorphing_parsePath;
+const morphPaths = _core.__apex_PathMorphing_morphPaths;
 const arrayToPath = _core.__apex_PathMorphing_arrayToPath;
 function buildUnionEntries(join, oldN) {
   const exitSet = new Set(join.exits);
@@ -399,23 +401,31 @@ const spline = {
    */
   points(points) {
     const tgts = tangents(points);
-    const p2 = points[1];
-    const p0 = points[0];
-    const pts = [];
-    const t2 = tgts[1];
-    const t0 = tgts[0];
-    pts.push(p0, [
-      p0[0] + t0[0],
-      p0[1] + t0[1],
-      p2[0] - t2[0],
-      p2[1] - t2[1],
-      p2[0],
-      p2[1]
-    ]);
-    for (let i2 = 2, n2 = tgts.length; i2 < n2; i2++) {
-      const p3 = points[i2];
-      const t3 = tgts[i2];
-      pts.push([p3[0] - t3[0], p3[1] - t3[1], p3[0], p3[1]]);
+    const n2 = tgts.length;
+    const pts = new Array(n2);
+    pts[0] = points[0];
+    const fit = (i2, j, len) => {
+      const cap = Math.abs(points[j][0] - points[i2][0]) / 3;
+      return len > cap * (1 + 1e-9) ? cap / len : 1;
+    };
+    let ox = 0;
+    let oy = 0;
+    let same = true;
+    for (let i2 = 0; i2 < n2; i2++) {
+      const p2 = points[i2];
+      const t2 = tgts[i2];
+      const len = Math.abs(t2[0]);
+      const kIn = i2 > 0 ? fit(i2, i2 - 1, len) : 1;
+      const kOut = i2 < n2 - 1 ? fit(i2, i2 + 1, len) : 1;
+      if (i2 > 0) {
+        const a2 = points[i2 - 1];
+        const cx = p2[0] - t2[0] * kIn;
+        const cy = p2[1] - t2[1] * kIn;
+        pts[i2] = i2 > 1 && same ? [cx, cy, p2[0], p2[1]] : [a2[0] + ox, a2[1] + oy, cx, cy, p2[0], p2[1]];
+      }
+      same = kIn === kOut;
+      ox = t2[0] * kOut;
+      oy = t2[1] * kOut;
     }
     return pts;
   },
@@ -3883,11 +3893,16 @@ class Unit {
   _formatTick(v, ticks) {
     if (!isFinite(v)) return "";
     const a2 = Math.abs(v);
-    if (a2 >= 1e6) return `${+(v / 1e6).toFixed(1)}M`;
-    if (a2 >= 1e4) return `${+(v / 1e3).toFixed(1)}k`;
+    const step = Math.abs(ticks[1] - ticks[0]);
+    const scaled = (scale) => +(v / scale).toFixed(
+      step ? Math.min(20, Math.max(1, 1 - Math.floor(Math.log10(step / scale)))) : 1
+    );
+    if (a2 >= 1e4) {
+      const k2 = a2 < 1e6 ? scaled(1e3) : Infinity;
+      return Math.abs(k2) < 1e3 ? `${k2}k` : `${scaled(1e6)}M`;
+    }
     if (Number.isInteger(v)) return String(v);
-    const step = Math.abs(ticks[1] - ticks[0]) || 1;
-    return String(+v.toFixed(Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(step))))));
+    return String(+v.toFixed(Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(step || 1))))));
   }
   /**
    * Distribute `total` whole cells across `counts` in proportion to each value,
@@ -5228,7 +5243,6 @@ function morphKey(key) {
   return i2 === -1 ? "" : key.slice(i2);
 }
 const Theme = _core.__apex_Theme;
-const XHTML$2 = "http://www.w3.org/1999/xhtml";
 const BREADCRUMB_HEIGHT = 18;
 function breadcrumbConfig(w, localCfg) {
   const shared = w.config.drilldown && w.config.drilldown.breadcrumb || {};
@@ -5246,6 +5260,7 @@ function breadcrumbConfig(w, localCfg) {
     localCfg
   );
 }
+const XHTML$2 = "http://www.w3.org/1999/xhtml";
 function avoidChromeOverlap(w, nav) {
   const chrome = (
     /** @type {Element[]} */
@@ -19092,6 +19107,7 @@ class CanvasGraphics {
       cmd.nxs = opts.pathToNumeric.xs;
       cmd.nys = opts.pathToNumeric.ys;
       cmd.ncloseY = opts.pathToNumeric.closeY;
+      cmd.nbelow = opts.pathToNumeric.below;
     }
     cmd.stroke = opts.stroke;
     cmd.strokeWidth = opts.strokeWidth;
@@ -19634,20 +19650,11 @@ class CanvasCompositor {
    * @param {any} cmd
    */
   _paintNumericPath(ctx, cmd) {
-    const xs = cmd.nxs;
-    const ys = cmd.nys;
-    const n2 = xs.length;
-    if (!n2) return;
+    if (!cmd.nxs.length) return;
     ctx.beginPath();
-    ctx.moveTo(xs[0], ys[0]);
-    for (let k2 = 1; k2 < n2; k2++) {
-      ctx.lineTo(xs[k2], ys[k2]);
-    }
-    if (cmd.ncloseY != null) {
-      ctx.lineTo(xs[n2 - 1], cmd.ncloseY);
-      ctx.lineTo(xs[0], cmd.ncloseY);
-      ctx.closePath();
-    }
+    this._numericPolygon(ctx, cmd.nxs, cmd.nys, cmd.ncloseY);
+    const b = cmd.nbelow;
+    if (b == null ? void 0 : b.xs.length) this._numericPolygon(ctx, b.xs, b.ys, b.closeY);
     if (this._applyFill(ctx, cmd)) {
       ctx.fill(cmd.fillRule === "evenodd" ? "evenodd" : "nonzero");
     }
@@ -19655,6 +19662,22 @@ class CanvasCompositor {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  }
+  /**
+   * One numeric polyline, closed down to `closeY` when it is an area.
+   * @param {any} ctx @param {any} xs @param {any} ys @param {number} [closeY]
+   */
+  _numericPolygon(ctx, xs, ys, closeY) {
+    const n2 = xs.length;
+    ctx.moveTo(xs[0], ys[0]);
+    for (let k2 = 1; k2 < n2; k2++) {
+      ctx.lineTo(xs[k2], ys[k2]);
+    }
+    if (closeY != null) {
+      ctx.lineTo(xs[n2 - 1], closeY);
+      ctx.lineTo(xs[0], closeY);
+      ctx.closePath();
+    }
   }
   /**
    * @param {any} ctx
@@ -21091,6 +21114,70 @@ function detectStreamScroll(w, realIndex, newXPixels, newYPixels) {
 function projectPathToPrevFrame(d2, t2) {
   return mapPathAffine(d2, t2.ax, t2.bx, t2.ay, t2.by);
 }
+const BAND = "data:band";
+const blocks = (d2) => d2.split("M").length - 1;
+function areaMorph(from, to, interp, num, ri) {
+  if (from && from.startsWith("M 0 0 ")) {
+    from = /^M \S+ \S+/.exec(to) + from.slice(5);
+  }
+  return { from, to, interp, num, ri };
+}
+function spans(d2) {
+  const out = [];
+  for (const b of d2.split("M").slice(1)) {
+    if (!/[A-Z]/i.test(b)) continue;
+    const xs = parsePath("M" + b).flatMap(
+      ([c2, ...v]) => c2 === "V" ? [] : v.filter((_, k2) => !(k2 % 2))
+    );
+    out.push([Math.min(...xs), Math.max(...xs)]);
+  }
+  return out;
+}
+function fits(a2, b) {
+  const o2 = spans(a2);
+  return spans(b).every(
+    ([b0, b1]) => o2.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5)
+  );
+}
+function areaBand(own, below, lands = true, check2 = true) {
+  if (check2 && !fits(own.to, below.to)) return null;
+  const parts = [own, below];
+  const tgt = (p2) => p2.interp || p2.to;
+  const ends = parts.map((p2) => [blocks(p2.from), blocks(tgt(p2))]);
+  let from = own.from + " " + below.from;
+  let interp = own.interp || below.interp || !lands ? tgt(own) + " " + tgt(below) : void 0;
+  if (ends.some(([f2, t2]) => f2 !== t2)) {
+    const s2 = parts.map((p2) => morphPaths(p2.from, tgt(p2)));
+    from = s2.map((f2) => f2(0)).join(" ");
+    interp = s2.map((f2) => f2(1)).join(" ");
+  }
+  const rest = blocks(own.to);
+  return {
+    from,
+    to: lands ? own.to + " " + below.to : own.to,
+    interp,
+    num: own.num && below.num && __spreadProps(__spreadValues({}, own.num), { below: below.num }),
+    // Own subpaths while it morphs, at rest, all subpaths at rest, and the
+    // series whose area it cuts out.
+    mark: `${Math.max(...ends[0])} ${rest} ${lands ? rest + blocks(below.to) : rest} ${below.ri}`
+  };
+}
+function markBand(el, band) {
+  el.attr({ [BAND]: band.mark, "fill-rule": "evenodd" });
+}
+function splitBand(node, d2) {
+  const mark = d2 && node.getAttribute(BAND);
+  if (!mark) return [d2];
+  const [morph, rest, all, ri] = mark.split(" ").map(Number);
+  const n2 = blocks(d2) === all ? rest : morph;
+  const s2 = d2.split("M");
+  return s2.length > n2 + 1 ? [
+    s2.slice(0, n2 + 1).join("M").trimEnd(),
+    "M" + s2.slice(n2 + 1).join("M"),
+    ri
+  ] : [d2];
+}
+const ownArea = (node, d2) => splitBand(node, d2)[0];
 const PART = "apexcharts-highlight-part";
 const PLAIN = { f: 1, o: 0 };
 const COVERED = { f: 0, o: 0 };
@@ -23061,6 +23148,7 @@ class HighlightFilter {
     this._cu = null;
     this._stk = /* @__PURE__ */ new Map();
     this._stkPrev = [];
+    this._stkArea = /* @__PURE__ */ new Map();
     this._br = null;
     this._held = false;
     this._warned = /* @__PURE__ */ new Set();
@@ -23277,7 +23365,7 @@ class HighlightFilter {
     const extend = active && cfg.axis !== "clamp" && type !== "treemap" && !cnf.plotOptions.bar.isFunnel && !(stacked && cnf.chart.stackType === "100%");
     let keyOf2 = null;
     if (stacked) {
-      keyOf2 = (i2, j) => barLike(i2) ? this._barKey(i2, j) : String(CoreUtils.stackKey(w, i2, j));
+      keyOf2 = (i2, j) => barLike(i2) ? this._barKey(i2, j) : w.labelData.seriesGroupIndex[i2] + "/" + CoreUtils.stackKey(w, i2, j);
     }
     const ext = extend ? this._runningExt(parts, keyOf2, barLike) : null;
     this._publish(parts, ext);
@@ -23410,7 +23498,7 @@ class HighlightFilter {
       const on = !!(n2 == null ? void 0 : n2.isConnected);
       prev.set(key, __spreadProps(__spreadValues({}, t2), {
         d: on && n2.getAttribute("d") || t2.d,
-        a: ((_a = t2.m) == null ? void 0 : _a.isConnected) && t2.m.getAttribute("d") || t2.a,
+        a: ((_a = t2.m) == null ? void 0 : _a.isConnected) && ownArea(t2.m, t2.m.getAttribute("d")) || t2.a,
         flip: on ? n2.classList.contains(FLIP_Y) || n2.classList.contains(FLIP_X) : t2.flip,
         f: (_b = t2.lf) != null ? _b : t2.f,
         o: (_c = t2.lo) != null ? _c : t2.o,
@@ -23430,7 +23518,7 @@ class HighlightFilter {
     gl.prevHighlightLabels = this._captureLabels();
     this._targets = /* @__PURE__ */ new Map();
   }
-  /** @returns {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, c?: boolean, al?: number, k?: number}> | undefined} */
+  /** @returns {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, c?: boolean, al?: number, k?: number, sa?: string | null}> | undefined} */
   _prev() {
     return (
       /** @type {any} */
@@ -23613,6 +23701,7 @@ class HighlightFilter {
     this._cu = new CoreUtils(this.w);
     this._stk = /* @__PURE__ */ new Map();
     this._stkPrev = [];
+    this._stkArea = /* @__PURE__ */ new Map();
     this._br = null;
     this._held = false;
     if (family === BAR && !this.w.config.chart.stacked && ((_a = this._prev()) == null ? void 0 : _a.size)) {
@@ -23903,11 +23992,17 @@ class HighlightFilter {
    * @param {any} paths what the whole was built into
    */
   line(ln, type, series, i2, realIndex, ti, paths) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     const w = this.w;
     const hd = w.highlightData;
     if (!hd || type !== "line" && type !== "area") return;
     if (this._render !== ln) this._beginRender(ln, LINE);
+    const sg = ln._stackGroup(realIndex);
+    const stkBelow = this._stkArea.get(sg);
+    const banded = type === "area" && ln.isStackedSeries(realIndex);
+    if (banded) {
+      this._stkArea.set(sg, (_a = paths.areaMorph) != null ? _a : null);
+    }
     const prevMap = this._prev();
     const active = hd.active;
     if (!active && !(prevMap == null ? void 0 : prevMap.size)) return;
@@ -23941,7 +24036,7 @@ class HighlightFilter {
       i2,
       realIndex,
       ti,
-      this._partRow(raw, i2, realIndex, (_a = ln.percentRows) == null ? void 0 : _a[realIndex])
+      this._partRow(raw, i2, realIndex, (_b = ln.percentRows) == null ? void 0 : _b[realIndex])
     ) : null;
     let to = flat ? { d: paths.linePaths.join(" "), a: paths.areaPaths.join(" ") } : has ? {
       d: pp.linePaths.join(" "),
@@ -23950,9 +24045,17 @@ class HighlightFilter {
     } : null;
     const exit = !to && !!(prev == null ? void 0 : prev.d) && animate;
     const base = active && animate && (exit || to && !(prev == null ? void 0 : prev.d) && (prev || this.cfg.enter === "baseline")) ? this._lineBase(ln, type, series, i2, realIndex, ti, has ? raw : null) : null;
+    let sa = null;
     if (pp && w.config.chart.stacked) {
       this._swap(ln, () => ln._recordStackTops(realIndex, pp.yArrj, pp.S[i2]));
       this._stkPrev.push(pp.yArrj);
+      if (banded) {
+        sa = pp.areaPaths.join(" ");
+        this._stkArea.set(
+          sg,
+          sa ? areaMorph((prev == null ? void 0 : prev.sa) || sa, sa, void 0, void 0, realIndex) : stkBelow
+        );
+      }
     }
     if (exit) {
       to = active ? base : { d: paths.linePaths.join(" "), a: paths.areaPaths.join(" ") };
@@ -23992,7 +24095,7 @@ class HighlightFilter {
         cover = true;
         from = {
           d: (strokeMark == null ? void 0 : strokeMark.node.getAttribute("pathFrom")) || to.d,
-          a: (fillMark == null ? void 0 : fillMark.node.getAttribute("pathFrom")) || to.a
+          a: ownArea(fillMark == null ? void 0 : fillMark.node, fillMark == null ? void 0 : fillMark.node.getAttribute("pathFrom")) || to.a
         };
       }
     }
@@ -24016,13 +24119,24 @@ class HighlightFilter {
         scroll: !!scroll
       };
       if (fillMark) {
+        const own = areaMorph(
+          from.a,
+          to.a,
+          interp.a,
+          num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY },
+          realIndex
+        );
+        const band = banded && (stkBelow == null ? void 0 : stkBelow.to) ? areaBand(own, stkBelow) : null;
+        const shape = band || own;
         m2 = this._emitPart(g2, __spreadProps(__spreadValues({}, base2), {
-          from: from.a,
-          to: to.a,
-          interp: interp.a,
+          from: shape.from,
+          to: shape.to,
+          interp: shape.interp,
           paint: ink,
-          num: num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY }
+          num: shape.num
         }));
+        if (m2 && band) markBand(m2, band);
+        if (banded) this._stkArea.set(sg, own);
       }
       if (strokeMark) {
         const stroke2 = __spreadProps(__spreadValues({}, base2), {
@@ -24070,16 +24184,17 @@ class HighlightFilter {
       o: active && !leavePlain ? 1 : 0,
       n: exit ? n2 == null ? void 0 : n2.node : null,
       m: exit ? m2 == null ? void 0 : m2.node : null,
-      c: !active
+      c: !active,
+      sa
     };
     this._targets.set(key, rec);
-    const a0 = cover ? alpha : (prev == null ? void 0 : prev.d) ? (_b = prev.al) != null ? _b : 1 : 1;
+    const a0 = cover ? alpha : (prev == null ? void 0 : prev.d) ? (_c = prev.al) != null ? _c : 1 : 1;
     const a1 = lands ? alpha : 1;
     rec.al = a1;
     this._fadeLine(
       type,
       looks,
-      cover ? L_COVER : prev ? { f: prev.f, o: (_c = prev.o) != null ? _c : 0 } : L_PLAIN,
+      cover ? L_COVER : prev ? { f: prev.f, o: (_d = prev.o) != null ? _d : 0 } : L_PLAIN,
       lands ? L_COVER : active ? leavePlain ? L_PLAIN : L_REST : L_PLAIN,
       {
         width: ln.strokeWidth,
@@ -24967,8 +25082,8 @@ class HighlightFilter {
       const y2 = parseFloat(t2.getAttribute("y"));
       const anchor = t2.getAttribute("text-anchor");
       const left = anchor === "middle" ? x2 - rect.width / 2 : anchor === "end" ? x2 - rect.width : x2;
-      const fits = left >= x0 - 1 && left + rect.width <= x1 + 1 && y2 - rect.height * 0.75 >= y0 - 1 && y2 + rect.height * 0.25 <= y1 + 1;
-      if (!fits) t2.setAttribute("fill", w.config.chart.foreColor);
+      const fits2 = left >= x0 - 1 && left + rect.width <= x1 + 1 && y2 - rect.height * 0.75 >= y0 - 1 && y2 + rect.height * 0.25 <= y1 + 1;
+      if (!fits2) t2.setAttribute("fill", w.config.chart.foreColor);
     });
   }
   /**
@@ -25889,12 +26004,12 @@ function polygonRegion(polys, tf, opts = {}) {
     }
     if (xs.length < 2) return [];
     xs.sort((a2, b) => a2.x - b.x);
-    const spans = [];
+    const spans2 = [];
     if (evenOdd) {
       for (let j = 0; j + 1 < xs.length; j += 2) {
-        spans.push({ x0: xs[j].x, x1: xs[j + 1].x });
+        spans2.push({ x0: xs[j].x, x1: xs[j + 1].x });
       }
-      return spans;
+      return spans2;
     }
     let wind = 0;
     let start = 0;
@@ -25902,9 +26017,9 @@ function polygonRegion(polys, tf, opts = {}) {
       const was = wind;
       wind += xs[k2].dir;
       if (was === 0 && wind !== 0) start = xs[k2].x;
-      else if (was !== 0 && wind === 0) spans.push({ x0: start, x1: xs[k2].x });
+      else if (was !== 0 && wind === 0) spans2.push({ x0: start, x1: xs[k2].x });
     }
-    return spans;
+    return spans2;
   };
   return { minY, maxY, minX, maxX, spansAt };
 }
@@ -25983,16 +26098,16 @@ function strokeRegion(polys, tf, halfWidth) {
     }
     if (!parts.length) return [];
     parts.sort((a2, b) => a2.x0 - b.x0);
-    const spans = [parts[0]];
+    const spans2 = [parts[0]];
     for (let i2 = 1; i2 < parts.length; i2++) {
-      const last = spans[spans.length - 1];
+      const last = spans2[spans2.length - 1];
       if (parts[i2].x0 <= last.x1) {
         if (parts[i2].x1 > last.x1) last.x1 = parts[i2].x1;
       } else {
-        spans.push(parts[i2]);
+        spans2.push(parts[i2]);
       }
     }
-    return spans;
+    return spans2;
   };
   return { minY, maxY, minX, maxX, spansAt };
 }
@@ -26019,14 +26134,14 @@ function rowSlots(region, dx, dy) {
   let capacity = 0;
   for (let r2 = 0; r2 < rows; r2++) {
     const y2 = top + (r2 + 0.5) * dy;
-    const spans = region.spansAt(y2);
-    for (let s2 = 0; s2 < spans.length; s2++) {
-      const len = spans[s2].x1 - spans[s2].x0;
+    const spans2 = region.spansAt(y2);
+    for (let s2 = 0; s2 < spans2.length; s2++) {
+      const len = spans2[s2].x1 - spans2[s2].x0;
       let cap;
       if (len >= 2 * inset) cap = Math.floor((len - 2 * inset) / dx) + 1;
       else cap = len >= sliver ? 1 : 0;
       if (!cap) continue;
-      cells.push({ y: y2, x0: spans[s2].x0, x1: spans[s2].x1, cap, row: r2 });
+      cells.push({ y: y2, x0: spans2[s2].x0, x1: spans2[s2].x1, cap, row: r2 });
       capacity += cap;
     }
   }

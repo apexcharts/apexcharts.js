@@ -31,8 +31,9 @@ var __objRest = (source, exclude) => {
 };
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
@@ -72,11 +73,11 @@ const TimeScale = _core.__apex_TimeScale;
 const TitleSubtitle = _core.__apex_TitleSubtitle;
 const Axes = _core.__apex_axes_Axes;
 const AxesUtils = _core.__apex_axes_AxesUtils;
-const Grid$1 = _core.__apex_axes_Grid;
+const Grid = _core.__apex_axes_Grid;
 const XAxis$1 = _core.__apex_axes_XAxis;
 const YAxis$1 = _core.__apex_axes_YAxis;
 const Dimensions = _core.__apex_dimensions_Dimensions;
-const Grid = _core.__apex_dimensions_Grid;
+const DimGrid = _core.__apex_dimensions_Grid;
 const Helpers$4 = _core.__apex_dimensions_Helpers;
 const XAxis = _core.__apex_dimensions_XAxis;
 const YAxis = _core.__apex_dimensions_YAxis;
@@ -106,14 +107,12 @@ const arrayToPath = _core.__apex_PathMorphing_arrayToPath;
 const SVGAnimationRunner = _core.__apex_SVGAnimation_SVGAnimationRunner;
 const installAnimationMethods = _core.__apex_SVGAnimation_installAnimationMethods;
 const SVGContainer = _core.__apex_SVGContainer;
-const installDraggable = _core.__apex_SVGDraggable_installDraggable;
 const SVGElement = _core.__apex_SVGElement;
 const SVGFilter = _core.__apex_SVGFilter_SVGFilter;
 const FilterBuilder = _core.__apex_SVGFilter_FilterBuilder;
 const installFilterMethods = _core.__apex_SVGFilter_installFilterMethods;
 const SVGGradient = _core.__apex_SVGGradient_SVGGradient;
 const SVGPattern = _core.__apex_SVGPattern_SVGPattern;
-const installSelectable = _core.__apex_SVGSelectable_installSelectable;
 const SVG = _core.__apex_index_SVG;
 const Box$1 = _core.__apex_index_Box;
 const SVGNS = _core.__apex_math_SVGNS;
@@ -182,14 +181,12 @@ const coreInternals = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defin
   __apex_SVGAnimation_SVGAnimationRunner: SVGAnimationRunner,
   __apex_SVGAnimation_installAnimationMethods: installAnimationMethods,
   __apex_SVGContainer: SVGContainer,
-  __apex_SVGDraggable_installDraggable: installDraggable,
   __apex_SVGElement: SVGElement,
   __apex_SVGFilter_FilterBuilder: FilterBuilder,
   __apex_SVGFilter_SVGFilter: SVGFilter,
   __apex_SVGFilter_installFilterMethods: installFilterMethods,
   __apex_SVGGradient_SVGGradient: SVGGradient,
   __apex_SVGPattern_SVGPattern: SVGPattern,
-  __apex_SVGSelectable_installSelectable: installSelectable,
   __apex_Scales: Scales,
   __apex_Series: Series,
   __apex_Theme: Theme,
@@ -199,12 +196,12 @@ const coreInternals = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defin
   __apex_Utils: Utils,
   __apex_axes_Axes: Axes,
   __apex_axes_AxesUtils: AxesUtils,
-  __apex_axes_Grid: Grid$1,
+  __apex_axes_Grid: Grid,
   __apex_axes_XAxis: XAxis$1,
   __apex_axes_YAxis: YAxis$1,
   __apex_charts_Scatter: Scatter,
   __apex_dimensions_Dimensions: Dimensions,
-  __apex_dimensions_Grid: Grid,
+  __apex_dimensions_Grid: DimGrid,
   __apex_dimensions_Helpers: Helpers$4,
   __apex_dimensions_XAxis: XAxis,
   __apex_dimensions_YAxis: YAxis,
@@ -770,8 +767,8 @@ class Exports {
     const found = [];
     const remote = [];
     const pushFromText = (cssText, base) => {
-      const blocks = cssText.match(/@font-face\s*\{[^}]*\}/gi) || [];
-      blocks.forEach((css) => {
+      const blocks2 = cssText.match(/@font-face\s*\{[^}]*\}/gi) || [];
+      blocks2.forEach((css) => {
         const m = css.match(/font-family\s*:\s*([^;}]+)/i);
         if (!m) return;
         const family = m[1].trim().replace(/^['"]|['"]$/g, "");
@@ -3009,9 +3006,9 @@ class Legend {
     const elMarker = BrowserAPIs.createElement("span");
     elMarker.classList.add("apexcharts-legend-marker");
     const mShape = w.config.legend.markers.shape || w.config.markers.shape;
-    let shape = mShape;
+    let shape2 = mShape;
     if (Array.isArray(mShape)) {
-      shape = mShape[i];
+      shape2 = mShape[i];
     }
     const mSize = Array.isArray(w.config.legend.markers.size) ? parseFloat(w.config.legend.markers.size[i]) : parseFloat(w.config.legend.markers.size);
     const mOffsetX = Array.isArray(w.config.legend.markers.offsetX) ? parseFloat(w.config.legend.markers.offsetX[i]) : parseFloat(w.config.legend.markers.offsetX);
@@ -3034,7 +3031,7 @@ class Legend {
       }
     } else {
       const markerConfig = markers.getMarkerConfig({
-        cssClass: `apexcharts-legend-marker apexcharts-marker apexcharts-marker-${shape}`,
+        cssClass: `apexcharts-legend-marker apexcharts-marker apexcharts-marker-${shape2}`,
         seriesIndex: i,
         strokeWidth: mBorderWidth,
         size: mSize
@@ -3049,9 +3046,9 @@ class Legend {
       const SVGMarker = SVG2().addTo(elMarker).size("100%", "100%");
       const marker = new Graphics(this.w).drawMarker(0, 0, __spreadProps(__spreadValues({}, markerConfig), {
         pointFillColor: Array.isArray(fillcolor) ? fillcolor[i] : markerConfig.pointFillColor,
-        shape
+        shape: shape2
       }));
-      marker.node.style.transform = shape === "triangle" ? "translate(50%, 45%)" : "translate(50%, 50%)";
+      marker.node.style.transform = shape2 === "triangle" ? "translate(50%, 45%)" : "translate(50%, 50%)";
       SVGMarker.add(marker);
     }
     return elMarker;
@@ -4263,6 +4260,266 @@ class AxisMapping {
     return (screenX - plot.left) / plot.zoom;
   }
 }
+function installDraggable(ElementClass) {
+  ElementClass.prototype.draggable = function(opts) {
+    if (opts === false) {
+      if (this._dragCleanup) {
+        this._dragCleanup();
+        this._dragCleanup = null;
+      }
+      return this;
+    }
+    const el = this;
+    const constraints = opts || {};
+    const onPointerDown = (e) => {
+      if (e.button && e.button !== 0) return;
+      e.stopPropagation();
+      const isTouch = e.type === "touchstart";
+      const ev = isTouch ? e.touches[0] : e;
+      const svgEl = el.node;
+      const startAttrX = parseFloat(svgEl.getAttribute("x")) || 0;
+      const startAttrY = parseFloat(svgEl.getAttribute("y")) || 0;
+      const startClientX = ev.clientX;
+      const startClientY = ev.clientY;
+      const svgRoot = svgEl.ownerSVGElement;
+      let ctm = null;
+      if (svgRoot) {
+        ctm = svgRoot.getScreenCTM();
+      }
+      const onMove = (me) => {
+        const mev = me.type === "touchmove" ? me.touches[0] : me;
+        let dx = mev.clientX - startClientX;
+        let dy = mev.clientY - startClientY;
+        if (ctm) {
+          dx = dx / ctm.a;
+          dy = dy / ctm.d;
+        }
+        let newX = startAttrX + dx;
+        let newY = startAttrY + dy;
+        const w = parseFloat(svgEl.getAttribute("width")) || 0;
+        const h = parseFloat(svgEl.getAttribute("height")) || 0;
+        if (constraints.minX !== void 0 && newX < constraints.minX)
+          newX = constraints.minX;
+        if (constraints.minY !== void 0 && newY < constraints.minY)
+          newY = constraints.minY;
+        if (constraints.maxX !== void 0 && newX + w > constraints.maxX)
+          newX = constraints.maxX - w;
+        if (constraints.maxY !== void 0 && newY + h > constraints.maxY)
+          newY = constraints.maxY - h;
+        const box = {
+          x: newX,
+          y: newY,
+          w,
+          h,
+          x2: newX + w,
+          y2: newY + h
+        };
+        const event = new CustomEvent("dragmove", {
+          detail: {
+            handler: {
+              /**
+               * @param {number} x
+               * @param {number} y
+               */
+              move: function(x2, y) {
+                svgEl.setAttribute("x", x2);
+                svgEl.setAttribute("y", y);
+              }
+            },
+            box
+          }
+        });
+        svgEl.dispatchEvent(event);
+      };
+      const onUp = () => {
+        if (Environment.isBrowser()) {
+          document.removeEventListener("mousemove", onMove);
+          document.removeEventListener("touchmove", onMove);
+          document.removeEventListener("mouseup", onUp);
+          document.removeEventListener("touchend", onUp);
+        }
+        el._activeDrag = null;
+      };
+      if (Environment.isBrowser()) {
+        document.addEventListener("mousemove", onMove);
+        document.addEventListener("touchmove", onMove);
+        document.addEventListener("mouseup", onUp);
+        document.addEventListener("touchend", onUp);
+        el._activeDrag = { onMove, onUp };
+      }
+    };
+    el.node.addEventListener("mousedown", onPointerDown);
+    el.node.addEventListener("touchstart", onPointerDown);
+    el._dragCleanup = () => {
+      el.node.removeEventListener("mousedown", onPointerDown);
+      el.node.removeEventListener("touchstart", onPointerDown);
+      if (el._activeDrag && Environment.isBrowser()) {
+        document.removeEventListener("mousemove", el._activeDrag.onMove);
+        document.removeEventListener("touchmove", el._activeDrag.onMove);
+        document.removeEventListener("mouseup", el._activeDrag.onUp);
+        document.removeEventListener("touchend", el._activeDrag.onUp);
+        el._activeDrag = null;
+      }
+    };
+    return el;
+  };
+}
+function installSelectable(ElementClass) {
+  ElementClass.prototype.select = function(opts) {
+    if (opts === false) {
+      if (this._selectCleanup) {
+        this._selectCleanup();
+        this._selectCleanup = null;
+      }
+      return this;
+    }
+    const el = this;
+    const { createHandle, updateHandle } = opts;
+    const handleGroup = document.createElementNS(SVGNS, "g");
+    handleGroup.setAttribute("class", "svg_select_points");
+    const parent = el.node.parentNode;
+    if (parent) {
+      parent.appendChild(handleGroup);
+    }
+    const handles = {};
+    const handleNames = ["t", "b", "l", "r", "lt", "rt", "lb", "rb"];
+    handleNames.forEach((name, index) => {
+      const subGroup = new SVGContainer(document.createElementNS(SVGNS, "g"));
+      handleGroup.appendChild(subGroup.node);
+      const handle = createHandle(subGroup, [0, 0], index, [], name);
+      handles[name] = { group: subGroup, handle };
+    });
+    const updatePositions = () => {
+      const x2 = parseFloat(el.attr("x")) || 0;
+      const y = parseFloat(el.attr("y")) || 0;
+      const w = parseFloat(el.attr("width")) || 0;
+      const h = parseFloat(el.attr("height")) || 0;
+      const elTransform = el.node.getAttribute("transform");
+      if (elTransform) {
+        handleGroup.setAttribute("transform", elTransform);
+      } else {
+        handleGroup.removeAttribute("transform");
+      }
+      const positions = {
+        t: [x2 + w / 2, y],
+        b: [x2 + w / 2, y + h],
+        l: [x2, y + h / 2],
+        r: [x2 + w, y + h / 2],
+        lt: [x2, y],
+        rt: [x2 + w, y],
+        lb: [x2, y + h],
+        rb: [x2 + w, y + h]
+      };
+      handleNames.forEach((name) => {
+        if (handles[name] && positions[name]) {
+          updateHandle(handles[name].group, positions[name]);
+        }
+      });
+    };
+    updatePositions();
+    el._selectHandles = handleGroup;
+    el._selectHandlesMap = handles;
+    el._updateSelectPositions = updatePositions;
+    el._selectCleanup = () => {
+      if (handleGroup.parentNode) {
+        handleGroup.parentNode.removeChild(handleGroup);
+      }
+      el._selectHandles = null;
+      el._selectHandlesMap = null;
+      el._updateSelectPositions = null;
+    };
+    return el;
+  };
+  ElementClass.prototype.resize = function(enable) {
+    if (enable === false) {
+      if (this._resizeCleanup) {
+        this._resizeCleanup();
+        this._resizeCleanup = null;
+      }
+      return this;
+    }
+    const el = this;
+    const handles = el._selectHandlesMap;
+    if (!handles) return el;
+    const cleanupFns = [];
+    const makeHandleDraggable = (name) => {
+      const handleInfo = handles[name];
+      if (!handleInfo || !handleInfo.group || !handleInfo.group.node) return;
+      const handleNode = handleInfo.group.node;
+      const onPointerDown = (e) => {
+        if (e.button && e.button !== 0) return;
+        e.stopPropagation();
+        const isTouch = e.type === "touchstart";
+        const ev = isTouch ? e.touches[0] : e;
+        const startClientX = ev.clientX;
+        const svgRoot = el.node.ownerSVGElement;
+        let ctm = null;
+        if (svgRoot) {
+          ctm = svgRoot.getScreenCTM();
+        }
+        const startX = parseFloat(el.attr("x")) || 0;
+        const startW = parseFloat(el.attr("width")) || 0;
+        const onMove = (me) => {
+          const mev = me.type === "touchmove" ? me.touches[0] : me;
+          let dx = mev.clientX - startClientX;
+          if (ctm) dx = dx / /** @type {any} */
+          ctm.a;
+          let newX = startX;
+          let newW = startW;
+          if (name === "l") {
+            newX = startX + dx;
+            newW = startW - dx;
+          } else if (name === "r") {
+            newW = startW + dx;
+          }
+          if (newW < 0) {
+            newW = 0;
+          }
+          el.attr({ x: newX, width: newW });
+          if (el._updateSelectPositions) {
+            el._updateSelectPositions();
+          }
+          const event = new CustomEvent("resize", {
+            detail: { el }
+          });
+          el.node.dispatchEvent(event);
+        };
+        const onUp = () => {
+          if (Environment.isBrowser()) {
+            document.removeEventListener("mousemove", onMove);
+            document.removeEventListener("touchmove", onMove);
+            document.removeEventListener("mouseup", onUp);
+            document.removeEventListener("touchend", onUp);
+          }
+          const event = new CustomEvent("resize", {
+            detail: { el }
+          });
+          el.node.dispatchEvent(event);
+        };
+        if (Environment.isBrowser()) {
+          document.addEventListener("mousemove", onMove);
+          document.addEventListener("touchmove", onMove);
+          document.addEventListener("mouseup", onUp);
+          document.addEventListener("touchend", onUp);
+        }
+      };
+      handleNode.addEventListener("mousedown", onPointerDown);
+      handleNode.addEventListener("touchstart", onPointerDown);
+      cleanupFns.push(() => {
+        handleNode.removeEventListener("mousedown", onPointerDown);
+        handleNode.removeEventListener("touchstart", onPointerDown);
+      });
+    };
+    makeHandleDraggable("l");
+    makeHandleDraggable("r");
+    el._resizeCleanup = () => {
+      cleanupFns.forEach((fn) => fn());
+    };
+    return el;
+  };
+}
+installDraggable(SVGElement);
+installSelectable(SVGElement);
 const WHEEL_ZOOM_PIXELS_PER_2X = 240;
 const INERTIA_MIN_RELEASE_VELOCITY = 0.05;
 const INERTIA_DEFAULT_FRICTION = 0.92;
@@ -8412,7 +8669,7 @@ function gridDivideShape(bbox, count, intervalsAt) {
   for (let r = 0; r < rows; r++) {
     const cols = baseCols + (remainder > 0 ? 1 : 0);
     if (remainder > 0) remainder--;
-    const spans = [];
+    const spans2 = [];
     const raw = intervalsAt(rowStart, rowStart + rowSize, horizontal);
     if (Array.isArray(raw)) {
       for (let s = 0; s < raw.length; s++) {
@@ -8420,13 +8677,13 @@ function gridDivideShape(bbox, count, intervalsAt) {
         if (!iv) continue;
         const lo = Math.max(minorLo, Math.min(iv[0], iv[1]));
         const hi = Math.min(minorHi, Math.max(iv[0], iv[1]));
-        if (hi > lo) spans.push([lo, hi]);
+        if (hi > lo) spans2.push([lo, hi]);
       }
     }
-    if (!spans.length) spans.push([minorLo, minorHi]);
-    const totalLen = spans.reduce((a, s) => a + (s[1] - s[0]), 0);
-    const exact = spans.map(
-      (s) => totalLen > 0 ? (s[1] - s[0]) / totalLen * cols : cols / spans.length
+    if (!spans2.length) spans2.push([minorLo, minorHi]);
+    const totalLen = spans2.reduce((a, s) => a + (s[1] - s[0]), 0);
+    const exact = spans2.map(
+      (s) => totalLen > 0 ? (s[1] - s[0]) / totalLen * cols : cols / spans2.length
     );
     const share = exact.map((v) => Math.floor(v));
     let used = share.reduce((a, b) => a + b, 0);
@@ -8434,11 +8691,11 @@ function gridDivideShape(bbox, count, intervalsAt) {
     for (let k2 = 0; used < cols; k2++, used++) {
       share[byFrac[k2 % byFrac.length].i]++;
     }
-    for (let s = 0; s < spans.length; s++) {
+    for (let s = 0; s < spans2.length; s++) {
       const n = share[s];
       if (n <= 0) continue;
-      const lo = spans[s][0];
-      const colSize = (spans[s][1] - lo) / n;
+      const lo = spans2[s][0];
+      const colSize = (spans2[s][1] - lo) / n;
       for (let c = 0; c < n; c++) {
         cells.push(
           horizontal ? { x: rowStart, y: lo + c * colSize, width: rowSize, height: colSize } : { x: lo + c * colSize, y: rowStart, width: colSize, height: rowSize }
@@ -13245,6 +13502,7 @@ let Helpers$1 = class Helpers3 {
   initVariables(series, seriesIndex) {
     const w = this.w;
     this.seriesIndex = seriesIndex;
+    this._slotXSpan = void 0;
     this.barCtx.series = series;
     this.barCtx.totalItems = 0;
     this.barCtx.seriesLen = 0;
@@ -13259,7 +13517,7 @@ let Helpers$1 = class Helpers3 {
     const labels = w.labelData.labels;
     this.rows = w.globals.isBarHorizontal && w.axisFlags.isXNumeric && !this.barCtx.isRangeBar && w.seriesData.seriesX.some((s) => s == null ? void 0 : s.some((x2, j) => x2 !== labels[j])) ? new Map(labels.map((x2, r) => [x2, r])) : null;
     this.arrBorderRadius = this.createBorderRadiusArr(w.seriesData.series);
-    if (Utils.isSafari()) {
+    if (Utils.isSafari() && w.config.chart.stacked) {
       this.arrBorderRadius = this.arrBorderRadius.map(
         (brArr) => (
           /**
@@ -13289,10 +13547,13 @@ let Helpers$1 = class Helpers3 {
    *    to a 0.5 sentinel, so the slot fell back to the whole grid width and a
    *    single bar covered most of the chart. Range._handleSingleDataPoint pads
    *    the axis by ±2 units around a lone point (2 days for datetime, 2 for
-   *    numeric), so one unit is a quarter of the resulting span.
+   *    numeric), so one unit is a quarter of the resulting span. A user-set
+   *    datetime xaxis.min / max is not padded and can be a month or a year
+   *    wide: the slot is then DimGrid.loneDatetimeSlot on the initial window,
+   *    the one the edge pad is sized on, so zoom and pan keep the two in step.
    *
-   * Cached: the merge below is O(points × series) and every series in a draw
-   * pass asks the same question.
+   * Cached: the merge (DimGrid.unionMinXGap) is O(points × series) and every
+   * series in a draw pass asks the same question.
    *
    * @returns {number}
    */
@@ -13301,79 +13562,14 @@ let Helpers$1 = class Helpers3 {
     if (this._slotXSpan !== void 0) return this._slotXSpan;
     let slot = 0;
     if (w.globals.dataPoints <= 1) {
+      const win = w.config.xaxis.type === "datetime" ? DimGrid.initialXSpan(w) : 0;
       const span = w.globals.maxX - w.globals.minX;
-      slot = span > 0 ? span / 4 : 0;
+      slot = win > 0 ? DimGrid.loneDatetimeSlot(win) : span > 0 ? span / 4 : 0;
     } else {
-      slot = this._unionMinXGap();
-      if (!(slot > 0) || !isFinite(slot)) {
-        const min = w.globals.minXDiff;
-        slot = min > 0 && isFinite(min) && min !== 0.5 ? min : 0;
-      }
+      slot = DimGrid.barSlot(w, DimGrid.slotSeries(w, this.seriesIndex));
     }
     this._slotXSpan = slot;
     return slot;
-  }
-  /**
-   * Smallest positive gap between neighbouring x values once every series is
-   * merged onto one axis. A k-way merge over the series arrays, which needs
-   * each one ascending: a non-ascending array (newest-first data) is merged
-   * from a sorted copy, or every gap would read as one huge slot.
-   *
-   * Collapsed series count too, exactly as they did for `minXDiff`. Skipping
-   * them would widen every bar the moment someone hid the tightest-spaced
-   * series from the legend, so bar geometry would depend on legend state.
-   * In a combo only this renderer's own series count: a line's x values say
-   * nothing about how wide a column may be.
-   *
-   * @returns {number}
-   */
-  _unionMinXGap() {
-    const w = this.w;
-    const seriesX = w.seriesData.seriesX || [];
-    const own = this.seriesIndex;
-    const arrays = [];
-    for (let i = 0; i < seriesX.length; i++) {
-      const xs = seriesX[i];
-      if (own && own.indexOf(i) < 0) continue;
-      if (Array.isArray(xs) && xs.length > 0) {
-        arrays.push(
-          xs.some((v, n) => v < xs[n - 1]) ? xs.filter((v) => v === +v).sort((a, b) => a - b) : xs
-        );
-      }
-    }
-    if (!arrays.length) return 0;
-    const cursor = new Array(arrays.length).fill(0);
-    let prev = NaN;
-    let min = Infinity;
-    for (; ; ) {
-      let next = Infinity;
-      let from = -1;
-      for (let k2 = 0; k2 < arrays.length; k2++) {
-        const xs = arrays[k2];
-        while (cursor[k2] < xs.length && typeof xs[cursor[k2]] !== "number") {
-          cursor[k2]++;
-        }
-        if (cursor[k2] >= xs.length) continue;
-        const v = xs[cursor[k2]];
-        if (v !== v) {
-          cursor[k2]++;
-          k2--;
-          continue;
-        }
-        if (v < next) {
-          next = v;
-          from = k2;
-        }
-      }
-      if (from === -1) break;
-      cursor[from]++;
-      if (prev === prev) {
-        const d = next - prev;
-        if (d > 0 && d < min) min = d;
-      }
-      prev = next;
-    }
-    return isFinite(min) ? min : 0;
   }
   /**
    * How many bars a column slot is divided by: the data points on a category
@@ -15156,7 +15352,7 @@ class Bar {
    * @return {Element} element which is supplied to parent chart draw method for appending
    **/
   draw(series, seriesIndex) {
-    var _a, _b, _c, _d, _e;
+    var _a, _b, _c, _d, _e, _f;
     const w = this.w;
     const graphics = new Graphics(this.w);
     const coreUtils = new CoreUtils(this.w);
@@ -15330,7 +15526,7 @@ class Bar {
         if (j > 0) {
           xArrj.push(x2 + (barWidth != null ? barWidth : 0) / 2);
         }
-        yArrj.push(y);
+        yArrj.push(((_f = w.seriesData.series[realIndex]) == null ? void 0 : _f[j]) === null ? null : y);
         this.renderSeries(__spreadProps(__spreadValues({
           hl: hf == null ? void 0 : hf.bar(this, {
             i,
@@ -16244,6 +16440,7 @@ class BarStacked extends Bar {
    * @param {number} seriesIndex
    */
   draw(series, seriesIndex) {
+    var _a;
     const w = this.w;
     this.graphics = new Graphics(this.w);
     const coreUtils = new CoreUtils(this.w);
@@ -16379,7 +16576,9 @@ class BarStacked extends Bar {
         y = paths.y;
         x2 = paths.x;
         xArrValues.push(x2);
-        yArrValues.push(y);
+        yArrValues.push(
+          ((_a = w.seriesData.series[realIndex]) == null ? void 0 : _a[j]) === null ? null : y
+        );
         const pathFill = this.barHelpers.getPathFillColor(
           series,
           i,
@@ -17525,13 +17724,13 @@ class HeatMap {
       const span = cellSpan(w);
       if (span) binPx = span / this.xRatio;
     }
-    let shape = this.shape;
-    if (isContinuousX && shape === "hexagon") {
-      shape = "rect";
+    let shape2 = this.shape;
+    if (isContinuousX && shape2 === "hexagon") {
+      shape2 = "rect";
     }
     const emit = seriesEmitter(this.ctx, graphics);
-    const useCanvas = shape === "rect" && emit !== graphics && typeof emit.drawRectCell === "function";
-    if (shape === "hexagon") {
+    const useCanvas = shape2 === "rect" && emit !== graphics && typeof emit.drawRectCell === "function";
+    if (shape2 === "hexagon") {
       this.applyHexagonClipPath(ret, graphics, xDivision, yDivision);
     } else {
       ret.attr("clip-path", `url(#gridRectMask${w.globals.cuid})`);
@@ -17564,7 +17763,7 @@ class HeatMap {
       let x1 = 0;
       const shadeIntensity = w.config.plotOptions.heatmap.shadeIntensity;
       const visualRow = Math.round(y1 / yDivision);
-      const rowOffset = shape === "hexagon" ? (visualRow % 2 === 0 ? -1 : 1) * xDivision / 4 : 0;
+      const rowOffset = shape2 === "hexagon" ? (visualRow % 2 === 0 ? -1 : 1) * xDivision / 4 : 0;
       let j = 0;
       for (let dIndex = 0; dIndex < w.globals.dataPoints; dIndex++) {
         if (!isContinuousX && w.seriesData.seriesX.length && !w.globals.allSeriesHasEqualX) {
@@ -17618,10 +17817,10 @@ class HeatMap {
             dataPointIndex: j
           });
         } else {
-          const isRectCell = shape === "rect";
+          const isRectCell = shape2 === "rect";
           const cell = isRectCell ? graphics.drawRect(x1, y1, cellW, yDivision, radius) : graphics.drawPath({
             d: this.cellShapePath(
-              shape,
+              shape2,
               x1 + rowOffset,
               y1,
               cellW,
@@ -17830,14 +18029,14 @@ class HeatMap {
    * @param {number} height
    * @returns {string}
    */
-  cellShapePath(shape, x2, y, width, height) {
+  cellShapePath(shape2, x2, y, width, height) {
     const cx = x2 + width / 2;
     const cy = y + height / 2;
-    if (shape === "circle") {
+    if (shape2 === "circle") {
       const r = Math.min(width, height) / 2;
       return `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 ${-r * 2} 0 Z`;
     }
-    if (shape === "diamond") {
+    if (shape2 === "diamond") {
       return `M ${cx} ${y} L ${x2 + width} ${cy} L ${cx} ${y + height} L ${x2} ${cy} Z`;
     }
     const x22 = x2 + width;
@@ -18013,8 +18212,10 @@ class Helpers4 {
       prevY = lineYPosition - series[i][0] / this.lineCtx.yRatio[translationsIndex] + (this.lineCtx.isReversed ? series[i][0] / this.lineCtx.yRatio[translationsIndex] : 0) * 2;
     } else {
       if (stackSeries && i > 0 && typeof series[i][0] === "undefined") {
+        const lc = this.lineCtx;
+        const sameStack = (s) => lc.w.globals.comboCharts || lc._stackGroup(s) === lc._stackGroup(realIndex);
         for (let s = i - 1; s >= 0; s--) {
-          if (series[s][0] !== null && typeof series[s][0] !== "undefined") {
+          if (series[s][0] !== null && typeof series[s][0] !== "undefined" && sameStack(s)) {
             lineYPosition = this.lineCtx.prevSeriesY[s][0];
             prevY = lineYPosition;
             break;
@@ -18028,6 +18229,82 @@ class Helpers4 {
     };
   }
 }
+const BAND = "data:band";
+const blocks = (d) => d.split("M").length - 1;
+const shape = (d) => d.replace(/[^A-Y]/g, "");
+function areaMorph(from, to, interp, num, ri) {
+  if (from && from.startsWith("M 0 0 ")) {
+    from = /^M \S+ \S+/.exec(to) + from.slice(5);
+  }
+  return { from, to, interp, num, ri };
+}
+function spans(d) {
+  const out = [];
+  for (const b of d.split("M").slice(1)) {
+    if (!/[A-Z]/i.test(b)) continue;
+    const xs = parsePath("M" + b).flatMap(
+      ([c, ...v]) => c === "V" ? [] : v.filter((_, k2) => !(k2 % 2))
+    );
+    out.push([Math.min(...xs), Math.max(...xs)]);
+  }
+  return out;
+}
+function fits(a, b) {
+  const o = spans(a);
+  return spans(b).every(
+    ([b0, b1]) => o.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5)
+  );
+}
+function within(a, b) {
+  const o = spans(a).flat();
+  if (!o.length || fits(a, b)) return b;
+  const lo = Math.min(...o);
+  const hi = Math.max(...o);
+  return parsePath(b).map(
+    ([c, ...v]) => [
+      c,
+      ...v.map(
+        (n, k2) => c === "V" || k2 % 2 ? n : Math.min(Math.max(n, lo), hi)
+      )
+    ].join(" ")
+  ).join(" ");
+}
+const flatArea = (d, y) => parsePath(d).map(
+  ([c, ...v]) => [c, ...v.map((n, k2) => c === "V" || k2 % 2 ? y : n)].join(" ")
+).join(" ");
+function areaBand(own, below, lands = true, check = true) {
+  if (check && !fits(own.to, below.to)) return null;
+  const parts = [own, below];
+  const tgt = (p) => p.interp || p.to;
+  const ends = parts.map((p) => [blocks(p.from), blocks(tgt(p))]);
+  let from = own.from + " " + below.from;
+  let interp = own.interp || below.interp || !lands ? tgt(own) + " " + tgt(below) : void 0;
+  if (ends.some(([f, t]) => f !== t)) {
+    const s = parts.map((p) => morphPaths(p.from, tgt(p)));
+    from = s.map((f) => f(0)).join(" ");
+    interp = s.map((f) => f(1)).join(" ");
+  }
+  const rest = blocks(own.to);
+  return {
+    from,
+    to: lands ? own.to + " " + below.to : own.to,
+    interp,
+    num: own.num && below.num && __spreadProps(__spreadValues({}, own.num), { below: below.num }),
+    // Own subpaths while it morphs, at rest, all subpaths at rest, and the
+    // series whose area it cuts out.
+    mark: `${Math.max(...ends[0])} ${rest} ${lands ? rest + blocks(below.to) : rest} ${below.ri}`
+  };
+}
+function markBand(el, band) {
+  el.attr({ [BAND]: band.mark, "fill-rule": "evenodd" });
+}
+function prevCut(w, ri) {
+  for (const gpp of prevRecords(w, ri)) {
+    const p = gpp.type === "area" && gpp.paths[0];
+    if (p && p.cut) return p;
+  }
+}
+const hadArea = (w, ri) => prevRecords(w, ri).some((gpp) => gpp.type === "area" && gpp.paths.length);
 const tangents = (points) => {
   const m = finiteDifferences(points);
   const n = points.length - 1;
@@ -18079,23 +18356,31 @@ const spline = {
    */
   points(points) {
     const tgts = tangents(points);
-    const p = points[1];
-    const p0 = points[0];
-    const pts = [];
-    const t = tgts[1];
-    const t0 = tgts[0];
-    pts.push(p0, [
-      p0[0] + t0[0],
-      p0[1] + t0[1],
-      p[0] - t[0],
-      p[1] - t[1],
-      p[0],
-      p[1]
-    ]);
-    for (let i = 2, n = tgts.length; i < n; i++) {
-      const p2 = points[i];
-      const t2 = tgts[i];
-      pts.push([p2[0] - t2[0], p2[1] - t2[1], p2[0], p2[1]]);
+    const n = tgts.length;
+    const pts = new Array(n);
+    pts[0] = points[0];
+    const fit = (i, j, len) => {
+      const cap = Math.abs(points[j][0] - points[i][0]) / 3;
+      return len > cap * (1 + 1e-9) ? cap / len : 1;
+    };
+    let ox = 0;
+    let oy = 0;
+    let same = true;
+    for (let i = 0; i < n; i++) {
+      const p = points[i];
+      const t = tgts[i];
+      const len = Math.abs(t[0]);
+      const kIn = i > 0 ? fit(i, i - 1, len) : 1;
+      const kOut = i < n - 1 ? fit(i, i + 1, len) : 1;
+      if (i > 0) {
+        const a = points[i - 1];
+        const cx = p[0] - t[0] * kIn;
+        const cy = p[1] - t[1] * kIn;
+        pts[i] = i > 1 && same ? [cx, cy, p[0], p[1]] : [a[0] + ox, a[1] + oy, cx, cy, p[0], p[1]];
+      }
+      same = kIn === kOut;
+      ox = t[0] * kOut;
+      oy = t[1] * kOut;
     }
     return pts;
   },
@@ -18278,6 +18563,7 @@ class Line {
     this.markers = new Markers(this.w, this.ctx);
     this.prevSeriesY = [];
     this.prevSeriesYByX = /* @__PURE__ */ new Map();
+    this._areaBelow = /* @__PURE__ */ new Map();
     this.categoryAxisCorrection = 0;
     this.yaxisIndex = 0;
     this.xDivision = 0;
@@ -18321,19 +18607,32 @@ class Line {
     series = this._percentRows(series, type, seriesIndex);
     this.prevSeriesY = [];
     this.prevSeriesYByX = /* @__PURE__ */ new Map();
+    this._areaBelow = /* @__PURE__ */ new Map();
     this._stackXs = null;
     if (w.config.chart.stacked && w.axisFlags.isXNumeric) {
-      const xs = series.map(
-        (_, i) => w.globals.comboCharts ? (
+      const byGroup = /* @__PURE__ */ new Map();
+      series.forEach((_, i) => {
+        var _a2;
+        const ri = w.globals.comboCharts ? (
           /** @type {any} */
           seriesIndex[i]
-        ) : i
-      ).filter((ri) => !this._hidden(ri)).map((ri) => w.seriesData.seriesX[ri] || []);
-      if (xs.some(
-        (a) => a.length !== xs[0].length || a.some((v, k2) => v !== xs[0][k2])
-      )) {
-        this._stackXs = [...new Set(xs.flat())].sort((a, b) => a - b);
-      }
+        ) : i;
+        if (this._hidden(ri)) return;
+        const g = this._stackGroup(ri);
+        if (!byGroup.has(g)) byGroup.set(g, []);
+        (_a2 = byGroup.get(g)) == null ? void 0 : _a2.push(w.seriesData.seriesX[ri] || []);
+      });
+      byGroup.forEach((xs, g) => {
+        if (xs.some(
+          (a) => a.length !== xs[0].length || a.some((v, k2) => v !== xs[0][k2])
+        )) {
+          if (!this._stackXs) this._stackXs = /* @__PURE__ */ new Map();
+          this._stackXs.set(
+            g,
+            [...new Set(xs.flat())].sort((a, b) => a - b)
+          );
+        }
+      });
     }
     const allSeries = [];
     for (let i = 0; i < series.length; i++) {
@@ -18428,7 +18727,7 @@ class Line {
       translationsIndex
     });
     prevY = firstPrevY.prevY;
-    if (w.config.stroke.curve === "monotoneCubic" && series[i][0] === null) {
+    if (this._seriesCurve(realIndex) === "monotoneCubic" && series[i][0] === null) {
       yArrj.push(null);
     } else {
       yArrj.push(prevY);
@@ -18651,7 +18950,8 @@ class Line {
     return { prevY, pathFromLine, pathFromArea };
   }
   /**
-   * The identity a stacked baseline is looked up by.
+   * The identity a stacked baseline is looked up by: the series group, then
+   * the x.
    *
    * On a numeric or datetime axis each series carries its own x array, and two
    * series' Nth points are not the same x when one of them is missing an entry.
@@ -18667,7 +18967,20 @@ class Line {
    * @returns {any}
    */
   _stackKey(realIndex, ordinal) {
-    return CoreUtils.stackKey(this.w, realIndex, ordinal);
+    const x2 = CoreUtils.stackKey(this.w, realIndex, ordinal);
+    if (x2 === void 0 || x2 === null) return x2;
+    return this._stackGroup(realIndex) + "/" + x2;
+  }
+  /**
+   * The series group a series stacks in. Each group is its own stack, as
+   * for columns and as Range sizes the y axis (#5482): a series with no
+   * `group` is grouped by its y axis (Data.js).
+   * @param {number} realIndex
+   * @returns {number}
+   */
+  _stackGroup(realIndex) {
+    var _a;
+    return (_a = this.w.labelData.seriesGroupIndex[realIndex]) != null ? _a : 0;
   }
   /**
    * Pixel y of the top of the stack at one point of the series being drawn, or
@@ -18763,6 +19076,62 @@ class Line {
       if (!Utils.isNumber(y) || (row == null ? void 0 : row[j]) == null) continue;
       this.prevSeriesYByX.set(key, y);
     }
+  }
+  /**
+   * A stacked fill over another fills only the band between them (see
+   * AreaBand). Its lower half morphs as the area below does, held inside
+   * this fill's own x span at both ends (AreaBand.within), or evenodd would
+   * paint the area below past this fill's ends while one is longer. Where
+   * the fill starts or stops being a band:
+   * - One caught mid-change goes on from the lower half it drew last frame,
+   *   when that pairs point for point with the area below (a streaming
+   *   scroll re-projects the area below, so it does not).
+   * - A plain fill turning band raises the area below from the baseline
+   *   along that area's own morph, inside it, so the overlap of see-through
+   *   fills eases out. An area below that is new (a line turned area)
+   *   already grows from nothing, and one that shrinks by padding sinks its
+   *   old points to new baseline corners, so either is cut out as it is.
+   * - A band turning plain lowers its lower half onto the baseline along the
+   *   area below's own morph, inside that area, so the overlap eases in with
+   *   no gap. Where either series is hidden, the series below is no longer an
+   *   area, or its area grows by padding, it lands plain at once, as an
+   *   unstacked fill does.
+   * - Over no shown area (every series below hidden) it follows their
+   *   collapse and lands plain.
+   * A fill closed on the plot bottom over a negative stack (fillTo 'end')
+   * already covers the band below it, so it stays plain.
+   * @param {import('./common/line/AreaBand').AreaMorph} own
+   * @param {boolean} stacked
+   * @param {number} realIndex
+   */
+  _band(own, stacked, realIndex) {
+    const lower = this._areaBelow.get(this._stackGroup(realIndex));
+    if (!lower || this.zeroY < this.areaBottomY) return null;
+    const w = this.w;
+    const plan = new Graphics(w).revealPlan("apexcharts-area");
+    const morphs = w.globals.previousPaths.length > 0 && plan.animate && !plan.draw && !plan.fade;
+    const was = morphs && prevCut(w, realIndex);
+    if (stacked ? !lower.v && !morphs : !was) return null;
+    const ri = (
+      /** @type {number} */
+      lower.ri
+    );
+    const y = this.areaBottomY;
+    const tgt = lower.interp || lower.to;
+    const n = (d) => shape(d).length;
+    const lf = within(own.from, lower.from);
+    const from = !was ? morphs && hadArea(w, ri) && n(lower.from) <= n(tgt) ? flatArea(lf, y) : lf : was.below === ri && !lower.s && shape(was.cut) === shape(lower.from) ? was.cut : lf;
+    const band = stacked && areaBand(own, __spreadProps(__spreadValues({}, lower), { from }), lower.v);
+    if (band || !was || was.below !== ri || this._hidden(ri) || this._hidden(realIndex)) {
+      return band;
+    }
+    if (n(lower.from) < n(tgt)) return null;
+    return areaBand(
+      own,
+      { from, to: flatArea(within(own.interp || own.to, tgt), y), ri },
+      false,
+      false
+    );
   }
   /** @param {{type: any, realIndex: any, i: any, paths: any}} opts */
   _handlePaths({ type, realIndex, i, paths }) {
@@ -18872,24 +19241,48 @@ class Line {
       const pathFill = fill.fillPath({
         seriesNumber: realIndex
       });
+      const stacked = this.isStackedSeries(realIndex);
       for (let p = 0; p < areaPathsToDraw.length; p++) {
-        const renderedPath = emit.renderPaths(__spreadProps(__spreadValues({}, defaultRenderedPathOptions), {
-          pathFrom: streamScroll ? projectPathToPrevFrame(areaPathsToDraw[p], streamScroll) : (_c = (_b = reconcile == null ? void 0 : reconcile.area) == null ? void 0 : _b.from) != null ? _c : paths.pathFromArea,
-          pathTo: areaPathsToDraw[p],
-          pathToNumeric: numericXY ? {
+        const own = areaMorph(
+          streamScroll ? projectPathToPrevFrame(areaPathsToDraw[p], streamScroll) : (_c = (_b = reconcile == null ? void 0 : reconcile.area) == null ? void 0 : _b.from) != null ? _c : paths.pathFromArea,
+          areaPathsToDraw[p],
+          (_d = reconcile == null ? void 0 : reconcile.area) == null ? void 0 : _d.toInterp,
+          numericXY ? {
             xs: numericXY.xs,
             ys: numericXY.ys,
             closeY: numericXY.areaCloseY
           } : void 0,
-          pathToInterp: (_d = reconcile == null ? void 0 : reconcile.area) == null ? void 0 : _d.toInterp,
+          realIndex
+        );
+        const band = this._band(own, stacked, realIndex);
+        const shape2 = band || own;
+        const renderedPath = emit.renderPaths(__spreadProps(__spreadValues({}, defaultRenderedPathOptions), {
+          pathFrom: shape2.from,
+          pathTo: shape2.to,
+          pathToNumeric: shape2.num,
+          pathToInterp: shape2.interp,
           scrollMorph: !!streamScroll,
           stroke: "none",
           strokeWidth: 0,
           strokeLinecap: null,
           fill: pathFill
         }));
+        if (band) markBand(renderedPath, band);
         this.elSeries.add(renderedPath);
         this.marks.push(renderedPath);
+        paths.areaMorph = own;
+        const g = this._stackGroup(realIndex);
+        const lower = this._areaBelow.get(g);
+        own.v = !this._hidden(realIndex) || !!(lower && lower.v);
+        own.s = !!streamScroll;
+        const c = (k2) => {
+          var _a2;
+          return (_a2 = [].concat(w.config.stroke.curve)[k2]) != null ? _a2 : w.config.stroke.curve[0];
+        };
+        this._areaBelow.set(
+          g,
+          this._hidden(realIndex) && (lower == null ? void 0 : lower.v) && c(realIndex) !== c(lower.ri) ? lower : own
+        );
       }
     }
     if (w.config.stroke.show && !this.pointsChart) {
@@ -18959,6 +19352,22 @@ class Line {
       }
     }
   }
+  /**
+   * The stroke.curve of one series. Compare this, never the option itself:
+   * with an array, `w.config.stroke.curve === 'monotoneCubic'` is never
+   * true, and a gap keeps the y of its empty point while its x is null,
+   * which writes `null` into the path and stops it there (#5480).
+   *
+   * Keyed by realIndex, like stroke.width: the index within a combo chart's
+   * type group picks another series' curve, and the highlight filter's
+   * part build passes no seriesIndex to map it back.
+   * @param {number} realIndex
+   * @returns {any}
+   */
+  _seriesCurve(realIndex) {
+    const curve = this.w.config.stroke.curve;
+    return Array.isArray(curve) ? curve[realIndex] : curve;
+  }
   _iterateOverDataPoints({
     type,
     series,
@@ -18981,7 +19390,7 @@ class Line {
     isRangeStart,
     seriesRangeEnd
   }) {
-    var _a;
+    var _a, _b, _c;
     const w = this.w;
     const graphics = new Graphics(this.w);
     const yRatio = this.yRatio;
@@ -18998,14 +19407,7 @@ class Line {
     };
     let y2 = y;
     const stackSeries = this.isStackedSeries(realIndex);
-    let curve = w.config.stroke.curve;
-    if (Array.isArray(curve)) {
-      if (Array.isArray(seriesIndex)) {
-        curve = curve[seriesIndex[i]];
-      } else {
-        curve = curve[i];
-      }
-    }
+    const curve = this._seriesCurve(realIndex);
     let pathState = 0;
     let segmentStartX;
     const jitterPx = this.pointsChart ? this._scatterJitterPx(realIndex) : null;
@@ -19031,7 +19433,8 @@ class Line {
       });
       if (fast) return fast;
     }
-    const ks = stackSeries ? this._stackXs : null;
+    const ks = stackSeries ? (_b = (_a = this._stackXs) == null ? void 0 : _a.get(this._stackGroup(realIndex))) != null ? _b : null : null;
+    const ksGroup = this._stackGroup(realIndex) + "/";
     let kp = 0;
     const midsAt = [];
     if (!this._shapeOnly && !this.pointsChart && iterations > 0 && series[i].length && w.seriesData.series[i].length > 1 && (w.globals.dataChanged || w.globals.resized || w.globals.markers.batched)) {
@@ -19053,7 +19456,7 @@ class Line {
           while (ks[kp] < sX) {
             m.push([
               (ks[kp] - w.globals.minX) / this.xRatio,
-              (_a = this.prevSeriesYByX.get(ks[kp++])) != null ? _a : this.zeroY
+              (_c = this.prevSeriesYByX.get(ksGroup + ks[kp++])) != null ? _c : this.zeroY
             ]);
           }
           if (m.length) midsAt[j + 1] = m;
@@ -19100,7 +19503,7 @@ class Line {
         if (jitterPx.y) yj = y + (hash01(seed * 6271 + 97) - 0.5) * 2 * jitterPx.y;
       }
       xArrj.push(series[i][j + 1] === null ? null : xj);
-      if (isNull && (w.config.stroke.curve === "smooth" || w.config.stroke.curve === "monotoneCubic")) {
+      if (isNull && (curve === "smooth" || curve === "monotoneCubic")) {
         yArrj.push(null);
         y2Arrj.push(null);
       } else {
@@ -23795,10 +24198,35 @@ function fillValues(node) {
   }
   if (node.value == null || isNaN(node.value)) node.value = 0;
 }
+function hasNesting(series, opts = {}) {
+  if (!Array.isArray(series)) return false;
+  const countDrilldown = opts.drilldown !== false;
+  for (let i = 0; i < series.length; i++) {
+    const data = series[i] && series[i].data;
+    if (!Array.isArray(data)) continue;
+    for (let j = 0; j < data.length; j++) {
+      const d = data[j];
+      if (!d || typeof d !== "object") continue;
+      if (Array.isArray(d.children) && d.children.length) return true;
+      if (countDrilldown && d.drilldown != null) return true;
+    }
+  }
+  return false;
+}
 function morphKey(key) {
   if (typeof key !== "string") return "";
   const i = key.indexOf("/");
   return i === -1 ? "" : key.slice(i);
+}
+function drilldownAsLevels(w) {
+  var _a, _b, _c, _d;
+  return !!((_d = (_c = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.nested) == null ? void 0 : _d.drilldownAsLevels);
+}
+function isNestedTreemap(w, series) {
+  var _a, _b, _c;
+  const nestedCfg = (_c = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.nested;
+  if (nestedCfg && nestedCfg.enabled === false) return false;
+  return hasNesting(series, { drilldown: drilldownAsLevels(w) });
 }
 function annotate(roots) {
   const leaves = [];
@@ -23826,6 +24254,27 @@ function annotate(roots) {
   });
   return { leaves, maxDepth };
 }
+function leafRow(node) {
+  const d = node._datum;
+  if (d && typeof d === "object") {
+    const row = __spreadProps(__spreadValues({}, d), { x: node.name, y: node.value });
+    delete row.children;
+    return row;
+  }
+  return { x: node.name, y: node.value };
+}
+function resolveTreemapTree(w, series) {
+  const roots = buildSeriesRoots(w, series, {
+    keepDatum: true,
+    expandDrilldown: drilldownAsLevels(w)
+  });
+  roots.forEach(fillValues);
+  const { leaves, maxDepth } = annotate(roots);
+  const leafSeries = series.map((s, i) => __spreadProps(__spreadValues({}, s), {
+    data: (leaves[i] || []).map(leafRow)
+  }));
+  return { roots, leafSeries, maxDepth };
+}
 function getTreemapRoots(w) {
   const stashed = w.globals.treemapRoots;
   if (stashed && stashed.length) {
@@ -23842,7 +24291,6 @@ function getTreemapRoots(w) {
   const { maxDepth } = annotate(roots);
   return { roots, maxDepth };
 }
-const XHTML = "http://www.w3.org/1999/xhtml";
 const BREADCRUMB_HEIGHT = 18;
 function breadcrumbConfig(w, localCfg) {
   const shared = w.config.drilldown && w.config.drilldown.breadcrumb || {};
@@ -23860,6 +24308,7 @@ function breadcrumbConfig(w, localCfg) {
     localCfg
   );
 }
+const XHTML = "http://www.w3.org/1999/xhtml";
 function avoidChromeOverlap(w, nav) {
   const chrome = (
     /** @type {Element[]} */
@@ -24888,6 +25337,38 @@ class TreemapChart {
     if (!(z == null ? void 0 : z.enabled) || !showsParents(w)) return false;
     const dd = w.config.drilldown;
     return drilldown && (dd == null ? void 0 : dd.enabled) && (((_a = dd.series) == null ? void 0 : _a.length) || dd.onDrillDown) ? null : z;
+  }
+  /**
+   * Flatten nested treemap series (`children`) into leaf series before Data
+   * parses them. Exposed on the prototype (like `zoomLive`) so `Data` reaches
+   * it through the type registry without pulling `treemap/Nested` and
+   * `Hierarchy` into `apexcharts/core`.
+   *
+   * @param {any} w
+   * @param {any[]} ser
+   * @param {any} rows
+   * @returns {any[]}
+   */
+  flattenHierarchy(w, ser, rows) {
+    const gl = w.globals;
+    let raw = gl.treemapRawSeries;
+    if (!isNestedTreemap(w, raw || ser)) {
+      gl.treemapRoots = null;
+      if (raw && ser === rows) {
+        gl.treemapRawSeries = null;
+        return raw;
+      }
+      return ser;
+    }
+    if (!raw) {
+      raw = gl.treemapRawSeries = ser.map((s) => __spreadProps(__spreadValues({}, s), {
+        data: Array.isArray(s == null ? void 0 : s.data) ? s.data.slice() : s == null ? void 0 : s.data
+      }));
+    }
+    const { roots, leafSeries, maxDepth } = resolveTreemapTree(w, raw);
+    gl.treemapRoots = roots;
+    gl.treemapMaxDepth = maxDepth;
+    return leafSeries;
   }
   /** @returns {boolean} */
   _zoomEnabled() {

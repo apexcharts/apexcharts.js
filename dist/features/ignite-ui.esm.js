@@ -1,6 +1,7 @@
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import ApexCharts from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";

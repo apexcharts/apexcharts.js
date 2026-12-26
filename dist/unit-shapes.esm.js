@@ -30,8 +30,9 @@ var __objRest = (source, exclude) => {
   return target2;
 };
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 const CMD = /[MmLlHhVvCcSsQqTtAaZz]/;
 function flattenPath(d, tolerance = 0.6, keepLines = false) {

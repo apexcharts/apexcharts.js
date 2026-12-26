@@ -30,8 +30,9 @@ var __objRest = (source, exclude) => {
   return target;
 };
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
@@ -47,6 +48,7 @@ const BrowserAPIs = _core.__apex_BrowserAPIs_BrowserAPIs;
 const Environment = _core.__apex_Environment_Environment;
 const resolveEasing = _core.__apex_Easing_resolveEasing;
 const parsePath = _core.__apex_PathMorphing_parsePath;
+const morphPaths = _core.__apex_PathMorphing_morphPaths;
 const arrayToPath = _core.__apex_PathMorphing_arrayToPath;
 function buildUnionEntries(join, oldN) {
   const exitSet = new Set(join.exits);
@@ -477,6 +479,70 @@ function seriesEmitter(ctx, graphics) {
   const r = ctx && ctx.renderer;
   return r && r.kind && r.kind !== "svg" ? r : graphics;
 }
+const BAND = "data:band";
+const blocks = (d) => d.split("M").length - 1;
+function areaMorph(from, to, interp, num, ri) {
+  if (from && from.startsWith("M 0 0 ")) {
+    from = /^M \S+ \S+/.exec(to) + from.slice(5);
+  }
+  return { from, to, interp, num, ri };
+}
+function spans(d) {
+  const out = [];
+  for (const b of d.split("M").slice(1)) {
+    if (!/[A-Z]/i.test(b)) continue;
+    const xs = parsePath("M" + b).flatMap(
+      ([c, ...v]) => c === "V" ? [] : v.filter((_, k) => !(k % 2))
+    );
+    out.push([Math.min(...xs), Math.max(...xs)]);
+  }
+  return out;
+}
+function fits(a, b) {
+  const o = spans(a);
+  return spans(b).every(
+    ([b0, b1]) => o.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5)
+  );
+}
+function areaBand(own, below, lands = true, check = true) {
+  if (check && !fits(own.to, below.to)) return null;
+  const parts = [own, below];
+  const tgt = (p) => p.interp || p.to;
+  const ends = parts.map((p) => [blocks(p.from), blocks(tgt(p))]);
+  let from = own.from + " " + below.from;
+  let interp = own.interp || below.interp || !lands ? tgt(own) + " " + tgt(below) : void 0;
+  if (ends.some(([f, t]) => f !== t)) {
+    const s = parts.map((p) => morphPaths(p.from, tgt(p)));
+    from = s.map((f) => f(0)).join(" ");
+    interp = s.map((f) => f(1)).join(" ");
+  }
+  const rest = blocks(own.to);
+  return {
+    from,
+    to: lands ? own.to + " " + below.to : own.to,
+    interp,
+    num: own.num && below.num && __spreadProps(__spreadValues({}, own.num), { below: below.num }),
+    // Own subpaths while it morphs, at rest, all subpaths at rest, and the
+    // series whose area it cuts out.
+    mark: `${Math.max(...ends[0])} ${rest} ${lands ? rest + blocks(below.to) : rest} ${below.ri}`
+  };
+}
+function markBand(el, band) {
+  el.attr({ [BAND]: band.mark, "fill-rule": "evenodd" });
+}
+function splitBand(node, d) {
+  const mark = d && node.getAttribute(BAND);
+  if (!mark) return [d];
+  const [morph, rest, all, ri] = mark.split(" ").map(Number);
+  const n = blocks(d) === all ? rest : morph;
+  const s = d.split("M");
+  return s.length > n + 1 ? [
+    s.slice(0, n + 1).join("M").trimEnd(),
+    "M" + s.slice(n + 1).join("M"),
+    ri
+  ] : [d];
+}
+const ownArea = (node, d) => splitBand(node, d)[0];
 const PART = "apexcharts-highlight-part";
 const PLAIN = { f: 1, o: 0 };
 const COVERED = { f: 0, o: 0 };
@@ -2452,6 +2518,7 @@ class HighlightFilter {
     this._cu = null;
     this._stk = /* @__PURE__ */ new Map();
     this._stkPrev = [];
+    this._stkArea = /* @__PURE__ */ new Map();
     this._br = null;
     this._held = false;
     this._warned = /* @__PURE__ */ new Set();
@@ -2668,7 +2735,7 @@ class HighlightFilter {
     const extend = active && cfg.axis !== "clamp" && type !== "treemap" && !cnf.plotOptions.bar.isFunnel && !(stacked && cnf.chart.stackType === "100%");
     let keyOf2 = null;
     if (stacked) {
-      keyOf2 = (i, j) => barLike(i) ? this._barKey(i, j) : String(CoreUtils.stackKey(w, i, j));
+      keyOf2 = (i, j) => barLike(i) ? this._barKey(i, j) : w.labelData.seriesGroupIndex[i] + "/" + CoreUtils.stackKey(w, i, j);
     }
     const ext = extend ? this._runningExt(parts, keyOf2, barLike) : null;
     this._publish(parts, ext);
@@ -2801,7 +2868,7 @@ class HighlightFilter {
       const on = !!(n == null ? void 0 : n.isConnected);
       prev.set(key, __spreadProps(__spreadValues({}, t), {
         d: on && n.getAttribute("d") || t.d,
-        a: ((_a = t.m) == null ? void 0 : _a.isConnected) && t.m.getAttribute("d") || t.a,
+        a: ((_a = t.m) == null ? void 0 : _a.isConnected) && ownArea(t.m, t.m.getAttribute("d")) || t.a,
         flip: on ? n.classList.contains(FLIP_Y) || n.classList.contains(FLIP_X) : t.flip,
         f: (_b = t.lf) != null ? _b : t.f,
         o: (_c = t.lo) != null ? _c : t.o,
@@ -2821,7 +2888,7 @@ class HighlightFilter {
     gl.prevHighlightLabels = this._captureLabels();
     this._targets = /* @__PURE__ */ new Map();
   }
-  /** @returns {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, c?: boolean, al?: number, k?: number}> | undefined} */
+  /** @returns {Map<string, {d: string | null, a?: string | null, f: number, o?: number, base?: string, edge?: boolean, s?: number, flip?: boolean, c?: boolean, al?: number, k?: number, sa?: string | null}> | undefined} */
   _prev() {
     return (
       /** @type {any} */
@@ -3004,6 +3071,7 @@ class HighlightFilter {
     this._cu = new CoreUtils(this.w);
     this._stk = /* @__PURE__ */ new Map();
     this._stkPrev = [];
+    this._stkArea = /* @__PURE__ */ new Map();
     this._br = null;
     this._held = false;
     if (family === BAR && !this.w.config.chart.stacked && ((_a = this._prev()) == null ? void 0 : _a.size)) {
@@ -3294,11 +3362,17 @@ class HighlightFilter {
    * @param {any} paths what the whole was built into
    */
   line(ln, type, series, i, realIndex, ti, paths) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     const w = this.w;
     const hd = w.highlightData;
     if (!hd || type !== "line" && type !== "area") return;
     if (this._render !== ln) this._beginRender(ln, LINE);
+    const sg = ln._stackGroup(realIndex);
+    const stkBelow = this._stkArea.get(sg);
+    const banded = type === "area" && ln.isStackedSeries(realIndex);
+    if (banded) {
+      this._stkArea.set(sg, (_a = paths.areaMorph) != null ? _a : null);
+    }
     const prevMap = this._prev();
     const active = hd.active;
     if (!active && !(prevMap == null ? void 0 : prevMap.size)) return;
@@ -3332,7 +3406,7 @@ class HighlightFilter {
       i,
       realIndex,
       ti,
-      this._partRow(raw, i, realIndex, (_a = ln.percentRows) == null ? void 0 : _a[realIndex])
+      this._partRow(raw, i, realIndex, (_b = ln.percentRows) == null ? void 0 : _b[realIndex])
     ) : null;
     let to = flat ? { d: paths.linePaths.join(" "), a: paths.areaPaths.join(" ") } : has ? {
       d: pp.linePaths.join(" "),
@@ -3341,9 +3415,17 @@ class HighlightFilter {
     } : null;
     const exit = !to && !!(prev == null ? void 0 : prev.d) && animate;
     const base = active && animate && (exit || to && !(prev == null ? void 0 : prev.d) && (prev || this.cfg.enter === "baseline")) ? this._lineBase(ln, type, series, i, realIndex, ti, has ? raw : null) : null;
+    let sa = null;
     if (pp && w.config.chart.stacked) {
       this._swap(ln, () => ln._recordStackTops(realIndex, pp.yArrj, pp.S[i]));
       this._stkPrev.push(pp.yArrj);
+      if (banded) {
+        sa = pp.areaPaths.join(" ");
+        this._stkArea.set(
+          sg,
+          sa ? areaMorph((prev == null ? void 0 : prev.sa) || sa, sa, void 0, void 0, realIndex) : stkBelow
+        );
+      }
     }
     if (exit) {
       to = active ? base : { d: paths.linePaths.join(" "), a: paths.areaPaths.join(" ") };
@@ -3383,7 +3465,7 @@ class HighlightFilter {
         cover = true;
         from = {
           d: (strokeMark == null ? void 0 : strokeMark.node.getAttribute("pathFrom")) || to.d,
-          a: (fillMark == null ? void 0 : fillMark.node.getAttribute("pathFrom")) || to.a
+          a: ownArea(fillMark == null ? void 0 : fillMark.node, fillMark == null ? void 0 : fillMark.node.getAttribute("pathFrom")) || to.a
         };
       }
     }
@@ -3407,13 +3489,24 @@ class HighlightFilter {
         scroll: !!scroll
       };
       if (fillMark) {
+        const own = areaMorph(
+          from.a,
+          to.a,
+          interp.a,
+          num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY },
+          realIndex
+        );
+        const band = banded && (stkBelow == null ? void 0 : stkBelow.to) ? areaBand(own, stkBelow) : null;
+        const shape = band || own;
         m = this._emitPart(g, __spreadProps(__spreadValues({}, base2), {
-          from: from.a,
-          to: to.a,
-          interp: interp.a,
+          from: shape.from,
+          to: shape.to,
+          interp: shape.interp,
           paint: ink,
-          num: num && { xs: num.xs, ys: num.ys, closeY: num.areaCloseY }
+          num: shape.num
         }));
+        if (m && band) markBand(m, band);
+        if (banded) this._stkArea.set(sg, own);
       }
       if (strokeMark) {
         const stroke = __spreadProps(__spreadValues({}, base2), {
@@ -3461,16 +3554,17 @@ class HighlightFilter {
       o: active && !leavePlain ? 1 : 0,
       n: exit ? n == null ? void 0 : n.node : null,
       m: exit ? m == null ? void 0 : m.node : null,
-      c: !active
+      c: !active,
+      sa
     };
     this._targets.set(key, rec);
-    const a0 = cover ? alpha : (prev == null ? void 0 : prev.d) ? (_b = prev.al) != null ? _b : 1 : 1;
+    const a0 = cover ? alpha : (prev == null ? void 0 : prev.d) ? (_c = prev.al) != null ? _c : 1 : 1;
     const a1 = lands ? alpha : 1;
     rec.al = a1;
     this._fadeLine(
       type,
       looks,
-      cover ? L_COVER : prev ? { f: prev.f, o: (_c = prev.o) != null ? _c : 0 } : L_PLAIN,
+      cover ? L_COVER : prev ? { f: prev.f, o: (_d = prev.o) != null ? _d : 0 } : L_PLAIN,
       lands ? L_COVER : active ? leavePlain ? L_PLAIN : L_REST : L_PLAIN,
       {
         width: ln.strokeWidth,
@@ -4358,8 +4452,8 @@ class HighlightFilter {
       const y = parseFloat(t.getAttribute("y"));
       const anchor = t.getAttribute("text-anchor");
       const left = anchor === "middle" ? x - rect.width / 2 : anchor === "end" ? x - rect.width : x;
-      const fits = left >= x0 - 1 && left + rect.width <= x1 + 1 && y - rect.height * 0.75 >= y0 - 1 && y + rect.height * 0.25 <= y1 + 1;
-      if (!fits) t.setAttribute("fill", w.config.chart.foreColor);
+      const fits2 = left >= x0 - 1 && left + rect.width <= x1 + 1 && y - rect.height * 0.75 >= y0 - 1 && y + rect.height * 0.25 <= y1 + 1;
+      if (!fits2) t.setAttribute("fill", w.config.chart.foreColor);
     });
   }
   /**

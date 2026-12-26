@@ -18,8 +18,9 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
@@ -289,23 +290,31 @@ const spline = {
    */
   points(points) {
     const tgts = tangents(points);
-    const p = points[1];
-    const p0 = points[0];
-    const pts = [];
-    const t = tgts[1];
-    const t0 = tgts[0];
-    pts.push(p0, [
-      p0[0] + t0[0],
-      p0[1] + t0[1],
-      p[0] - t[0],
-      p[1] - t[1],
-      p[0],
-      p[1]
-    ]);
-    for (let i = 2, n = tgts.length; i < n; i++) {
-      const p2 = points[i];
-      const t2 = tgts[i];
-      pts.push([p2[0] - t2[0], p2[1] - t2[1], p2[0], p2[1]]);
+    const n = tgts.length;
+    const pts = new Array(n);
+    pts[0] = points[0];
+    const fit = (i, j, len) => {
+      const cap = Math.abs(points[j][0] - points[i][0]) / 3;
+      return len > cap * (1 + 1e-9) ? cap / len : 1;
+    };
+    let ox = 0;
+    let oy = 0;
+    let same = true;
+    for (let i = 0; i < n; i++) {
+      const p = points[i];
+      const t = tgts[i];
+      const len = Math.abs(t[0]);
+      const kIn = i > 0 ? fit(i, i - 1, len) : 1;
+      const kOut = i < n - 1 ? fit(i, i + 1, len) : 1;
+      if (i > 0) {
+        const a = points[i - 1];
+        const cx = p[0] - t[0] * kIn;
+        const cy = p[1] - t[1] * kIn;
+        pts[i] = i > 1 && same ? [cx, cy, p[0], p[1]] : [a[0] + ox, a[1] + oy, cx, cy, p[0], p[1]];
+      }
+      same = kIn === kOut;
+      ox = t[0] * kOut;
+      oy = t[1] * kOut;
     }
     return pts;
   },

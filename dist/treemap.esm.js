@@ -18,8 +18,9 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
@@ -831,10 +832,35 @@ function fillValues(node) {
   }
   if (node.value == null || isNaN(node.value)) node.value = 0;
 }
+function hasNesting(series, opts = {}) {
+  if (!Array.isArray(series)) return false;
+  const countDrilldown = opts.drilldown !== false;
+  for (let i = 0; i < series.length; i++) {
+    const data = series[i] && series[i].data;
+    if (!Array.isArray(data)) continue;
+    for (let j = 0; j < data.length; j++) {
+      const d = data[j];
+      if (!d || typeof d !== "object") continue;
+      if (Array.isArray(d.children) && d.children.length) return true;
+      if (countDrilldown && d.drilldown != null) return true;
+    }
+  }
+  return false;
+}
 function morphKey(key) {
   if (typeof key !== "string") return "";
   const i = key.indexOf("/");
   return i === -1 ? "" : key.slice(i);
+}
+function drilldownAsLevels(w) {
+  var _a, _b, _c, _d;
+  return !!((_d = (_c = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.nested) == null ? void 0 : _d.drilldownAsLevels);
+}
+function isNestedTreemap(w, series) {
+  var _a, _b, _c;
+  const nestedCfg = (_c = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.nested;
+  if (nestedCfg && nestedCfg.enabled === false) return false;
+  return hasNesting(series, { drilldown: drilldownAsLevels(w) });
 }
 function annotate(roots) {
   const leaves = [];
@@ -861,6 +887,27 @@ function annotate(roots) {
     leaves.push(seriesLeaves);
   });
   return { leaves, maxDepth };
+}
+function leafRow(node) {
+  const d = node._datum;
+  if (d && typeof d === "object") {
+    const row = __spreadProps(__spreadValues({}, d), { x: node.name, y: node.value });
+    delete row.children;
+    return row;
+  }
+  return { x: node.name, y: node.value };
+}
+function resolveTreemapTree(w, series) {
+  const roots = buildSeriesRoots(w, series, {
+    keepDatum: true,
+    expandDrilldown: drilldownAsLevels(w)
+  });
+  roots.forEach(fillValues);
+  const { leaves, maxDepth } = annotate(roots);
+  const leafSeries = series.map((s, i) => __spreadProps(__spreadValues({}, s), {
+    data: (leaves[i] || []).map(leafRow)
+  }));
+  return { roots, leafSeries, maxDepth };
 }
 function getTreemapRoots(w) {
   const stashed = w.globals.treemapRoots;
@@ -904,7 +951,6 @@ function rafTween(w, duration, ease, onFrame, onDone, alive, startAt = performan
     alive = () => false;
   };
 }
-const XHTML = "http://www.w3.org/1999/xhtml";
 const BREADCRUMB_HEIGHT = 18;
 function breadcrumbConfig(w, localCfg) {
   const shared = w.config.drilldown && w.config.drilldown.breadcrumb || {};
@@ -922,6 +968,7 @@ function breadcrumbConfig(w, localCfg) {
     localCfg
   );
 }
+const XHTML = "http://www.w3.org/1999/xhtml";
 function avoidChromeOverlap(w, nav) {
   const chrome = (
     /** @type {Element[]} */
@@ -1950,6 +1997,38 @@ class TreemapChart {
     if (!(z == null ? void 0 : z.enabled) || !showsParents(w)) return false;
     const dd = w.config.drilldown;
     return drilldown && (dd == null ? void 0 : dd.enabled) && (((_a = dd.series) == null ? void 0 : _a.length) || dd.onDrillDown) ? null : z;
+  }
+  /**
+   * Flatten nested treemap series (`children`) into leaf series before Data
+   * parses them. Exposed on the prototype (like `zoomLive`) so `Data` reaches
+   * it through the type registry without pulling `treemap/Nested` and
+   * `Hierarchy` into `apexcharts/core`.
+   *
+   * @param {any} w
+   * @param {any[]} ser
+   * @param {any} rows
+   * @returns {any[]}
+   */
+  flattenHierarchy(w, ser, rows) {
+    const gl = w.globals;
+    let raw = gl.treemapRawSeries;
+    if (!isNestedTreemap(w, raw || ser)) {
+      gl.treemapRoots = null;
+      if (raw && ser === rows) {
+        gl.treemapRawSeries = null;
+        return raw;
+      }
+      return ser;
+    }
+    if (!raw) {
+      raw = gl.treemapRawSeries = ser.map((s) => __spreadProps(__spreadValues({}, s), {
+        data: Array.isArray(s == null ? void 0 : s.data) ? s.data.slice() : s == null ? void 0 : s.data
+      }));
+    }
+    const { roots, leafSeries, maxDepth } = resolveTreemapTree(w, raw);
+    gl.treemapRoots = roots;
+    gl.treemapMaxDepth = maxDepth;
+    return leafSeries;
   }
   /** @returns {boolean} */
   _zoomEnabled() {

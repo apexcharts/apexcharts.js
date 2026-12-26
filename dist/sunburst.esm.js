@@ -1,6 +1,7 @@
 /*!
- * ApexCharts v8.10.1
+ * ApexCharts v8.10.2
  * (c) 2018-2026 ApexCharts
+ * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
@@ -180,7 +181,6 @@ function morphKey(key) {
   const i = key.indexOf("/");
   return i === -1 ? "" : key.slice(i);
 }
-const XHTML = "http://www.w3.org/1999/xhtml";
 function breadcrumbConfig(w, localCfg) {
   const shared = w.config.drilldown && w.config.drilldown.breadcrumb || {};
   return Object.assign(
@@ -197,6 +197,7 @@ function breadcrumbConfig(w, localCfg) {
     localCfg
   );
 }
+const XHTML = "http://www.w3.org/1999/xhtml";
 function avoidChromeOverlap(w, nav) {
   const chrome = (
     /** @type {Element[]} */
