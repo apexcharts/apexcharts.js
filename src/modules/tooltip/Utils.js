@@ -268,8 +268,13 @@ export default class Utils {
 
     let capturedSeries = null
 
+    // A category axis with tickPlacement 'between' is not converted to
+    // numeric, but its line, area and scatter points still sit at known x,
+    // so the series under the pointer is found the same way.
+    const slottedPoints = slotted && !w.globals.comboCharts && !this.hasBars()
+
     // if X axis type is not category and tooltip is not shared, then we need to find the cursor position and get the nearest value
-    if (w.axisFlags.isXNumeric) {
+    if (w.axisFlags.isXNumeric || slottedPoints) {
       // The unfiltered arrays go in, so the `j` that comes back is a data
       // index shared by every series. closestInMultiArray skips any point
       // whose x or y is not a number; a null used to be filtered out of x
