@@ -129,11 +129,14 @@ export default class AxesUtils {
     // Measured when something first reads it. Measuring lays the SVG out
     // again, and on a crowded axis most labels are blanked without anyone
     // asking for their size.
+    // The rotation is decided now, so a late read measures the label the way
+    // this render lays it out.
     const measured = label
+    const rotated = w.layout.rotateXLabels && isLeafGroup
     /** @type {{ width: number, height: number } | undefined} */
     let rect
     const measure = () =>
-      (rect ??= this.labelTextRect(measured, fontSize, isLeafGroup))
+      (rect ??= this.labelTextRect(measured, fontSize, isLeafGroup, rotated))
 
     const allowDuplicatesInTimeScale =
       !w.config.xaxis.labels.showDuplicates && this.timeScale
@@ -162,11 +165,18 @@ export default class AxesUtils {
    * @param {any} label text, or lines of text
    * @param {string} fontSize
    * @param {boolean} [isLeafGroup]
+   * @param {boolean} [rotated] measure with the rotation transform; defaults
+   *   to the current layout
    */
-  labelTextRect(label, fontSize, isLeafGroup = true) {
+  labelTextRect(
+    label,
+    fontSize,
+    isLeafGroup = true,
+    rotated = this.w.layout.rotateXLabels && isLeafGroup,
+  ) {
     const w = this.w
     const graphics = new Graphics(w)
-    if (w.layout.rotateXLabels && isLeafGroup) {
+    if (rotated) {
       return graphics.getTextRects(
         label,
         parseInt(fontSize, 10).toString(),
@@ -255,10 +265,13 @@ export default class AxesUtils {
               (Math.max(Math.abs(w.config.xaxis.labels.rotate), 1) / 12)
         : // Upright text is centred on its x, so two labels clear each other
           // when their centres are at least half of both widths apart, plus
-          // a gap so they do not touch.
+          // a gap so they do not touch. A label already inside the previous
+          // one's half-width is too close whatever its own width, so it is
+          // blanked without measuring it.
+          lbl.x - prev.x < prev.textRect.width / 2 + AxesUtils.X_LABEL_GAP ||
           lbl.x - prev.x <
-          (prev.textRect.width + (lbl.textRect?.width ?? 0)) / 2 +
-            AxesUtils.X_LABEL_GAP
+            (prev.textRect.width + lbl.textRect.width) / 2 +
+              AxesUtils.X_LABEL_GAP
       if (tooClose) {
         lbl.text = ''
       }

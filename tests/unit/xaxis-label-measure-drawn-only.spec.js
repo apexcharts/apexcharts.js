@@ -73,6 +73,36 @@ describe('a crowded category axis', () => {
     expect(measure.mock.calls.length).toBeLessThanOrEqual(1)
   })
 
+  it('measures few labels on an upright axis too', () => {
+    mockTextRects()
+    const measure = vi.spyOn(AxesUtils.prototype, 'labelTextRect')
+    chart = crowdedChart({ rotate: 0 })
+    expect(chart.w.layout.rotateXLabels).toBe(false)
+
+    const drawn = drawnLabels(chart)
+    expect(drawn.length).toBeGreaterThan(5)
+    expect(drawn.length).toBeLessThan(CATEGORIES.length / 2)
+    // A label inside the previous drawn one's half-width is blanked without
+    // being measured. Only those in the far half of each gap need their own
+    // width, so about half the labels are measured instead of all of them.
+    expect(measure.mock.calls.length).toBeLessThan(CATEGORIES.length * 0.6)
+  })
+
+  it('measures a label with the rotation of the render that made it', () => {
+    mockTextRects()
+    chart = crowdedChart()
+    const w = chart.w
+    expect(w.layout.rotateXLabels).toBe(true)
+    const label = new AxesUtils(w).getLabel(CATEGORIES, [], 10, 0)
+    const rects = vi.mocked(Graphics.prototype.getTextRects)
+    rects.mockClear()
+
+    w.layout.rotateXLabels = false
+    void label.textRect
+    expect(rects).toHaveBeenCalledTimes(1)
+    expect(rects.mock.calls[0][3]).toMatch(/^rotate\(/)
+  })
+
   it('reads every centre before it turns the first label', () => {
     mockTextRects()
     chart = crowdedChart()
