@@ -315,8 +315,13 @@ export default class XAxis {
       // Skip labels that fall entirely outside the grid (e.g. when zoomed in,
       // the unrendered fringe ticks would otherwise emit empty <text> nodes at
       // negative x or past gridWidth).
-      const labelRectWidth = /** @type {any} */ (label.textRect)?.width ?? 0
-      const fullyOutsideGrid = AxesUtils.isLeftOfGrid(label.x, labelRectWidth)
+      // A label centred inside the grid needs no measuring to tell.
+      const fullyOutsideGrid =
+        label.x < 0 &&
+        AxesUtils.isLeftOfGrid(
+          label.x,
+          /** @type {any} */ (label.textRect)?.width ?? 0,
+        )
 
       // datetimeBoundaries: a CSS hook on the labels that mark a boundary.
       const boundary =
@@ -695,8 +700,13 @@ export default class XAxis {
     )
 
     if (w.layout.rotateXLabels || w.config.xaxis.labels.rotateAlways) {
+      // Read every centre before turning the first label: a turn between two
+      // reads lays the SVG out again for each label.
+      const rotatingCenters = Array.from(xAxisTexts, (el) =>
+        graphics.rotateAroundCenter(el),
+      )
       for (let xat = 0; xat < xAxisTexts.length; xat++) {
-        const textRotatingCenter = graphics.rotateAroundCenter(xAxisTexts[xat])
+        const textRotatingCenter = rotatingCenters[xat]
         textRotatingCenter.y = textRotatingCenter.y - 1 // + tickWidth/4;
         textRotatingCenter.x = textRotatingCenter.x + 1
 

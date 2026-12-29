@@ -126,7 +126,14 @@ export default class AxesUtils {
 
     label = Array.isArray(label) ? label : label.toString()
 
-    const textRect = this.labelTextRect(label, fontSize, isLeafGroup)
+    // Measured when something first reads it. Measuring lays the SVG out
+    // again, and on a crowded axis most labels are blanked without anyone
+    // asking for their size.
+    const measured = label
+    /** @type {{ width: number, height: number } | undefined} */
+    let rect
+    const measure = () =>
+      (rect ??= this.labelTextRect(measured, fontSize, isLeafGroup))
 
     const allowDuplicatesInTimeScale =
       !w.config.xaxis.labels.showDuplicates && this.timeScale
@@ -142,7 +149,9 @@ export default class AxesUtils {
     return {
       x,
       text: label,
-      textRect,
+      get textRect() {
+        return measure()
+      },
     }
   }
 
