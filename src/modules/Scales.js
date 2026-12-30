@@ -994,22 +994,20 @@ export default class Scales {
           if (!seriesType) {
             seriesType = cnf.chart.type
           }
-          if (seriesType === 'bar' || seriesType === 'column') {
-            groupNames.forEach((gn, gni) => {
-              minY = Math.min(minY, Math.min.apply(null, negSeries[gni]))
-              maxY = Math.max(maxY, Math.max.apply(null, posSeries[gni]))
-            })
-          } else {
-            groupNames.forEach((gn, gni) => {
-              lowestY = Math.min(lowestY, Math.min.apply(null, sumSeries[gni]))
-              highestY = Math.max(
-                highestY,
-                Math.max.apply(null, sumSeries[gni]),
-              )
-            })
+          const isBar = seriesType === 'bar' || seriesType === 'column'
+          if (!isBar) {
             minY = lowestY
             maxY = highestY
           }
+          // A long series can exceed the argument limit of Math.min/max.apply.
+          groupNames.forEach((gn, gni) => {
+            const lows = isBar ? negSeries[gni] : sumSeries[gni]
+            const highs = isBar ? posSeries[gni] : sumSeries[gni]
+            for (let j = 0; j < lows.length; j++) {
+              minY = Math.min(minY, lows[j])
+              maxY = Math.max(maxY, highs[j])
+            }
+          })
           if (minY === Number.MIN_VALUE && maxY === Number.MIN_VALUE) {
             // No series data
             maxY = -Number.MAX_VALUE

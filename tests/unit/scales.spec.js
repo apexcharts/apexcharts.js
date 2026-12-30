@@ -409,3 +409,35 @@ describe('Scales.setXScale', () => {
     expect(scale.niceMax).toBe(10)
   })
 })
+
+describe('Scales.scaleMultipleYAxes', () => {
+  it.each(['bar', 'area'])('handles large stacked %s series', (type) => {
+    const chart = createChartWithOptions({
+      chart: { type, stacked: true },
+      series: [
+        { name: 'a', data: [1, 2] },
+        { name: 'b', data: [1, 2] },
+        { name: 'c', data: [1, 2] },
+      ],
+      yaxis: [{ seriesName: ['a', 'b'] }, { seriesName: 'c' }],
+    })
+    try {
+      // Exercise the scale calculation without drawing hundreds of thousands of shapes.
+      const count = 200000
+      const values = new Array(count).fill(0)
+      values[count - 2] = -8
+      values[count - 1] = 12
+      chart.w.globals.dataPoints = count
+      chart.w.seriesData.series = [values, values.slice(), [1, 2]]
+
+      new Scales(chart.w).scaleMultipleYAxes()
+
+      const [stack, other] = chart.w.globals.yAxisScale
+      expect(stack.niceMin).toBeLessThanOrEqual(-16)
+      expect(stack.niceMax).toBeGreaterThanOrEqual(24)
+      expect(other.niceMax).toBeLessThan(24)
+    } finally {
+      chart.destroy()
+    }
+  })
+})
