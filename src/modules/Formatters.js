@@ -154,9 +154,17 @@ class Formatters {
             // only works by coercion for a single y-axis (a 2+ y-axis horizontal
             // boxPlot/violin coerces to NaN, silently skipping this branch).
             const range = w.globals.maxY - w.globals.minY
-            if (range < 4) {
-              return val.toFixed(1)
-            }
+            // Enough decimals for the first tick and the step between ticks,
+            // or an axis from 0 to 0.05 reads 0.0 on every tick but one.
+            const ticks = w.globals.yAxisScale[0]?.result ?? []
+            return val.toFixed(
+              Math.max(
+                range < 4 ? 1 : 0,
+                ...[ticks[0], ticks[1] - ticks[0]].map((v) =>
+                  Utils.decimalPlaces(Number(Number(v).toPrecision(3))),
+                ),
+              ),
+            )
           }
           return val.toFixed(0)
         }
