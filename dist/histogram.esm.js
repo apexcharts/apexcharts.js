@@ -30,7 +30,7 @@ var __objRest = (source, exclude) => {
   return target;
 };
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
@@ -107,15 +107,15 @@ function stashSeries(ser, gl) {
     return __spreadProps(__spreadValues({}, rest), { data: Array.isArray(data) ? data.slice() : data });
   });
 }
-const S = 1e3;
-function x(t, e) {
+const L = 1e3;
+function T(t, e) {
   const n = t.length;
   if (0 === n) return NaN;
   if (1 === n) return t[0];
   const r = (n - 1) * e, s = Math.floor(r), i = Math.ceil(r);
   return s === i ? t[s] : t[s] + (t[i] - t[s]) * (r - s);
 }
-function A(t, e, n) {
+function j(t, e, n) {
   const r = t.length, s = (t2) => e / Math.max(1, Math.ceil(t2)), i = () => s(Math.log2(r) + 1);
   switch (n) {
     case "sqrt":
@@ -139,11 +139,11 @@ function A(t, e, n) {
       return e2 > 0 ? { width: 3.49 * e2 * Math.pow(r, -1 / 3), rule: "scott" } : { width: i(), rule: "sturges" };
     }
     case "fd": {
-      const e2 = x(t, 0.75) - x(t, 0.25);
+      const e2 = T(t, 0.75) - T(t, 0.25);
       return e2 > 0 ? { width: 2 * e2 * Math.pow(r, -1 / 3), rule: "fd" } : { width: i(), rule: "sturges" };
     }
     case "auto": {
-      const e2 = i(), n2 = x(t, 0.75) - x(t, 0.25);
+      const e2 = i(), n2 = T(t, 0.75) - T(t, 0.25);
       if (n2 <= 0) return { width: e2, rule: "sturges" };
       const s2 = 2 * n2 * Math.pow(r, -1 / 3);
       return s2 < e2 ? { width: s2, rule: "fd" } : { width: e2, rule: "sturges" };
@@ -152,7 +152,7 @@ function A(t, e, n) {
       return { width: i(), rule: "sturges" };
   }
 }
-function k(t, e = {}) {
+function D(t, e = {}) {
   if (!Array.isArray(t) || 0 === t.length) return null;
   const n = t.slice().sort(((t2, e2) => t2 - e2));
   let r = n[0], s = n[n.length - 1];
@@ -170,19 +170,19 @@ function k(t, e = {}) {
   if ("number" == typeof e.binWidth && e.binWidth > 0) l = e.binWidth, a = "binWidth";
   else if ("number" == typeof e.bins && e.bins >= 1) l = o / Math.floor(e.bins), a = "count";
   else {
-    const t2 = A(n, o, "string" == typeof e.bins ? e.bins : "auto");
+    const t2 = j(n, o, "string" == typeof e.bins ? e.bins : "auto");
     l = t2.width, a = t2.rule;
   }
   (!Number.isFinite(l) || l <= 0) && (l = o);
   let c = Math.ceil(o / l);
   (!Number.isFinite(c) || c < 1) && (c = 1);
   let u = false;
-  c > S && (c = S, u = true), l = o / c;
+  c > L && (c = L, u = true), l = o / c;
   const d = new Array(c + 1);
   for (let t2 = 0; t2 <= c; t2++) d[t2] = r + t2 * l;
   return d[c] = Math.max(d[c], s), { edges: d, binWidth: l, rule: a, capped: u };
 }
-function N(t, e) {
+function R(t, e) {
   const n = e.length - 1;
   if (!(t >= e[0]) || t > e[n]) return -1;
   if (t === e[n]) return n - 1;
@@ -202,10 +202,10 @@ function N(t, e) {
   }
   return -1;
 }
-function C(t, e) {
+function F(t, e) {
   const n = new Array(Math.max(0, e.length - 1)).fill(0);
   for (let r = 0; r < t.length; r++) {
-    const s = N(t[r], e);
+    const s = R(t[r], e);
     s >= 0 && n[s]++;
   }
   return n;
@@ -226,19 +226,19 @@ function stdDev(values) {
 function rowsByBin(values, edges) {
   const n = Math.max(0, edges.length - 1);
   const buckets = new Array(n);
-  for (let k2 = 0; k2 < n; k2++) buckets[k2] = [];
+  for (let k = 0; k < n; k++) buckets[k] = [];
   for (let i = 0; i < values.length; i++) {
-    const k2 = N(values[i], edges);
-    if (k2 >= 0) buckets[k2].push(values[i]);
+    const k = R(values[i], edges);
+    if (k >= 0) buckets[k].push(values[i]);
   }
   return buckets;
 }
 function fiveNumberSummary(values, opts = {}) {
   if (!Array.isArray(values) || values.length === 0) return null;
   const sorted = values.slice().sort((a, b) => a - b);
-  const q1 = x(sorted, 0.25);
-  const median = x(sorted, 0.5);
-  const q3 = x(sorted, 0.75);
+  const q1 = T(sorted, 0.25);
+  const median = T(sorted, 0.5);
+  const q3 = T(sorted, 0.75);
   const iqr = q3 - q1;
   let lo = sorted[0];
   let hi = sorted[sorted.length - 1];
@@ -248,12 +248,12 @@ function fiveNumberSummary(values, opts = {}) {
     const hiFence = q3 + 1.5 * iqr;
     let i = 0;
     while (i < sorted.length && sorted[i] < loFence) i++;
-    let j = sorted.length - 1;
-    while (j >= 0 && sorted[j] > hiFence) j--;
-    if (i <= j) {
+    let j2 = sorted.length - 1;
+    while (j2 >= 0 && sorted[j2] > hiFence) j2--;
+    if (i <= j2) {
       lo = sorted[i];
-      hi = sorted[j];
-      outliers = sorted.slice(0, i).concat(sorted.slice(j + 1));
+      hi = sorted[j2];
+      outliers = sorted.slice(0, i).concat(sorted.slice(j2 + 1));
     }
   }
   return { summary: [lo, q1, median, q3, hi], outliers, iqr };
@@ -265,7 +265,7 @@ function kernelDensity(values, opts = {}) {
   let h = opts.bandwidth;
   if (!(typeof h === "number" && h > 0)) {
     const sd = stdDev(sorted);
-    const iqr = x(sorted, 0.75) - x(sorted, 0.25);
+    const iqr = T(sorted, 0.75) - T(sorted, 0.25);
     const spread = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
     h = 0.9 * spread * Math.pow(n, -1 / 5);
   }
@@ -288,13 +288,13 @@ function kernelDensity(values, opts = {}) {
   const norm = 1 / (n * h * Math.sqrt(2 * Math.PI));
   const density = [];
   for (let g = 0; g < steps; g++) {
-    const x2 = lo + g * step;
+    const x = lo + g * step;
     let sum = 0;
     for (let i = 0; i < n; i++) {
-      const z = (x2 - sorted[i]) / h;
+      const z = (x - sorted[i]) / h;
       sum += Math.exp(-0.5 * z * z);
     }
-    density.push([x2, sum * norm]);
+    density.push([x, sum * norm]);
   }
   return { density, bandwidth: h };
 }
@@ -376,7 +376,7 @@ function histogramTransform(ser, w) {
   } else {
     for (const vals of perSeries) all = all.concat(vals);
   }
-  const binning = k(all, {
+  const binning = D(all, {
     bins: hcfg.bins,
     binWidth: hcfg.binWidth,
     range: hcfg.range
@@ -393,7 +393,7 @@ function histogramTransform(ser, w) {
   }
   const { edges, binWidth } = binning;
   const counts = perSeries.map(
-    (vals) => C(vals, edges)
+    (vals) => F(vals, edges)
   );
   w.histogramData = {
     edges,
@@ -417,8 +417,8 @@ function histogramTransform(ser, w) {
       binWidth
     });
     const data = [];
-    for (let k2 = 0; k2 < ys.length; k2++) {
-      data.push({ x: (edges[k2] + edges[k2 + 1]) / 2, y: ys[k2] });
+    for (let k = 0; k < ys.length; k++) {
+      data.push({ x: (edges[k] + edges[k + 1]) / 2, y: ys[k] });
     }
     return __spreadProps(__spreadValues({}, s), { data });
   });
@@ -469,8 +469,8 @@ function sampleTransform(ser, w, type, opts, fn, statOf, write) {
     if (!Array.isArray(s == null ? void 0 : s.data) || s.type && s.type !== type) return s;
     let touched = false;
     const byPoint = new Array(s.data.length).fill(null);
-    const data = s.data.map((d, j) => {
-      const key = i + ":" + j;
+    const data = s.data.map((d, j2) => {
+      const key = i + ":" + j2;
       const stat = statOf(d);
       if (stat && !isDerived(derived, key, stat)) return d;
       const values = observationsOf(d, type === "violin");
@@ -478,7 +478,7 @@ function sampleTransform(ser, w, type, opts, fn, statOf, write) {
       const est = deriveStat(derived, key, values, opts, fn);
       if (!est) return d;
       touched = true;
-      byPoint[j] = values;
+      byPoint[j2] = values;
       return write(d, est, values);
     });
     if (touched) observed[i] = byPoint;
@@ -498,7 +498,7 @@ function recordObservations(w, observed, count) {
     }
     const values = [];
     for (const sample of byPoint) {
-      if (sample) for (let k2 = 0; k2 < sample.length; k2++) values.push(sample[k2]);
+      if (sample) for (let k = 0; k < sample.length; k++) values.push(sample[k]);
     }
     out.push({ values, byPoint });
   }
@@ -567,8 +567,8 @@ function histogramRows(w, opts) {
     if (collapsed.indexOf(i) !== -1) return;
     const buckets = rowsByBin(histogramValues(s && s.data), edges);
     const seriesName = w.seriesData && ((_a = w.seriesData.seriesNames) == null ? void 0 : _a[i]) || (s == null ? void 0 : s.name);
-    buckets.forEach((rows, k2) => {
-      const range = `${formatEdge(edges[k2])}-${formatEdge(edges[k2 + 1])}`;
+    buckets.forEach((rows, k) => {
+      const range = `${formatEdge(edges[k])}-${formatEdge(edges[k + 1])}`;
       clusters.push({
         // Only qualify by series when there is more than one to tell apart.
         name: raw.length > 1 && seriesName ? `${seriesName} ${range}` : range,
@@ -597,8 +597,8 @@ function pointsRowSource(pick) {
       if (collapsed.indexOf(i) !== -1) return;
       if (!Array.isArray(byCat)) return;
       const seriesName = w.seriesData && ((_a2 = w.seriesData.seriesNames) == null ? void 0 : _a2[i]);
-      byCat.forEach((pts, j) => {
-        const label = labels[j] != null ? String(labels[j]) : `#${j + 1}`;
+      byCat.forEach((pts, j2) => {
+        const label = labels[j2] != null ? String(labels[j2]) : `#${j2 + 1}`;
         clusters.push({
           name: perSeries.length > 1 && seriesName ? `${seriesName} ${label}` : label,
           realIndex: i,
@@ -658,12 +658,12 @@ class BarDataLabels {
   handleBarDataLabels(opts) {
     var _a, _b, _c, _d, _e, _f;
     const {
-      x: x2,
+      x,
       y,
       y1,
       y2,
       i,
-      j,
+      j: j2,
       realIndex,
       columnGroupIndex,
       barHeight,
@@ -678,20 +678,20 @@ class BarDataLabels {
     const graphics = new Graphics(this.barCtx.w);
     this.hlt = hl == null ? void 0 : hl.total;
     const steps = w.waterfallData && w.waterfallData.values;
-    const waterfallStep = hl && hl.val != null ? hl.val : steps && steps[realIndex] && steps[realIndex][j] != null ? steps[realIndex][j] : null;
+    const waterfallStep = hl && hl.val != null ? hl.val : steps && steps[realIndex] && steps[realIndex][j2] != null ? steps[realIndex][j2] : null;
     const strokeWidth = Array.isArray(this.barCtx.strokeWidth) ? this.barCtx.strokeWidth[realIndex] : this.barCtx.strokeWidth;
     let bcx;
     let bcy;
     if (w.axisFlags.isXNumeric && !w.globals.isBarHorizontal) {
-      bcx = x2 + barWidth * (visibleSeries + 1);
+      bcx = x + barWidth * (visibleSeries + 1);
       bcy = y + barHeight * (visibleSeries + 1) - strokeWidth;
     } else {
-      bcx = x2 + barWidth * visibleSeries;
+      bcx = x + barWidth * visibleSeries;
       bcy = y + barHeight * visibleSeries;
     }
     let dataLabels = null;
     let totalDataLabels = null;
-    let dataLabelsX = x2;
+    let dataLabelsX = x;
     let dataLabelsY = y;
     let dataLabelsPos = (
       /** @type {any} */
@@ -712,13 +712,13 @@ class BarDataLabels {
       dataLabelsConfig.offsetX,
       w,
       realIndex,
-      j
+      j2
     );
     const offY = resolveDataLabelOffset(
       dataLabelsConfig.offsetY,
       w,
       realIndex,
-      j
+      j2
     );
     const val = (hl == null ? void 0 : hl.hide) ? void 0 : waterfallStep !== null ? waterfallStep : (
       // only RangeBar passes a range, vertical or horizontal
@@ -730,8 +730,8 @@ class BarDataLabels {
         // bar position while `realIndex` counts every series. A line
         // ahead of a column pushed `realIndex` past the end and the
         // label read a value off `undefined` (#2429).
-        w.globals.seriesPercent[realIndex][j]
-      ) : w.seriesData.series[realIndex][j]
+        w.globals.seriesPercent[realIndex][j2]
+      ) : w.seriesData.series[realIndex][j2]
     );
     let text;
     let textRects = {
@@ -741,7 +741,7 @@ class BarDataLabels {
     if (dataLabelsConfig.enabled) {
       text = val === void 0 ? "" : dataLabelsConfig.formatter(val, __spreadProps(__spreadValues({}, w), {
         seriesIndex: realIndex,
-        dataPointIndex: j,
+        dataPointIndex: j2,
         w
       }));
       textRects = graphics.getTextRects(
@@ -754,15 +754,15 @@ class BarDataLabels {
       );
     }
     const drawTotal = w.config.chart.stacked && barTotalDataLabelsConfig.enabled && this.hlt !== false && this.drawsStackedTotal(realIndex);
-    const totalText = drawTotal ? this.getStackedTotalDataLabel({ realIndex, j }) : void 0;
+    const totalText = drawTotal ? this.getStackedTotalDataLabel({ realIndex, j: j2 }) : void 0;
     const params = {
       drawTotal,
       totalText,
-      x: (_a = hl == null ? void 0 : hl.x) != null ? _a : x2,
+      x: (_a = hl == null ? void 0 : hl.x) != null ? _a : x,
       y: (_b = hl == null ? void 0 : hl.y) != null ? _b : y,
       neg: hl && hl.val != null ? hl.val < 0 : void 0,
       i,
-      j,
+      j: j2,
       realIndex,
       columnGroupIndex,
       bcx,
@@ -785,7 +785,7 @@ class BarDataLabels {
       dataLabelsPos = this.calculateColumnsDataLabelsPosition(params);
     }
     if (waterfallStep !== null && this.barCtx.isHorizontal && barDataLabelsConfig.position === "center") {
-      const box = (_f = (_e = w.waterfallData.geometry) == null ? void 0 : _e[realIndex]) == null ? void 0 : _f[j];
+      const box = (_f = (_e = w.waterfallData.geometry) == null ? void 0 : _e[realIndex]) == null ? void 0 : _f[j2];
       if (box && box.horizontal) {
         dataLabelsPos.dataLabelsX = (box.levelStart + box.levelEnd) / 2 + offX;
       }
@@ -797,7 +797,7 @@ class BarDataLabels {
       val,
       text,
       i: realIndex,
-      j,
+      j: j2,
       barWidth: params.barWidth,
       barHeight: params.barHeight,
       textRects,
@@ -811,10 +811,10 @@ class BarDataLabels {
         barWidth,
         barHeight,
         realIndex,
-        j,
+        j: j2,
         textAnchor: dataLabelsPos.totalDataLabelsAnchor,
         val: totalText,
-        rawVal: this.getStackedTotalValue({ realIndex, j }),
+        rawVal: this.getStackedTotalValue({ realIndex, j: j2 }),
         dataLabelsConfig,
         barTotalDataLabelsConfig
       });
@@ -867,25 +867,25 @@ class BarDataLabels {
    * from its previous number and re-run the formatter itself each frame.
    * @param {{realIndex: any, j: any}} opts
    */
-  getStackedTotalValue({ realIndex, j }) {
+  getStackedTotalValue({ realIndex, j: j2 }) {
     if (this.hlt) return this.hlt.val;
     const w = this.w;
-    const top = this.xStackTop(realIndex, j);
+    const top = this.xStackTop(realIndex, j2);
     if (top) return top[3];
     const ctx = this.getTotalGroupContext(realIndex);
     const byGroups = w.seriesData.stackedSeriesTotalsByGroups;
-    return ctx && byGroups && byGroups[ctx.groupIndex] ? byGroups[ctx.groupIndex][j] : this.barCtx.stackedSeriesTotals[j];
+    return ctx && byGroups && byGroups[ctx.groupIndex] ? byGroups[ctx.groupIndex][j2] : this.barCtx.stackedSeriesTotals[j2];
   }
   /**
    * The running stack at this bar's x (BarStacked `tops`) on a numeric axis,
    * where bars stack by x rather than by index.
    * @param {number} realIndex @param {number} j
    */
-  xStackTop(realIndex, j) {
+  xStackTop(realIndex, j2) {
     var _a, _b;
     const w = this.w;
     return w.axisFlags.isXNumeric && /** @type {any} */
-    ((_b = (_a = this.barCtx.stacks) == null ? void 0 : _a[w.labelData.seriesGroupIndex[realIndex]]) == null ? void 0 : _b.tops.get(CoreUtils.stackKey(w, realIndex, j)));
+    ((_b = (_a = this.barCtx.stacks) == null ? void 0 : _a[w.labelData.seriesGroupIndex[realIndex]]) == null ? void 0 : _b.tops.get(CoreUtils.stackKey(w, realIndex, j2)));
   }
   /**
    * The stacked total's text box, measured in the total's own font.
@@ -903,13 +903,13 @@ class BarDataLabels {
     );
   }
   /** @param {{realIndex: any, j: any}} opts */
-  getStackedTotalDataLabel({ realIndex, j }) {
+  getStackedTotalDataLabel({ realIndex, j: j2 }) {
     const w = this.w;
-    let val = this.getStackedTotalValue({ realIndex, j });
+    let val = this.getStackedTotalValue({ realIndex, j: j2 });
     if (this.totalFormatter) {
       val = this.totalFormatter(val, __spreadProps(__spreadValues({}, w), {
         seriesIndex: realIndex,
-        dataPointIndex: j,
+        dataPointIndex: j2,
         w
       }));
     }
@@ -921,9 +921,9 @@ class BarDataLabels {
    * without asking for every bar.
    * @param {number} realIndex @param {number} j
    */
-  zeroEncounters(realIndex, j) {
+  zeroEncounters(realIndex, j2) {
     const w = this.w;
-    return !w.config.chart.stacked && w.config.plotOptions.bar.hideZeroBarsWhenGrouped ? this.barCtx.barHelpers.getZeroValueEncounters({ i: realIndex, j }).zeroEncounters : 0;
+    return !w.config.chart.stacked && w.config.plotOptions.bar.hideZeroBarsWhenGrouped ? this.barCtx.barHelpers.getZeroValueEncounters({ i: realIndex, j: j2 }).zeroEncounters : 0;
   }
   /**
    * @param {Record<string, any>} opts
@@ -932,7 +932,7 @@ class BarDataLabels {
     var _a;
     const w = this.w;
     let {
-      j,
+      j: j2,
       realIndex,
       y,
       bcx,
@@ -954,7 +954,7 @@ class BarDataLabels {
     const totalDataLabelsBcx = bcx;
     barHeight = Math.abs(barHeight);
     const vertical = w.config.plotOptions.bar.dataLabels.orientation === "vertical";
-    const zeroEncounters = this.zeroEncounters(realIndex, j);
+    const zeroEncounters = this.zeroEncounters(realIndex, j2);
     bcx = bcx - strokeWidth / 2;
     const dataPointsDividedWidth = w.layout.gridWidth / w.globals.dataPoints;
     if (this.barCtx.isVerticalGroupedRangeBar) {
@@ -971,7 +971,7 @@ class BarDataLabels {
       const offsetDLX = 2;
       dataLabelsX = dataLabelsX + textRects.height / 2 - strokeWidth / 2 - offsetDLX;
     }
-    const valIsNegative = (_a = opts.neg) != null ? _a : w.seriesData.series[realIndex][j] < 0;
+    const valIsNegative = (_a = opts.neg) != null ? _a : w.seriesData.series[realIndex][j2] < 0;
     let newY = y;
     if (this.barCtx.isReversed) {
       newY = y + (valIsNegative ? barHeight : -barHeight);
@@ -1026,7 +1026,7 @@ class BarDataLabels {
     if (opts.drawTotal) {
       let lowestPrevY = newY;
       const totalGroupCtx = this.getTotalGroupContext(realIndex);
-      const top = this.xStackTop(realIndex, j);
+      const top = this.xStackTop(realIndex, j2);
       const stacks = top ? [] : (
         /** @type {any} */
         this.barCtx.stacks || []
@@ -1038,9 +1038,9 @@ class BarDataLabels {
         if (totalGroupCtx && gi !== totalGroupCtx.groupIndex) return;
         g.prevY.forEach((arr) => {
           if (valIsNegative) {
-            lowestPrevY = Math.max(arr[j], lowestPrevY);
+            lowestPrevY = Math.max(arr[j2], lowestPrevY);
           } else {
-            lowestPrevY = Math.min(arr[j], lowestPrevY);
+            lowestPrevY = Math.min(arr[j2], lowestPrevY);
           }
         });
       });
@@ -1089,8 +1089,8 @@ class BarDataLabels {
     var _a, _b;
     const w = this.w;
     let {
-      x: x2,
-      j,
+      x,
+      j: j2,
       realIndex,
       bcy,
       barHeight,
@@ -1105,7 +1105,7 @@ class BarDataLabels {
       offY
     } = opts;
     const dataPointsDividedHeight = w.layout.gridHeight / w.globals.dataPoints;
-    const zeroEncounters = this.zeroEncounters(realIndex, j);
+    const zeroEncounters = this.zeroEncounters(realIndex, j2);
     barWidth = Math.abs(barWidth);
     let dataLabelsY;
     if (this.barCtx.isPyramid) {
@@ -1118,10 +1118,10 @@ class BarDataLabels {
     let totalDataLabelsX;
     let totalDataLabelsY;
     let totalDataLabelsAnchor = "start";
-    const valIsNegative = (_b = opts.neg) != null ? _b : w.seriesData.series[realIndex][j] < 0;
-    let newX = x2;
+    const valIsNegative = (_b = opts.neg) != null ? _b : w.seriesData.series[realIndex][j2] < 0;
+    let newX = x;
     if (this.barCtx.isReversed) {
-      newX = x2 + (valIsNegative ? -barWidth : barWidth);
+      newX = x + (valIsNegative ? -barWidth : barWidth);
       totalDataLabelsAnchor = valIsNegative ? "start" : "end";
     }
     if (this.barCtx.isPyramid) {
@@ -1154,7 +1154,7 @@ class BarDataLabels {
     if (opts.drawTotal) {
       let lowestPrevX = newX;
       const totalGroupCtx = this.getTotalGroupContext(realIndex);
-      const top = this.xStackTop(realIndex, j);
+      const top = this.xStackTop(realIndex, j2);
       const stacks = top ? [] : (
         /** @type {any} */
         this.barCtx.stacks || []
@@ -1166,9 +1166,9 @@ class BarDataLabels {
         if (totalGroupCtx && gi !== totalGroupCtx.groupIndex) return;
         g.prevX.forEach((arr) => {
           if (valIsNegative) {
-            lowestPrevX = Math.min(arr[j], lowestPrevX);
+            lowestPrevX = Math.min(arr[j2], lowestPrevX);
           } else {
-            lowestPrevX = Math.max(arr[j], lowestPrevX);
+            lowestPrevX = Math.max(arr[j2], lowestPrevX);
           }
         });
       });
@@ -1207,7 +1207,7 @@ class BarDataLabels {
       }
     }
     return {
-      bcx: x2,
+      bcx: x,
       bcy,
       dataLabelsX,
       dataLabelsY,
@@ -1218,14 +1218,14 @@ class BarDataLabels {
   }
   /** @param {{x: any, y: any, val: any, text?: any, neg?: boolean, i: any, j: any, textRects: any, barHeight: any, barWidth: any, dataLabelsConfig: any, keep?: boolean}} opts */
   drawCalculatedDataLabels({
-    x: x2,
+    x,
     y,
     val,
     text,
     neg,
     i,
     // = realIndex
-    j,
+    j: j2,
     textRects,
     barHeight,
     barWidth,
@@ -1236,14 +1236,14 @@ class BarDataLabels {
     const w = this.w;
     let rotate = "rotate(0)";
     if (w.config.plotOptions.bar.dataLabels.orientation === "vertical")
-      rotate = `rotate(-90, ${x2}, ${y})`;
+      rotate = `rotate(-90, ${x}, ${y})`;
     const dataLabels = new DataLabels(this.barCtx.w, this.barCtx.ctx);
     const graphics = new Graphics(this.barCtx.w);
     const formatter = dataLabelsConfig.formatter;
     let elDataLabelsWrap = null;
     const isSeriesCollapsed = w.globals.collapsedSeriesIndices.indexOf(i) > -1;
     const isSeriesCollapsing = (w.globals.collapsingSeriesIndices || []).indexOf(i) > -1;
-    const dlKey = `${i}::${this.barCtx._keys(i)[j]}`;
+    const dlKey = `${i}::${this.barCtx._keys(i)[j2]}`;
     if (isSeriesCollapsing) {
       const prev = (_a = w.globals.prevDataLabels) == null ? void 0 : _a.get(dlKey);
       if (prev && isFinite(prev.val)) {
@@ -1259,7 +1259,7 @@ class BarDataLabels {
       const dlCfg = w.config.dataLabels;
       if (((_b = dlCfg.animate) == null ? void 0 : _b.enabled) || ((_c = dlCfg.countUp) == null ? void 0 : _c.enabled)) {
         elDataLabelsWrap.node.setAttribute("data:dlKey", dlKey);
-        elDataLabelsWrap.node.setAttribute("data:dlJ", String(j));
+        elDataLabelsWrap.node.setAttribute("data:dlJ", String(j2));
         if (typeof val === "number" && isFinite(val)) {
           elDataLabelsWrap.node.setAttribute("data:dlVal", String(val));
         }
@@ -1269,7 +1269,7 @@ class BarDataLabels {
       } else if (text === void 0) {
         text = formatter(val, __spreadProps(__spreadValues({}, w), {
           seriesIndex: i,
-          dataPointIndex: j,
+          dataPointIndex: j2,
           w
         }));
       }
@@ -1278,7 +1278,7 @@ class BarDataLabels {
       }
       let anchor = dataLabelsConfig.textAnchor;
       if (w.config.plotOptions.bar.dataLabels.orientation === "vertical") {
-        anchor = w.config.plotOptions.bar.dataLabels.position === "center" ? "middle" : (neg != null ? neg : w.seriesData.series[i][j] < 0) ? "end" : "start";
+        anchor = w.config.plotOptions.bar.dataLabels.position === "center" ? "middle" : (neg != null ? neg : w.seriesData.series[i][j2] < 0) ? "end" : "start";
       }
       if (this.barCtx.isRangeBar && this.barCtx.barOptions.dataLabels.hideOverflowingLabels && barWidth < textRects.width) {
         text = "";
@@ -1311,11 +1311,11 @@ class BarDataLabels {
         }
       }
       dataLabels.plotDataLabelsText({
-        x: x2,
+        x,
         y,
         text,
         i,
-        j,
+        j: j2,
         parent: elDataLabelsWrap,
         dataLabelsConfig: modifiedDataLabelsConfig,
         alwaysDrawDataLabel: true,
@@ -1326,21 +1326,21 @@ class BarDataLabels {
   }
   /** @param {{ x?: any, y?: any, val?: any, rawVal?: any, realIndex?: any, j?: any, textAnchor?: any, barWidth?: any, barHeight?: any, dataLabelsConfig?: any, barTotalDataLabelsConfig?: any }} opts */
   drawTotalDataLabels({
-    x: x2,
+    x,
     y,
     val,
     rawVal,
     realIndex,
-    j,
+    j: j2,
     textAnchor,
     barTotalDataLabelsConfig
   }) {
     var _a, _b;
     const graphics = new Graphics(this.barCtx.w);
     let totalDataLabelText;
-    if (barTotalDataLabelsConfig.enabled && typeof x2 !== "undefined" && typeof y !== "undefined" && this.drawsStackedTotal(realIndex)) {
+    if (barTotalDataLabelsConfig.enabled && typeof x !== "undefined" && typeof y !== "undefined" && this.drawsStackedTotal(realIndex)) {
       totalDataLabelText = graphics.drawText({
-        x: x2,
+        x,
         y,
         foreColor: barTotalDataLabelsConfig.style.color,
         text: val,
@@ -1351,7 +1351,7 @@ class BarDataLabels {
       });
       totalDataLabelText.attr({
         class: "apexcharts-datalabel-total",
-        cx: x2,
+        cx: x,
         cy: y
       });
       const dlCfg = this.w.config.dataLabels;
@@ -1359,7 +1359,7 @@ class BarDataLabels {
         const { groupIndex } = this.barCtx.barHelpers.getGroupIndex(realIndex);
         totalDataLabelText.node.setAttribute(
           "data:dlTotalKey",
-          `${groupIndex}::${this.barCtx._keys(realIndex)[j]}`
+          `${groupIndex}::${this.barCtx._keys(realIndex)[j2]}`
         );
         totalDataLabelText.node.setAttribute(
           "data:dlTotalSeries",
@@ -1410,7 +1410,7 @@ class Helpers {
       }
     }
     const labels = w.labelData.labels;
-    this.rows = w.globals.isBarHorizontal && w.axisFlags.isXNumeric && !this.barCtx.isRangeBar && w.seriesData.seriesX.some((s) => s == null ? void 0 : s.some((x2, j) => x2 !== labels[j])) ? new Map(labels.map((x2, r) => [x2, r])) : null;
+    this.rows = w.globals.isBarHorizontal && w.axisFlags.isXNumeric && !this.barCtx.isRangeBar && w.seriesData.seriesX.some((s) => s == null ? void 0 : s.some((x, j2) => x !== labels[j2])) ? new Map(labels.map((x, r) => [x, r])) : null;
     this.arrBorderRadius = this.createBorderRadiusArr(w.seriesData.series);
     if (Utils.isSafari() && w.config.chart.stacked) {
       this.arrBorderRadius = this.arrBorderRadius.map(
@@ -1479,8 +1479,8 @@ class Helpers {
     const xs = this.w.seriesData.seriesX;
     this.barCtx.series.forEach(
       (s, sl) => {
-        for (let j = 0; j < s.length; j++) {
-          if (xs[sl][j] > g.minX && xs[sl][j] < g.maxX) n++;
+        for (let j2 = 0; j2 < s.length; j2++) {
+          if (xs[sl][j2] > g.minX && xs[sl][j2] < g.maxX) n++;
         }
       }
     );
@@ -1491,16 +1491,16 @@ class Helpers {
    * not line up by index (see initVariables), else its index.
    * @param {number} realIndex @param {number} j
    */
-  barRow(realIndex, j) {
+  barRow(realIndex, j2) {
     var _a, _b, _c;
-    return (_c = (_b = this.rows) == null ? void 0 : _b.get((_a = this.w.seriesData.seriesX[realIndex]) == null ? void 0 : _a[j])) != null ? _c : j;
+    return (_c = (_b = this.rows) == null ? void 0 : _b.get((_a = this.w.seriesData.seriesX[realIndex]) == null ? void 0 : _a[j2])) != null ? _c : j2;
   }
   /**
    * @param {number} realIndex
    */
   initialPositions(realIndex) {
     const w = this.w;
-    let x2, y, yDivision, xDivision, barHeight, barWidth, zeroH, zeroW;
+    let x, y, yDivision, xDivision, barHeight, barWidth, zeroH, zeroW;
     let dataPoints = w.globals.dataPoints;
     if (this.barCtx.isRangeBar) {
       dataPoints = w.labelData.labels.length;
@@ -1542,20 +1542,20 @@ class Helpers {
       zeroH = w.layout.gridHeight - this.barCtx.baseLineY[this.barCtx.translationsIndex] - (this.barCtx.isReversed ? w.layout.gridHeight : 0) + (this.barCtx.isReversed ? this.barCtx.baseLineY[this.barCtx.translationsIndex] * 2 : 0);
       if (w.axisFlags.isXNumeric) {
         const xForNumericX = this.barCtx.getBarXForNumericXAxis({
-          x: x2,
+          x,
           j: 0,
           realIndex,
           barWidth
         });
-        x2 = xForNumericX.x;
+        x = xForNumericX.x;
       } else {
-        x2 = w.globals.padHorizontal + Utils.noExponents(xDivision - barWidth * this.barCtx.seriesLen) / 2;
+        x = w.globals.padHorizontal + Utils.noExponents(xDivision - barWidth * this.barCtx.seriesLen) / 2;
       }
     }
     w.globals.barHeight = barHeight;
     w.globals.barWidth = barWidth;
     return {
-      x: x2,
+      x,
       y,
       yDivision,
       xDivision,
@@ -1598,24 +1598,24 @@ class Helpers {
    * @param {number} j
    * @param {number} realIndex
    */
-  getPathFillColor(series, i, j, realIndex) {
+  getPathFillColor(series, i, j2, realIndex) {
     var _a;
     const w = this.w;
     const fill = new Fill(this.barCtx.w);
     let fillColor = null;
-    const seriesNumber = this.barCtx.barOptions.distributed ? j : i;
+    const seriesNumber = this.barCtx.barOptions.distributed ? j2 : i;
     let useRangeColor = false;
     if (this.barCtx.barOptions.colors.ranges.length > 0) {
       const colorRange = this.barCtx.barOptions.colors.ranges;
       colorRange.map((range) => {
-        if (series[i][j] >= range.from && series[i][j] <= range.to) {
+        if (series[i][j2] >= range.from && series[i][j2] <= range.to) {
           fillColor = range.color;
           useRangeColor = true;
         }
       });
     }
-    const connectorFill = this.getDumbbellConnectorFill(i, j);
-    const datumFill = connectorFill || ((_a = w.config.series[realIndex].data[j]) == null ? void 0 : _a.fill);
+    const connectorFill = this.getDumbbellConnectorFill(i, j2);
+    const datumFill = connectorFill || ((_a = w.config.series[realIndex].data[j2]) == null ? void 0 : _a.fill);
     const connector = this.barCtx.barOptions.isDumbbell ? w.config.plotOptions.bar.dumbbell.connector : null;
     let connectorOpacity;
     if (connector && connector.color) {
@@ -1624,10 +1624,10 @@ class Helpers {
     }
     const pathFill = fill.fillPath({
       seriesNumber: this.barCtx.barOptions.distributed ? seriesNumber : realIndex,
-      dataPointIndex: j,
+      dataPointIndex: j2,
       color: fillColor,
       opacity: connectorOpacity,
-      value: series[i][j],
+      value: series[i][j2],
       fillConfig: datumFill,
       fillType: (datumFill == null ? void 0 : datumFill.type) ? datumFill.type : Array.isArray(w.config.fill.type) ? w.config.fill.type[realIndex] : w.config.fill.type
     });
@@ -1652,14 +1652,14 @@ class Helpers {
    * @param {number} i @param {number} j
    * @returns {Record<string, any>|null}
    */
-  getDumbbellConnectorFill(i, j) {
+  getDumbbellConnectorFill(i, j2) {
     const w = this.w;
     if (!this.barCtx.barOptions.isDumbbell) return null;
     const dumbbell = w.dumbbellData;
     if (!dumbbell || dumbbell.form !== "series") return null;
     const connector = w.config.plotOptions.bar.dumbbell.connector;
     if (connector.color) return null;
-    const order = dumbbell.order[j];
+    const order = dumbbell.order[j2];
     if (!order) return null;
     const from = w.globals.colors[order[0]];
     const to = w.globals.colors[order[1]];
@@ -1687,10 +1687,10 @@ class Helpers {
    * @param {number} j
    * @param {number} realIndex
    */
-  getStrokeWidth(i, j, realIndex) {
+  getStrokeWidth(i, j2, realIndex) {
     let strokeWidth = 0;
     const w = this.w;
-    if (typeof this.barCtx.series[i][j] === "undefined" || this.barCtx.series[i][j] === null || w.config.chart.type === "bar" && !this.barCtx.series[i][j]) {
+    if (typeof this.barCtx.series[i][j2] === "undefined" || this.barCtx.series[i][j2] === null || w.config.chart.type === "bar" && !this.barCtx.series[i][j2]) {
       this.barCtx.isNullValue = true;
     } else {
       this.barCtx.isNullValue = false;
@@ -1783,42 +1783,42 @@ class Helpers {
     const positiveBase = lastOnly ? "none" : "bottom";
     const negativeBase = lastOnly ? "none" : "top";
     for (const stack of this.getStackedSeriesIndices(numSeries)) {
-      for (let j = 0; j < numColumns; j++) {
+      for (let j2 = 0; j2 < numColumns; j2++) {
         const positiveIndices = [];
         const negativeIndices = [];
         for (const i of stack) {
-          const value = series[i][j];
+          const value = series[i][j2];
           if (value > 0) positiveIndices.push(i);
           else if (value < 0) negativeIndices.push(i);
         }
         if (positiveIndices.length > 0 && negativeIndices.length === 0) {
           if (positiveIndices.length === 1) {
-            output[positiveIndices[0]][j] = soloPositive;
+            output[positiveIndices[0]][j2] = soloPositive;
           } else {
             const first = positiveIndices[0];
             const last = positiveIndices[positiveIndices.length - 1];
             for (const i of positiveIndices) {
-              output[i][j] = i === first ? positiveBase : i === last ? "top" : "none";
+              output[i][j2] = i === first ? positiveBase : i === last ? "top" : "none";
             }
           }
         } else if (negativeIndices.length > 0 && positiveIndices.length === 0) {
           if (negativeIndices.length === 1) {
-            output[negativeIndices[0]][j] = soloNegative;
+            output[negativeIndices[0]][j2] = soloNegative;
           } else {
             const nearest = Math.min(...negativeIndices);
             const farthest = Math.max(...negativeIndices);
             for (const i of negativeIndices) {
-              output[i][j] = i === nearest ? negativeBase : i === farthest ? "bottom" : "none";
+              output[i][j2] = i === nearest ? negativeBase : i === farthest ? "bottom" : "none";
             }
           }
         } else if (positiveIndices.length > 0 && negativeIndices.length > 0) {
           const lastPositive = positiveIndices[positiveIndices.length - 1];
           for (const i of positiveIndices) {
-            output[i][j] = i === lastPositive ? "top" : "none";
+            output[i][j2] = i === lastPositive ? "top" : "none";
           }
           const highestNegative = Math.max(...negativeIndices);
           for (const i of negativeIndices) {
-            output[i][j] = i === highestNegative ? "bottom" : "none";
+            output[i][j2] = i === highestNegative ? "bottom" : "none";
           }
         }
       }
@@ -1826,7 +1826,7 @@ class Helpers {
     return output;
   }
   /** @param {{ j?: any, i?: any, x1?: any, x2?: any, y1?: any, y2?: any, bc?: any, elSeries?: any }} opts */
-  barBackground({ j, i, x1, x2, y1, y2, elSeries }) {
+  barBackground({ j: j2, i, x1, x2, y1, y2, elSeries }) {
     const w = this.w;
     const colors = this.barCtx.barOptions.colors;
     if (!colors.backgroundBarColors.length) return;
@@ -1835,10 +1835,10 @@ class Helpers {
     }
     if (this._bgOwner === i) {
       const graphics = new Graphics(w);
-      if (j >= colors.backgroundBarColors.length) {
-        j %= colors.backgroundBarColors.length;
+      if (j2 >= colors.backgroundBarColors.length) {
+        j2 %= colors.backgroundBarColors.length;
       }
-      const bcolor = colors.backgroundBarColors[j];
+      const bcolor = colors.backgroundBarColors[j2];
       const rect = graphics.drawRect(
         typeof x1 !== "undefined" ? x1 : 0,
         typeof y1 !== "undefined" ? y1 : 0,
@@ -1880,7 +1880,7 @@ class Helpers {
     strokeWidth,
     insetWidth,
     realIndex,
-    j,
+    j: j2,
     dir,
     horizontal
   }) {
@@ -1896,7 +1896,7 @@ class Helpers {
     }
     const datum = (
       /** @type {any} */
-      w.config.series[realIndex].data[j]
+      w.config.series[realIndex].data[j2]
     );
     const offset = horizontal ? datum == null ? void 0 : datum.barHeightOffset : datum == null ? void 0 : datum.columnWidthOffset;
     if (offset) {
@@ -1909,7 +1909,7 @@ class Helpers {
     const empty = strokeWidth < insetWidth;
     const baseCenter = empty ? insetCenter : strokeCenter;
     let tip;
-    const closing = w.config.plotOptions.bar.borderRadiusApplication === "around" || this.arrBorderRadius[realIndex][j] === "both" ? " Z" : " z";
+    const closing = w.config.plotOptions.bar.borderRadiusApplication === "around" || this.arrBorderRadius[realIndex][j2] === "both" ? " Z" : " z";
     let x1, x2, y1, y2, sl, squarePathTo;
     if (horizontal) {
       y1 = a + insetCenter;
@@ -1930,7 +1930,7 @@ class Helpers {
     }
     const radius = w.config.plotOptions.bar.borderRadius;
     let pathTo = squarePathTo;
-    if (this.arrBorderRadius[realIndex][j] !== "none") {
+    if (this.arrBorderRadius[realIndex][j2] !== "none") {
       pathTo = radius === 0 && isFinite(x1 + x2 + y1 + y2) ? squarePathTo.replace(" Z", ` L ${x1} ${y1} Z`).replace(/ L (\S+ \S+)(?= [LZ])/g, " L $1 C $1 $1 $1") + " " : graphics.roundPathCorners(squarePathTo, radius);
     }
     return {
@@ -1958,7 +1958,7 @@ class Helpers {
    * @param {number} realIndex @param {number} j
    * @returns {number}
    */
-  collapsedSign(realIndex, j) {
+  collapsedSign(realIndex, j2) {
     var _a;
     const gl = this.w.globals;
     const lists = [
@@ -1970,7 +1970,7 @@ class Helpers {
       const c = (entries || []).find(
         (s) => s.index === realIndex
       );
-      const d = (_a = c == null ? void 0 : c.data) == null ? void 0 : _a[j];
+      const d = (_a = c == null ? void 0 : c.data) == null ? void 0 : _a[j2];
       const v = Array.isArray(d) ? d[1] : d && typeof d === "object" ? d.y : d;
       return typeof v === "number" && v ? Math.sign(v) : 0;
     }
@@ -1987,7 +1987,7 @@ class Helpers {
     series,
     realIndex,
     i,
-    j,
+    j: j2,
     w
   }) {
     var _a, _b, _c;
@@ -1999,8 +1999,8 @@ class Helpers {
       strokeWidth,
       insetWidth,
       realIndex,
-      j,
-      dir: this.collapsedSign(realIndex, j) || (series[i][j] >= 0 ? 1 : -1)
+      j: j2,
+      dir: this.collapsedSign(realIndex, j2) || (series[i][j2] >= 0 ? 1 : -1)
     });
     const { pathTo, squarePathTo, strokeCenter, direction } = r;
     y1 = r.y1;
@@ -2008,12 +2008,12 @@ class Helpers {
     let pathFrom = null;
     const morphFrom = (_b = (_a = this.barCtx.ctx) == null ? void 0 : _a.morphTypeChange) == null ? void 0 : _b.getInitialPathFor(
       realIndex,
-      j
+      j2
     );
     if (morphFrom) {
       pathFrom = morphFrom;
     } else if (w.globals.previousPaths.length > 0) {
-      pathFrom = this.barCtx.getPreviousPath(realIndex, j, pathTo, squarePathTo);
+      pathFrom = this.barCtx.getPreviousPath(realIndex, j2, pathTo, squarePathTo);
     }
     if (pathFrom == null) {
       pathFrom = r.base;
@@ -2023,7 +2023,7 @@ class Helpers {
       _ctx.yArrj.push(r.tip - strokeCenter * direction);
       const tip = strokeWidth < insetWidth ? y2 : r.tip;
       _ctx.yArrjF.push(Math.abs(y1 - tip + r.strokeWidth * direction));
-      _ctx.yArrjVal.push((_c = this.barCtx.series[i][j]) != null ? _c : null);
+      _ctx.yArrjVal.push((_c = this.barCtx.series[i][j2]) != null ? _c : null);
     }
     return {
       pathTo,
@@ -2055,7 +2055,7 @@ class Helpers {
     barHeight,
     series,
     i,
-    j,
+    j: j2,
     realIndex,
     strokeWidth,
     w
@@ -2064,15 +2064,15 @@ class Helpers {
     const graphics = new Graphics(this.barCtx.w);
     const center = w.layout.gridWidth / 2;
     const halfWidthFor = (v) => Math.abs(v / this.barCtx.invertedYRatio) / 2;
-    const topHalf = halfWidthFor(series[i][j]);
+    const topHalf = halfWidthFor(series[i][j2]);
     const lastIdx = series[i].length - 1;
-    const isLast = j === lastIdx;
+    const isLast = j2 === lastIdx;
     const lastShape = w.config.plotOptions.funnel.lastShape === "taper" ? "taper" : "flat";
     let bottomHalf;
     if (isLast) {
       bottomHalf = lastShape === "taper" ? 0 : topHalf;
     } else {
-      bottomHalf = halfWidthFor(series[i][j + 1]);
+      bottomHalf = halfWidthFor(series[i][j2 + 1]);
     }
     const strokeCenter = strokeWidth / 2;
     const y1 = barYPosition + strokeCenter;
@@ -2085,12 +2085,12 @@ class Helpers {
     let pathFrom = null;
     const morphFrom = (_b = (_a = this.barCtx.ctx) == null ? void 0 : _a.morphTypeChange) == null ? void 0 : _b.getInitialPathFor(
       realIndex,
-      j
+      j2
     );
     if (morphFrom) {
       pathFrom = morphFrom;
     } else if (w.globals.previousPaths.length > 0) {
-      pathFrom = this.barCtx.getPreviousPath(realIndex, j, pathTo);
+      pathFrom = this.barCtx.getPreviousPath(realIndex, j2, pathTo);
     }
     if (pathFrom == null) {
       pathFrom = graphics.move(center, y1) + graphics.line(center, y1) + graphics.line(center, y2) + graphics.line(center, y2) + " Z";
@@ -2136,9 +2136,9 @@ class Helpers {
     const halfWidth = gridWidth / 2;
     let cumulative = 0;
     const layout = [];
-    for (let j = 0; j < values.length; j++) {
+    for (let j2 = 0; j2 < values.length; j2++) {
       const topRatio = cumulative / total;
-      cumulative += values[j];
+      cumulative += values[j2];
       const bottomRatio = cumulative / total;
       const topY = topRatio * gridHeight;
       const bottomY = bottomRatio * gridHeight;
@@ -2164,7 +2164,7 @@ class Helpers {
     topHalf,
     bottomHalf,
     realIndex,
-    j,
+    j: j2,
     strokeWidth,
     w
   }) {
@@ -2182,12 +2182,12 @@ class Helpers {
     let pathFrom = null;
     const morphFrom = (_b = (_a = this.barCtx.ctx) == null ? void 0 : _a.morphTypeChange) == null ? void 0 : _b.getInitialPathFor(
       realIndex,
-      j
+      j2
     );
     if (morphFrom) {
       pathFrom = morphFrom;
     } else if (w.globals.previousPaths.length > 0) {
-      pathFrom = this.barCtx.getPreviousPath(realIndex, j, pathTo);
+      pathFrom = this.barCtx.getPreviousPath(realIndex, j2, pathTo);
     }
     if (pathFrom == null) {
       pathFrom = graphics.move(center, y1) + graphics.line(center, y1) + graphics.line(center, y2) + graphics.line(center, y2) + " Z";
@@ -2210,7 +2210,7 @@ class Helpers {
     series,
     realIndex,
     i,
-    j,
+    j: j2,
     w
   }) {
     var _a, _b, _c;
@@ -2222,8 +2222,8 @@ class Helpers {
       v2: x2,
       strokeWidth,
       realIndex,
-      j,
-      dir: series[i][j] >= 0 ? 1 : -1,
+      j: j2,
+      dir: series[i][j2] >= 0 ? 1 : -1,
       horizontal: true
     });
     const { y1, y2, sl, closing, squarePathTo, pathTo, strokeCenter, direction } = r;
@@ -2234,12 +2234,12 @@ class Helpers {
     let pathFrom = null;
     const morphFrom = (_b = (_a = this.barCtx.ctx) == null ? void 0 : _a.morphTypeChange) == null ? void 0 : _b.getInitialPathFor(
       realIndex,
-      j
+      j2
     );
     if (morphFrom) {
       pathFrom = morphFrom;
     } else if (w.globals.previousPaths.length > 0) {
-      pathFrom = this.barCtx.getPreviousPath(realIndex, j, pathTo, squarePathTo);
+      pathFrom = this.barCtx.getPreviousPath(realIndex, j2, pathTo, squarePathTo);
     }
     if (pathFrom == null) {
       const slFrom = isFunnel ? graphics.line(fromX, y2) : sl;
@@ -2249,7 +2249,7 @@ class Helpers {
       const _ctx = this.barCtx.groupCtx;
       _ctx.xArrj.push(r.tip + strokeCenter * direction);
       _ctx.xArrjF.push(Math.abs(x1 - r.tip - r.strokeWidth * direction));
-      _ctx.xArrjVal.push((_c = this.barCtx.series[i][j]) != null ? _c : null);
+      _ctx.xArrjVal.push((_c = this.barCtx.series[i][j2]) != null ? _c : null);
     }
     return {
       pathTo,
@@ -2290,7 +2290,7 @@ class Helpers {
    * @param {number} j
    * @param {number} translationsIndex
    */
-  getGoalValues(type, zeroW, zeroH, i, j, translationsIndex) {
+  getGoalValues(type, zeroW, zeroH, i, j2, translationsIndex) {
     const w = this.w;
     const goals = [];
     const pushGoal = (value, attrs) => {
@@ -2302,13 +2302,13 @@ class Helpers {
         attrs
       });
     };
-    if (w.seriesData.seriesGoals[i] && w.seriesData.seriesGoals[i][j] && Array.isArray(w.seriesData.seriesGoals[i][j])) {
-      w.seriesData.seriesGoals[i][j].forEach((goal) => {
+    if (w.seriesData.seriesGoals[i] && w.seriesData.seriesGoals[i][j2] && Array.isArray(w.seriesData.seriesGoals[i][j2])) {
+      w.seriesData.seriesGoals[i][j2].forEach((goal) => {
         pushGoal(goal.value, goal);
       });
     }
     if (this.barCtx.barOptions.isDumbbell) {
-      const ends = this.getDumbbellEnds(i, j);
+      const ends = this.getDumbbellEnds(i, j2);
       if (ends.length) {
         const commonAttrs = {
           strokeHeight: type === "x" ? 0 : w.globals.markers.size[i],
@@ -2327,7 +2327,7 @@ class Helpers {
           const attrs = __spreadProps(__spreadValues({}, commonAttrs), { strokeColor: end.color });
           if (labelsCnf.enabled && (e === lo || e === hi)) {
             attrs.label = {
-              text: this.getDumbbellLabelText(end.value, i, j, end.index),
+              text: this.getDumbbellLabelText(end.value, i, j2, end.index),
               color: labelsCnf.colorFromMarker ? end.color : Array.isArray(labelsCnf.style.colors) ? labelsCnf.style.colors[end.index] || labelsCnf.style.colors[0] : labelsCnf.style.colors,
               // Away from the connector: the low end reads to its left (below,
               // on a column), the high end to its right. A lone endpoint has no
@@ -2357,16 +2357,16 @@ class Helpers {
    * @param {number} i @param {number} j
    * @returns {Array<{ value: number, color: string, index: number }>}
    */
-  getDumbbellEnds(i, j) {
+  getDumbbellEnds(i, j2) {
     const w = this.w;
     const ends = [];
     const dumbbell = w.dumbbellData;
     if (dumbbell && dumbbell.form === "series") {
-      const values = dumbbell.values[j] || [];
-      for (let k2 = 0; k2 < values.length; k2++) {
-        const v = values[k2];
-        if (v === null || dumbbell.hidden.indexOf(k2) !== -1) continue;
-        ends.push({ value: v, color: w.globals.colors[k2], index: k2 });
+      const values = dumbbell.values[j2] || [];
+      for (let k = 0; k < values.length; k++) {
+        const v = values[k];
+        if (v === null || dumbbell.hidden.indexOf(k) !== -1) continue;
+        ends.push({ value: v, color: w.globals.colors[k], index: k });
       }
       return ends;
     }
@@ -2374,8 +2374,8 @@ class Helpers {
     const colors = this.barCtx.barOptions.dumbbellColors ? this.barCtx.barOptions.dumbbellColors : w.globals.colors;
     const pick = (n) => Array.isArray(colors[i]) ? colors[i][n] : colors[i];
     return [
-      { value: w.rangeData.seriesRangeStart[i][j], color: pick(0), index: 0 },
-      { value: w.rangeData.seriesRangeEnd[i][j], color: pick(1), index: 1 }
+      { value: w.rangeData.seriesRangeStart[i][j2], color: pick(0), index: 0 },
+      { value: w.rangeData.seriesRangeEnd[i][j2], color: pick(1), index: 1 }
     ].filter((end) => end.value != null);
   }
   /**
@@ -2389,20 +2389,20 @@ class Helpers {
    * @param {number} value @param {number} i @param {number} j @param {number} k
    * @returns {string}
    */
-  getDumbbellLabelText(value, i, j, k2) {
+  getDumbbellLabelText(value, i, j2, k) {
     const w = this.w;
     const cnf = w.config.plotOptions.bar.dumbbell.dataLabels;
     if (typeof cnf.formatter === "function") {
       return cnf.formatter(value, {
         seriesIndex: i,
-        dataPointIndex: j,
-        endpointIndex: k2,
+        dataPointIndex: j2,
+        endpointIndex: k,
         w
       });
     }
     const axisFormatter = this.barCtx.isHorizontal ? w.formatters.xLabelFormatter : w.formatters.yLabelFormatters[0];
     if (typeof axisFormatter === "function") {
-      return axisFormatter(value, j, w);
+      return axisFormatter(value, j2, w);
     }
     return String(value);
   }
@@ -2467,11 +2467,11 @@ class Helpers {
         goalY.forEach((goal) => {
           if (goal.y >= -1 && goal.y <= graphics.w.layout.gridHeight + 1) {
             const sWidth = typeof goal.attrs.strokeWidth !== "undefined" ? goal.attrs.strokeWidth : barWidth / 2;
-            const x2 = barXPosition + sWidth + barWidth / 2;
+            const x = barXPosition + sWidth + barWidth / 2;
             line = graphics.drawLine(
-              x2 - sWidth * 2,
+              x - sWidth * 2,
               goal.y,
-              x2,
+              x,
               goal.y,
               goal.attrs.strokeColor ? goal.attrs.strokeColor : void 0,
               goal.attrs.strokeDashArray,
@@ -2482,7 +2482,7 @@ class Helpers {
             if (goal.attrs.label) {
               lineGroup.add(
                 this.drawDumbbellLabel(goal.attrs, {
-                  x: x2 - sWidth,
+                  x: x - sWidth,
                   y: goal.y,
                   horizontal: false,
                   markerSize: goal.attrs.strokeHeight || 0
@@ -2526,14 +2526,14 @@ class Helpers {
     });
   }
   /** @param {{prevPaths: any, currPaths: any, color: any, realIndex: any, j: any}} opts */
-  drawBarShadow({ prevPaths, currPaths, color, realIndex, j }) {
+  drawBarShadow({ prevPaths, currPaths, color, realIndex, j: j2 }) {
     const w = this.w;
     const { x: prevX2, x1: prevX1, barYPosition: prevY1 } = prevPaths;
     const { x: currX2, x1: currX1, barYPosition: currY1 } = currPaths;
     const prevY2 = prevY1 + currPaths.barHeight;
     const graphics = new Graphics(this.barCtx.w);
     const utils = new Utils();
-    const shadowPath = graphics.move(prevX1, prevY2) + graphics.line(prevX2, prevY2) + graphics.line(currX2, currY1) + graphics.line(currX1, currY1) + graphics.line(prevX1, prevY2) + (w.config.plotOptions.bar.borderRadiusApplication === "around" || this.arrBorderRadius[realIndex][j] === "both" ? " Z" : " z");
+    const shadowPath = graphics.move(prevX1, prevY2) + graphics.line(prevX2, prevY2) + graphics.line(currX2, currY1) + graphics.line(currX1, currY1) + graphics.line(prevX1, prevY2) + (w.config.plotOptions.bar.borderRadiusApplication === "around" || this.arrBorderRadius[realIndex][j2] === "both" ? " Z" : " z");
     const mixed = /^color-mix\(in srgb, (.+) [\d.]+%, transparent\)$/.exec(
       color
     );
@@ -2552,14 +2552,14 @@ class Helpers {
     });
   }
   /** @param {{i: any, j: any}} opts */
-  getZeroValueEncounters({ i, j }) {
+  getZeroValueEncounters({ i, j: j2 }) {
     var _a;
     const w = this.w;
     let nonZeroColumns = 0;
     let zeroEncounters = 0;
     const seriesIndices = w.config.plotOptions.bar.horizontal ? w.seriesData.series.map((_, _i) => _i) : ((_a = w.globals.columnSeries) == null ? void 0 : _a.i.map((_i) => _i)) || [];
     seriesIndices.forEach((_si) => {
-      const val = w.seriesData.series[_si][j];
+      const val = w.seriesData.series[_si][j2];
       if (val) {
         nonZeroColumns++;
       }
@@ -2616,42 +2616,42 @@ function lengthTransitionEnabled(w) {
   if (largeThreshold > 0 && w.globals.dataPoints > largeThreshold) return false;
   return !!(Environment.isBrowser() && w.globals.dataChanged && w.globals.shouldAnimate);
 }
-function datumKey(w, realIndex, j) {
+function datumKey(w, realIndex, j2) {
   var _a, _b;
   return keyOf(
     (_a = w.axisFlags) == null ? void 0 : _a.isXNumeric,
     (_b = w.seriesData) == null ? void 0 : _b.seriesX,
     w.globals.labels,
     realIndex,
-    j
+    j2
   );
 }
-function frameDatumKey(frame, realIndex, j) {
-  return keyOf(frame.isXNumeric, frame.seriesX, frame.labels, realIndex, j);
+function frameDatumKey(frame, realIndex, j2) {
+  return keyOf(frame.isXNumeric, frame.seriesX, frame.labels, realIndex, j2);
 }
-function keyOf(isXNumeric, seriesX, labels, realIndex, j) {
+function keyOf(isXNumeric, seriesX, labels, realIndex, j2) {
   if (isXNumeric) {
     const sx = seriesX == null ? void 0 : seriesX[realIndex];
-    if (sx && sx.length && sx[j] != null) return "x:" + sx[j];
+    if (sx && sx.length && sx[j2] != null) return "x:" + sx[j2];
   }
-  const lbl = labels == null ? void 0 : labels[j];
+  const lbl = labels == null ? void 0 : labels[j2];
   if (lbl != null && String(lbl) !== "") {
     return "c:" + (Array.isArray(lbl) ? lbl.join(" ") : String(lbl));
   }
-  return "j:" + j;
+  return "j:" + j2;
 }
 function joinKeys(oldKeys, newKeys) {
   const oldIndex = /* @__PURE__ */ new Map();
-  oldKeys.forEach((k2, i) => {
-    if (!oldIndex.has(k2)) oldIndex.set(k2, i);
+  oldKeys.forEach((k, i) => {
+    if (!oldIndex.has(k)) oldIndex.set(k, i);
   });
   const toOld = new Array(newKeys.length);
   const usedOld = /* @__PURE__ */ new Set();
   let prev = -1;
   let ordered = true;
   let identity = oldKeys.length === newKeys.length;
-  newKeys.forEach((k2, i) => {
-    const oi = oldIndex.has(k2) && !usedOld.has(oldIndex.get(k2)) ? oldIndex.get(k2) : -1;
+  newKeys.forEach((k, i) => {
+    const oi = oldIndex.has(k) && !usedOld.has(oldIndex.get(k)) ? oldIndex.get(k) : -1;
     toOld[i] = oi;
     if (oi !== -1) {
       usedOld.add(oi);
@@ -2668,15 +2668,15 @@ function joinKeys(oldKeys, newKeys) {
 }
 function uniquifyKeys(keys) {
   const seen = /* @__PURE__ */ new Map();
-  return keys.map((k2) => {
-    const count = seen.get(k2) || 0;
-    seen.set(k2, count + 1);
-    return count === 0 ? k2 : `${k2}#${count}`;
+  return keys.map((k) => {
+    const count = seen.get(k) || 0;
+    seen.set(k, count + 1);
+    return count === 0 ? k : `${k}#${count}`;
   });
 }
 function seriesKeys(w, realIndex, n = ((_a) => (_a = w.seriesData.series[realIndex]) == null ? void 0 : _a.length)() | 0) {
   return uniquifyKeys(
-    Array.from({ length: n }, (_, j) => datumKey(w, realIndex, j))
+    Array.from({ length: n }, (_, j2) => datumKey(w, realIndex, j2))
   );
 }
 function seriesJoin(w, realIndex, includeIdentity = false, allowReorder = false, sj = buildJoin(w, realIndex)) {
@@ -2695,7 +2695,7 @@ function buildJoin(w, realIndex) {
   if (!Array.isArray(oldY) || !Array.isArray(newY)) return null;
   if (!oldY.length || !newY.length) return null;
   const oldKeys = uniquifyKeys(
-    oldY.map((_, j) => frameDatumKey(frame, realIndex, j))
+    oldY.map((_, j2) => frameDatumKey(frame, realIndex, j2))
   );
   const newKeys = seriesKeys(w, realIndex);
   return { join: joinKeys(oldKeys, newKeys), oldKeys, newKeys };
@@ -2727,9 +2727,9 @@ function rafTween(w, duration, ease, onFrame, onDone, alive, startAt = performan
 function firstMove(d) {
   const m = /^M\s*([+-]?[\d.eE]+)[\s,]+([+-]?[\d.eE]+)/.exec(d || "");
   if (!m) return null;
-  const x2 = parseFloat(m[1]);
+  const x = parseFloat(m[1]);
   const y = parseFloat(m[2]);
-  return isFinite(x2) && isFinite(y) ? { x: x2, y } : null;
+  return isFinite(x) && isFinite(y) ? { x, y } : null;
 }
 const GHOST_EASE = (t) => 1 - Math.pow(1 - t, 3);
 function renderBarExitGhosts({
@@ -2898,11 +2898,11 @@ function prevRecords(w, realIndex) {
   if (!idx || idx.n !== all.length) {
     idx = { n: all.length, m: /* @__PURE__ */ new Map() };
     for (const gpp of all) {
-      const k2 = parseInt((gpp || {}).realIndex, 10);
-      if (k2 === k2) {
-        const list = idx.m.get(k2);
+      const k = parseInt((gpp || {}).realIndex, 10);
+      if (k === k) {
+        const list = idx.m.get(k);
         if (list) list.push(gpp);
-        else idx.m.set(k2, [gpp]);
+        else idx.m.set(k, [gpp]);
       }
     }
     indexes.set(all, idx);
@@ -3019,7 +3019,7 @@ class Bar {
       }
     }
     for (let i = 0, bc = 0; i < series.length; i++, bc++) {
-      let x2, y;
+      let x, y;
       const yArrj = [];
       const xArrj = [];
       const realIndex = w.globals.comboCharts ? (
@@ -3057,9 +3057,9 @@ class Bar {
       let barHeight = initPositions.barHeight;
       let barWidth = initPositions.barWidth;
       y = initY;
-      x2 = initX;
+      x = initX;
       if (!this.isHorizontal) {
-        xArrj.push(x2 + (barWidth != null ? barWidth : 0) / 2);
+        xArrj.push(x + (barWidth != null ? barWidth : 0) / 2);
       }
       const elDataLabelsWrap = graphics.group({
         class: "apexcharts-datalabels",
@@ -3095,8 +3095,8 @@ class Bar {
         });
         elBarShadows.node.classList.add("apexcharts-element-hidden");
       }
-      for (let j = 0; j < series[i].length; j++) {
-        const strokeWidth = this.barHelpers.getStrokeWidth(i, j, realIndex);
+      for (let j2 = 0; j2 < series[i].length; j2++) {
+        const strokeWidth = this.barHelpers.getStrokeWidth(i, j2, realIndex);
         let paths = (
           /** @type {any} */
           null
@@ -3104,52 +3104,52 @@ class Bar {
         const pathsParams = {
           indexes: {
             i,
-            j,
+            j: j2,
             realIndex,
             translationsIndex,
             bc
           },
-          x: x2,
+          x,
           y,
           strokeWidth,
           elSeries
         };
         if (this.isHorizontal) {
           paths = this.drawBarPaths(__spreadProps(__spreadValues(__spreadValues({}, pathsParams), this.barHelpers.rows && {
-            y: initY + this.barHelpers.barRow(realIndex, j) * yDivision
+            y: initY + this.barHelpers.barRow(realIndex, j2) * yDivision
           }), {
             barHeight,
             zeroW,
             yDivision
           }));
-          barWidth = this.series[i][j] / this.invertedYRatio;
+          barWidth = this.series[i][j2] / this.invertedYRatio;
         } else {
           paths = this.drawColumnPaths(__spreadProps(__spreadValues({}, pathsParams), {
             xDivision,
             barWidth,
             zeroH
           }));
-          barHeight = this.series[i][j] / this.yRatio[translationsIndex];
+          barHeight = this.series[i][j2] / this.yRatio[translationsIndex];
         }
         const pathFill = this.barHelpers.getPathFillColor(
           series,
           i,
-          j,
+          j2,
           realIndex
         );
-        if (this.isFunnel && !this.isPyramid && this.barOptions.isFunnel3d && ((_d = w.config.plotOptions.funnel) == null ? void 0 : _d.shape) !== "trapezoid" && this.pathArr.length && j > 0) {
+        if (this.isFunnel && !this.isPyramid && this.barOptions.isFunnel3d && ((_d = w.config.plotOptions.funnel) == null ? void 0 : _d.shape) !== "trapezoid" && this.pathArr.length && j2 > 0) {
           const barShadow = this.barHelpers.drawBarShadow({
             color: typeof pathFill.color === "string" && ((_e = pathFill.color) == null ? void 0 : _e.indexOf("url")) === -1 ? pathFill.color : Utils.hexToRgba(w.globals.colors[i]),
             prevPaths: this.pathArr[this.pathArr.length - 1],
             currPaths: paths,
             realIndex,
-            j
+            j: j2
           });
           elBarShadows.add(barShadow);
           shadows.push(barShadow);
           this._shadow = morphShadows && [
             barShadow,
-            shadowsWas[j - 1].attr("d")
+            shadowsWas[j2 - 1].attr("d")
           ];
           if (w.config.chart.dropShadow.enabled) {
             const filters = new Filters(this.w);
@@ -3169,15 +3169,15 @@ class Bar {
           elGoalsMarkers.add(barGoalLine);
         }
         y = paths.y;
-        x2 = paths.x;
-        if (j > 0) {
-          xArrj.push(x2 + (barWidth != null ? barWidth : 0) / 2);
+        x = paths.x;
+        if (j2 > 0) {
+          xArrj.push(x + (barWidth != null ? barWidth : 0) / 2);
         }
-        yArrj.push(((_f = w.seriesData.series[realIndex]) == null ? void 0 : _f[j]) === null ? null : y);
+        yArrj.push(((_f = w.seriesData.series[realIndex]) == null ? void 0 : _f[j2]) === null ? null : y);
         this.renderSeries(__spreadProps(__spreadValues({
           hl: hf == null ? void 0 : hf.bar(this, {
             i,
-            j,
+            j: j2,
             realIndex,
             translationsIndex,
             paths,
@@ -3187,14 +3187,14 @@ class Bar {
           realIndex,
           pathFill: pathFill.color
         }, pathFill.useRangeColor ? { lineFill: pathFill.color } : {}), {
-          j,
+          j: j2,
           i,
           columnGroupIndex,
           pathFrom: paths.pathFrom,
           pathTo: paths.pathTo,
           strokeWidth,
           elSeries,
-          x: x2,
+          x,
           y,
           series,
           barHeight: Math.abs(paths.barHeight ? paths.barHeight : barHeight),
@@ -3229,14 +3229,14 @@ class Bar {
     realIndex,
     pathFill,
     lineFill,
-    j,
+    j: j2,
     i,
     columnGroupIndex,
     pathFrom,
     pathTo,
     strokeWidth,
     elSeries,
-    x: x2,
+    x,
     // x pos
     y,
     // y pos
@@ -3279,8 +3279,8 @@ class Bar {
           if (!c) c = "";
           if (typeof c === "function") {
             return c({
-              value: w.seriesData.series[i2][j],
-              dataPointIndex: j,
+              value: w.seriesData.series[i2][j2],
+              dataPointIndex: j2,
               w
             });
           }
@@ -3288,7 +3288,7 @@ class Bar {
         return c;
       };
       const checkAvailableColor = typeof w.globals.stroke.colors[realIndex] === "function" ? fetchColor(realIndex) : w.globals.stroke.colors[realIndex];
-      lineFill = this.barOptions.distributed ? w.globals.stroke.colors[j] : checkAvailableColor;
+      lineFill = this.barOptions.distributed ? w.globals.stroke.colors[j2] : checkAvailableColor;
     }
     const animCfg = w.config.chart.animations;
     const gradCfg = animCfg.animateGradually;
@@ -3304,7 +3304,7 @@ class Bar {
       );
       delayMs = computeStagger({
         style: "sequential",
-        index: j,
+        index: j2,
         baseDelay: baseDelayMs
       });
       if (w.config.chart.stacked && !w.globals.dataChanged) {
@@ -3317,12 +3317,12 @@ class Bar {
     const dataLabelsObj = (
       /** @type {any} */
       barDataLabels.handleBarDataLabels({
-        x: x2,
+        x,
         y,
         y1,
         y2,
         i,
-        j,
+        j: j2,
         series,
         realIndex,
         columnGroupIndex,
@@ -3351,13 +3351,13 @@ class Bar {
       const cx = barXPosition === void 0 ? dataLabelsObj.dataLabelsPos.dataLabelsX : barXPosition + barWidth / 2;
       const pad = Math.max(barWidth, w.globals.barPadForNumericAxis);
       if (cx + pad < 0 || cx - pad > w.layout.gridWidth) {
-        if (this._wasOnScreen(realIndex, j)) leaving = true;
+        if (this._wasOnScreen(realIndex, j2)) leaving = true;
         else skipDrawing = true;
       }
     }
     const datum = (
       /** @type {any} */
-      w.config.series[realIndex].data[j]
+      w.config.series[realIndex].data[j2]
     );
     if (datum && datum.strokeColor) lineFill = datum.strokeColor;
     const fill = pathFill;
@@ -3367,7 +3367,7 @@ class Bar {
     if (!skipDrawing) {
       const morphActive = ((_g = this.ctx.morphTypeChange) == null ? void 0 : _g.isActive()) === true;
       const dataChangeSpeed = morphActive ? this.ctx.morphTypeChange.getSpeed() : w.config.chart.animations.dynamicAnimation.speed;
-      const pieceClaimed = morphActive && this.ctx.morphTypeChange.claimsTargetMark(realIndex, j);
+      const pieceClaimed = morphActive && this.ctx.morphTypeChange.claimsTargetMark(realIndex, j2);
       if (pieceClaimed) {
         pathFrom = pathTo;
         delay = 0;
@@ -3376,7 +3376,7 @@ class Bar {
         /** @type {any} */
         emit.renderPaths({
           i,
-          j,
+          j: j2,
           realIndex,
           pathFrom,
           pathTo,
@@ -3417,7 +3417,7 @@ class Bar {
       }
       const forecast = w.config.forecastDataPoints;
       if (forecast.count > 0) {
-        if (j >= w.globals.dataPoints - forecast.count) {
+        if (j2 >= w.globals.dataPoints - forecast.count) {
           renderedPath.node.setAttribute("stroke-dasharray", forecast.dashArray);
           renderedPath.node.setAttribute("stroke-width", forecast.strokeWidth);
           renderedPath.node.setAttribute("fill-opacity", forecast.fillOpacity);
@@ -3428,18 +3428,18 @@ class Bar {
         renderedPath.attr("data-range-y2", y2);
       }
       const filters = new Filters(this.w);
-      filters.setSelectionFilter(renderedPath, realIndex, j);
+      filters.setSelectionFilter(renderedPath, realIndex, j2);
       elSeries.add(renderedPath);
       renderedPath.attr({
         cy: dataLabelsObj.dataLabelsPos.bcy,
         cx: dataLabelsObj.dataLabelsPos.bcx,
-        j,
-        val: w.seriesData.series[realIndex][j],
+        j: j2,
+        val: w.seriesData.series[realIndex][j2],
         barHeight,
         barWidth,
         // Datum identity for the next update's keyed join (see
         // LengthTransition): survivors match by key, not array position.
-        "data:pathKey": this._keys(realIndex)[j]
+        "data:pathKey": this._keys(realIndex)[j2]
       });
       hl == null ? void 0 : hl.paint(renderedPath, {
         delay,
@@ -3457,7 +3457,7 @@ class Bar {
         if (!w.globals.barCanvasCoords[realIndex]) {
           w.globals.barCanvasCoords[realIndex] = {};
         }
-        const prev = w.globals.barCanvasCoords[realIndex][j];
+        const prev = w.globals.barCanvasCoords[realIndex][j2];
         let bounds = (prev == null ? void 0 : prev.bounds) || null;
         const box = renderedPath.bbox();
         if (box.width > 0 || box.height > 0) {
@@ -3474,7 +3474,7 @@ class Bar {
             )
           };
         }
-        w.globals.barCanvasCoords[realIndex][j] = __spreadProps(__spreadValues({
+        w.globals.barCanvasCoords[realIndex][j2] = __spreadProps(__spreadValues({
           cx: dataLabelsObj.dataLabelsPos.bcx,
           cy: dataLabelsObj.dataLabelsPos.bcy,
           barWidth,
@@ -3505,19 +3505,19 @@ class Bar {
     barHeight,
     strokeWidth,
     zeroW,
-    x: x2,
+    x,
     y,
     yDivision,
     elSeries
   }) {
     const w = this.w;
     const i = indexes2.i;
-    const j = indexes2.j;
+    const j2 = indexes2.j;
     let barYPosition;
     if (w.config.plotOptions.bar.hideZeroBarsWhenGrouped) {
       const { nonZeroColumns, zeroEncounters } = this.barHelpers.getZeroValueEncounters({
         i: indexes2.realIndex,
-        j
+        j: j2
       });
       if (nonZeroColumns > 0) {
         barHeight = this.seriesLen * barHeight / nonZeroColumns;
@@ -3528,7 +3528,7 @@ class Bar {
       barYPosition = y + barHeight * this.visibleI;
     }
     const useTrapezoid = this.isFunnel && w.config.plotOptions.funnel.shape === "trapezoid";
-    const pyramidSeg = this.isPyramid && this.pyramidLayout ? this.pyramidLayout[j] : null;
+    const pyramidSeg = this.isPyramid && this.pyramidLayout ? this.pyramidLayout[j2] : null;
     const usePyramid = !!pyramidSeg;
     if (pyramidSeg) {
       barYPosition = pyramidSeg.y;
@@ -3539,13 +3539,13 @@ class Bar {
       /** @type {any} */
       (this.barHelpers.getXForValue(
         /** @type {any} */
-        this.series[i][j],
+        this.series[i][j2],
         _zeroW
       ) - _zeroW) / 2;
     }
-    x2 = this.barHelpers.getXForValue(
+    x = this.barHelpers.getXForValue(
       /** @type {any} */
-      this.series[i][j],
+      this.series[i][j2],
       zeroW != null ? zeroW : 0
     );
     let paths;
@@ -3557,7 +3557,7 @@ class Bar {
         topHalf: pyramidSeg.topHalf,
         bottomHalf: pyramidSeg.bottomHalf,
         realIndex: indexes2.realIndex,
-        j,
+        j: j2,
         strokeWidth,
         w
       });
@@ -3571,7 +3571,7 @@ class Bar {
           this.series
         ),
         i,
-        j,
+        j: j2,
         realIndex: indexes2.realIndex,
         strokeWidth,
         w
@@ -3582,19 +3582,19 @@ class Bar {
         barYPosition,
         barHeight,
         x1: zeroW,
-        x2,
+        x2: x,
         strokeWidth,
         isReversed: this.isReversed,
         series: this.series,
         realIndex: indexes2.realIndex,
         i,
-        j,
+        j: j2,
         w
       });
     }
     if (useTrapezoid || usePyramid) {
       zeroW = paths.x1;
-      x2 = paths.x;
+      x = paths.x;
     }
     if (!usePyramid) {
       y = y + yDivision;
@@ -3603,7 +3603,7 @@ class Bar {
       y = barYPosition;
     }
     this.barHelpers.barBackground({
-      j,
+      j: j2,
       i,
       y1: barYPosition - barHeight * this.visibleI,
       y2: barHeight * this.seriesLen,
@@ -3613,7 +3613,7 @@ class Bar {
       pathTo: paths.pathTo,
       pathFrom: paths.pathFrom,
       x1: zeroW,
-      x: x2,
+      x,
       y,
       goalX: this.barHelpers.getGoalValues(
         "x",
@@ -3621,7 +3621,7 @@ class Bar {
         /** @type {any} */
         null,
         indexes2.realIndex,
-        j,
+        j2,
         0
       ),
       barYPosition,
@@ -3631,7 +3631,7 @@ class Bar {
   /** @param {{indexes: any, x: any, y: any, xDivision: any, barWidth: any, zeroH: any, strokeWidth: any, elSeries: any}} opts */
   drawColumnPaths({
     indexes: indexes2,
-    x: x2,
+    x,
     y,
     xDivision,
     barWidth,
@@ -3643,33 +3643,33 @@ class Bar {
     const realIndex = indexes2.realIndex;
     const translationsIndex = indexes2.translationsIndex;
     const i = indexes2.i;
-    const j = indexes2.j;
+    const j2 = indexes2.j;
     const bc = indexes2.bc;
     let barXPosition;
     if (w.axisFlags.isXNumeric) {
       const xForNumericX = this.getBarXForNumericXAxis({
-        x: x2,
-        j,
+        x,
+        j: j2,
         realIndex,
         barWidth
       });
-      x2 = xForNumericX.x;
+      x = xForNumericX.x;
       barXPosition = xForNumericX.barXPosition;
     } else {
       if (w.config.plotOptions.bar.hideZeroBarsWhenGrouped) {
-        const { nonZeroColumns, zeroEncounters } = this.barHelpers.getZeroValueEncounters({ i: realIndex, j });
+        const { nonZeroColumns, zeroEncounters } = this.barHelpers.getZeroValueEncounters({ i: realIndex, j: j2 });
         if (nonZeroColumns > 0) {
           barWidth = this.seriesLen * barWidth / nonZeroColumns;
         }
-        barXPosition = x2 + barWidth * this.visibleI;
+        barXPosition = x + barWidth * this.visibleI;
         barXPosition -= barWidth * zeroEncounters;
       } else {
-        barXPosition = x2 + barWidth * this.visibleI;
+        barXPosition = x + barWidth * this.visibleI;
       }
     }
     y = this.barHelpers.getYForValue(
       /** @type {any} */
-      this.series[i][j],
+      this.series[i][j2],
       zeroH,
       translationsIndex
     );
@@ -3685,16 +3685,16 @@ class Bar {
         series: this.series,
         realIndex,
         i,
-        j,
+        j: j2,
         w
       })
     );
     if (!w.axisFlags.isXNumeric) {
-      x2 = x2 + xDivision;
+      x = x + xDivision;
     }
     this.barHelpers.barBackground({
       bc,
-      j,
+      j: j2,
       i,
       x1: barXPosition - strokeWidth / 2 - barWidth * this.visibleI,
       x2: barWidth * this.seriesLen + strokeWidth / 2,
@@ -3703,7 +3703,7 @@ class Bar {
     return {
       pathTo: paths.pathTo,
       pathFrom: paths.pathFrom,
-      x: x2,
+      x,
       y,
       goalY: this.barHelpers.getGoalValues(
         "y",
@@ -3711,7 +3711,7 @@ class Bar {
         null,
         zeroH,
         realIndex,
-        j,
+        j2,
         translationsIndex
       ),
       barXPosition,
@@ -3719,19 +3719,19 @@ class Bar {
     };
   }
   /** @param {{x: any, barWidth: any, realIndex: any, j: any}} opts */
-  getBarXForNumericXAxis({ x: x2, barWidth, realIndex, j }) {
+  getBarXForNumericXAxis({ x, barWidth, realIndex, j: j2 }) {
     const w = this.w;
     const overlay = isHistogramOverlay(w);
     let sxI = realIndex;
     if (!w.seriesData.seriesX[realIndex].length) {
       sxI = w.globals.maxValsInArrayIndex;
     }
-    if (Utils.isNumber(w.seriesData.seriesX[sxI][j])) {
-      x2 = AxisMapping.dataXToPx(w, w.seriesData.seriesX[sxI][j]) - barWidth * (overlay ? 1 : this.seriesLen) / 2;
+    if (Utils.isNumber(w.seriesData.seriesX[sxI][j2])) {
+      x = AxisMapping.dataXToPx(w, w.seriesData.seriesX[sxI][j2]) - barWidth * (overlay ? 1 : this.seriesLen) / 2;
     }
     return {
-      barXPosition: x2 + (overlay ? 0 : barWidth * this.visibleI),
-      x: x2
+      barXPosition: x + (overlay ? 0 : barWidth * this.visibleI),
+      x
     };
   }
   /**
@@ -3748,10 +3748,10 @@ class Bar {
    * @param {number} j
    * @returns {boolean}
    */
-  _wasOnScreen(realIndex, j) {
+  _wasOnScreen(realIndex, j2) {
     if (!lengthTransitionEnabled(this.w)) return false;
     const keyed = this._prevKeyedPaths(realIndex);
-    return !!keyed && keyed.has(this._keys(realIndex)[j]);
+    return !!keyed && keyed.has(this._keys(realIndex)[j2]);
   }
   /**
    * This render's datum keys for a series (see seriesKeys), as stamped on
@@ -3775,8 +3775,8 @@ class Bar {
    */
   _prevRecord(realIndex) {
     const list = prevRecords(this.w, realIndex);
-    for (let k2 = list.length - 1; k2 >= 0; k2--) {
-      if (list[k2].paths && list[k2].paths.length > 0) return list[k2];
+    for (let k = list.length - 1; k >= 0; k--) {
+      if (list[k].paths && list[k].paths.length > 0) return list[k];
     }
     return null;
   }
@@ -3856,7 +3856,7 @@ class Bar {
         result = dataLen > 0;
       } else if (keyed) {
         const now = new Set(this._keys(realIndex));
-        result = ((_f = (_e = (_d = (_c = w.globals.prevStreamFrame) == null ? void 0 : _c.seriesY) == null ? void 0 : _d[realIndex]) == null ? void 0 : _e.length) != null ? _f : dataLen) !== dataLen || [...keyed.keys()].some((k2) => !now.has(k2));
+        result = ((_f = (_e = (_d = (_c = w.globals.prevStreamFrame) == null ? void 0 : _c.seriesY) == null ? void 0 : _d[realIndex]) == null ? void 0 : _e.length) != null ? _f : dataLen) !== dataLen || [...keyed.keys()].some((k) => !now.has(k));
       } else {
         result = record.paths.length !== dataLen;
       }
@@ -3907,7 +3907,7 @@ class Bar {
    *   bar gaining a corner can travel square and round only on arrival.
    * @returns {string | null}
    **/
-  getPreviousPath(realIndex, j, pathTo, squarePathTo) {
+  getPreviousPath(realIndex, j2, pathTo, squarePathTo) {
     const w = this.w;
     this._pathToInterp = null;
     if (!this._pathFromUsed()) return pathTo;
@@ -3919,14 +3919,14 @@ class Bar {
     let isNewDatum = false;
     const keyed = this._prevKeyedPaths(realIndex);
     if (keyed) {
-      const prev = keyed.get(this._keys(realIndex)[j]);
+      const prev = keyed.get(this._keys(realIndex)[j2]);
       if (prev) {
         oldD = prev.d;
       } else {
         isNewDatum = true;
       }
-    } else if (typeof record.paths[j] !== "undefined") {
-      oldD = record.paths[j].d;
+    } else if (typeof record.paths[j2] !== "undefined") {
+      oldD = record.paths[j2].d;
     } else {
       isNewDatum = true;
     }
@@ -4061,11 +4061,11 @@ class Bar {
    * @param {number} j
    * @returns {boolean | null} null when there is no previous record to consult
    */
-  getPreviousFlip(realIndex, j) {
+  getPreviousFlip(realIndex, j2) {
     const record = this._prevRecord(realIndex);
     if (!record) return null;
     const keyed = this._prevKeyedPaths(realIndex);
-    const prev = keyed ? keyed.get(this._keys(realIndex)[j]) : record.paths[j];
+    const prev = keyed ? keyed.get(this._keys(realIndex)[j2]) : record.paths[j2];
     return prev ? !!prev.flip : null;
   }
   /**
@@ -4108,7 +4108,7 @@ class BarStacked extends Bar {
       class: "apexcharts-bar-series apexcharts-plot-series"
     });
     const hf = this.ctx.highlightFilter;
-    let x2 = 0;
+    let x = 0;
     let y = 0;
     const anim = w.config.chart.animations;
     const holdMirror = anim.enabled && anim.dynamicAnimation.enabled && w.globals.previousPaths.length > 0;
@@ -4146,7 +4146,7 @@ class BarStacked extends Bar {
         class: "apexcharts-bar-goals-markers"
       });
       const initPositions = this.initialPositions(
-        x2,
+        x,
         y,
         void 0,
         void 0,
@@ -4167,7 +4167,7 @@ class BarStacked extends Bar {
       let barHeight = initPositions.barHeight;
       let barWidth = initPositions.barWidth;
       y = initPositions.y;
-      x2 = initPositions.x;
+      x = initPositions.x;
       w.globals.barHeight = barHeight;
       w.globals.barWidth = barWidth;
       this.barHelpers.initializeStackedXYVars(this);
@@ -4178,12 +4178,12 @@ class BarStacked extends Bar {
         this.groupCtx.prevY[0] = this.groupCtx.prevY[0].map(() => zeroH);
         this.groupCtx.prevYF[0] = this.groupCtx.prevYF[0].map(() => 0);
       }
-      for (let j = 0; j < w.globals.dataPoints; j++) {
-        const strokeWidth = this.barHelpers.getStrokeWidth(i, j, realIndex);
+      for (let j2 = 0; j2 < w.globals.dataPoints; j2++) {
+        const strokeWidth = this.barHelpers.getStrokeWidth(i, j2, realIndex);
         const commonPathOpts = {
-          indexes: { i, j, realIndex, translationsIndex, bc },
+          indexes: { i, j: j2, realIndex, translationsIndex, bc },
           strokeWidth,
-          x: x2,
+          x,
           y,
           elSeries,
           columnGroupIndex
@@ -4194,20 +4194,20 @@ class BarStacked extends Bar {
         );
         if (this.isHorizontal) {
           paths = this.drawStackedBarPaths(__spreadProps(__spreadValues(__spreadValues({}, commonPathOpts), this.barHelpers.rows && {
-            y: initPositions.y + this.barHelpers.barRow(realIndex, j) * yDivision
+            y: initPositions.y + this.barHelpers.barRow(realIndex, j2) * yDivision
           }), {
             zeroW,
             barHeight,
             yDivision
           }));
-          barWidth = this.series[i][j] / this.invertedYRatio;
+          barWidth = this.series[i][j2] / this.invertedYRatio;
         } else {
           paths = this.drawStackedColumnPaths(__spreadProps(__spreadValues({}, commonPathOpts), {
             xDivision,
             barWidth,
             zeroH
           }));
-          barHeight = this.series[i][j] / this.yRatio[translationsIndex];
+          barHeight = this.series[i][j2] / this.yRatio[translationsIndex];
         }
         const barGoalLine = this.barHelpers.drawGoalLine({
           barXPosition: paths.barXPosition,
@@ -4221,24 +4221,24 @@ class BarStacked extends Bar {
           elGoalsMarkers.add(barGoalLine);
         }
         y = paths.y;
-        x2 = paths.x;
-        xArrValues.push(x2);
+        x = paths.x;
+        xArrValues.push(x);
         yArrValues.push(
-          ((_a = w.seriesData.series[realIndex]) == null ? void 0 : _a[j]) === null ? null : y
+          ((_a = w.seriesData.series[realIndex]) == null ? void 0 : _a[j2]) === null ? null : y
         );
         const pathFill = this.barHelpers.getPathFillColor(
           series,
           i,
-          j,
+          j2,
           realIndex
         );
         let classes = "";
         const flipClass = w.globals.isBarHorizontal ? "apexcharts-flip-x" : "apexcharts-flip-y";
         const wantsFlip = this.cornerFlip(
-          this.barHelpers.arrBorderRadius[realIndex][j],
-          w.seriesData.series[realIndex][j]
+          this.barHelpers.arrBorderRadius[realIndex][j2],
+          w.seriesData.series[realIndex][j2]
         );
-        const heldFlip = holdMirror && !wantsFlip && this.getPreviousFlip(realIndex, j);
+        const heldFlip = holdMirror && !wantsFlip && this.getPreviousFlip(realIndex, j2);
         if (wantsFlip || heldFlip) {
           classes = flipClass;
         }
@@ -4249,7 +4249,7 @@ class BarStacked extends Bar {
         elSeries = this.renderSeries(__spreadProps(__spreadValues({
           hl: hf == null ? void 0 : hf.bar(this, {
             i,
-            j,
+            j: j2,
             realIndex,
             translationsIndex,
             paths,
@@ -4259,14 +4259,14 @@ class BarStacked extends Bar {
           realIndex,
           pathFill: pathFill.color
         }, pathFill.useRangeColor ? { lineFill: pathFill.color } : {}), {
-          j,
+          j: j2,
           i,
           columnGroupIndex,
           pathFrom: paths.pathFrom,
           pathTo: paths.pathTo,
           strokeWidth,
           elSeries,
-          x: x2,
+          x,
           y,
           series,
           barHeight,
@@ -4342,7 +4342,7 @@ class BarStacked extends Bar {
    * @param {number | undefined} zeroW
    * @param {number} translationsIndex
    */
-  initialPositions(x2, y, xDivision, yDivision, zeroH, zeroW, translationsIndex) {
+  initialPositions(x, y, xDivision, yDivision, zeroH, zeroW, translationsIndex) {
     const w = this.w;
     let barHeight, barWidth;
     if (this.isHorizontal) {
@@ -4374,11 +4374,11 @@ class BarStacked extends Bar {
       } else {
         zeroH = w.layout.gridHeight - this.baseLineY[translationsIndex];
       }
-      x2 = w.globals.padHorizontal + (xDivision - barWidth) / 2;
+      x = w.globals.padHorizontal + (xDivision - barWidth) / 2;
     }
     const subDivisions = w.globals.barGroups.length || 1;
     return {
-      x: x2,
+      x,
       y,
       yDivision,
       xDivision,
@@ -4394,7 +4394,7 @@ class BarStacked extends Bar {
     barHeight,
     strokeWidth,
     zeroW,
-    x: x2,
+    x,
     y,
     columnGroupIndex,
     yDivision,
@@ -4405,15 +4405,15 @@ class BarStacked extends Bar {
     const barYPosition = y + columnGroupIndex * barHeight;
     let barXPosition;
     const i = indexes2.i;
-    const j = indexes2.j;
+    const j2 = indexes2.j;
     const realIndex = indexes2.realIndex;
     const translationsIndex = indexes2.translationsIndex;
     const v = (
       /** @type {any} */
-      (_b = (_a = this.series[i]) == null ? void 0 : _a[j]) != null ? _b : null
+      (_b = (_a = this.series[i]) == null ? void 0 : _a[j2]) != null ? _b : null
     );
     const g = this.groupCtx;
-    const key = CoreUtils.stackKey(w, realIndex, j);
+    const key = CoreUtils.stackKey(w, realIndex, j2);
     const top = g.tops.get(key);
     if (top) {
       const [prevX, prevVal, prevBarW] = top;
@@ -4422,23 +4422,23 @@ class BarStacked extends Bar {
     } else {
       barXPosition = zeroW;
     }
-    x2 = barXPosition + v / this.invertedYRatio * (this.isReversed ? -1 : 1);
+    x = barXPosition + v / this.invertedYRatio * (this.isReversed ? -1 : 1);
     const paths = this.barHelpers.getBarpaths({
       barYPosition,
       barHeight,
       x1: barXPosition,
-      x2,
+      x2: x,
       strokeWidth,
       isReversed: this.isReversed,
       series: this.series,
       realIndex: indexes2.realIndex,
       i,
-      j,
+      j: j2,
       w
     });
-    this._setTop(key, top, g.xArrj[j], g.xArrjVal[j], g.xArrjF[j], realIndex, j);
+    this._setTop(key, top, g.xArrj[j2], g.xArrjVal[j2], g.xArrjF[j2], realIndex, j2);
     this.barHelpers.barBackground({
-      j,
+      j: j2,
       i,
       y1: barYPosition,
       y2: barHeight,
@@ -4454,19 +4454,19 @@ class BarStacked extends Bar {
         /** @type {any} */
         null,
         realIndex,
-        j,
+        j2,
         translationsIndex
       ),
       barXPosition,
       barYPosition,
-      x: x2,
+      x,
       y
     };
   }
   /** @param {{indexes: any, x: any, y: any, xDivision: any, barWidth: any, zeroH: any, columnGroupIndex: any, strokeWidth: any, elSeries: any}} opts */
   drawStackedColumnPaths({
     indexes: indexes2,
-    x: x2,
+    x,
     y,
     xDivision,
     barWidth,
@@ -4478,23 +4478,23 @@ class BarStacked extends Bar {
     var _a, _b, _c;
     const w = this.w;
     const i = indexes2.i;
-    const j = indexes2.j;
+    const j2 = indexes2.j;
     const bc = indexes2.bc;
     const realIndex = indexes2.realIndex;
     const translationsIndex = indexes2.translationsIndex;
     const v = (
       /** @type {any} */
-      (_b = (_a = this.series[i]) == null ? void 0 : _a[j]) != null ? _b : null
+      (_b = (_a = this.series[i]) == null ? void 0 : _a[j2]) != null ? _b : null
     );
     if (w.axisFlags.isXNumeric) {
-      let seriesVal = w.seriesData.seriesX[realIndex][j];
+      let seriesVal = w.seriesData.seriesX[realIndex][j2];
       if (!seriesVal) seriesVal = 0;
-      x2 = (seriesVal - w.globals.minX) / this.xRatio - barWidth / 2 * w.globals.barGroups.length;
+      x = (seriesVal - w.globals.minX) / this.xRatio - barWidth / 2 * w.globals.barGroups.length;
     }
-    const barXPosition = x2 + columnGroupIndex * barWidth;
+    const barXPosition = x + columnGroupIndex * barWidth;
     let barYPosition;
     const g = this.groupCtx;
-    const key = CoreUtils.stackKey(w, realIndex, j);
+    const key = CoreUtils.stackKey(w, realIndex, j2);
     const top = g.tops.get(key);
     if (top) {
       const [prevYValue, prevVal, prevBarH] = top;
@@ -4534,13 +4534,13 @@ class BarStacked extends Bar {
       series: this.series,
       realIndex: indexes2.realIndex,
       i,
-      j,
+      j: j2,
       w
     });
-    this._setTop(key, top, g.yArrj[j], g.yArrjVal[j], g.yArrjF[j], realIndex, j);
+    this._setTop(key, top, g.yArrj[j2], g.yArrjVal[j2], g.yArrjF[j2], realIndex, j2);
     this.barHelpers.barBackground({
       bc,
-      j,
+      j: j2,
       i,
       x1: barXPosition,
       x2: barWidth,
@@ -4555,11 +4555,11 @@ class BarStacked extends Bar {
         null,
         zeroH,
         realIndex,
-        j,
+        j2,
         translationsIndex
       ),
       barXPosition,
-      x: w.axisFlags.isXNumeric ? x2 : x2 + xDivision,
+      x: w.axisFlags.isXNumeric ? x : x + xDivision,
       y
     };
   }
@@ -4571,13 +4571,13 @@ class BarStacked extends Bar {
    * @param {any} key @param {any} top @param {number} t @param {any} val
    * @param {number} len @param {number} realIndex @param {number} j
    */
-  _setTop(key, top, t, val, len, realIndex, j) {
+  _setTop(key, top, t, val, len, realIndex, j2) {
     if (isNaN(t)) return;
     this.groupCtx.tops.set(key, [
       t,
       val,
       (top ? top[2] : 0) + len,
-      (top ? top[3] : 0) + (this.w.seriesData.series[realIndex][j] || 0),
+      (top ? top[3] : 0) + (this.w.seriesData.series[realIndex][j2] || 0),
       top ? Math.min(top[0], top[4]) : 1 / 0,
       top ? Math.max(top[0], top[5]) : -1 / 0
     ]);
@@ -4601,7 +4601,7 @@ class RangeBar extends Bar {
       class: "apexcharts-rangebar-series apexcharts-plot-series"
     });
     for (let i = 0; i < series.length; i++) {
-      let x2, y;
+      let x, y;
       const realIndex = w.globals.comboCharts ? (
         /** @type {any} */
         seriesIndex[i]
@@ -4633,7 +4633,7 @@ class RangeBar extends Bar {
       const yDivision = (_a = initPositions.yDivision) != null ? _a : 0;
       const xDivision = (_b = initPositions.xDivision) != null ? _b : 0;
       y = initY;
-      x2 = initX;
+      x = initX;
       const elDataLabelsWrap = graphics.group({
         class: "apexcharts-datalabels",
         "data:realIndex": realIndex
@@ -4645,34 +4645,34 @@ class RangeBar extends Bar {
         /** @type {any} */
         w.config.series[realIndex].data
       );
-      for (let j = 0; j < w.globals.dataPoints; j++) {
-        const strokeWidth = this.barHelpers.getStrokeWidth(i, j, realIndex);
+      for (let j2 = 0; j2 < w.globals.dataPoints; j2++) {
+        const strokeWidth = this.barHelpers.getStrokeWidth(i, j2, realIndex);
         let barWidth = (_c = initPositions.barWidth) != null ? _c : 0;
         let barHeight = (_d = initPositions.barHeight) != null ? _d : 0;
-        const y1 = this.seriesRangeStart[realIndex][j];
-        const y2 = this.seriesRangeEnd[realIndex][j];
+        const y1 = this.seriesRangeStart[realIndex][j2];
+        const y2 = this.seriesRangeEnd[realIndex][j2];
         let paths = (
           /** @type {any} */
           null
         );
         let barXPosition = null;
         let barYPosition = null;
-        const params = { x: x2, y, strokeWidth, elSeries };
+        const params = { x, y, strokeWidth, elSeries };
         let seriesLen = this.seriesLen;
         if (w.config.plotOptions.bar.rangeBarGroupRows) {
           seriesLen = 1;
         }
-        if (typeof (data == null ? void 0 : data[j]) === "undefined") {
+        if (typeof (data == null ? void 0 : data[j2]) === "undefined") {
           break;
         }
         if (this.isHorizontal) {
           barYPosition = y + barHeight * /** @type {any} */
           this.visibleI;
           const srty = (yDivision - barHeight * seriesLen) / 2;
-          if (((_e = data[j]) == null ? void 0 : _e.x) != null) {
+          if (((_e = data[j2]) == null ? void 0 : _e.x) != null) {
             const positions = this.detectOverlappingBars({
               i: realIndex,
-              j,
+              j: j2,
               barYPosition,
               srty,
               barHeight,
@@ -4683,7 +4683,7 @@ class RangeBar extends Bar {
             barYPosition = positions.barYPosition;
           }
           paths = this.drawRangeBarPaths(__spreadValues({
-            indexes: { i, j, realIndex },
+            indexes: { i, j: j2, realIndex },
             barHeight,
             barYPosition,
             zeroW,
@@ -4694,15 +4694,15 @@ class RangeBar extends Bar {
           barWidth = paths.barWidth;
         } else {
           if (w.axisFlags.isXNumeric) {
-            x2 = (w.seriesData.seriesX[realIndex][j] - w.globals.minX) / this.xRatio - barWidth / 2;
+            x = (w.seriesData.seriesX[realIndex][j2] - w.globals.minX) / this.xRatio - barWidth / 2;
           }
-          barXPosition = x2 + barWidth * /** @type {any} */
+          barXPosition = x + barWidth * /** @type {any} */
           this.visibleI;
           const srtx = (xDivision - barWidth * seriesLen) / 2;
-          if (((_f = data[j]) == null ? void 0 : _f.x) != null) {
+          if (((_f = data[j2]) == null ? void 0 : _f.x) != null) {
             const positions = this.detectOverlappingBars({
               i: realIndex,
-              j,
+              j: j2,
               barXPosition,
               srtx,
               barWidth,
@@ -4713,7 +4713,7 @@ class RangeBar extends Bar {
             barXPosition = positions.barXPosition;
           }
           paths = this.drawRangeColumnPaths(__spreadValues({
-            indexes: { i, j, realIndex, translationsIndex },
+            indexes: { i, j: j2, realIndex, translationsIndex },
             barWidth,
             barXPosition,
             zeroH,
@@ -4734,20 +4734,20 @@ class RangeBar extends Bar {
           elGoalsMarkers.add(barGoalLine);
         }
         y = paths.y;
-        x2 = paths.x;
+        x = paths.x;
         const pathFill = this.barHelpers.getPathFillColor(
           series,
           i,
-          j,
+          j2,
           realIndex
         );
         this.renderSeries({
           realIndex,
           pathFill: pathFill.color,
           lineFill: pathFill.useRangeColor ? pathFill.color : w.globals.stroke.colors[realIndex],
-          j,
+          j: j2,
           i,
-          x: x2,
+          x,
           y,
           y1,
           y2,
@@ -4784,7 +4784,7 @@ class RangeBar extends Bar {
   /** @param {{ i?: any, j?: any, barYPosition?: any, barXPosition?: any, srty?: any, srtx?: any, barHeight?: any, barWidth?: any, yDivision?: any, xDivision?: any, initPositions?: any }} opts */
   detectOverlappingBars({
     i,
-    j,
+    j: j2,
     barYPosition,
     barXPosition,
     srty,
@@ -4798,12 +4798,12 @@ class RangeBar extends Bar {
     var _a, _b, _c, _d;
     const w = this.w;
     let overlaps = [];
-    const rangeName = (_b = (_a = w.globals.seriesRangeName) == null ? void 0 : _a[i]) == null ? void 0 : _b[j];
-    const x2 = (
+    const rangeName = (_b = (_a = w.globals.seriesRangeName) == null ? void 0 : _a[i]) == null ? void 0 : _b[j2];
+    const x = (
       /** @type {Record<string,any>} */
-      (_d = (_c = w.config.series[i].data) == null ? void 0 : _c[j]) == null ? void 0 : _d.x
+      (_d = (_c = w.config.series[i].data) == null ? void 0 : _c[j2]) == null ? void 0 : _d.x
     );
-    const labelX = Array.isArray(x2) ? x2.join(" ") : x2;
+    const labelX = Array.isArray(x) ? x.join(" ") : x;
     const self = (
       /** @type {any} */
       this
@@ -4863,7 +4863,7 @@ class RangeBar extends Bar {
   /** @param {{indexes: any, x: any, xDivision: any, barWidth: any, barXPosition: any, zeroH: any}} opts */
   drawRangeColumnPaths({
     indexes: indexes2,
-    x: x2,
+    x,
     xDivision,
     barWidth,
     barXPosition,
@@ -4871,14 +4871,14 @@ class RangeBar extends Bar {
   }) {
     var _a, _b;
     const w = this.w;
-    const { i, j, realIndex, translationsIndex } = indexes2;
+    const { i, j: j2, realIndex, translationsIndex } = indexes2;
     const yRatio = this.yRatio[translationsIndex] * (this.isReversed ? -1 : 1);
-    const range = this.getRangeValue(realIndex, j);
+    const range = this.getRangeValue(realIndex, j2);
     let y1 = Math.min(range.start, range.end);
     let y2 = Math.max(range.start, range.end);
     const hasValue = !(typeof /** @type {any} */
-    ((_a = this.series[i]) == null ? void 0 : _a[j]) === "undefined" || /** @type {any} */
-    ((_b = this.series[i]) == null ? void 0 : _b[j]) === null);
+    ((_a = this.series[i]) == null ? void 0 : _a[j2]) === "undefined" || /** @type {any} */
+    ((_b = this.series[i]) == null ? void 0 : _b[j2]) === null);
     if (!hasValue) {
       y1 = y2 = zeroH;
     } else {
@@ -4895,13 +4895,13 @@ class RangeBar extends Bar {
       series: this.seriesRangeEnd,
       realIndex,
       i: realIndex,
-      j,
+      j: j2,
       w
     });
     if (hasValue) {
       const box = paths.drawnBox;
       const endIsUpper = range.end >= range.start;
-      this.recordColumnGeometry(realIndex, j, {
+      this.recordColumnGeometry(realIndex, j2, {
         slotStart: box.x1,
         slotEnd: box.x2,
         // `drawnBox.y1` is the lower VALUE's edge, so which of the two is the
@@ -4912,22 +4912,22 @@ class RangeBar extends Bar {
       });
     }
     if (!w.axisFlags.isXNumeric) {
-      x2 = x2 + xDivision;
+      x = x + xDivision;
     } else {
       const xForNumericXAxis = this.getBarXForNumericXAxis({
-        x: x2,
-        j,
+        x,
+        j: j2,
         realIndex,
         barWidth
       });
-      x2 = xForNumericXAxis.x;
+      x = xForNumericXAxis.x;
       barXPosition = xForNumericXAxis.barXPosition;
     }
     return {
       pathTo: paths.pathTo,
       pathFrom: paths.pathFrom,
       barHeight,
-      x: x2,
+      x,
       y: range.start < 0 && range.end < 0 ? y1 : y2,
       goalY: this.barHelpers.getGoalValues(
         "y",
@@ -4935,7 +4935,7 @@ class RangeBar extends Bar {
         null,
         zeroH,
         realIndex,
-        j,
+        j2,
         translationsIndex
       ),
       barXPosition
@@ -4958,9 +4958,9 @@ class RangeBar extends Bar {
     );
     return c[realIndex] || (c[realIndex] = uniquifyKeys(
       (data || []).map(
-        (d, j) => {
+        (d, j2) => {
           var _a;
-          return "c:" + ((_a = d == null ? void 0 : d.x) != null ? _a : j);
+          return "c:" + ((_a = d == null ? void 0 : d.x) != null ? _a : j2);
         }
       )
     ));
@@ -4990,11 +4990,11 @@ class RangeBar extends Bar {
     zeroW
   }) {
     const w = this.w;
-    const { realIndex, j } = indexes2;
+    const { realIndex, j: j2 } = indexes2;
     const ratio = this.invertedYRatio * (this.isReversed ? -1 : 1);
     const x1 = this.preventBarOverflow(zeroW + y1 / ratio);
     const x2 = this.preventBarOverflow(zeroW + y2 / ratio);
-    const range = this.getRangeValue(realIndex, j);
+    const range = this.getRangeValue(realIndex, j2);
     const barWidth = Math.abs(x2 - x1);
     const paths = this.barHelpers.getBarpaths({
       barYPosition,
@@ -5005,12 +5005,12 @@ class RangeBar extends Bar {
       series: this.seriesRangeEnd,
       i: realIndex,
       realIndex,
-      j,
+      j: j2,
       w
     });
     if (range.start != null && range.end != null) {
       const box = paths.drawnBox;
-      this.recordColumnGeometry(realIndex, j, {
+      this.recordColumnGeometry(realIndex, j2, {
         slotStart: box.y1,
         slotEnd: box.y2,
         levelStart: box.x1,
@@ -5032,7 +5032,7 @@ class RangeBar extends Bar {
         /** @type {any} */
         null,
         realIndex,
-        j,
+        j2,
         0
       ),
       y
@@ -5056,22 +5056,22 @@ class RangeBar extends Bar {
    * @param {number} j
    * @param {{slotStart: number, slotEnd: number, levelStart: number, levelEnd: number, horizontal: boolean}} rec
    */
-  recordColumnGeometry(realIndex, j, rec) {
+  recordColumnGeometry(realIndex, j2, rec) {
     const sink = this.w.waterfallData && this.w.waterfallData.geometry;
     if (!sink) return;
     if (!isFinite(rec.slotStart) || !isFinite(rec.levelEnd)) return;
     if (!sink[realIndex]) sink[realIndex] = [];
-    sink[realIndex][j] = rec;
+    sink[realIndex][j2] = rec;
   }
   /**
    * @param {number} i
    * @param {number} j
    */
-  getRangeValue(i, j) {
+  getRangeValue(i, j2) {
     const w = this.w;
     return {
-      start: w.rangeData.seriesRangeStart[i][j],
-      end: w.rangeData.seriesRangeEnd[i][j]
+      start: w.rangeData.seriesRangeStart[i][j2],
+      end: w.rangeData.seriesRangeEnd[i][j2]
     };
   }
 }

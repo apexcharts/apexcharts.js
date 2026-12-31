@@ -1,12 +1,12 @@
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-function gt(t) {
+function Ft(t) {
   const e = "function" == typeof t.composedPath ? t.composedPath() : null;
   return (null == e ? void 0 : e.length) ? e[0] : t.target;
 }
@@ -285,7 +285,7 @@ class ContextMenu {
   _onDocDown(e) {
     if (this.menu && this.menu.contains(
       /** @type {Node} */
-      gt(e)
+      Ft(e)
     ))
       return;
     this.close();

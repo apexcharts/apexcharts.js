@@ -14,18 +14,18 @@ var __objRest = (source, exclude) => {
   return target;
 };
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-function gt(t) {
+function Ft(t) {
   const e = "function" == typeof t.composedPath ? t.composedPath() : null;
   return (null == e ? void 0 : e.length) ? e[0] : t.target;
 }
-function yt(t) {
+function It(t) {
   var e;
   const n = t.ownerDocument || t;
   let r = n && "activeElement" in n ? n.activeElement : null;
@@ -296,7 +296,7 @@ class History {
       /** @type {any} */
       this.ctx.el
     );
-    const origin = gt(e);
+    const origin = Ft(e);
     this._engaged = !!(el && origin && el.contains(origin));
   }
   /**
@@ -311,7 +311,7 @@ class History {
       this.ctx.el
     );
     if (!el) return;
-    const active = yt(el);
+    const active = It(el);
     if (isEditableTarget(active)) return;
     if (!(el.contains(active) || this._engaged)) return;
     const redo = key === "y" || e.shiftKey;

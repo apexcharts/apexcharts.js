@@ -18,39 +18,39 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-const $t = 0.05, Tt = 0.05, Et = 1 / 45;
-function Rt(t, e, n, r) {
+const Qt = 0.05, Xt = 0.05, Zt = 1 / 45;
+function Gt(t, e, n, r) {
   const s = { value: t, velocity: 0, target: t, stiffness: e, damping: n };
   return s;
 }
-function Ft(t, e) {
-  if (e <= 0) return It(t);
+function Jt(t, e) {
+  if (e <= 0) return ne(t);
   let n = e;
   for (; n > 0; ) {
-    const e2 = Math.min(n, Et), r = -t.stiffness * (t.value - t.target) - t.damping * t.velocity;
+    const e2 = Math.min(n, Zt), r = -t.stiffness * (t.value - t.target) - t.damping * t.velocity;
     t.velocity += r * e2, t.value += t.velocity * e2, n -= e2;
   }
-  return !!It(t) && (t.value = t.target, t.velocity = 0, true);
+  return !!ne(t) && (t.value = t.target, t.velocity = 0, true);
 }
-function Ot(t, e) {
+function te(t, e) {
   t.target = e;
 }
-function It(t) {
+function ne(t) {
   var _a, _b;
-  const e = (_a = t.restVelocity) != null ? _a : $t, n = (_b = t.restDisplacement) != null ? _b : Tt;
+  const e = (_a = t.restVelocity) != null ? _a : Qt, n = (_b = t.restDisplacement) != null ? _b : Xt;
   return Math.abs(t.velocity) < e && Math.abs(t.value - t.target) < n;
 }
-const Kt = { crisp: [210, 26], gentle: [120, 20], snappy: [320, 30] };
-function _t(t) {
+const re = { crisp: [210, 26], gentle: [120, 20], snappy: [320, 30] };
+function oe(t) {
   var _a;
-  return (_a = Kt[t != null ? t : "crisp"]) != null ? _a : Kt.crisp;
+  return (_a = re[t != null ? t : "crisp"]) != null ? _a : re.crisp;
 }
 const Graphics = _core.__apex_Graphics;
 const LAYOUT_KEY = "__apexcharts_unit_layouts__";
@@ -406,7 +406,7 @@ const PK_CORNER = 1;
 const PK_GLYPH = 2;
 const PK_LABEL = 3;
 function springParams(preset, speed) {
-  const [stiffness, damping] = _t(
+  const [stiffness, damping] = oe(
     /** @type {import('apex-commons').SpringPreset|undefined} */
     preset
   );
@@ -2663,8 +2663,8 @@ class Unit {
     for (let k = 0; k < dots.length; k++) {
       const d = dots[k];
       const carried = live && !d.isEnter && d.key != null ? live.get(d.key) : null;
-      const sx = carried ? carried.x : Rt(d.cx0, stiffness, damping);
-      const sy = carried ? carried.y : Rt(d.cy0, stiffness, damping);
+      const sx = carried ? carried.x : Gt(d.cx0, stiffness, damping);
+      const sy = carried ? carried.y : Gt(d.cy0, stiffness, damping);
       if (carried) {
         sx.stiffness = stiffness;
         sy.stiffness = stiffness;
@@ -2755,12 +2755,12 @@ class Unit {
         let cx, cy;
         if (d.sx && d.sy) {
           if (elapsed >= 0 && !d.released) {
-            Ot(d.sx, d.x);
-            Ot(d.sy, d.y);
+            te(d.sx, d.x);
+            te(d.sy, d.y);
             d.released = true;
           }
-          const restX = Ft(d.sx, dt);
-          const restY = Ft(d.sy, dt);
+          const restX = Jt(d.sx, dt);
+          const restY = Jt(d.sy, dt);
           if (!d.released || !restX || !restY) done = false;
           cx = d.sx.value;
           cy = d.sy.value;

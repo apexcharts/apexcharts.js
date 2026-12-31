@@ -18,14 +18,14 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-function Gt(t, e, n) {
+function ve(t, e, n) {
   return t ? t.color(e, n) : void 0;
 }
 const Graphics = _core.__apex_Graphics;
@@ -490,7 +490,7 @@ class Measure {
     const v = read(varName);
     if (v && role && v === read(varName + "-ig")) {
       const ds = this.ctx && this.ctx.theme && this.ctx.theme.designSystem;
-      return Gt(ds, role, this.w.config.theme.mode) || fallback;
+      return ve(ds, role, this.w.config.theme.mode) || fallback;
     }
     return v || fallback;
   }

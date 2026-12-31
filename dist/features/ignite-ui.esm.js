@@ -1,5 +1,5 @@
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
@@ -111,7 +111,7 @@ function u(e2) {
   const [r2 = "", ...t2] = e2.split("+")[0].split("-"), [n2 = 0, o2 = 0, s2 = 0] = r2.split(".", 3).map(((e3) => parseInt(e3, 10) || 0)), i2 = 1e6 * n2 + 1e3 * o2 + s2;
   return t2.length && i2 > 0 ? i2 - 0.5 : i2;
 }
-const f = /* @__PURE__ */ u("0.11.1");
+const f = /* @__PURE__ */ u("0.13.1");
 const y = (e2) => [`--ig-${e2}-seed`, `--ig-${e2}-500`], g = (e2, r2) => [`--ig-${e2}-${r2}`], p = ["primary", "secondary", "info", "success", "warn", "error"], d = (e2) => {
   const [r2, t2] = e2.split("-");
   return t2 ? g(r2, t2) : y(r2);

@@ -6,18 +6,18 @@ var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __propIsEnum = Object.prototype.propertyIsEnumerable;
 var __pow = Math.pow;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __spreadValues = (a2, b) => {
-  for (var prop in b || (b = {}))
-    if (__hasOwnProp.call(b, prop))
-      __defNormalProp(a2, prop, b[prop]);
+var __spreadValues = (a2, b2) => {
+  for (var prop in b2 || (b2 = {}))
+    if (__hasOwnProp.call(b2, prop))
+      __defNormalProp(a2, prop, b2[prop]);
   if (__getOwnPropSymbols)
-    for (var prop of __getOwnPropSymbols(b)) {
-      if (__propIsEnum.call(b, prop))
-        __defNormalProp(a2, prop, b[prop]);
+    for (var prop of __getOwnPropSymbols(b2)) {
+      if (__propIsEnum.call(b2, prop))
+        __defNormalProp(a2, prop, b2[prop]);
     }
   return a2;
 };
-var __spreadProps = (a2, b) => __defProps(a2, __getOwnPropDescs(b));
+var __spreadProps = (a2, b2) => __defProps(a2, __getOwnPropDescs(b2));
 var __objRest = (source, exclude) => {
   var target2 = {};
   for (var prop in source)
@@ -51,7 +51,7 @@ var __async = (__this, __arguments, generator) => {
   });
 };
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
@@ -121,15 +121,15 @@ function analyzeSeriesPath(d2, expectedAnchors, isArea) {
     if (body[i2][0] !== segType) return null;
   }
   const anchors = body.map(
-    (c2) => c2[0] === "C" ? [Number(c2[5]), Number(c2[6])] : [Number(c2[1]), Number(c2[2])]
+    (c) => c[0] === "C" ? [Number(c[5]), Number(c[6])] : [Number(c[1]), Number(c[2])]
   );
   for (const a2 of anchors) {
     if (!isFinite(a2[0]) || !isFinite(a2[1])) return null;
   }
   return { body, closing, segType, anchors };
 }
-function lerpPt(a2, b, t2) {
-  return [a2[0] + (b[0] - a2[0]) * t2, a2[1] + (b[1] - a2[1]) * t2];
+function lerpPt(a2, b2, t2) {
+  return [a2[0] + (b2[0] - a2[0]) * t2, a2[1] + (b2[1] - a2[1]) * t2];
 }
 function splitCubic(s2, cmd, t2) {
   const p0 = s2;
@@ -192,7 +192,7 @@ function expandPath(analysis, ownIdx) {
     out.push(degen(anchors[n2 - 1]));
     entry++;
   }
-  if (closing) closing.forEach((c2) => out.push(c2.slice()));
+  if (closing) closing.forEach((c) => out.push(c.slice()));
   return out;
 }
 function reconcilePathPair(fromD, toD, entries, oldN, newN, isArea) {
@@ -211,53 +211,53 @@ function reconcilePathPair(fromD, toD, entries, oldN, newN, isArea) {
     toInterp: arrayToPath(expandPath(toAnalysis, toOwn))
   };
 }
-function lengthTransitionEnabled(w) {
+function lengthTransitionEnabled(w2) {
   var _a;
-  const anim = w.config.chart.animations;
+  const anim = w2.config.chart.animations;
   if (!anim || anim.enabled === false) return false;
   if (!anim.dynamicAnimation || anim.dynamicAnimation.enabled === false) {
     return false;
   }
   const largeThreshold = (_a = anim.largeDatasetThreshold) != null ? _a : 0;
-  if (largeThreshold > 0 && w.globals.dataPoints > largeThreshold) return false;
-  return !!(Environment.isBrowser() && w.globals.dataChanged && w.globals.shouldAnimate);
+  if (largeThreshold > 0 && w2.globals.dataPoints > largeThreshold) return false;
+  return !!(Environment.isBrowser() && w2.globals.dataChanged && w2.globals.shouldAnimate);
 }
-function datumKey(w, realIndex, j) {
+function datumKey(w2, realIndex, j2) {
   var _a, _b;
   return keyOf$1(
-    (_a = w.axisFlags) == null ? void 0 : _a.isXNumeric,
-    (_b = w.seriesData) == null ? void 0 : _b.seriesX,
-    w.globals.labels,
+    (_a = w2.axisFlags) == null ? void 0 : _a.isXNumeric,
+    (_b = w2.seriesData) == null ? void 0 : _b.seriesX,
+    w2.globals.labels,
     realIndex,
-    j
+    j2
   );
 }
-function frameDatumKey(frame, realIndex, j) {
-  return keyOf$1(frame.isXNumeric, frame.seriesX, frame.labels, realIndex, j);
+function frameDatumKey(frame, realIndex, j2) {
+  return keyOf$1(frame.isXNumeric, frame.seriesX, frame.labels, realIndex, j2);
 }
-function keyOf$1(isXNumeric, seriesX, labels, realIndex, j) {
+function keyOf$1(isXNumeric, seriesX, labels, realIndex, j2) {
   if (isXNumeric) {
     const sx = seriesX == null ? void 0 : seriesX[realIndex];
-    if (sx && sx.length && sx[j] != null) return "x:" + sx[j];
+    if (sx && sx.length && sx[j2] != null) return "x:" + sx[j2];
   }
-  const lbl = labels == null ? void 0 : labels[j];
+  const lbl = labels == null ? void 0 : labels[j2];
   if (lbl != null && String(lbl) !== "") {
     return "c:" + (Array.isArray(lbl) ? lbl.join(" ") : String(lbl));
   }
-  return "j:" + j;
+  return "j:" + j2;
 }
 function joinKeys(oldKeys, newKeys) {
   const oldIndex = /* @__PURE__ */ new Map();
-  oldKeys.forEach((k2, i2) => {
-    if (!oldIndex.has(k2)) oldIndex.set(k2, i2);
+  oldKeys.forEach((k, i2) => {
+    if (!oldIndex.has(k)) oldIndex.set(k, i2);
   });
   const toOld = new Array(newKeys.length);
   const usedOld = /* @__PURE__ */ new Set();
   let prev = -1;
   let ordered = true;
   let identity = oldKeys.length === newKeys.length;
-  newKeys.forEach((k2, i2) => {
-    const oi = oldIndex.has(k2) && !usedOld.has(oldIndex.get(k2)) ? oldIndex.get(k2) : -1;
+  newKeys.forEach((k, i2) => {
+    const oi = oldIndex.has(k) && !usedOld.has(oldIndex.get(k)) ? oldIndex.get(k) : -1;
     toOld[i2] = oi;
     if (oi !== -1) {
       usedOld.add(oi);
@@ -274,56 +274,56 @@ function joinKeys(oldKeys, newKeys) {
 }
 function uniquifyKeys(keys) {
   const seen = /* @__PURE__ */ new Map();
-  return keys.map((k2) => {
-    const count = seen.get(k2) || 0;
-    seen.set(k2, count + 1);
-    return count === 0 ? k2 : `${k2}#${count}`;
+  return keys.map((k) => {
+    const count = seen.get(k) || 0;
+    seen.set(k, count + 1);
+    return count === 0 ? k : `${k}#${count}`;
   });
 }
-function seriesKeys(w, realIndex, n2 = ((_a) => (_a = w.seriesData.series[realIndex]) == null ? void 0 : _a.length)() | 0) {
+function seriesKeys(w2, realIndex, n2 = ((_a) => (_a = w2.seriesData.series[realIndex]) == null ? void 0 : _a.length)() | 0) {
   return uniquifyKeys(
-    Array.from({ length: n2 }, (_, j) => datumKey(w, realIndex, j))
+    Array.from({ length: n2 }, (_, j2) => datumKey(w2, realIndex, j2))
   );
 }
-function seriesJoin(w, realIndex, includeIdentity = false, allowReorder = false, sj = buildJoin(w, realIndex)) {
+function seriesJoin(w2, realIndex, includeIdentity = false, allowReorder = false, sj = buildJoin(w2, realIndex)) {
   if (!sj) return null;
   if (!sj.join.ordered && !allowReorder) return null;
   if (!sj.join.changed && !includeIdentity) return null;
   return sj;
 }
-function buildJoin(w, realIndex) {
+function buildJoin(w2, realIndex) {
   var _a, _b;
-  if (!lengthTransitionEnabled(w)) return null;
-  const frame = w.globals.prevStreamFrame;
+  if (!lengthTransitionEnabled(w2)) return null;
+  const frame = w2.globals.prevStreamFrame;
   if (!frame) return null;
   const oldY = (_a = frame.seriesY) == null ? void 0 : _a[realIndex];
-  const newY = (_b = w.seriesData.series) == null ? void 0 : _b[realIndex];
+  const newY = (_b = w2.seriesData.series) == null ? void 0 : _b[realIndex];
   if (!Array.isArray(oldY) || !Array.isArray(newY)) return null;
   if (!oldY.length || !newY.length) return null;
   const oldKeys = uniquifyKeys(
-    oldY.map((_, j) => frameDatumKey(frame, realIndex, j))
+    oldY.map((_, j2) => frameDatumKey(frame, realIndex, j2))
   );
-  const newKeys = seriesKeys(w, realIndex);
+  const newKeys = seriesKeys(w2, realIndex);
   return { join: joinKeys(oldKeys, newKeys), oldKeys, newKeys };
 }
-function morphEasing(w) {
+function morphEasing(w2) {
   var _a, _b;
-  const anim = w.config.chart.animations;
+  const anim = w2.config.chart.animations;
   return resolveEasing((_b = (_a = anim.dynamicAnimation) == null ? void 0 : _a.easing) != null ? _b : anim.easing);
 }
-function reconcileSeriesPaths(w, { type, realIndex, pathFromLine, pathFromArea, linePaths, areaPaths, join: sjOf }) {
+function reconcileSeriesPaths(w2, { type, realIndex, pathFromLine, pathFromArea, linePaths, areaPaths, join: sjOf }) {
   var _a, _b;
-  const sj = seriesJoin(w, realIndex, false, false, sjOf == null ? void 0 : sjOf());
+  const sj = seriesJoin(w2, realIndex, false, false, sjOf == null ? void 0 : sjOf());
   if (!sj) return null;
   const { join, oldKeys, newKeys } = sj;
   const frame = (
     /** @type {any} */
-    w.globals.prevStreamFrame
+    w2.globals.prevStreamFrame
   );
   const oldY = (_a = frame.seriesY) == null ? void 0 : _a[realIndex];
-  const newY = (_b = w.seriesData.series) == null ? void 0 : _b[realIndex];
+  const newY = (_b = w2.seriesData.series) == null ? void 0 : _b[realIndex];
   if (oldY.length < 2 || newY.length < 2) return null;
-  if (oldY.some((v) => v === null) || newY.some((v) => v === null)) return null;
+  if (oldY.some((v2) => v2 === null) || newY.some((v2) => v2 === null)) return null;
   const entries = buildUnionEntries(join, oldKeys.length);
   const out = {};
   if (Array.isArray(linePaths) && linePaths.length === 1 && pathFromLine) {
@@ -355,19 +355,19 @@ const tangents = (points) => {
   const n2 = points.length - 1;
   const ε = 1e-6;
   const tgts = [];
-  let a2, b, d2, s2;
+  let a2, b2, d2, s2;
   for (let i2 = 0; i2 < n2; i2++) {
     d2 = slope(points[i2], points[i2 + 1]);
     if (Math.abs(d2) < ε) {
       m2[i2] = m2[i2 + 1] = 0;
     } else {
       a2 = m2[i2] / d2;
-      b = m2[i2 + 1] / d2;
-      s2 = a2 * a2 + b * b;
+      b2 = m2[i2 + 1] / d2;
+      s2 = a2 * a2 + b2 * b2;
       if (s2 > 9) {
         s2 = d2 * 3 / Math.sqrt(s2);
         m2[i2] = s2 * a2;
-        m2[i2 + 1] = s2 * b;
+        m2[i2 + 1] = s2 * b2;
       }
     }
   }
@@ -404,8 +404,8 @@ const spline = {
     const n2 = tgts.length;
     const pts = new Array(n2);
     pts[0] = points[0];
-    const fit = (i2, j, len) => {
-      const cap = Math.abs(points[j][0] - points[i2][0]) / 3;
+    const fit = (i2, j2, len) => {
+      const cap = Math.abs(points[j2][0] - points[i2][0]) / 3;
       return len > cap * (1 + 1e-9) ? cap / len : 1;
     };
     let ox = 0;
@@ -468,13 +468,13 @@ function finiteDifferences(points) {
   m2[i2] = d2;
   return m2;
 }
-function jitterExtent(pool, w) {
+function jitterExtent(pool, w2) {
   let lo = Infinity;
   let hi = -Infinity;
-  pool.slice(0, w.seriesData.series.length).flat(2).forEach((v) => {
-    if (v === +v) {
-      if (v < lo) lo = v;
-      if (v > hi) hi = v;
+  pool.slice(0, w2.seriesData.series.length).flat(2).forEach((v2) => {
+    if (v2 === +v2) {
+      if (v2 < lo) lo = v2;
+      if (v2 > hi) hi = v2;
     }
   });
   return [lo, hi];
@@ -510,14 +510,14 @@ function buildJitterGroups({
   const sMax = (_b = scale == null ? void 0 : scale.max) != null ? _b : extent[1];
   const span = sMax - sMin || 1;
   const buckets = useScale ? new Array(steps).fill("") : [""];
-  for (let k2 = 0; k2 < points.length; k2 += stride) {
-    const v = points[k2];
-    const a2 = alongFn(v);
-    let off = (hash01(seedA * 7919 + seedB * 100003 + k2) - 0.5) * 2 * jitterPx;
+  for (let k = 0; k < points.length; k += stride) {
+    const v2 = points[k];
+    const a2 = alongFn(v2);
+    let off = (hash01(seedA * 7919 + seedB * 100003 + k) - 0.5) * 2 * jitterPx;
     if (constrain) {
       const cap = (
         /** @type {(v:number)=>number} */
-        clampAt(v)
+        clampAt(v2)
       );
       if (off > cap) off = cap;
       if (off < -cap) off = -cap;
@@ -527,7 +527,7 @@ function buildJitterGroups({
     const py = isHorizontal ? center + off : a2;
     const sub = isSquare ? squareSubPath(px, py, r2) : circleSubPath(px, py, r2);
     if (useScale) {
-      let t2 = (v - sMin) / span;
+      let t2 = (v2 - sMin) / span;
       if (t2 < 0) t2 = 0;
       if (t2 > 1) t2 = 1;
       buckets[Math.round(t2 * (steps - 1))] += sub;
@@ -539,18 +539,18 @@ function buildJitterGroups({
     return buckets[0] ? [{ fill: null, d: buckets[0] }] : [];
   }
   const groups = [];
-  for (let b = 0; b < steps; b++) {
-    if (!buckets[b]) continue;
+  for (let b2 = 0; b2 < steps; b2++) {
+    if (!buckets[b2]) continue;
     groups.push({
-      fill: rampColorAt(scale.colors, b / (steps - 1)),
-      d: buckets[b]
+      fill: rampColorAt(scale.colors, b2 / (steps - 1)),
+      d: buckets[b2]
     });
   }
   return groups;
 }
 function renderJitter({
   graphics,
-  w,
+  w: w2,
   elSeries,
   pointsByCat,
   options,
@@ -563,17 +563,17 @@ function renderJitter({
   const pOpacity = options.opacity != null ? options.opacity : 0.9;
   const strokeColor = options.strokeColor != null ? options.strokeColor : "#fff";
   const strokeW = options.strokeWidth != null ? options.strokeWidth : 1;
-  const willAnimateIn = w.config.chart.animations.enabled && !w.globals.resized && !w.globals.dataChanged;
+  const willAnimateIn = w2.config.chart.animations.enabled && !w2.globals.resized && !w2.globals.dataChanged;
   const elPointsWrap = graphics.group({
     class: willAnimateIn ? `${wrapClass} apexcharts-element-hidden` : wrapClass
   });
   if (willAnimateIn) {
-    w.globals.delayedElements.push({ el: elPointsWrap.node });
+    w2.globals.delayedElements.push({ el: elPointsWrap.node });
   }
-  pointsByCat.forEach(({ groups, j }) => {
-    const catColor = distributed ? w.globals.colors[j] : w.globals.colors[realIndex];
+  pointsByCat.forEach(({ groups, j: j2 }) => {
+    const catColor = distributed ? w2.globals.colors[j2] : w2.globals.colors[realIndex];
     const fc = options.fillColor;
-    const defaultFill = fc === "series" ? catColor : fc === "series-dark" ? darkenColor(catColor, 0.45, w.dom.elWrap) : fc || darkenColor(catColor, 0.45, w.dom.elWrap);
+    const defaultFill = fc === "series" ? catColor : fc === "series-dark" ? darkenColor(catColor, 0.45, w2.dom.elWrap) : fc || darkenColor(catColor, 0.45, w2.dom.elWrap);
     groups.forEach((g2) => {
       const elPoints = graphics.drawPath({
         d: g2.d,
@@ -584,8 +584,8 @@ function renderJitter({
         classes: pointClass
       });
       elPoints.attr("data:realIndex", realIndex);
-      elPoints.attr("j", j);
-      elPoints.attr("clip-path", `url(#gridRectBarMask${w.globals.cuid})`);
+      elPoints.attr("j", j2);
+      elPoints.attr("clip-path", `url(#gridRectBarMask${w2.globals.cuid})`);
       elPoints.node.style.pointerEvents = "none";
       elPointsWrap.add(elPoints);
     });
@@ -608,7 +608,7 @@ function rampColorAt(colors, t2) {
   const frac = x2 - i2;
   const c0 = Utils.parseHex(colors[i2]) || [0, 0, 0];
   const c1 = Utils.parseHex(colors[Math.min(i2 + 1, colors.length - 1)]) || c0;
-  const mix2 = (a2, b) => Math.round(a2 + (b - a2) * frac);
+  const mix2 = (a2, b2) => Math.round(a2 + (b2 - a2) * frac);
   return `rgb(${mix2(c0[0], c1[0])},${mix2(c0[1], c1[1])},${mix2(c0[2], c1[2])})`;
 }
 function hash01(n2) {
@@ -635,9 +635,9 @@ class Violin extends BarBase {
    * @param {import('../types/internal').ChartContext} ctx
    * @param {import('../types/internal').XYRatios} xyRatios
    */
-  constructor(w, ctx, xyRatios) {
+  constructor(w2, ctx, xyRatios) {
     adoptBarRenderer();
-    super(w, ctx, xyRatios);
+    super(w2, ctx, xyRatios);
   }
   /**
    * @param {any[]} series
@@ -647,12 +647,12 @@ class Violin extends BarBase {
   // @ts-ignore -- Violin.draw has extra ctype param compared to Bar.draw
   draw(series, ctype, seriesIndex) {
     var _a, _b, _c;
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     const fill = new Fill(this.w);
-    this.violinOptions = w.config.plotOptions.violin;
+    this.violinOptions = w2.config.plotOptions.violin;
     this.pointsOptions = this.violinOptions.points;
-    this.jx = jitterExtent(w.violinData.seriesViolinPoints, w);
+    this.jx = jitterExtent(w2.violinData.seriesViolinPoints, w2);
     this.boxOptions = this.violinOptions.box || {};
     this.cloudSign = crossSign(this.violinOptions.side);
     this.rainSign = this.pointsOptions.show === false ? 0 : crossSign(this.pointsOptions.position);
@@ -661,8 +661,8 @@ class Violin extends BarBase {
     this.rainFrac = laneFrac(this.pointsOptions.laneWidth, 0.4);
     this.bandwidthScale = this.violinOptions.bandwidthScale || 1;
     this.normalize = this.violinOptions.normalize || "individual";
-    this.distributed = w.config.plotOptions.bar.distributed;
-    this.isHorizontal = w.config.plotOptions.bar.horizontal;
+    this.distributed = w2.config.plotOptions.bar.distributed;
+    this.isHorizontal = w2.config.plotOptions.bar.horizontal;
     this.coreUtils = new CoreUtils(this.w);
     series = this.coreUtils.getLogSeries(series);
     this.series = series;
@@ -676,14 +676,14 @@ class Violin extends BarBase {
       let y2;
       const yArrj = [];
       const xArrj = [];
-      const realIndex = w.globals.comboCharts ? (
+      const realIndex = w2.globals.comboCharts ? (
         /** @type {any} */
         seriesIndex[i2]
       ) : i2;
       const { columnGroupIndex } = this.barHelpers.getGroupIndex(realIndex);
       const elSeries = graphics.group({
         class: "apexcharts-series",
-        seriesName: Utils.escapeString(w.seriesData.seriesNames[realIndex]),
+        seriesName: Utils.escapeString(w2.seriesData.seriesNames[realIndex]),
         rel: i2 + 1,
         "data:realIndex": realIndex
       });
@@ -712,7 +712,7 @@ class Violin extends BarBase {
       });
       this.seriesMaxWeight = 0;
       if (this.normalize === "group") {
-        const dens = w.violinData.seriesViolinDensity[realIndex] || [];
+        const dens = w2.violinData.seriesViolinDensity[realIndex] || [];
         dens.forEach((d2) => {
           if (d2 && d2.maxWeight > this.seriesMaxWeight) {
             this.seriesMaxWeight = d2.maxWeight;
@@ -720,16 +720,16 @@ class Violin extends BarBase {
         });
       }
       const pointsByViolin = [];
-      for (let j = 0; j < w.globals.dataPoints; j++) {
-        const strokeWidth = this.barHelpers.getStrokeWidth(i2, j, realIndex);
+      for (let j2 = 0; j2 < w2.globals.dataPoints; j2++) {
+        const strokeWidth = this.barHelpers.getStrokeWidth(i2, j2, realIndex);
         const paths = this.isHorizontal ? this.drawHorizontalViolin({
-          indexes: { i: i2, j, realIndex, translationsIndex },
+          indexes: { i: i2, j: j2, realIndex, translationsIndex },
           y: y2,
           yDivision,
           barHeight,
           zeroW
         }) : this.drawVerticalViolin({
-          indexes: { i: i2, j, realIndex, translationsIndex },
+          indexes: { i: i2, j: j2, realIndex, translationsIndex },
           x: x2,
           xDivision,
           barWidth,
@@ -737,13 +737,13 @@ class Violin extends BarBase {
         });
         x2 = paths.x;
         y2 = paths.y;
-        if (j > 0) {
+        if (j2 > 0) {
           xArrj.push(paths.center);
         }
         yArrj.push(paths.alongRepresentative);
         const pointGroups = this.buildPointsSubPath({
           realIndex,
-          j,
+          j: j2,
           center: paths.center,
           halfExtent: paths.halfExtent,
           alongFn: paths.alongFn,
@@ -754,19 +754,19 @@ class Violin extends BarBase {
           rainCenter: paths.rainCenter,
           rainHalfPx: paths.rainHalfPx
         });
-        if (pointGroups.length) pointsByViolin.push({ groups: pointGroups, j });
+        if (pointGroups.length) pointsByViolin.push({ groups: pointGroups, j: j2 });
         const pathFill = fill.fillPath({
           // distributed → color per category (data point) instead of per series
-          seriesNumber: this.distributed ? j : realIndex,
-          dataPointIndex: j,
-          color: this.distributed ? w.globals.colors[j] : void 0,
-          value: series[i2][j]
+          seriesNumber: this.distributed ? j2 : realIndex,
+          dataPointIndex: j2,
+          color: this.distributed ? w2.globals.colors[j2] : void 0,
+          value: series[i2][j2]
         });
         this.renderSeries({
           realIndex,
           pathFill,
-          lineFill: w.globals.stroke.colors[realIndex],
-          j,
+          lineFill: w2.globals.stroke.colors[realIndex],
+          j: j2,
           i: i2,
           pathFrom: paths.pathFrom,
           pathTo: paths.pathTo,
@@ -783,7 +783,7 @@ class Violin extends BarBase {
           type: "violin"
         });
         const bodyEl = elSeries.node.querySelector(
-          `path.apexcharts-violin-area[j='${j}']`
+          `path.apexcharts-violin-area[j='${j2}']`
         );
         if (bodyEl && isFinite(paths.alongRepresentative)) {
           bodyEl.setAttribute(
@@ -798,8 +798,8 @@ class Violin extends BarBase {
             this.renderSeries({
               realIndex,
               pathFill: bp.filled ? this.boxOptions.fillColor || pathFill : "none",
-              lineFill: w.globals.stroke.colors[realIndex],
-              j,
+              lineFill: w2.globals.stroke.colors[realIndex],
+              j: j2,
               i: i2,
               pathFrom: bp.pathFrom,
               pathTo: bp.pathTo,
@@ -819,7 +819,7 @@ class Violin extends BarBase {
             });
           });
         }
-        const canvasCoords = !bodyEl && ((_c = (_b = w.globals.barCanvasCoords) == null ? void 0 : _b[realIndex]) == null ? void 0 : _c[j]);
+        const canvasCoords = !bodyEl && ((_c = (_b = w2.globals.barCanvasCoords) == null ? void 0 : _b[realIndex]) == null ? void 0 : _c[j2]);
         if (canvasCoords && isFinite(paths.alongRepresentative)) {
           if (this.isHorizontal) {
             canvasCoords.cx = paths.alongRepresentative;
@@ -832,7 +832,7 @@ class Violin extends BarBase {
       }
       renderJitter({
         graphics,
-        w,
+        w: w2,
         elSeries,
         pointsByCat: pointsByViolin,
         options: this.pointsOptions,
@@ -841,15 +841,15 @@ class Violin extends BarBase {
         wrapClass: "apexcharts-violin-points-wrap",
         pointClass: "apexcharts-violin-points"
       });
-      w.globals.seriesXvalues[realIndex] = xArrj;
-      w.globals.seriesYvalues[realIndex] = yArrj;
+      w2.globals.seriesXvalues[realIndex] = xArrj;
+      w2.globals.seriesYvalues[realIndex] = yArrj;
       ret.add(elSeries);
     }
     return ret;
   }
   /** @param {{indexes: any, x: any, xDivision: any, barWidth: any, zeroH: any}} opts */
   drawVerticalViolin({ indexes, x: x2, xDivision, barWidth, zeroH }) {
-    const { realIndex, j, translationsIndex } = indexes;
+    const { realIndex, j: j2, translationsIndex } = indexes;
     const yRatio = this.yRatio[translationsIndex] * (this.isReversed ? -1 : 1);
     let barXPosition = x2 + barWidth * this.visibleI;
     if (this.w.axisFlags.isXNumeric) {
@@ -857,17 +857,17 @@ class Violin extends BarBase {
         x: x2,
         barWidth,
         realIndex,
-        j
+        j: j2
       }));
     } else {
       x2 = x2 + xDivision;
     }
     return __spreadProps(__spreadValues({}, this.buildViolin({
       realIndex,
-      j,
+      j: j2,
       center: barXPosition + barWidth / 2,
       halfExtent: barWidth / 2,
-      alongFn: (v) => zeroH - this.logVal(v, realIndex) / yRatio,
+      alongFn: (v2) => zeroH - this.logVal(v2, realIndex) / yRatio,
       vertical: true
     })), {
       x: x2,
@@ -876,15 +876,15 @@ class Violin extends BarBase {
   }
   /** @param {{indexes: any, y: any, yDivision: any, barHeight: any, zeroW: any}} opts */
   drawHorizontalViolin({ indexes, y: y2, yDivision, barHeight, zeroW }) {
-    const { realIndex, j } = indexes;
+    const { realIndex, j: j2 } = indexes;
     const yRatio = this.invertedYRatio * (this.isReversed ? -1 : 1);
     const barYPosition = y2 + barHeight * this.visibleI;
     return __spreadProps(__spreadValues({}, this.buildViolin({
       realIndex,
-      j,
+      j: j2,
       center: barYPosition + barHeight / 2,
       halfExtent: barHeight / 2,
-      alongFn: (v) => zeroW + this.logVal(v, realIndex) / yRatio,
+      alongFn: (v2) => zeroW + this.logVal(v2, realIndex) / yRatio,
       vertical: false
     })), {
       x: zeroW,
@@ -898,10 +898,10 @@ class Violin extends BarBase {
    * value to its pixel along the value axis.
    * @param {{realIndex: number, j: number, center: number, halfExtent: number, alongFn: (v: number) => number, vertical: boolean}} opts
    */
-  buildViolin({ realIndex, j, center, halfExtent, alongFn, vertical }) {
+  buildViolin({ realIndex, j: j2, center, halfExtent, alongFn, vertical }) {
     var _a, _b, _c, _d, _e, _f, _g;
-    const w = this.w;
-    const density = this.getDensity(realIndex, j);
+    const w2 = this.w;
+    const density = this.getDensity(realIndex, j2);
     const maxWeight = this.effectiveMaxWeight(density);
     const lanes2 = resolveLanes({
       halfExtent,
@@ -923,11 +923,11 @@ class Violin extends BarBase {
     });
     const pathTo = body(false);
     let pathFrom = null;
-    const morphFrom = (_f = (_e = this.ctx) == null ? void 0 : _e.morphTypeChange) == null ? void 0 : _f.getInitialPathFor(realIndex, j);
+    const morphFrom = (_f = (_e = this.ctx) == null ? void 0 : _e.morphTypeChange) == null ? void 0 : _f.getInitialPathFor(realIndex, j2);
     if (morphFrom) {
       pathFrom = morphFrom;
-    } else if (w.globals.previousPaths.length > 0) {
-      pathFrom = this._prevBody(realIndex, j, pathTo);
+    } else if (w2.globals.previousPaths.length > 0) {
+      pathFrom = this._prevBody(realIndex, j2, pathTo);
     }
     if (pathFrom == null) {
       pathFrom = body(true);
@@ -946,13 +946,13 @@ class Violin extends BarBase {
       rainHalfPx: lanes2.rainHalfPx,
       boxPaths: this.buildBoxSubPaths({
         realIndex,
-        j,
+        j: j2,
         boxCenter: center + lanes2.boxCenterOff,
         boxHalfPx: lanes2.boxHalfPx,
         alongFn,
         vertical
       }),
-      alongRepresentative: alongFn((_g = w.seriesData.series[realIndex][j]) != null ? _g : 0)
+      alongRepresentative: alongFn((_g = w2.seriesData.series[realIndex][j2]) != null ? _g : 0)
     };
   }
   /**
@@ -961,26 +961,26 @@ class Violin extends BarBase {
    * @param {number} realIndex
    * @param {number} j
    */
-  getDensity(realIndex, j) {
+  getDensity(realIndex, j2) {
     var _a;
-    const w = this.w;
-    const d2 = (_a = w.violinData.seriesViolinDensity[realIndex]) == null ? void 0 : _a[j];
+    const w2 = this.w;
+    const d2 = (_a = w2.violinData.seriesViolinDensity[realIndex]) == null ? void 0 : _a[j2];
     if (!d2 || !d2.values.length) {
       return { nodes: [], maxWeight: 0 };
     }
     const order = d2.values.map(
-      (_, k2) => k2
+      (_, k) => k
     );
     order.sort(
-      (a2, b) => d2.values[a2] - d2.values[b]
+      (a2, b2) => d2.values[a2] - d2.values[b2]
     );
     const nodes = [];
     let prevV = null;
-    for (const k2 of order) {
-      const v = d2.values[k2];
-      if (prevV !== null && v === prevV) continue;
-      nodes.push({ v, w: d2.weights[k2] });
-      prevV = v;
+    for (const k of order) {
+      const v2 = d2.values[k];
+      if (prevV !== null && v2 === prevV) continue;
+      nodes.push({ v: v2, w: d2.weights[k] });
+      prevV = v2;
     }
     return { nodes, maxWeight: d2.maxWeight };
   }
@@ -1027,9 +1027,9 @@ class Violin extends BarBase {
     };
     const rightPts = [];
     const leftPts = [];
-    for (let k2 = 0; k2 < nodes.length; k2++) {
-      const a2 = alongFn(nodes[k2].v);
-      const wp = wpxOf(nodes[k2].w);
+    for (let k = 0; k < nodes.length; k++) {
+      const a2 = alongFn(nodes[k].v);
+      const wp = wpxOf(nodes[k].w);
       const outer = sideSign === 0 ? center + wp : center + sideSign * wp;
       const inner = sideSign === 0 ? center - wp : center;
       if (vertical) {
@@ -1053,10 +1053,10 @@ class Violin extends BarBase {
    * @param {string} pathTo
    * @returns {string | null}
    */
-  _prevBody(realIndex, j, pathTo) {
+  _prevBody(realIndex, j2, pathTo) {
     var _a, _b;
     const d2 = (_b = (_a = this._prevKeyedPaths(realIndex)) == null ? void 0 : _a.get(
-      datumKey(this.w, realIndex, j)
+      datumKey(this.w, realIndex, j2)
     )) == null ? void 0 : _b.d;
     return d2 && Violin.pathCommandCount(d2) === Violin.pathCommandCount(pathTo) ? d2 : null;
   }
@@ -1076,34 +1076,34 @@ class Violin extends BarBase {
    * @param {{realIndex:number, j:number, boxCenter:number, boxHalfPx:number, alongFn:(v:number)=>number, vertical:boolean}} opts
    * @returns {{pathTo:string, pathFrom:string, filled:boolean}[] | null}
    */
-  buildBoxSubPaths({ realIndex, j, boxCenter, boxHalfPx, alongFn, vertical }) {
+  buildBoxSubPaths({ realIndex, j: j2, boxCenter, boxHalfPx, alongFn, vertical }) {
     var _a, _b, _c;
-    const w = this.w;
+    const w2 = this.w;
     if (!this.boxShown || boxHalfPx <= 0) return null;
-    const summary = (_a = w.violinData.seriesViolinSummary[realIndex]) == null ? void 0 : _a[j];
+    const summary = (_a = w2.violinData.seriesViolinSummary[realIndex]) == null ? void 0 : _a[j2];
     if (!summary) return null;
     const capHalf = boxHalfPx * Math.min(1, Math.max(0, (_b = this.boxOptions.capWidth) != null ? _b : 0.5));
-    const [lo, q1, med, q3, hi] = summary.map((v) => alongFn(v));
+    const [lo, q1, med, q3, hi] = summary.map((v2) => alongFn(v2));
     const build2 = (half, boxHalf) => {
       const graphics = new Graphics(this.w);
-      const pt2 = (cross2, along) => vertical ? [cross2, along] : [along, cross2];
+      const pt = (cross2, along) => vertical ? [cross2, along] : [along, cross2];
       const seg = (pts) => pts.map(
-        ([px, py], k2) => k2 === 0 ? graphics.move(px, py) : graphics.line(px, py)
+        ([px, py], k) => k === 0 ? graphics.move(px, py) : graphics.line(px, py)
       ).join("");
-      const c2 = boxCenter;
-      const whiskers = seg([pt2(c2, lo), pt2(c2, q1)]) + seg([pt2(c2, q3), pt2(c2, hi)]) + seg([pt2(c2 - half, lo), pt2(c2 + half, lo)]) + seg([pt2(c2 - half, hi), pt2(c2 + half, hi)]);
+      const c = boxCenter;
+      const whiskers = seg([pt(c, lo), pt(c, q1)]) + seg([pt(c, q3), pt(c, hi)]) + seg([pt(c - half, lo), pt(c + half, lo)]) + seg([pt(c - half, hi), pt(c + half, hi)]);
       const box = seg([
-        pt2(c2 - boxHalf, q1),
-        pt2(c2 + boxHalf, q1),
-        pt2(c2 + boxHalf, q3),
-        pt2(c2 - boxHalf, q3)
-      ]) + "z" + seg([pt2(c2 - boxHalf, med), pt2(c2 + boxHalf, med)]);
+        pt(c - boxHalf, q1),
+        pt(c + boxHalf, q1),
+        pt(c + boxHalf, q3),
+        pt(c - boxHalf, q3)
+      ]) + "z" + seg([pt(c - boxHalf, med), pt(c + boxHalf, med)]);
       return { whiskers, box };
     };
     const full = build2(capHalf, boxHalfPx);
     const collapsed = build2(0, 0);
-    const keyed = w.globals.previousPaths.length ? this._prevKeyedPaths(realIndex) : null;
-    const prevBox = ((_c = keyed == null ? void 0 : keyed.get(datumKey(w, realIndex, j))) == null ? void 0 : _c.box) || [];
+    const keyed = w2.globals.previousPaths.length ? this._prevKeyedPaths(realIndex) : null;
+    const prevBox = ((_c = keyed == null ? void 0 : keyed.get(datumKey(w2, realIndex, j2))) == null ? void 0 : _c.box) || [];
     return [
       {
         pathTo: full.whiskers,
@@ -1131,8 +1131,8 @@ class Violin extends BarBase {
     let d2 = continued ? graphics.line(first[0], first[1]) : graphics.move(first[0], first[1]);
     const usePolyline = screenPts.length < 3 || !this.strictlyMonotonic(screenPts, monotonicIsY);
     if (usePolyline) {
-      for (let k2 = 1; k2 < screenPts.length; k2++) {
-        d2 += graphics.line(screenPts[k2][0], screenPts[k2][1]);
+      for (let k = 1; k < screenPts.length; k++) {
+        d2 += graphics.line(screenPts[k][0], screenPts[k][1]);
       }
       return d2;
     }
@@ -1150,8 +1150,8 @@ class Violin extends BarBase {
    */
   strictlyMonotonic(screenPts, monotonicIsY) {
     const axis = monotonicIsY ? 1 : 0;
-    for (let k2 = 1; k2 < screenPts.length; k2++) {
-      if (screenPts[k2][axis] === screenPts[k2 - 1][axis]) return false;
+    for (let k = 1; k < screenPts.length; k++) {
+      if (screenPts[k][axis] === screenPts[k - 1][axis]) return false;
     }
     return true;
   }
@@ -1172,7 +1172,7 @@ class Violin extends BarBase {
    */
   buildPointsSubPath({
     realIndex,
-    j,
+    j: j2,
     center,
     halfExtent,
     alongFn,
@@ -1188,13 +1188,13 @@ class Violin extends BarBase {
     const scatterCenter = offsetLane ? rainCenter : this.cloudSign !== 0 ? cloudBase : center;
     const scatterHalf = offsetLane ? rainHalfPx : this.cloudSign !== 0 ? cloudMaxPx : halfExtent;
     return buildJitterGroups({
-      points: (_a = this.w.violinData.seriesViolinPoints[realIndex]) == null ? void 0 : _a[j],
+      points: (_a = this.w.violinData.seriesViolinPoints[realIndex]) == null ? void 0 : _a[j2],
       extent: (
         /** @type {number[]} */
         this.jx
       ),
       seedA: realIndex,
-      seedB: j,
+      seedB: j2,
       center: scatterCenter,
       halfExtent: scatterHalf,
       alongFn,
@@ -1202,7 +1202,7 @@ class Violin extends BarBase {
       options: this.pointsOptions,
       // Centered dots clamp to the density half-width at each value so they
       // stay inside the shape; a dedicated rain lane has no shape to honor.
-      clampAt: offsetLane ? null : (v) => this.halfWidthAtValue(v, density, scatterHalf, maxWeight),
+      clampAt: offsetLane ? null : (v2) => this.halfWidthAtValue(v2, density, scatterHalf, maxWeight),
       // A one-sided body folds centered dots onto its side of the baseline.
       sideSign: offsetLane ? 0 : this.cloudSign
     });
@@ -1226,12 +1226,12 @@ class Violin extends BarBase {
     if (value <= nodes[0].v) return toPx(nodes[0].w);
     if (value >= nodes[nodes.length - 1].v)
       return toPx(nodes[nodes.length - 1].w);
-    for (let k2 = 1; k2 < nodes.length; k2++) {
-      if (value <= nodes[k2].v) {
-        const a2 = nodes[k2 - 1];
-        const b = nodes[k2];
-        const t2 = b.v === a2.v ? 0 : (value - a2.v) / (b.v - a2.v);
-        return toPx(a2.w + (b.w - a2.w) * t2);
+    for (let k = 1; k < nodes.length; k++) {
+      if (value <= nodes[k].v) {
+        const a2 = nodes[k - 1];
+        const b2 = nodes[k];
+        const t2 = b2.v === a2.v ? 0 : (value - a2.v) / (b2.v - a2.v);
+        return toPx(a2.w + (b2.w - a2.w) * t2);
       }
     }
     return 0;
@@ -1260,8 +1260,8 @@ function adoptBarRenderer() {
 }
 function swapPairs(arr) {
   const out = [];
-  for (let k2 = 0; k2 < arr.length; k2 += 2) {
-    out.push(arr[k2 + 1], arr[k2]);
+  for (let k = 0; k < arr.length; k += 2) {
+    out.push(arr[k + 1], arr[k]);
   }
   return out;
 }
@@ -1333,33 +1333,38 @@ function a(t2) {
   const e2 = l(t2);
   return e2 ? i[e2] : null;
 }
-const c = "APEX-", u = /* @__PURE__ */ new Date("2027-07-31T00:00:00Z"), d = "__apex_license_v1__";
-function f() {
-  const t2 = globalThis;
-  let e2 = t2[d];
-  return e2 || (e2 = { key: null, listeners: /* @__PURE__ */ new Set(), result: null }, t2[d] = e2), e2;
+const u = /^\d{4}-\d{2}-\d{2}$/;
+function d(t2) {
+  if ("string" != typeof t2 || !u.test(t2)) return null;
+  const e2 = Date.parse(t2);
+  return Number.isNaN(e2) ? null : new Date(e2).toISOString().slice(0, 10) === t2 ? t2 : null;
 }
-const h = class {
+const f = "APEX-", h = "APEX2-", p = "community", m = ["plan", "issueDate", "expiryDate", "sig"], g$2 = /^[A-Za-z0-9_-]+$/, y = /* @__PURE__ */ new Date("2027-07-31T00:00:00Z"), v = "__apex_license_v1__";
+function b() {
+  const t2 = globalThis;
+  let e2 = t2[v];
+  return e2 || (e2 = { key: null, listeners: /* @__PURE__ */ new Set(), result: null }, t2[v] = e2), e2;
+}
+const w = class {
   static get licenseKey() {
-    return f().key;
+    return b().key;
   }
   static set licenseKey(t2) {
-    f().key = t2;
+    b().key = t2;
   }
   static get listeners() {
-    return f().listeners;
-  }
-  static get validationResult() {
-    return f().result;
+    return b().listeners;
   }
   static set validationResult(t2) {
-    f().result = t2;
+    b().result = t2;
   }
   static getKey() {
     return this.licenseKey;
   }
   static getLicenseStatus() {
-    return this.licenseKey ? (this.validationResult = this.validateKey(this.licenseKey), this.validationResult) : { expired: false, signatureVerified: false, valid: false };
+    if (!this.licenseKey) return { expired: false, signatureVerified: false, valid: false };
+    const t2 = this.validateKey(this.licenseKey);
+    return this.validationResult = t2, t2;
   }
   static isKeyValid(t2) {
     return !!t2 && this.validateKey(t2).valid;
@@ -1374,21 +1379,21 @@ const h = class {
   }
   static setLicense(t2) {
     var _a;
-    var r2, s2, i2, o2, c2;
+    var r2, s2, i2, o2;
     if (!t2) return this.licenseKey = null, void this.publish({ expired: false, signatureVerified: false, valid: false });
-    const u2 = this.validateKey(t2);
-    if (u2.valid || t2 === this.licenseKey || !(null == (r2 = this.validationResult) ? void 0 : r2.valid)) {
-      if (u2.valid && t2 !== this.licenseKey && this.licenseKey) {
-        const t3 = this.getLicenseStatus(), e2 = t3.valid ? a(null == (s2 = t3.data) ? void 0 : s2.plan) : null, r3 = a(null == (i2 = u2.data) ? void 0 : i2.plan);
-        if (null !== e2 && null !== r3 && r3 < e2) return void n(`[Apex] Ignoring license key: its plan (${l(null == (o2 = u2.data) ? void 0 : o2.plan)}) is lower than ${l(null == (c2 = t3.data) ? void 0 : c2.plan)}, the plan of the license already active on this page. Call setLicense("") first to replace it with a lower plan.`);
+    const c = this.validateKey(t2);
+    if (c.valid || t2 === this.licenseKey || !this.getLicenseStatus().valid) {
+      if (c.valid && t2 !== this.licenseKey && this.licenseKey) {
+        const t3 = this.getLicenseStatus(), e2 = t3.valid ? a(null == (r2 = t3.data) ? void 0 : r2.plan) : null, u2 = a(null == (s2 = c.data) ? void 0 : s2.plan);
+        if (null !== e2 && null !== u2 && u2 < e2) return void n(`[Apex] Ignoring license key: its plan (${l(null == (i2 = c.data) ? void 0 : i2.plan)}) is lower than ${l(null == (o2 = t3.data) ? void 0 : o2.plan)}, the plan of the license already active on this page. Call setLicense("") first to replace it with a lower plan.`);
       }
-      this.licenseKey = t2, this.publish(u2), u2.valid || e(`[Apex] ${u2.message}`);
-    } else n(`[Apex] Ignoring license key: ${(_a = u2.message) != null ? _a : "it is not valid"} A valid license is already active on this page.`);
+      this.licenseKey = t2, this.publish(c), c.valid || e(`[Apex] ${c.message}`);
+    } else n(`[Apex] Ignoring license key: ${(_a = c.message) != null ? _a : "it is not valid"} A valid license is already active on this page.`);
   }
   static validateKey(t2) {
     const e2 = this.parseKey(t2), n2 = this.validateStructure(t2, e2);
     if (!n2.valid || !(null == e2 ? void 0 : e2.signature)) return n2;
-    const r2 = this.verdicts.get(t2);
+    const r2 = this.verdicts.get(this.verdictKey(e2, t2));
     return false === r2 ? { data: e2.data, expired: false, message: "Invalid license key. The license signature does not verify.", signatureVerified: true, valid: false } : (void 0 === r2 && this.verifySignature(t2, e2, n2), __spreadProps(__spreadValues({}, n2), { signatureVerified: true === r2 }));
   }
   static _resetSignatureState() {
@@ -1405,6 +1410,11 @@ const h = class {
     const e2 = t2.domains && t2.domains.length > 0 ? t2.domains.join(",") : "";
     return `v1|${t2.issueDate}|${t2.expiryDate}|${t2.plan}|${e2}`;
   }
+  static canonicalPayloadV2(t2) {
+    var _a;
+    const e2 = t2.domains && t2.domains.length > 0 ? t2.domains.join(",") : "";
+    return `v2|${t2.issueDate}|${t2.expiryDate}|${t2.plan}|${e2}|${(_a = t2.project) != null ? _a : ""}`;
+  }
   static notify(t2) {
     for (const e2 of this.listeners) try {
       e2(t2);
@@ -1412,25 +1422,47 @@ const h = class {
     }
   }
   static parseKey(t2) {
-    if ("string" != typeof t2 || !t2.startsWith(c)) return null;
+    if ("string" != typeof t2) return null;
+    if (t2.startsWith(h)) return this.parseKeyV2(t2.slice(6));
+    if (!t2.startsWith(f)) return null;
     const e2 = t2.slice(5);
     if (!e2) return null;
     try {
       const t3 = new TextDecoder().decode(this.base64ToBytes(e2)), n2 = JSON.parse(t3);
-      return n2.issueDate && n2.expiryDate && n2.plan ? { data: { domains: Array.isArray(n2.domains) ? n2.domains : void 0, expiryDate: n2.expiryDate, issueDate: n2.issueDate, plan: n2.plan, valid: true }, signature: "string" == typeof n2.sig && n2.sig ? n2.sig : null } : null;
+      return n2.issueDate && n2.expiryDate && n2.plan ? { data: { domains: Array.isArray(n2.domains) ? n2.domains : void 0, expiryDate: n2.expiryDate, issueDate: n2.issueDate, plan: n2.plan, valid: true }, format: "v1", signature: "string" == typeof n2.sig && n2.sig ? n2.sig : null } : null;
     } catch (e3) {
       return null;
     }
+  }
+  static parseKeyV2(t2) {
+    const e2 = t2.split(".");
+    if (2 !== e2.length || !e2.every(((t3) => g$2.test(t3)))) return null;
+    const [n2, r2] = e2;
+    try {
+      const t3 = JSON.parse(new TextDecoder().decode(this.base64ToBytes(n2)));
+      if (!t3 || "object" != typeof t3 || Array.isArray(t3)) return null;
+      const e3 = t3;
+      if (m.some(((t4) => Object.prototype.hasOwnProperty.call(e3, t4)))) return null;
+      const { domains: s2, exp: i2, iat: o2, project: l2, tier: a2, v: c } = e3, u2 = (t4) => null !== d(t4), f2 = (t4) => "string" == typeof t4 && "" !== t4 && !t4.includes("|") && !t4.includes(",");
+      return 2 === c && a2 === p && u2(o2) && u2(i2) && ((void 0 === l2 || f2(l2)) && (void 0 === s2 || Array.isArray(s2) && s2.every(f2))) ? { data: __spreadProps(__spreadValues({ domains: s2, expiryDate: i2, issueDate: o2, plan: p }, void 0 === l2 ? {} : { project: l2 }), { valid: true }), format: "v2", signature: r2 } : null;
+    } catch (e3) {
+      return null;
+    }
+  }
+  static verdictKey(t2, e2) {
+    return `${t2.format}:${e2}`;
   }
   static publish(t2) {
     this.validationResult = t2, this.notify(t2);
   }
   static validateStructure(t2, e2) {
     const n2 = (t3) => ({ expired: false, message: t3, signatureVerified: false, valid: false });
-    if ("string" != typeof t2 || !t2.startsWith(c)) return n2('Invalid license key format. License key must start with "APEX-".');
+    if ("string" != typeof t2 || !t2.startsWith(f) && !t2.startsWith(h)) return n2('Invalid license key format. License key must start with "APEX-" or "APEX2-".');
     if (!e2) return n2("Invalid license key. Unable to decode license data.");
-    const { data: r2, signature: s2 } = e2;
-    if (!s2 && /* @__PURE__ */ new Date() >= u) return n2("This license key is in the old unsigned format, which is no longer accepted. Please request a replacement key.");
+    const { data: r2, format: s2, signature: i2 } = e2;
+    if ("v1" === s2 && l(r2.plan) === p) return n2("Invalid license key. Community keys use the APEX2 format.");
+    if ("v2" === s2 && !i2) return n2("Invalid license key. Unable to decode license data.");
+    if (!i2 && /* @__PURE__ */ new Date() >= y) return n2("This license key is in the old unsigned format, which is no longer accepted. Please request a replacement key.");
     if (new Date(r2.expiryDate) < /* @__PURE__ */ new Date()) return { data: r2, expired: true, message: `License expired on ${r2.expiryDate}. Please renew your license.`, signatureVerified: false, valid: false };
     if (r2.domains && r2.domains.length > 0) {
       const t3 = "undefined" == typeof location ? "" : location.hostname;
@@ -1441,61 +1473,62 @@ const h = class {
   static verifySignature(t2, r2, s2) {
     return __async(this, null, function* () {
       var i2;
-      if (this.verifying.has(t2) || this.verdicts.has(t2)) return;
-      this.verifying.add(t2);
-      const o2 = this.epoch, l2 = null == (i2 = globalThis.crypto) ? void 0 : i2.subtle;
-      if (!l2 || 0 === this.publicKeysSpki.length) return this.verifying.delete(t2), void (this.warnedUnverifiable || (this.warnedUnverifiable = true, n(l2 ? "[Apex] No license signing key is configured in this build, so license signatures cannot be verified." : "[Apex] Web Crypto is unavailable (a secure context is required), so the license signature cannot be verified.")));
-      const a2 = new TextEncoder().encode(this.canonicalPayload(r2.data));
-      let c2 = false;
-      for (const t3 of this.publicKeysSpki) {
+      const o2 = this.verdictKey(r2, t2);
+      if (this.verifying.has(o2) || this.verdicts.has(o2)) return;
+      this.verifying.add(o2);
+      const l2 = this.epoch, a2 = null == (i2 = globalThis.crypto) ? void 0 : i2.subtle, c = "v2" === r2.format ? this.publicKeysSpkiV2 : this.publicKeysSpki, u2 = "v2" === r2.format ? this.canonicalPayloadV2(r2.data) : this.canonicalPayload(r2.data);
+      if (!a2 || 0 === c.length) return this.verifying.delete(o2), void (this.warnedUnverifiable || (this.warnedUnverifiable = true, n(a2 ? "[Apex] No license signing key is configured in this build, so license signatures cannot be verified." : "[Apex] Web Crypto is unavailable (a secure context is required), so the license signature cannot be verified.")));
+      const d2 = new TextEncoder().encode(u2);
+      let f2 = false;
+      for (const t3 of c) {
         try {
-          const e2 = yield l2.importKey("spki", this.base64ToBytes(t3), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-          c2 = yield l2.verify({ hash: "SHA-256", name: "ECDSA" }, e2, this.base64ToBytes(r2.signature), a2);
+          const e2 = yield a2.importKey("spki", this.base64ToBytes(t3), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+          f2 = yield a2.verify({ hash: "SHA-256", name: "ECDSA" }, e2, this.base64ToBytes(r2.signature), d2);
         } catch (e2) {
-          c2 = false;
+          f2 = false;
         }
-        if (c2) break;
+        if (f2) break;
       }
-      if (this.verifying.delete(t2), this.epoch !== o2) return;
-      if (this.verdicts.set(t2, c2), c2) {
+      if (this.verifying.delete(o2), this.epoch !== l2) return;
+      if (this.verdicts.set(o2, f2), f2) {
         const e2 = __spreadProps(__spreadValues({}, s2), { signatureVerified: true });
         return void (this.licenseKey === t2 ? this.publish(e2) : this.notify(e2));
       }
-      const u2 = "Invalid license key. The license signature does not verify.", d2 = { data: r2.data, expired: false, message: u2, signatureVerified: true, valid: false };
-      this.licenseKey === t2 ? this.publish(d2) : this.notify(d2), e(`[Apex] ${u2}`);
+      const h2 = "Invalid license key. The license signature does not verify.", p2 = { data: r2.data, expired: false, message: h2, signatureVerified: true, valid: false };
+      this.licenseKey === t2 ? this.publish(p2) : this.notify(p2), e(`[Apex] ${h2}`);
     });
   }
 };
-h.publicKeysSpki = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQIaK9UMD6n0oR/FIy8QdL0uSzKMQlf1BB+tOrji4/WuHsyRNxeDhVykoSsNURozMi1xhmqWvBH1L//xIfugTPA=="], h.verdicts = /* @__PURE__ */ new Map(), h.verifying = /* @__PURE__ */ new Set(), h.warnedUnverifiable = false, h.epoch = 0;
-let m = h;
-const p = /* @__PURE__ */ new Set();
-function g$2() {
+w.publicKeysSpki = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQIaK9UMD6n0oR/FIy8QdL0uSzKMQlf1BB+tOrji4/WuHsyRNxeDhVykoSsNURozMi1xhmqWvBH1L//xIfugTPA=="], w.publicKeysSpkiV2 = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEpwDNdz3w4I6jQrorDPkW0LgWIfCaESxKjuVBkXyEHudbaUyTl0bctdy8MRzuzjG6O6ASom8jlL9GmoZflCzi/w=="], w.verdicts = /* @__PURE__ */ new Map(), w.verifying = /* @__PURE__ */ new Set(), w.warnedUnverifiable = false, w.epoch = 0;
+let M = w;
+const x = /* @__PURE__ */ new Set();
+function S() {
   var t2;
-  const e2 = m.getLicenseStatus();
+  const e2 = M.getLicenseStatus();
   return e2.valid ? l(null == (t2 = e2.data) ? void 0 : t2.plan) : null;
 }
-function y(t2) {
+function A$1(t2) {
   var e2;
   try {
-    const s2 = m.getLicenseStatus();
+    const s2 = M.getLicenseStatus();
     if (!s2.valid) return false;
     const o2 = null == (e2 = s2.data) ? void 0 : e2.plan, a2 = l(o2);
     if (a2) return i[a2] >= i[t2];
-    const c2 = "string" == typeof o2 && o2.trim() ? o2.trim() : "(missing)";
-    return p.has(c2) || (p.add(c2), n(`[apex] licence plan ${JSON.stringify(c2)} is not a known plan, so plan-gated features are being allowed. Expected one of: ${r.join(", ")}.`)), true;
+    const c = "string" == typeof o2 && o2.trim() ? o2.trim() : "(missing)";
+    return x.has(c) || (x.add(c), n(`[apex] licence plan ${JSON.stringify(c)} is not a known plan, so plan-gated features are being allowed. Expected one of: ${r.join(", ")}.`)), true;
   } catch (e3) {
     return false;
   }
 }
-const S = 1e3;
-function x(t2, e2) {
+const L = 1e3;
+function T(t2, e2) {
   const n2 = t2.length;
   if (0 === n2) return NaN;
   if (1 === n2) return t2[0];
   const r2 = (n2 - 1) * e2, s2 = Math.floor(r2), i2 = Math.ceil(r2);
   return s2 === i2 ? t2[s2] : t2[s2] + (t2[i2] - t2[s2]) * (r2 - s2);
 }
-function A$1(t2, e2, n2) {
+function j(t2, e2, n2) {
   const r2 = t2.length, s2 = (t3) => e2 / Math.max(1, Math.ceil(t3)), i2 = () => s2(Math.log2(r2) + 1);
   switch (n2) {
     case "sqrt":
@@ -1519,11 +1552,11 @@ function A$1(t2, e2, n2) {
       return e3 > 0 ? { width: 3.49 * e3 * Math.pow(r2, -1 / 3), rule: "scott" } : { width: i2(), rule: "sturges" };
     }
     case "fd": {
-      const e3 = x(t2, 0.75) - x(t2, 0.25);
+      const e3 = T(t2, 0.75) - T(t2, 0.25);
       return e3 > 0 ? { width: 2 * e3 * Math.pow(r2, -1 / 3), rule: "fd" } : { width: i2(), rule: "sturges" };
     }
     case "auto": {
-      const e3 = i2(), n3 = x(t2, 0.75) - x(t2, 0.25);
+      const e3 = i2(), n3 = T(t2, 0.75) - T(t2, 0.25);
       if (n3 <= 0) return { width: e3, rule: "sturges" };
       const s3 = 2 * n3 * Math.pow(r2, -1 / 3);
       return s3 < e3 ? { width: s3, rule: "fd" } : { width: e3, rule: "sturges" };
@@ -1532,7 +1565,7 @@ function A$1(t2, e2, n2) {
       return { width: i2(), rule: "sturges" };
   }
 }
-function k(t2, e2 = {}) {
+function D(t2, e2 = {}) {
   if (!Array.isArray(t2) || 0 === t2.length) return null;
   const n2 = t2.slice().sort(((t3, e3) => t3 - e3));
   let r2 = n2[0], s2 = n2[n2.length - 1];
@@ -1550,19 +1583,19 @@ function k(t2, e2 = {}) {
   if ("number" == typeof e2.binWidth && e2.binWidth > 0) l2 = e2.binWidth, a2 = "binWidth";
   else if ("number" == typeof e2.bins && e2.bins >= 1) l2 = o2 / Math.floor(e2.bins), a2 = "count";
   else {
-    const t3 = A$1(n2, o2, "string" == typeof e2.bins ? e2.bins : "auto");
+    const t3 = j(n2, o2, "string" == typeof e2.bins ? e2.bins : "auto");
     l2 = t3.width, a2 = t3.rule;
   }
   (!Number.isFinite(l2) || l2 <= 0) && (l2 = o2);
-  let c2 = Math.ceil(o2 / l2);
-  (!Number.isFinite(c2) || c2 < 1) && (c2 = 1);
+  let c = Math.ceil(o2 / l2);
+  (!Number.isFinite(c) || c < 1) && (c = 1);
   let u2 = false;
-  c2 > S && (c2 = S, u2 = true), l2 = o2 / c2;
-  const d2 = new Array(c2 + 1);
-  for (let t3 = 0; t3 <= c2; t3++) d2[t3] = r2 + t3 * l2;
-  return d2[c2] = Math.max(d2[c2], s2), { edges: d2, binWidth: l2, rule: a2, capped: u2 };
+  c > L && (c = L, u2 = true), l2 = o2 / c;
+  const d2 = new Array(c + 1);
+  for (let t3 = 0; t3 <= c; t3++) d2[t3] = r2 + t3 * l2;
+  return d2[c] = Math.max(d2[c], s2), { edges: d2, binWidth: l2, rule: a2, capped: u2 };
 }
-function N(t2, e2) {
+function R(t2, e2) {
   const n2 = e2.length - 1;
   if (!(t2 >= e2[0]) || t2 > e2[n2]) return -1;
   if (t2 === e2[n2]) return n2 - 1;
@@ -1582,15 +1615,15 @@ function N(t2, e2) {
   }
   return -1;
 }
-function C(t2, e2) {
+function F(t2, e2) {
   const n2 = new Array(Math.max(0, e2.length - 1)).fill(0);
   for (let r2 = 0; r2 < t2.length; r2++) {
-    const s2 = N(t2[r2], e2);
+    const s2 = R(t2[r2], e2);
     s2 >= 0 && n2[s2]++;
   }
   return n2;
 }
-const $ = class {
+const K = class {
   static applyStyles(t2) {
     Object.assign(t2.style, this.CRITICAL_STYLES, { backgroundImage: this.createWatermarkPattern(), backgroundRepeat: "repeat" });
   }
@@ -1600,7 +1633,8 @@ const $ = class {
     return null;
   }
   static add(t2, e2) {
-    return t2 && "undefined" != typeof document ? (this.setManaged(t2, e2), (null == e2 ? void 0 : e2.requires) && this.explainPlan(e2.requires), this.paint(t2)) : null;
+    var _a;
+    return t2 && "undefined" != typeof document ? (this.setManaged(t2, e2), this.explainPlan((_a = null == e2 ? void 0 : e2.requires) != null ? _a : this.DEFAULT_REQUIRES), this.paint(t2)) : null;
   }
   static exists(t2) {
     return !!this.node(t2);
@@ -1630,8 +1664,8 @@ const $ = class {
     `.trim())}")`;
   }
   static explainPlan(t2) {
-    const e2 = g$2();
-    if (!e2 || y(t2)) return;
+    const e2 = S();
+    if (!e2 || A$1(t2)) return;
     const r2 = `${e2}>${t2}`;
     this.explainedPlans.has(r2) || (this.explainedPlans.add(r2), n(`[Apex] The license key is valid, but its plan (${e2}) does not include a product on this page that needs ${t2} or higher, so that product keeps the trial watermark.`));
   }
@@ -1644,87 +1678,87 @@ const $ = class {
     return e2 || (e2 = document.createElement("div"), e2.setAttribute(this.WATERMARK_ATTR, ""), t2.appendChild(e2)), this.applyStyles(e2), "function" == typeof getComputedStyle && "static" === getComputedStyle(t2).position && (t2.style.position = "relative"), e2;
   }
   static reconcile() {
-    const t2 = m.isLicenseValid();
-    for (const [e2, n2] of this.managed) e2.isConnected ? (n2 ? y(n2) : t2) ? this.erase(e2) : (n2 && this.explainPlan(n2), this.paint(e2)) : this.managed.delete(e2);
+    for (const [t2, e2] of this.managed) t2.isConnected ? A$1(e2) ? this.erase(t2) : (this.explainPlan(e2), this.paint(t2)) : this.managed.delete(t2);
   }
   static setManaged(t2, e2) {
-    false !== (null == e2 ? void 0 : e2.manage) ? this.track(t2, null == e2 ? void 0 : e2.requires) : this.managed.delete(t2);
+    var _a;
+    false !== (null == e2 ? void 0 : e2.manage) ? this.track(t2, (_a = null == e2 ? void 0 : e2.requires) != null ? _a : this.DEFAULT_REQUIRES) : this.managed.delete(t2);
   }
   static track(t2, e2) {
-    this.managed.set(t2, e2), this.subscribed || (this.subscribed = true, m.onChange((() => {
+    this.managed.set(t2, e2), this.subscribed || (this.subscribed = true, M.onChange((() => {
       this.reconcile();
     })));
   }
 };
-$.WATERMARK_ATTR = "data-apexcharts-watermark", $.WATERMARK_TEXT = "APEXCHARTS", $.ATTR = "data-apexcharts-watermark", $.CRITICAL_STYLES = { bottom: "0", display: "block", left: "0", msUserSelect: "none", opacity: "1", pointerEvents: "none", position: "absolute", right: "0", top: "0", userSelect: "none", visibility: "visible", webkitUserSelect: "none", zIndex: "10000" }, $.managed = /* @__PURE__ */ new Map(), $.subscribed = false, $.explainedPlans = /* @__PURE__ */ new Set();
-let T = $;
-function pt(t2) {
+K.WATERMARK_ATTR = "data-apexcharts-watermark", K.WATERMARK_TEXT = "APEXCHARTS", K.ATTR = "data-apexcharts-watermark", K.DEFAULT_REQUIRES = "pro", K.CRITICAL_STYLES = { bottom: "0", display: "block", left: "0", msUserSelect: "none", opacity: "1", pointerEvents: "none", position: "absolute", right: "0", top: "0", userSelect: "none", visibility: "visible", webkitUserSelect: "none", zIndex: "10000" }, K.managed = /* @__PURE__ */ new Map(), K.subscribed = false, K.explainedPlans = /* @__PURE__ */ new Set();
+let O = K;
+function Rt(t2) {
   const e2 = t2.getRootNode ? t2.getRootNode() : null;
   return e2 && (9 === e2.nodeType || 11 === e2.nodeType && "host" in e2) ? e2 : t2.ownerDocument || document;
 }
-function gt(t2) {
+function Ft(t2) {
   const e2 = "function" == typeof t2.composedPath ? t2.composedPath() : null;
   return (null == e2 ? void 0 : e2.length) ? e2[0] : t2.target;
 }
-function yt(t2) {
+function It(t2) {
   var e2;
   const n2 = t2.ownerDocument || t2;
   let r2 = n2 && "activeElement" in n2 ? n2.activeElement : null;
   for (; null == (e2 = null == r2 ? void 0 : r2.shadowRoot) ? void 0 : e2.activeElement; ) r2 = r2.shadowRoot.activeElement;
   return r2;
 }
-function vt(t2, e2) {
-  const n2 = pt(t2), r2 = n2.querySelector(e2);
+function Kt(t2, e2) {
+  const n2 = Rt(t2), r2 = n2.querySelector(e2);
   if (r2) return r2;
   const s2 = t2.ownerDocument;
   return s2 && s2 !== n2 ? s2.querySelector(e2) : null;
 }
-function bt(t2, e2) {
-  const n2 = pt(t2), r2 = Array.from(n2.querySelectorAll(e2));
+function Ot(t2, e2) {
+  const n2 = Rt(t2), r2 = Array.from(n2.querySelectorAll(e2));
   if (r2.length) return r2;
   const s2 = t2.ownerDocument;
   return s2 && s2 !== n2 ? Array.from(s2.querySelectorAll(e2)) : [];
 }
-const $t = 0.05, Tt = 0.05, Et = 1 / 45;
-function Rt(t2, e2, n2, r2) {
+const Qt = 0.05, Xt = 0.05, Zt = 1 / 45;
+function Gt(t2, e2, n2, r2) {
   const s2 = { value: t2, velocity: 0, target: t2, stiffness: e2, damping: n2 };
   return s2;
 }
-function Ft(t2, e2) {
-  if (e2 <= 0) return It(t2);
+function Jt(t2, e2) {
+  if (e2 <= 0) return ne(t2);
   let n2 = e2;
   for (; n2 > 0; ) {
-    const e3 = Math.min(n2, Et), r2 = -t2.stiffness * (t2.value - t2.target) - t2.damping * t2.velocity;
+    const e3 = Math.min(n2, Zt), r2 = -t2.stiffness * (t2.value - t2.target) - t2.damping * t2.velocity;
     t2.velocity += r2 * e3, t2.value += t2.velocity * e3, n2 -= e3;
   }
-  return !!It(t2) && (t2.value = t2.target, t2.velocity = 0, true);
+  return !!ne(t2) && (t2.value = t2.target, t2.velocity = 0, true);
 }
-function Ot(t2, e2) {
+function te(t2, e2) {
   t2.target = e2;
 }
-function It(t2) {
+function ne(t2) {
   var _a, _b;
-  const e2 = (_a = t2.restVelocity) != null ? _a : $t, n2 = (_b = t2.restDisplacement) != null ? _b : Tt;
+  const e2 = (_a = t2.restVelocity) != null ? _a : Qt, n2 = (_b = t2.restDisplacement) != null ? _b : Xt;
   return Math.abs(t2.velocity) < e2 && Math.abs(t2.value - t2.target) < n2;
 }
-const Kt = { crisp: [210, 26], gentle: [120, 20], snappy: [320, 30] };
-function _t(t2) {
+const re = { crisp: [210, 26], gentle: [120, 20], snappy: [320, 30] };
+function oe(t2) {
   var _a;
-  return (_a = Kt[t2 != null ? t2 : "crisp"]) != null ? _a : Kt.crisp;
+  return (_a = re[t2 != null ? t2 : "crisp"]) != null ? _a : re.crisp;
 }
-function Gt(t2, e2, n2) {
+function ve(t2, e2, n2) {
   return t2 ? t2.color(e2, n2) : void 0;
 }
-const wn = "__apexcharts_crossfilters__";
-function Mn(t2) {
+const _n = "__apexcharts_crossfilters__";
+function Pn(t2) {
   if (!Number.isFinite(t2)) return t2;
   const e2 = Number(t2.toPrecision(12));
   return Object.is(e2, -0) ? 0 : e2;
 }
-function Sn(t2) {
+function Wn(t2) {
   return "number" == typeof t2 && Number.isFinite(t2);
 }
-function xn(t2) {
+function qn(t2) {
   if ("function" == typeof t2) return t2;
   if (t2 && "object" == typeof t2) {
     if ("string" == typeof t2.sum) {
@@ -1746,46 +1780,46 @@ function xn(t2) {
   }
   return (t3) => t3.length;
 }
-function An(t2, e2) {
+function Vn(t2, e2) {
   return "function" == typeof e2 ? t2.slice().sort(e2) : "asc" === e2 ? t2.slice().sort(((t3, e3) => t3 > e3 ? 1 : t3 < e3 ? -1 : 0)) : "desc" === e2 ? t2.slice().sort(((t3, e3) => t3 < e3 ? 1 : t3 > e3 ? -1 : 0)) : t2;
 }
-function kn(t2, e2) {
-  if (!Sn(t2)) return -1;
+function zn(t2, e2) {
+  if (!Wn(t2)) return -1;
   const n2 = e2.length - 1;
   if (t2 < e2[0] || t2 > e2[n2]) return -1;
   if (t2 === e2[n2]) return n2 - 1;
   for (let r2 = 0; r2 < n2; r2++) if (t2 >= e2[r2] && t2 < e2[r2 + 1]) return r2;
   return -1;
 }
-function Nn(t2) {
+function Un(t2) {
   const e2 = [];
-  for (let n2 = 0; n2 < t2.length - 1; n2++) e2.push(Mn((t2[n2] + t2[n2 + 1]) / 2));
+  for (let n2 = 0; n2 < t2.length - 1; n2++) e2.push(Pn((t2[n2] + t2[n2 + 1]) / 2));
   return e2;
 }
-class Cn {
+class Hn {
   constructor(t2, e2) {
     this.dims = /* @__PURE__ */ new Map(), this.listeners = /* @__PURE__ */ new Map(), this.id = t2, this.records = Array.isArray(e2) ? e2 : [];
   }
   static store() {
     const t2 = globalThis;
-    return t2[wn] || (t2[wn] = /* @__PURE__ */ new Map()), t2[wn];
+    return t2[_n] || (t2[_n] = /* @__PURE__ */ new Map()), t2[_n];
   }
   static getOrCreate(t2) {
     if (!t2 || "string" != typeof t2.id) throw new Error("Crossfilter.getOrCreate requires an { id } string.");
-    const e2 = Cn.store(), n2 = e2.get(t2.id);
+    const e2 = Hn.store(), n2 = e2.get(t2.id);
     if (n2) return t2.records && n2.setRecords(t2.records), n2;
-    const r2 = new Cn(t2.id, t2.records);
+    const r2 = new Hn(t2.id, t2.records);
     return e2.set(t2.id, r2), r2;
   }
   static get(t2) {
-    return Cn.store().get(t2) || null;
+    return Hn.store().get(t2) || null;
   }
   setRecords(t2) {
     return this.records = Array.isArray(t2) ? t2 : [], this.dims.forEach(((t3) => this.recomputeDomain(t3))), this.emit("records", this.state()), this.emit("change", this.state()), this;
   }
   registerDimension(t2, e2) {
     if (!e2 || "function" != typeof e2.dimension) throw new Error(`crossfilter.registerDimension("${t2}") needs a dimension function.`);
-    const n2 = e2.type || (e2.bins ? "range" : "category"), r2 = { accessor: e2.dimension, reducer: xn(e2.reduce), type: n2, bins: e2.bins, order: e2.order, filter: null, labels: [], edges: null, xLabels: [], yLabels: [] };
+    const n2 = e2.type || (e2.bins ? "range" : "category"), r2 = { accessor: e2.dimension, reducer: qn(e2.reduce), type: n2, bins: e2.bins, order: e2.order, filter: null, labels: [], edges: null, xLabels: [], yLabels: [] };
     return this.dims.set(t2, r2), this.recomputeDomain(r2), null != e2.filter && this.setFilterOn(r2, e2.filter), this;
   }
   hasDimension(t2) {
@@ -1802,47 +1836,47 @@ class Cn {
         for (let n3 = 0; n3 < t3.length; n3++) {
           const l2 = e3(t3[n3]);
           if (!l2) continue;
-          const a2 = l2[0], c2 = l2[1];
-          null == a2 || r2.has(a2) || (r2.add(a2), i2.push(a2)), null == c2 || s2.has(c2) || (s2.add(c2), o2.push(c2));
+          const a2 = l2[0], c = l2[1];
+          null == a2 || r2.has(a2) || (r2.add(a2), i2.push(a2)), null == c || s2.has(c) || (s2.add(c), o2.push(c));
         }
-        return { xLabels: An(i2, n2), yLabels: An(o2, n2) };
+        return { xLabels: Vn(i2, n2), yLabels: Vn(o2, n2) };
       })(this.records, t2.accessor, t2.order);
       return t2.xLabels = e2.xLabels, t2.yLabels = e2.yLabels, void (t2.edges = null);
     }
     if ("range" === t2.type) return t2.edges = (function(t3, e2, n2) {
       if (n2 && Array.isArray(n2.thresholds) && n2.thresholds.length >= 2) {
-        const t4 = Array.from(new Set(n2.thresholds.filter(Sn))).sort(((t5, e3) => t5 - e3));
-        return t4.length >= 2 ? t4.map(Mn) : [0, 1];
+        const t4 = Array.from(new Set(n2.thresholds.filter(Wn))).sort(((t5, e3) => t5 - e3));
+        return t4.length >= 2 ? t4.map(Pn) : [0, 1];
       }
       let r2 = 1 / 0, s2 = -1 / 0;
       for (let n3 = 0; n3 < t3.length; n3++) {
         const i3 = e2(t3[n3]);
-        Sn(i3) && (i3 < r2 && (r2 = i3), i3 > s2 && (s2 = i3));
+        Wn(i3) && (i3 < r2 && (r2 = i3), i3 > s2 && (s2 = i3));
       }
       if (r2 === 1 / 0) return [0, 1];
       if (r2 === s2) {
         const t4 = Math.abs(r2) > 0 ? Math.abs(r2) : 1;
-        return [Mn(r2), Mn(r2 + t4)];
+        return [Pn(r2), Pn(r2 + t4)];
       }
-      if (n2 && Sn(n2.width) && n2.width > 0) {
+      if (n2 && Wn(n2.width) && n2.width > 0) {
         const t4 = n2.width, e3 = Math.floor(r2 / t4) * t4;
         let i3 = Math.ceil(s2 / t4) * t4;
         i3 <= e3 && (i3 = e3 + t4);
         const o3 = Math.max(1, Math.round((i3 - e3) / t4)), l3 = new Array(o3 + 1);
-        for (let n3 = 0; n3 <= o3; n3++) l3[n3] = Mn(e3 + n3 * t4);
+        for (let n3 = 0; n3 <= o3; n3++) l3[n3] = Pn(e3 + n3 * t4);
         return l3;
       }
-      const i2 = n2 && Sn(n2.count) && n2.count >= 1 ? Math.floor(n2.count) : 30, o2 = (s2 - r2) / i2, l2 = new Array(i2 + 1);
-      for (let t4 = 0; t4 <= i2; t4++) l2[t4] = Mn(r2 + t4 * o2);
-      return l2[i2] = Mn(s2), l2;
-    })(this.records, t2.accessor, t2.bins), void (t2.labels = Nn(t2.edges));
+      const i2 = n2 && Wn(n2.count) && n2.count >= 1 ? Math.floor(n2.count) : 30, o2 = (s2 - r2) / i2, l2 = new Array(i2 + 1);
+      for (let t4 = 0; t4 <= i2; t4++) l2[t4] = Pn(r2 + t4 * o2);
+      return l2[i2] = Pn(s2), l2;
+    })(this.records, t2.accessor, t2.bins), void (t2.labels = Un(t2.edges));
     if (t2.labels = (function(t3, e2, n2) {
       const r2 = /* @__PURE__ */ new Set(), s2 = [];
       for (let n3 = 0; n3 < t3.length; n3++) {
         const i2 = e2(t3[n3]);
         null != i2 && (r2.has(i2) || (r2.add(i2), s2.push(i2)));
       }
-      return An(s2, n2);
+      return Vn(s2, n2);
     })(this.records, t2.accessor, t2.order), t2.edges = null, t2.filter instanceof Set) {
       const e2 = new Set(t2.labels);
       Array.from(t2.filter).forEach(((n2) => {
@@ -1864,7 +1898,7 @@ class Cn {
   setFilterOn(t2, e2) {
     if (null == e2) return void (t2.filter = null);
     if ("range" === t2.type) {
-      if (Array.isArray(e2) && 2 === e2.length && e2.every(Sn)) {
+      if (Array.isArray(e2) && 2 === e2.length && e2.every(Wn)) {
         const [n3, r2] = e2;
         t2.filter = [Math.min(n3, r2), Math.max(n3, r2)];
       } else t2.filter = null;
@@ -1889,7 +1923,7 @@ class Cn {
     if (!this.hasFilter(t2)) return true;
     const n2 = t2.accessor(e2);
     if (t2.filter instanceof Set) return t2.filter.has(n2);
-    if (!Sn(n2)) return false;
+    if (!Wn(n2)) return false;
     const [r2, s2] = t2.filter;
     return n2 >= r2 && n2 <= s2;
   }
@@ -1919,10 +1953,10 @@ class Cn {
     if ("range" === e2.type) {
       const t3 = e2.edges || [0, 1], r3 = t3.length - 1, s2 = Array.from({ length: r3 }, (() => []));
       for (let r4 = 0; r4 < n2.length; r4++) {
-        const i2 = kn(e2.accessor(n2[r4]), t3);
+        const i2 = zn(e2.accessor(n2[r4]), t3);
         i2 >= 0 && s2[i2].push(n2[r4]);
       }
-      return { type: "range", labels: Nn(t3), values: s2.map(((t4) => e2.reducer(t4))), keys: s2.map(((e3, n3) => [t3[n3], t3[n3 + 1]])), edges: t3 };
+      return { type: "range", labels: Un(t3), values: s2.map(((t4) => e2.reducer(t4))), keys: s2.map(((e3, n3) => [t3[n3], t3[n3 + 1]])), edges: t3 };
     }
     const r2 = /* @__PURE__ */ new Map();
     e2.labels.forEach(((t3) => r2.set(t3, [])));
@@ -1975,9 +2009,9 @@ class Cn {
     return (e2 ? Object.keys(e2) : []).map(((t3) => ({ field: t3, label: t3 })));
   }
   tableHTML(t2, e2, n2) {
-    const r2 = "<thead><tr>" + t2.map(((t3) => `<th>${Cn.esc(t3.label)}</th>`)).join("") + "</tr></thead>", s2 = "<tbody>" + e2.map(((e3) => "<tr>" + t2.map(((t3) => {
+    const r2 = "<thead><tr>" + t2.map(((t3) => `<th>${Hn.esc(t3.label)}</th>`)).join("") + "</tr></thead>", s2 = "<tbody>" + e2.map(((e3) => "<tr>" + t2.map(((t3) => {
       const n3 = e3[t3.field], r3 = t3.format ? t3.format(n3, e3) : n3;
-      return `<td>${Cn.esc(r3)}</td>`;
+      return `<td>${Hn.esc(r3)}</td>`;
     })).join("") + "</tr>")).join("") + "</tbody>";
     return `<table class="apexcharts-cf-table">${`<caption>${e2.length} of ${n2} rows</caption>`}${r2}${s2}</table>`;
   }
@@ -1996,7 +2030,7 @@ class Cn {
     } };
   }
   destroy() {
-    Cn.store().delete(this.id), this.dims.clear(), this.listeners.clear(), this.records = [];
+    Hn.store().delete(this.id), this.dims.clear(), this.listeners.clear(), this.records = [];
   }
 }
 const LAYOUT_KEY$1 = "__apexcharts_unit_layouts__";
@@ -2076,24 +2110,24 @@ function getUnitMark(name) {
 }
 function resolveRGBA(color, memo, el) {
   if (typeof color !== "string") return null;
-  const c2 = color.trim();
-  if (!memo.has(c2)) {
+  const c = color.trim();
+  if (!memo.has(c)) {
     memo.set(
-      c2,
-      Utils.parseColor(c2) || Utils.parseColor(Utils.resolveColor(c2, el)) || null
+      c,
+      Utils.parseColor(c) || Utils.parseColor(Utils.resolveColor(c, el)) || null
     );
   }
   return (
     /** @type {number[] | null} */
-    memo.get(c2)
+    memo.get(c)
   );
 }
-function lerpRGBA(a2, b, t2) {
-  const c2 = [0, 1, 2].map((k2) => Math.round(a2[k2] + (b[k2] - a2[k2]) * t2));
-  const al = a2[3] + (b[3] - a2[3]) * t2;
-  return al >= 1 ? `rgb(${c2})` : `rgba(${c2},${al})`;
+function lerpRGBA(a2, b2, t2) {
+  const c = [0, 1, 2].map((k) => Math.round(a2[k] + (b2[k] - a2[k]) * t2));
+  const al = a2[3] + (b2[3] - a2[3]) * t2;
+  return al >= 1 ? `rgb(${c})` : `rgba(${c},${al})`;
 }
-function drawOuterLabel(w, spec) {
+function drawOuterLabel(w2, spec) {
   const {
     lines,
     lineHeight,
@@ -2106,7 +2140,7 @@ function drawOuterLabel(w, spec) {
     style,
     foreColor
   } = spec;
-  const graphics = new Graphics(w);
+  const graphics = new Graphics(w2);
   const group2 = graphics.group({
     class: spec.groupClass || "apexcharts-outer-label-group"
   });
@@ -2147,8 +2181,8 @@ function drawOuterLabel(w, spec) {
   group2.add(elText);
   return group2;
 }
-function measureLabelWidth(w, labels, style = {}) {
-  const graphics = new Graphics(w);
+function measureLabelWidth(w2, labels, style = {}) {
+  const graphics = new Graphics(w2);
   const fontSize = style.fontSize || "12px";
   const px = parseFloat(fontSize) || 12;
   let max = 0;
@@ -2168,29 +2202,29 @@ function measureLabelWidth(w, labels, style = {}) {
   return max;
 }
 function spaceOutLabels(items, minGap, maxY, minY) {
-  const col = items.slice().sort((a2, b) => a2.idealY - b.idealY);
+  const col = items.slice().sort((a2, b2) => a2.idealY - b2.idealY);
   col.forEach((l2) => {
     l2.labelY = l2.idealY;
   });
-  for (let k2 = 1; k2 < col.length; k2++) {
-    if (col[k2].labelY - col[k2 - 1].labelY < minGap) {
-      col[k2].labelY = col[k2 - 1].labelY + minGap;
+  for (let k = 1; k < col.length; k++) {
+    if (col[k].labelY - col[k - 1].labelY < minGap) {
+      col[k].labelY = col[k - 1].labelY + minGap;
     }
   }
   const last = col[col.length - 1];
   const overflow = last ? last.labelY - maxY : 0;
   if (overflow > 0) {
-    for (let k2 = col.length - 1; k2 >= 0; k2--) {
-      col[k2].labelY -= overflow;
-      if (k2 < col.length - 1 && col[k2 + 1].labelY - col[k2].labelY < minGap) {
-        col[k2].labelY = col[k2 + 1].labelY - minGap;
+    for (let k = col.length - 1; k >= 0; k--) {
+      col[k].labelY -= overflow;
+      if (k < col.length - 1 && col[k + 1].labelY - col[k].labelY < minGap) {
+        col[k].labelY = col[k + 1].labelY - minGap;
       }
     }
   }
   if (minY != null && col.length && col[0].labelY < minY) {
     const shift = minY - col[0].labelY;
-    for (let k2 = 0; k2 < col.length; k2++) {
-      col[k2].labelY += shift;
+    for (let k = 0; k < col.length; k++) {
+      col[k].labelY += shift;
     }
   }
 }
@@ -2239,10 +2273,10 @@ function splitSubpaths(d2) {
   };
   const flag = () => {
     skip();
-    const c2 = d2[i2];
-    if (c2 !== "0" && c2 !== "1") return NaN;
+    const c = d2[i2];
+    if (c !== "0" && c !== "1") return NaN;
     i2++;
-    return +c2;
+    return +c;
   };
   const finish = () => {
     if (live && drew) subs.push(cur.join(""));
@@ -2263,10 +2297,10 @@ function splitSubpaths(d2) {
   for (; ; ) {
     skip();
     if (i2 >= n2) break;
-    const c2 = d2[i2];
-    if (/[a-z]/i.test(c2)) {
-      if (!(c2.toUpperCase() in PATH_ARGS)) break;
-      cmd = c2;
+    const c = d2[i2];
+    if (/[a-z]/i.test(c)) {
+      if (!(c.toUpperCase() in PATH_ARGS)) break;
+      cmd = c;
       i2++;
     } else if (!cmd || cmd === "Z" || cmd === "z") {
       break;
@@ -2283,10 +2317,10 @@ function splitSubpaths(d2) {
       continue;
     }
     const a2 = [];
-    for (let k2 = 0; k2 < PATH_ARGS[U]; k2++) {
-      a2.push(U === "A" && (k2 === 3 || k2 === 4) ? flag() : num());
+    for (let k = 0; k < PATH_ARGS[U]; k++) {
+      a2.push(U === "A" && (k === 3 || k === 4) ? flag() : num());
     }
-    if (!a2.every((v) => isFinite(v))) break;
+    if (!a2.every((v2) => isFinite(v2))) break;
     if (U === "M") {
       open(a2[0] + (rel ? px : 0), a2[1] + (rel ? py : 0));
       cmd = rel ? "l" : "L";
@@ -2312,23 +2346,23 @@ function splitSubpaths(d2) {
 }
 const CONTOURS = /* @__PURE__ */ new Map();
 function contoursOf(d2) {
-  let c2 = CONTOURS.get(d2);
-  if (c2 === void 0) {
+  let c = CONTOURS.get(d2);
+  if (c === void 0) {
     const subs = typeof d2 === "string" ? splitSubpaths(d2) : [];
-    c2 = subs.length > 1 ? subs : null;
+    c = subs.length > 1 ? subs : null;
     if (CONTOURS.size >= 256) CONTOURS.clear();
-    CONTOURS.set(d2, c2);
+    CONTOURS.set(d2, c);
   }
-  return c2;
+  return c;
 }
 const uniqueId = (seen, id) => {
   const n2 = (seen.get(id) || 0) + 1;
   seen.set(id, n2);
   return n2 > 1 ? id + "#" + n2 : id;
 };
-const toNum = (v) => {
-  if (typeof v === "string") v = parseFloat(v);
-  return typeof v === "number" && isFinite(v) ? v : null;
+const toNum = (v2) => {
+  if (typeof v2 === "string") v2 = parseFloat(v2);
+  return typeof v2 === "number" && isFinite(v2) ? v2 : null;
 };
 function easeOutBack(s2) {
   return (t2) => 1 + (s2 + 1) * Math.pow(t2 - 1, 3) + s2 * Math.pow(t2 - 1, 2);
@@ -2340,7 +2374,7 @@ const PK_CORNER = 1;
 const PK_GLYPH = 2;
 const PK_LABEL = 3;
 function springParams(preset, speed) {
-  const [stiffness, damping] = _t(
+  const [stiffness, damping] = oe(
     /** @type {import('apex-commons').SpringPreset|undefined} */
     preset
   );
@@ -2352,9 +2386,9 @@ class Unit {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
+  constructor(w2, ctx) {
     this.ctx = ctx;
-    this.w = w;
+    this.w = w2;
     this._lastDotR = 1;
     this._gridTrack = null;
     this._gridDenom = 1;
@@ -2367,32 +2401,32 @@ class Unit {
    * @returns {any} the chart's root group element
    */
   draw(series) {
-    const w = this.w;
-    const graphics = new Graphics(w, this.ctx);
+    const w2 = this.w;
+    const graphics = new Graphics(w2, this.ctx);
     const ret = graphics.group({ class: "apexcharts-unit" });
     this._root = ret;
-    BrowserAPIs.cancelAnimationFrame(w.globals.unitGatherRAF || 0);
-    BrowserAPIs.cancelAnimationFrame(w.globals.unitExitRAF || 0);
-    w.globals.unitGatherRAF = w.globals.unitExitRAF = null;
-    w.globals.unitHoleHit = null;
-    if (w.globals.noData || !Array.isArray(series) || series.length === 0) {
+    BrowserAPIs.cancelAnimationFrame(w2.globals.unitGatherRAF || 0);
+    BrowserAPIs.cancelAnimationFrame(w2.globals.unitExitRAF || 0);
+    w2.globals.unitGatherRAF = w2.globals.unitExitRAF = null;
+    w2.globals.unitHoleHit = null;
+    if (w2.globals.noData || !Array.isArray(series) || series.length === 0) {
       return ret;
     }
-    const opts = w.config.plotOptions.unit;
+    const opts = w2.config.plotOptions.unit;
     const layout = opts.layout === "packed" ? "packed" : opts.layout === "columns" ? "columns" : opts.layout === "grid" ? "grid" : opts.layout === "scatter" ? "scatter" : opts.layout === "arc" ? "arc" : opts.layout === "custom" ? "custom" : "grouped";
     const transition = opts.transition;
     const flow = transition === "flow";
     const identity = transition === "identity";
     const unitValue = opts.unitValue > 0 ? opts.unitValue : 1;
     const gridSplit = layout === "grid" && !!(opts.grid && opts.grid.split);
-    let counts = series.map((v) => {
-      const n2 = Math.abs(Utils.parseNumber(v)) / unitValue;
+    let counts = series.map((v2) => {
+      const n2 = Math.abs(Utils.parseNumber(v2)) / unitValue;
       return gridSplit ? n2 : n2 > 0 ? Math.max(1, Math.round(n2)) : 0;
     });
     if (!gridSplit && layout !== "scatter") {
       counts = this._applyMaxUnits(counts, opts.maxUnits);
     }
-    const total = counts.reduce((a2, b) => a2 + b, 0);
+    const total = counts.reduce((a2, b2) => a2 + b2, 0);
     const clusters = layout === "packed" ? this._layoutPacked(counts, opts) : layout === "columns" ? this._layoutColumns(counts, opts) : layout === "grid" ? this._layoutGrid(counts, opts) : layout === "scatter" ? this._layoutScatter(opts) : layout === "arc" ? this._layoutArc(counts, opts) : layout === "custom" ? this._layoutCustom(counts, opts) : this._layoutGrouped(counts, opts);
     if (layout === "scatter") this._drawScatterAxes(ret, graphics);
     const dotR = this._lastDotR;
@@ -2427,7 +2461,7 @@ class Unit {
     const nextPrev = /* @__PURE__ */ new Map();
     const animDots = [];
     const holed = [];
-    const unitData = w.seriesData.unitData || [];
+    const unitData = w2.seriesData.unitData || [];
     const sizeStats = this._bubbleStats(unitData, opts, dotR);
     let gIndex = 0;
     const seen = /* @__PURE__ */ new Map();
@@ -2466,18 +2500,18 @@ class Unit {
         this._place(node, spec, x2, y2);
       }
     };
-    const ride2 = (k2, pair) => {
+    const ride2 = (k, pair) => {
       const el = this._drawDot(graphics, opts, dotR, trackFill, -1, 0, trackSpec);
       el.node.classList.add("apexcharts-unit-track-cell");
       trackG.add(el);
-      glide(el.node, trackSpec, track[k2].x, track[k2].y, "trk:" + k2, dotR, animDots.length, pair);
+      glide(el.node, trackSpec, track[k].x, track[k].y, "trk:" + k, dotR, animDots.length, pair);
     };
     clusters.forEach((cluster, ci) => {
-      const color = w.globals.colors[cluster.i] || w.globals.colors[0] || "#008FFB";
+      const color = w2.globals.colors[cluster.i] || w2.globals.colors[0] || "#008FFB";
       const elSeries = graphics.group({
         class: "apexcharts-series",
         seriesName: Utils.escapeString(
-          w.seriesData.seriesNames[cluster.i] || `series-${cluster.i + 1}`
+          w2.seriesData.seriesNames[cluster.i] || `series-${cluster.i + 1}`
         ),
         rel: cluster.i + 1,
         "data:realIndex": cluster.i
@@ -2487,12 +2521,12 @@ class Unit {
       const at = animDots.length;
       cluster.dots.forEach((d2, jj) => {
         if (track.length) ride2(ci * perTile + jj, true);
-        const j = d2.j != null ? d2.j : jj;
-        const datum = catData ? catData[j] : void 0;
+        const j2 = d2.j != null ? d2.j : jj;
+        const datum = catData ? catData[j2] : void 0;
         const dotFill = datum && typeof datum === "object" && datum.fillColor ? datum.fillColor : color;
         const rj = d2.r != null ? d2.r : sizeStats ? this._radiusForValue(this._unitValueOf(datum), sizeStats) : dotR;
         const spec = this._markSpecFor(opts, datum, cluster.i, rj);
-        const el = this._drawDot(graphics, opts, rj, dotFill, cluster.i, j, spec);
+        const el = this._drawDot(graphics, opts, rj, dotFill, cluster.i, j2, spec);
         elSeries.add(el);
         if (spec.contours) holed.push({ node: el.node, x: d2.x, y: d2.y, spec });
         let key;
@@ -2504,7 +2538,7 @@ class Unit {
         } else if (d2.slot != null) {
           key = `slot:${d2.slot}`;
         } else {
-          key = `${cluster.i}:${j}`;
+          key = `${cluster.i}:${j2}`;
         }
         gIndex++;
         nextPrev.set(key, { x: d2.x, y: d2.y, fill: dotFill, r: rj, g: this._drawFactor(spec), spec });
@@ -2515,7 +2549,7 @@ class Unit {
           el.node.setAttribute("data-key", key);
         } else if (animate) {
           const from = prev && prev.get(key);
-          const anchor = from || (morphActive ? morph.getInitialSlotFor(cluster.i, j, burstCount) : null);
+          const anchor = from || (morphActive ? morph.getInitialSlotFor(cluster.i, j2, burstCount) : null);
           const enter = opts.gather && opts.gather.enter || "burst";
           const inPlace = gridSplit || enter === "fade" || enter === "rise";
           const start = anchor || gridSplit && prev && prev.get("trk:" + d2.slot);
@@ -2552,7 +2586,7 @@ class Unit {
           this._place(el.node, spec, d2.x, d2.y);
         }
       });
-      for (let k2 = cluster.dots.length; k2 < perTile; k2++) ride2(ci * perTile + k2, false);
+      for (let k = cluster.dots.length; k < perTile; k++) ride2(ci * perTile + k, false);
       if ((layout === "grouped" || layout === "columns" || gridSplit) && opts.clusterLabels && opts.clusterLabels.show && counts[cluster.i] > 0) {
         const labelTotal = gridSplit ? this._gridDenom : total;
         const t2 = this._drawClusterLabel(elSeries, cluster, counts[cluster.i], labelTotal, opts, color);
@@ -2577,12 +2611,12 @@ class Unit {
       }
     }
     if (this.ctx) this.ctx._unitPrevDots = nextPrev;
-    if (holed.length) w.globals.unitHoleHit = this._holeHitTest(ret.node, holed);
+    if (holed.length) w2.globals.unitHoleHit = this._holeHitTest(ret.node, holed);
     if (this.ctx && (!animate || morphActive)) this.ctx._unitSprings = null;
     if (animate && animDots.length) {
       this._runGather(animDots, speed);
     } else {
-      w.globals.animationEnded = true;
+      w2.globals.animationEnded = true;
     }
     return ret;
   }
@@ -2594,7 +2628,7 @@ class Unit {
    * @returns {number[]}
    */
   _applyMaxUnits(counts, maxUnits) {
-    const total = counts.reduce((a2, b) => a2 + b, 0);
+    const total = counts.reduce((a2, b2) => a2 + b2, 0);
     if (!maxUnits || maxUnits <= 0 || total <= maxUnits) return counts;
     const scale = maxUnits / total;
     const ctx = this.ctx || {};
@@ -2604,7 +2638,7 @@ class Unit {
         `[ApexCharts] unit chart: ${total} dots exceeds maxUnits (${maxUnits}); counts were scaled down proportionally. Raise plotOptions.unit.maxUnits or use plotOptions.unit.unitValue to represent more units per dot.`
       );
     }
-    return counts.map((c2) => c2 > 0 ? Math.max(1, Math.round(c2 * scale)) : 0);
+    return counts.map((c) => c > 0 ? Math.max(1, Math.round(c * scale)) : 0);
   }
   /**
    * `layout: 'custom'`. Positions come from a caller-supplied provider rather
@@ -2624,10 +2658,10 @@ class Unit {
    * @param {any} opts
    */
   _layoutCustom(counts, opts) {
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
-    const total = counts.reduce((a2, b) => a2 + b, 0);
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
+    const total = counts.reduce((a2, b2) => a2 + b2, 0);
     const provider = this._resolveLayoutProvider(opts);
     if (!provider) {
       console.warn(
@@ -2690,21 +2724,21 @@ class Unit {
         j: o2.dataPointIndex
       });
     });
-    clusters.forEach((c2) => {
-      if (!c2.dots.length) return;
+    clusters.forEach((c) => {
+      if (!c.dots.length) return;
       let sx = 0;
       let sy = 0;
-      c2.dots.forEach((d2) => {
+      c.dots.forEach((d2) => {
         sx += d2.x;
         sy += d2.y;
       });
-      c2.cx = sx / c2.dots.length;
-      c2.cy = sy / c2.dots.length;
+      c.cx = sx / c.dots.length;
+      c.cy = sy / c.dots.length;
       let far = 0;
-      c2.dots.forEach((d2) => {
-        far = Math.max(far, Math.hypot(d2.x - c2.cx, d2.y - c2.cy));
+      c.dots.forEach((d2) => {
+        far = Math.max(far, Math.hypot(d2.x - c.cx, d2.y - c.cy));
       });
-      c2.outerR = far + dotR;
+      c.outerR = far + dotR;
     });
     return clusters;
   }
@@ -2722,26 +2756,26 @@ class Unit {
    * @returns {{id:string,index:number,seriesIndex:number,dataPointIndex:number,label:string,value:number|undefined,datum:any,r:number}[]}
    */
   _layoutObjects(counts, dotR) {
-    const w = this.w;
-    const unitData = w.seriesData.unitData || [];
-    const names = w.seriesData.seriesNames || [];
+    const w2 = this.w;
+    const unitData = w2.seriesData.unitData || [];
+    const names = w2.seriesData.seriesNames || [];
     const objects = [];
     const seen = /* @__PURE__ */ new Map();
     let index = 0;
     counts.forEach((n2, i2) => {
       var _a;
       const catData = unitData[i2];
-      for (let j = 0; j < n2; j++) {
-        const datum = catData ? catData[j] : void 0;
+      for (let j2 = 0; j2 < n2; j2++) {
+        const datum = catData ? catData[j2] : void 0;
         const id = uniqueId(
           seen,
-          datum && typeof datum === "object" && (datum.id != null || datum.name != null) ? String(datum.id != null ? datum.id : datum.name) : `${i2}:${j}`
+          datum && typeof datum === "object" && (datum.id != null || datum.name != null) ? String(datum.id != null ? datum.id : datum.name) : `${i2}:${j2}`
         );
         objects.push({
           id,
           index,
           seriesIndex: i2,
-          dataPointIndex: j,
+          dataPointIndex: j2,
           label: names[i2],
           // Normalised at the boundary: internally "no value" is null, but the
           // public object shape uses an absent property.
@@ -2781,9 +2815,9 @@ class Unit {
    * @param {any} opts
    */
   _layoutGrouped(counts, opts) {
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
     const labelSpace = opts.clusterLabels && opts.clusterLabels.show ? 30 : 6;
     const visible = counts.map((_, i2) => i2).filter((i2) => counts[i2] > 0);
     const Kv = Math.max(1, visible.length);
@@ -2816,9 +2850,9 @@ class Unit {
       if (totalW <= gw) {
         let x2 = (gw - totalW) / 2;
         visCenters = visOuter.map((r2) => {
-          const c2 = x2 + r2;
+          const c = x2 + r2;
           x2 += 2 * r2 + gap;
-          return c2;
+          return c;
         });
       } else if (Kv === 1) {
         visCenters = [gw / 2];
@@ -2847,11 +2881,11 @@ class Unit {
    * @param {any} opts
    */
   _layoutPacked(counts, opts) {
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
     const labelSpace = 6;
-    const total = Math.max(1, counts.reduce((a2, b) => a2 + b, 0));
+    const total = Math.max(1, counts.reduce((a2, b2) => a2 + b2, 0));
     const availR = Math.max(
       4,
       Math.min(gw, gh - labelSpace) / 2 - Math.min(gw, gh) * 0.06
@@ -2862,7 +2896,7 @@ class Unit {
     const cy = labelSpace + (gh - labelSpace) / 2;
     const order = counts.map((_, i2) => i2);
     if (opts.sortByGroup !== false) {
-      order.sort((a2, b) => counts[a2] - counts[b]);
+      order.sort((a2, b2) => counts[a2] - counts[b2]);
     }
     const clusters = counts.map((_, i2) => ({
       i: i2,
@@ -2874,7 +2908,7 @@ class Unit {
     }));
     let gi = 0;
     order.forEach((catI) => {
-      for (let j = 0; j < counts[catI]; j++) {
+      for (let j2 = 0; j2 < counts[catI]; j2++) {
         const r2 = step * Math.sqrt(gi + 0.5);
         const theta = gi * GOLDEN_ANGLE;
         clusters[catI].dots.push({
@@ -2900,10 +2934,10 @@ class Unit {
    * @param {any} opts
    */
   _layoutArc(counts, opts) {
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
-    const total = Math.max(1, counts.reduce((a2, b2) => a2 + b2, 0));
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
+    const total = Math.max(1, counts.reduce((a2, b3) => a2 + b3, 0));
     const acfg = opts.arc || {};
     const startDeg = typeof acfg.startAngle === "number" ? acfg.startAngle : -90;
     const endDeg = typeof acfg.endAngle === "number" ? acfg.endAngle : 90;
@@ -2916,29 +2950,29 @@ class Unit {
     );
     const ux = (a2) => Math.sin(a2);
     const uy = (a2) => -Math.cos(a2);
-    const b = this._arcBounds(a0, a1);
+    const b2 = this._arcBounds(a0, a1);
     const pad = Math.min(gw, gh) * 0.04;
-    const boxW = Math.max(1e-6, b.maxX - b.minX);
-    const boxH = Math.max(1e-6, b.maxY - b.minY);
+    const boxW = Math.max(1e-6, b2.maxX - b2.minX);
+    const boxH = Math.max(1e-6, b2.maxY - b2.minY);
     const fit = (inset) => Math.max(4, Math.min((gw - 2 * pad - inset) / boxW, (gh - 2 * pad - inset) / boxH));
     const seat = (r2) => fit(2 * this._arcAllocate(total, r2 * innerRatio, r2, span, opts).dotR);
     let hi = fit(0);
     let r1 = seat(hi);
-    for (let k2 = 0; k2 < 6; k2++) {
+    for (let k = 0; k < 6; k++) {
       const m2 = (r1 + hi) / 2;
       if (m2 <= seat(m2)) r1 = m2;
       else hi = m2;
     }
-    const cx = gw / 2 - (b.minX + b.maxX) / 2 * r1;
-    const cy = gh / 2 - (b.minY + b.maxY) / 2 * r1;
+    const cx = gw / 2 - (b2.minX + b2.maxX) / 2 * r1;
+    const cy = gh / 2 - (b2.minY + b2.maxY) / 2 * r1;
     const alloc = this._arcAllocate(total, r1 * innerRatio, r1, span, opts);
     this._lastDotR = alloc.dotR;
     const seats = [];
     for (let r2 = 0; r2 < alloc.R; r2++) {
       const rho = alloc.radii[r2];
       const n2 = alloc.seatsPerRow[r2];
-      for (let k2 = 0; k2 < n2; k2++) {
-        const a2 = n2 === 1 ? (a0 + a1) / 2 : a0 + span * (k2 + 0.5) / n2;
+      for (let k = 0; k < n2; k++) {
+        const a2 = n2 === 1 ? (a0 + a1) / 2 : a0 + span * (k + 0.5) / n2;
         seats.push({ a: a2, x: cx + rho * ux(a2), y: cy + rho * uy(a2) });
       }
     }
@@ -2979,9 +3013,9 @@ class Unit {
     const xs = [0, ux(a0), ux(a1)];
     const ys = [0, uy(a0), uy(a1)];
     const q = Math.PI / 2;
-    for (let k2 = Math.ceil(lo / q); k2 * q <= hi; k2++) {
-      xs.push(ux(k2 * q));
-      ys.push(uy(k2 * q));
+    for (let k = Math.ceil(lo / q); k * q <= hi; k++) {
+      xs.push(ux(k * q));
+      ys.push(uy(k * q));
     }
     return {
       minX: Math.min(...xs),
@@ -3004,11 +3038,11 @@ class Unit {
     const spacing = opts.spacing > 0 ? opts.spacing : 1.05;
     const absSpan = Math.abs(span) || Math.PI;
     const fixed = this._fixedRadius(opts);
-    const evalR = (R) => {
-      R = Math.max(1, Math.round(R));
+    const evalR = (R2) => {
+      R2 = Math.max(1, Math.round(R2));
       const radii = [];
-      for (let r2 = 0; r2 < R; r2++) {
-        radii.push(R === 1 ? (r0 + r1) / 2 : r0 + (r1 - r0) * (r2 / (R - 1)));
+      for (let r2 = 0; r2 < R2; r2++) {
+        radii.push(R2 === 1 ? (r0 + r1) / 2 : r0 + (r1 - r0) * (r2 / (R2 - 1)));
       }
       const weightSum = radii.reduce((a2, x2) => a2 + x2, 0) || 1;
       const raw = radii.map((rho) => total * rho / weightSum);
@@ -3021,19 +3055,19 @@ class Unit {
         }
       });
       while (left > 0) {
-        seatsPerRow[R - 1]++;
+        seatsPerRow[R2 - 1]++;
         left--;
       }
-      const radialPitch = R === 1 ? r1 - r0 || r1 : (r1 - r0) / (R - 1);
+      const radialPitch = R2 === 1 ? r1 - r0 || r1 : (r1 - r0) / (R2 - 1);
       let minArcPitch = Infinity;
-      for (let r2 = 0; r2 < R; r2++) {
+      for (let r2 = 0; r2 < R2; r2++) {
         const n2 = seatsPerRow[r2];
         if (n2 <= 0) continue;
         const arcPitch = radii[r2] * absSpan / n2;
         if (arcPitch < minArcPitch) minArcPitch = arcPitch;
       }
       const pitch = Math.min(radialPitch, minArcPitch);
-      return { R, radii, seatsPerRow, dotR: Math.max(1, pitch / (2 * spacing)) };
+      return { R: R2, radii, seatsPerRow, dotR: Math.max(1, pitch / (2 * spacing)) };
     };
     const arcRows = opts.arc && opts.arc.rows;
     let res;
@@ -3045,8 +3079,8 @@ class Unit {
     } else {
       const maxR = Math.max(1, Math.min(40, Math.ceil(Math.sqrt(total)) + 6));
       res = evalR(1);
-      for (let R = 2; R <= maxR; R++) {
-        const cand = evalR(R);
+      for (let R2 = 2; R2 <= maxR; R2++) {
+        const cand = evalR(R2);
         if (cand.dotR > res.dotR) res = cand;
       }
     }
@@ -3064,15 +3098,15 @@ class Unit {
    * @param {any} opts
    */
   _layoutColumns(counts, opts) {
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
     const labelsOn = !!(opts.clusterLabels && opts.clusterLabels.show);
     const labelsBelow = labelsOn && opts.clusterLabels.position === "bottom";
     const visible = counts.map((_, i2) => i2).filter((i2) => counts[i2] > 0);
     let labelBand = 30;
     if (labelsOn) {
-      const total = counts.reduce((a2, b) => a2 + b, 0);
+      const total = counts.reduce((a2, b2) => a2 + b2, 0);
       const maxLines = visible.reduce(
         (m2, i2) => Math.max(m2, this._clusterLabelLines(i2, counts[i2], total, opts).length),
         1
@@ -3110,12 +3144,12 @@ class Unit {
     } else {
       let best = 0;
       const maxCols = Math.max(1, Math.min(40, Math.round(barW / 4)));
-      for (let c2 = 1; c2 <= maxCols; c2++) {
-        const rows = Math.ceil(maxCount / c2);
-        const d2 = Math.min(barW / c2, availH / rows);
+      for (let c = 1; c <= maxCols; c++) {
+        const rows = Math.ceil(maxCount / c);
+        const d2 = Math.min(barW / c, availH / rows);
         if (d2 > best) {
           best = d2;
-          cols = c2;
+          cols = c;
         }
       }
       pitch = best;
@@ -3131,9 +3165,9 @@ class Unit {
       const barH = rows * pitch;
       const left = cx - cols * pitch / 2 + pitch / 2;
       const dots = [];
-      for (let j = 0; j < n2; j++) {
-        const rowIdx = Math.floor(j / cols);
-        const colIdx = j % cols;
+      for (let j2 = 0; j2 < n2; j2++) {
+        const rowIdx = Math.floor(j2 / cols);
+        const colIdx = j2 % cols;
         dots.push({
           x: left + colIdx * pitch,
           y: bottom - r2 - rowIdx * pitch
@@ -3168,14 +3202,14 @@ class Unit {
   _layoutGrid(counts, opts) {
     if (opts.grid && opts.grid.split) return this._layoutGridSplit(counts, opts);
     this._gridTrack = null;
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
     const gcfg = opts.grid || {};
     const cols = Math.max(1, Math.round(gcfg.columns > 0 ? gcfg.columns : 10));
     const fillFrom = gcfg.fillFrom === "top" ? "top" : "bottom";
     const cells = gcfg.total > 0 ? this._largestRemainder(counts, Math.round(gcfg.total)) : counts.slice();
-    const totalCells = cells.reduce((a2, b) => a2 + b, 0);
+    const totalCells = cells.reduce((a2, b2) => a2 + b2, 0);
     const rows = Math.max(1, Math.ceil(Math.max(1, totalCells) / cols));
     const labelSpace = 6;
     const spacing = opts.spacing > 0 ? opts.spacing : 1;
@@ -3203,17 +3237,17 @@ class Unit {
       /** @type {{x:number,y:number,slot?:number}[]} */
       dots: []
     }));
-    let k2 = 0;
+    let k = 0;
     for (let ci = 0; ci < cells.length; ci++) {
-      for (let j = 0; j < cells[ci]; j++) {
-        const col = k2 % cols;
-        const rowIdx = Math.floor(k2 / cols);
+      for (let j2 = 0; j2 < cells[ci]; j2++) {
+        const col = k % cols;
+        const rowIdx = Math.floor(k / cols);
         clusters[ci].dots.push({
           x: originX + col * pitch,
           y: rowY(rowIdx),
-          slot: k2
+          slot: k
         });
-        k2++;
+        k++;
       }
     }
     return clusters;
@@ -3233,22 +3267,22 @@ class Unit {
    * @param {number[]} counts @param {any} opts
    */
   _layoutGridSplit(counts, opts) {
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
     const gcfg = opts.grid || {};
     const cols = Math.max(1, Math.round(gcfg.columns > 0 ? gcfg.columns : 10));
     const fillFrom = gcfg.fillFrom === "top" ? "top" : "bottom";
     const cellsPerTile = Math.max(1, Math.round(gcfg.total > 0 ? gcfg.total : 100));
     const rowsPerTile = Math.max(1, Math.ceil(cellsPerTile / cols));
     const visible = counts.map((_, i2) => i2).filter((i2) => counts[i2] > 0);
-    const K = Math.max(1, visible.length);
+    const K2 = Math.max(1, visible.length);
     const denom = gcfg.max > 0 ? gcfg.max : Math.max(...counts) || 1;
     const tileCols = Math.max(
       1,
-      Math.round(gcfg.tileColumns > 0 ? gcfg.tileColumns : Math.ceil(Math.sqrt(K)))
+      Math.round(gcfg.tileColumns > 0 ? gcfg.tileColumns : Math.ceil(Math.sqrt(K2)))
     );
-    const tileRows = Math.max(1, Math.ceil(K / tileCols));
+    const tileRows = Math.max(1, Math.ceil(K2 / tileCols));
     const labelsOn = !(opts.clusterLabels && opts.clusterLabels.show === false);
     const labelsBelow = labelsOn && opts.clusterLabels && opts.clusterLabels.position === "bottom";
     const topBand = labelsOn && !labelsBelow ? 22 : 4;
@@ -3279,19 +3313,19 @@ class Unit {
       const tileYtop = tr * tileH;
       const originX = tileX + (tileW - blockW) / 2 + pitch / 2;
       const topY = tileYtop + topBand + (availTileH - blockH) / 2;
-      const cellXY = (k2) => ({
-        x: originX + k2 % cols * pitch,
-        y: rowY(topY, Math.floor(k2 / cols))
+      const cellXY = (k) => ({
+        x: originX + k % cols * pitch,
+        y: rowY(topY, Math.floor(k / cols))
       });
-      for (let k2 = 0; k2 < cellsPerTile; k2++) track.push(cellXY(k2));
+      for (let k = 0; k < cellsPerTile; k++) track.push(cellXY(k));
       const filled = Math.max(
         0,
         Math.min(cellsPerTile, Math.round(counts[ci] / denom * cellsPerTile))
       );
       const dots = [];
-      for (let k2 = 0; k2 < filled; k2++) {
-        const p2 = cellXY(k2);
-        dots.push({ x: p2.x, y: p2.y, slot: t2 * cellsPerTile + k2 });
+      for (let k = 0; k < filled; k++) {
+        const p2 = cellXY(k);
+        dots.push({ x: p2.x, y: p2.y, slot: t2 * cellsPerTile + k });
       }
       clusters.push({
         i: ci,
@@ -3326,32 +3360,32 @@ class Unit {
    * @param {any} opts
    */
   _layoutScatter(opts) {
-    const w = this.w;
+    const w2 = this.w;
     const scfg = opts.scatter || {};
-    const unitData = w.seriesData.unitData || [];
-    const lens = unitData.map((c2) => c2 ? c2.length : 0);
+    const unitData = w2.seriesData.unitData || [];
+    const lens = unitData.map((c) => c ? c.length : 0);
     const caps = this._applyMaxUnits(lens, opts.maxUnits);
-    const keep = (ci, j) => Math.floor((j + 1) * caps[ci] / lens[ci]) > Math.floor(j * caps[ci] / lens[ci]);
+    const keep = (ci, j2) => Math.floor((j2 + 1) * caps[ci] / lens[ci]) > Math.floor(j2 * caps[ci] / lens[ci]);
     if (scfg.y === "value") return this._layoutScatter2D(opts, keep);
     const vertical = scfg.orientation === "vertical";
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
-    const names = w.seriesData.seriesNames || [];
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
+    const names = w2.seriesData.seriesNames || [];
     const valueOf2 = (d2) => this._unitValueOf(d2);
     const sizeStats = this._scatterSizeStats(scfg, unitData);
     const catVals = unitData.map(
       (cat) => Array.isArray(cat) ? cat.map(valueOf2) : []
     );
-    const isNum = (v) => v != null && isFinite(v);
+    const isNum = (v2) => v2 != null && isFinite(v2);
     const visible = catVals.map((_, i2) => i2).filter((i2) => catVals[i2].some(isNum));
     const Kv = Math.max(1, visible.length);
     let vmin = Infinity;
     let vmax = -Infinity;
     catVals.forEach(
-      (vs) => vs.forEach((v) => {
-        if (v != null && isFinite(v)) {
-          if (v < vmin) vmin = v;
-          if (v > vmax) vmax = v;
+      (vs) => vs.forEach((v2) => {
+        if (v2 != null && isFinite(v2)) {
+          if (v2 < vmin) vmin = v2;
+          if (v2 > vmax) vmax = v2;
         }
       })
     );
@@ -3364,16 +3398,16 @@ class Unit {
     const vMin = domain.min;
     const vMax = domain.max;
     const vSpan = vMax - vMin || 1;
-    const font = { fontFamily: w.config.chart.fontFamily, fontWeight: 600 };
+    const font = { fontFamily: w2.config.chart.fontFamily, fontWeight: 600 };
     const laneName = (i2) => names[i2] || `series-${i2 + 1}`;
-    const labelW = vertical ? 0 : scfg.laneLabelWidth != null ? Math.max(0, scfg.laneLabelWidth) : Kv > 1 ? Math.min(gw / 3, measureLabelWidth(w, visible.map(laneName), font) + 14) : 8;
+    const labelW = vertical ? 0 : scfg.laneLabelWidth != null ? Math.max(0, scfg.laneLabelWidth) : Kv > 1 ? Math.min(gw / 3, measureLabelWidth(w2, visible.map(laneName), font) + 14) : 8;
     const plotL = vertical ? 46 + (scfg.xTitle ? 18 : 0) : labelW;
     const plotR = gw - (vertical ? 10 : 8);
     const plotT = 10;
     const plotB = gh - (vertical ? Kv > 1 ? 26 : 10 : 30 + (scfg.xTitle ? 20 : 0));
     const plotW = Math.max(4, plotR - plotL);
     const plotH = Math.max(4, plotB - plotT);
-    const toPx = vertical ? (v) => plotB - (v - vMin) / vSpan * plotH : (v) => plotL + (v - vMin) / vSpan * plotW;
+    const toPx = vertical ? (v2) => plotB - (v2 - vMin) / vSpan * plotH : (v2) => plotL + (v2 - vMin) / vSpan * plotW;
     const lane = (vertical ? plotW : plotH) / Kv;
     const laneMid = (slot) => (vertical ? plotL : plotT) + lane * (slot + 0.5);
     let r2 = 0;
@@ -3400,16 +3434,16 @@ class Unit {
     visible.forEach((ci, slot) => {
       const mid = laneMid(slot);
       let name = laneName(ci);
-      const wid = labelW > 12 ? measureLabelWidth(w, [name], font) : 0;
+      const wid = labelW > 12 ? measureLabelWidth(w2, [name], font) : 0;
       if (wid > labelW - 14 && wid) {
         name = name.slice(0, Math.max(1, Math.floor(name.length * (labelW - 14) / wid) - 1)) + "…";
       }
       lanes2.push(vertical ? { i: ci, cx: mid, name } : { i: ci, cy: mid, name });
       const pts = [];
-      (unitData[ci] || []).forEach((d2, j) => {
-        const v = valueOf2(d2);
-        if (!isNum(v) || !keep(ci, j)) return;
-        const p2 = { j, f: toPx(v), s: mid };
+      (unitData[ci] || []).forEach((d2, j2) => {
+        const v2 = valueOf2(d2);
+        if (!isNum(v2) || !keep(ci, j2)) return;
+        const p2 = { j: j2, f: toPx(v2), s: mid };
         if (sizeStats) p2.r = this._scatterRadius(d2, sizeStats, r2);
         pts.push(p2);
       });
@@ -3454,12 +3488,12 @@ class Unit {
    * @param {any} opts @param {(ci:number, j:number) => boolean} keep
    */
   _layoutScatter2D(opts, keep) {
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
     const scfg = opts.scatter || {};
-    const unitData = w.seriesData.unitData || [];
-    const isNum = (v) => v != null;
+    const unitData = w2.seriesData.unitData || [];
+    const isNum = (v2) => v2 != null;
     const xOf = (d2) => d2 && typeof d2 === "object" ? toNum(d2.x) : null;
     const yOf2 = (d2) => d2 && typeof d2 === "object" ? toNum(d2.y != null ? d2.y : d2.value) : null;
     const visible = unitData.map((_, i2) => i2).filter(
@@ -3515,23 +3549,23 @@ class Unit {
     const plotB = gh - bottomGutter;
     const plotW = Math.max(4, plotR - plotL);
     const plotH = Math.max(4, plotB - plotT);
-    const plotX = (v) => plotL + (v - xMin) / xSpan * plotW;
-    const plotY = (v) => plotB - (v - yMin) / ySpan * plotH;
+    const plotX = (v2) => plotL + (v2 - xMin) / xSpan * plotW;
+    const plotY = (v2) => plotB - (v2 - yMin) / ySpan * plotH;
     const sizeStats = this._scatterSizeStats(scfg, unitData);
     const baseR = this._fixedRadius(opts) || 5;
     this._lastDotR = baseR;
     const clusters = [];
     visible.forEach((ci) => {
       const dots = [];
-      (unitData[ci] || []).forEach((d2, j) => {
+      (unitData[ci] || []).forEach((d2, j2) => {
         const x2 = xOf(d2);
         const y2 = yOf2(d2);
-        if (x2 == null || y2 == null || !keep(ci, j)) return;
+        if (x2 == null || y2 == null || !keep(ci, j2)) return;
         dots.push({
           x: plotX(x2),
           y: plotY(y2),
           r: sizeStats ? this._scatterRadius(d2, sizeStats, baseR) : void 0,
-          j
+          j: j2
         });
       });
       clusters.push({
@@ -3625,14 +3659,14 @@ class Unit {
    * @param {number} rFallback @param {number} step @param {number} [maxR]
    */
   _beeswarm(pts, center, rFallback, step, maxR) {
-    const order = pts.slice().sort((a2, b) => a2.f - b.f);
+    const order = pts.slice().sort((a2, b2) => a2.f - b2.f);
     const placed = [];
     const rCap = maxR != null ? maxR : rFallback;
     order.forEach((p2) => {
       const pr = p2.r != null ? p2.r : rFallback;
       let chosen = 0;
-      for (let k2 = 0; k2 < 2e3; k2++) {
-        const off = k2 === 0 ? 0 : Math.ceil(k2 / 2) * step * (k2 % 2 ? 1 : -1);
+      for (let k = 0; k < 2e3; k++) {
+        const off = k === 0 ? 0 : Math.ceil(k / 2) * step * (k % 2 ? 1 : -1);
         const s2 = center + off;
         let ok = true;
         for (let m2 = placed.length - 1; m2 >= 0; m2--) {
@@ -3670,8 +3704,8 @@ class Unit {
   _scatterValueDomain(lo, hi, vmin, vmax, tickAmount) {
     const buildTicks = (min, max, spacing2) => {
       const ticks = [];
-      for (let k2 = 0, v = min; v <= max + spacing2 * 0.5; v = min + ++k2 * spacing2) {
-        ticks.push(Math.abs(v) < spacing2 * 1e-9 ? 0 : v);
+      for (let k = 0, v2 = min; v2 <= max + spacing2 * 0.5; v2 = min + ++k * spacing2) {
+        ticks.push(Math.abs(v2) < spacing2 * 1e-9 ? 0 : v2);
       }
       return ticks;
     };
@@ -3744,15 +3778,15 @@ class Unit {
    * @param {any} ret @param {Graphics} graphics
    */
   _drawScatterAxes(ret, graphics) {
-    const w = this.w;
+    const w2 = this.w;
     if (!Environment.isBrowser()) return;
     const ax = this._scatterAxis;
     if (!ax) return;
     const NS = "http://www.w3.org/2000/svg";
     const g2 = graphics.group({ class: "apexcharts-unit-axis" });
-    const gridColor = w.config.grid && w.config.grid.borderColor || "rgba(128,128,128,0.18)";
+    const gridColor = w2.config.grid && w2.config.grid.borderColor || "rgba(128,128,128,0.18)";
     const axisColor = "rgba(128,128,128,0.5)";
-    const cfgColors = w.config.xaxis && w.config.xaxis.labels && w.config.xaxis.labels.style && w.config.xaxis.labels.style.colors;
+    const cfgColors = w2.config.xaxis && w2.config.xaxis.labels && w2.config.xaxis.labels.style && w2.config.xaxis.labels.style.colors;
     const configuredLabelColor = Array.isArray(cfgColors) ? cfgColors[0] : cfgColors;
     const labelColor = configuredLabelColor || "rgba(120,130,140,0.9)";
     const line = (x1, y1, x2, y2, stroke2) => {
@@ -3773,23 +3807,23 @@ class Unit {
       t2.setAttribute("text-anchor", anchor);
       t2.setAttribute("dominant-baseline", "middle");
       t2.setAttribute("font-size", `${size}px`);
-      t2.setAttribute("font-family", w.config.chart.fontFamily || "inherit");
+      t2.setAttribute("font-family", w2.config.chart.fontFamily || "inherit");
       t2.setAttribute("font-weight", String(weight));
       t2.setAttribute("fill", fill);
       t2.textContent = str;
       g2.node.appendChild(t2);
     };
     if (ax.mode === "2d") {
-      ax.yTicks.forEach((v) => {
-        const y2 = ax.plotY(v);
+      ax.yTicks.forEach((v2) => {
+        const y2 = ax.plotY(v2);
         if (ax.gridlines) line(ax.plotL, y2, ax.plotR, y2, gridColor);
-        const label2 = ax.yFormatter ? String(ax.yFormatter(v)) : this._formatTick(v, ax.yTicks);
+        const label2 = ax.yFormatter ? String(ax.yFormatter(v2)) : this._formatTick(v2, ax.yTicks);
         text(label2, ax.plotL - 8, y2, "end", labelColor, 11, 400, "apexcharts-unit-tick");
       });
-      ax.xTicks.forEach((v) => {
-        const x2 = ax.plotX(v);
+      ax.xTicks.forEach((v2) => {
+        const x2 = ax.plotX(v2);
         if (ax.gridlines) line(x2, ax.plotT, x2, ax.plotB, gridColor);
-        const label2 = ax.xFormatter ? String(ax.xFormatter(v)) : this._formatTick(v, ax.xTicks);
+        const label2 = ax.xFormatter ? String(ax.xFormatter(v2)) : this._formatTick(v2, ax.xTicks);
         text(label2, x2, ax.plotB + 14, "middle", labelColor, 11, 400, "apexcharts-unit-tick");
       });
       line(ax.plotL, ax.plotB, ax.plotR, ax.plotB, axisColor);
@@ -3807,59 +3841,59 @@ class Unit {
         );
       }
       if (ax.yTitle) {
-        const yt2 = BrowserAPIs.createElementNS(NS, "text");
-        yt2.setAttribute("class", "apexcharts-unit-axis-title");
+        const yt = BrowserAPIs.createElementNS(NS, "text");
+        yt.setAttribute("class", "apexcharts-unit-axis-title");
         const tx = 14;
         const ty = (ax.plotT + ax.plotB) / 2;
-        yt2.setAttribute("x", String(tx));
-        yt2.setAttribute("y", String(ty));
-        yt2.setAttribute("text-anchor", "middle");
-        yt2.setAttribute("font-size", "12px");
-        yt2.setAttribute("font-family", w.config.chart.fontFamily || "inherit");
-        yt2.setAttribute("font-weight", "600");
-        yt2.setAttribute("fill", labelColor);
-        yt2.setAttribute("transform", `rotate(-90 ${tx} ${ty})`);
-        yt2.textContent = String(ax.yTitle);
-        g2.node.appendChild(yt2);
+        yt.setAttribute("x", String(tx));
+        yt.setAttribute("y", String(ty));
+        yt.setAttribute("text-anchor", "middle");
+        yt.setAttribute("font-size", "12px");
+        yt.setAttribute("font-family", w2.config.chart.fontFamily || "inherit");
+        yt.setAttribute("font-weight", "600");
+        yt.setAttribute("fill", labelColor);
+        yt.setAttribute("transform", `rotate(-90 ${tx} ${ty})`);
+        yt.textContent = String(ax.yTitle);
+        g2.node.appendChild(yt);
       }
       ret.add(g2);
       return;
     }
     if (ax.orientation === "vertical") {
-      ax.ticks.forEach((v) => {
-        const y2 = ax.plotY(v);
+      ax.ticks.forEach((v2) => {
+        const y2 = ax.plotY(v2);
         if (ax.gridlines) line(ax.plotL, y2, ax.plotR, y2, gridColor);
-        const label2 = ax.formatter ? String(ax.formatter(v)) : this._formatTick(v, ax.ticks);
+        const label2 = ax.formatter ? String(ax.formatter(v2)) : this._formatTick(v2, ax.ticks);
         text(label2, ax.plotL - 8, y2, "end", labelColor, 11, 400, "apexcharts-unit-tick");
       });
       line(ax.plotL, ax.plotT, ax.plotL, ax.plotB, axisColor);
       if (ax.valueTitle) {
-        const yt2 = BrowserAPIs.createElementNS(NS, "text");
-        yt2.setAttribute("class", "apexcharts-unit-axis-title");
+        const yt = BrowserAPIs.createElementNS(NS, "text");
+        yt.setAttribute("class", "apexcharts-unit-axis-title");
         const tx = 14;
         const ty = (ax.plotT + ax.plotB) / 2;
-        yt2.setAttribute("x", String(tx));
-        yt2.setAttribute("y", String(ty));
-        yt2.setAttribute("text-anchor", "middle");
-        yt2.setAttribute("font-size", "12px");
-        yt2.setAttribute("font-family", w.config.chart.fontFamily || "inherit");
-        yt2.setAttribute("font-weight", "600");
-        yt2.setAttribute("fill", labelColor);
-        yt2.setAttribute("transform", `rotate(-90 ${tx} ${ty})`);
-        yt2.textContent = String(ax.valueTitle);
-        g2.node.appendChild(yt2);
+        yt.setAttribute("x", String(tx));
+        yt.setAttribute("y", String(ty));
+        yt.setAttribute("text-anchor", "middle");
+        yt.setAttribute("font-size", "12px");
+        yt.setAttribute("font-family", w2.config.chart.fontFamily || "inherit");
+        yt.setAttribute("font-weight", "600");
+        yt.setAttribute("fill", labelColor);
+        yt.setAttribute("transform", `rotate(-90 ${tx} ${ty})`);
+        yt.textContent = String(ax.valueTitle);
+        g2.node.appendChild(yt);
       }
       ax.lanes.forEach((lane) => {
-        const color = configuredLabelColor || w.globals.colors[lane.i] || w.globals.colors[0] || "#008FFB";
+        const color = configuredLabelColor || w2.globals.colors[lane.i] || w2.globals.colors[0] || "#008FFB";
         text(lane.name, lane.cx, ax.plotB + 16, "middle", color, 12, 600, "apexcharts-unit-lane-label");
       });
       ret.add(g2);
       return;
     }
-    ax.ticks.forEach((v, idx) => {
-      const x2 = ax.plotX(v);
+    ax.ticks.forEach((v2, idx) => {
+      const x2 = ax.plotX(v2);
       if (ax.gridlines) line(x2, ax.plotT, x2, ax.plotB, gridColor);
-      const label2 = ax.formatter ? String(ax.formatter(v)) : this._formatTick(v, ax.ticks);
+      const label2 = ax.formatter ? String(ax.formatter(v2)) : this._formatTick(v2, ax.ticks);
       const anchor = idx === 0 ? "start" : idx === ax.ticks.length - 1 ? "end" : "middle";
       text(label2, x2, ax.plotB + 14, anchor, labelColor, 11, 400, "apexcharts-unit-tick");
     });
@@ -3878,7 +3912,7 @@ class Unit {
     }
     if (ax.plotL > 12) {
       ax.lanes.forEach((lane) => {
-        const color = configuredLabelColor || w.globals.colors[lane.i] || w.globals.colors[0] || "#008FFB";
+        const color = configuredLabelColor || w2.globals.colors[lane.i] || w2.globals.colors[0] || "#008FFB";
         text(lane.name, ax.plotL - 8, lane.cy, "end", color, 12, 600, "apexcharts-unit-lane-label");
       });
     }
@@ -3890,19 +3924,19 @@ class Unit {
    * @param {number} v @param {number[]} ticks the axis ticks (their step sets
    *   the decimals) @returns {string}
    */
-  _formatTick(v, ticks) {
-    if (!isFinite(v)) return "";
-    const a2 = Math.abs(v);
+  _formatTick(v2, ticks) {
+    if (!isFinite(v2)) return "";
+    const a2 = Math.abs(v2);
     const step = Math.abs(ticks[1] - ticks[0]);
-    const scaled = (scale) => +(v / scale).toFixed(
+    const scaled = (scale) => +(v2 / scale).toFixed(
       step ? Math.min(20, Math.max(1, 1 - Math.floor(Math.log10(step / scale)))) : 1
     );
     if (a2 >= 1e4) {
-      const k2 = a2 < 1e6 ? scaled(1e3) : Infinity;
-      return Math.abs(k2) < 1e3 ? `${k2}k` : `${scaled(1e6)}M`;
+      const k = a2 < 1e6 ? scaled(1e3) : Infinity;
+      return Math.abs(k) < 1e3 ? `${k}k` : `${scaled(1e6)}M`;
     }
-    if (Number.isInteger(v)) return String(v);
-    return String(+v.toFixed(Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(step || 1))))));
+    if (Number.isInteger(v2)) return String(v2);
+    return String(+v2.toFixed(Math.min(20, Math.max(2, 1 - Math.floor(Math.log10(step || 1))))));
   }
   /**
    * Distribute `total` whole cells across `counts` in proportion to each value,
@@ -3911,13 +3945,13 @@ class Unit {
    * @param {number[]} counts @param {number} total @returns {number[]}
    */
   _largestRemainder(counts, total) {
-    const sum2 = counts.reduce((a2, b) => a2 + b, 0);
+    const sum2 = counts.reduce((a2, b2) => a2 + b2, 0);
     if (sum2 <= 0 || total <= 0) return counts.map(() => 0);
-    const exact = counts.map((c2) => c2 / sum2 * total);
-    const floors = exact.map((v) => Math.floor(v));
-    const used = floors.reduce((a2, b) => a2 + b, 0);
+    const exact = counts.map((c) => c / sum2 * total);
+    const floors = exact.map((v2) => Math.floor(v2));
+    const used = floors.reduce((a2, b2) => a2 + b2, 0);
     const remaining = Math.max(0, total - used);
-    const byFrac = exact.map((v, i2) => ({ i: i2, frac: v - Math.floor(v) })).sort((a2, b) => b.frac - a2.frac);
+    const byFrac = exact.map((v2, i2) => ({ i: i2, frac: v2 - Math.floor(v2) })).sort((a2, b2) => b2.frac - a2.frac);
     const out = floors.slice();
     for (let n2 = 0; n2 < remaining && n2 < byFrac.length; n2++) {
       out[byFrac[n2].i]++;
@@ -3932,8 +3966,8 @@ class Unit {
    */
   _spiral(cx, cy, n2, step, startIndex) {
     const pts = [];
-    for (let k2 = 0; k2 < n2; k2++) {
-      const idx = startIndex + k2;
+    for (let k = 0; k < n2; k++) {
+      const idx = startIndex + k;
       const r2 = step * Math.sqrt(idx + 0.5);
       const theta = idx * GOLDEN_ANGLE;
       pts.push({ x: cx + r2 * Math.cos(theta), y: cy + r2 * Math.sin(theta) });
@@ -3982,9 +4016,9 @@ class Unit {
    * @param {{min:number,max:number,minR:number,maxR:number,scale:string}} stats
    * @returns {number}
    */
-  _radiusForValue(v, stats) {
-    if (v == null || !isFinite(v)) return stats.minR;
-    const t2 = stats.max > stats.min ? (v - stats.min) / (stats.max - stats.min) : 1;
+  _radiusForValue(v2, stats) {
+    if (v2 == null || !isFinite(v2)) return stats.minR;
+    const t2 = stats.max > stats.min ? (v2 - stats.min) / (stats.max - stats.min) : 1;
     const tc = Math.max(0, Math.min(1, t2));
     if (stats.scale === "linear") {
       return stats.minR + tc * (stats.maxR - stats.minR);
@@ -4008,10 +4042,10 @@ class Unit {
     unitData.forEach((cat) => {
       if (!cat) return;
       cat.forEach((d2) => {
-        const v = this._unitValueOf(d2);
-        if (v != null && isFinite(v)) {
-          if (v < vmin) vmin = v;
-          if (v > vmax) vmax = v;
+        const v2 = this._unitValueOf(d2);
+        if (v2 != null && isFinite(v2)) {
+          if (v2 < vmin) vmin = v2;
+          if (v2 > vmax) vmax = v2;
         }
       });
     });
@@ -4157,7 +4191,7 @@ class Unit {
    * @param {number} x @param {number} y
    * @param {number} [k] scale against the spec's size, while a size tweens
    */
-  _place(node, spec, x2, y2, k2 = 1) {
+  _place(node, spec, x2, y2, k = 1) {
     const s2 = (
       /** @type {any} */
       spec
@@ -4165,16 +4199,16 @@ class Unit {
     if (s2.pk === PK_GLYPH) {
       node.setAttribute(
         "transform",
-        "translate(" + (x2 - s2.ox * k2) + "," + (y2 - s2.oy * k2) + (k2 === 1 ? s2.tail : ") scale(" + s2.s * k2 + ")")
+        "translate(" + (x2 - s2.ox * k) + "," + (y2 - s2.oy * k) + (k === 1 ? s2.tail : ") scale(" + s2.s * k + ")")
       );
     } else if (s2.pk === PK_CORNER) {
-      node.setAttribute("x", String(x2 - s2.hx * k2));
-      node.setAttribute("y", String(y2 - s2.hy * k2));
+      node.setAttribute("x", String(x2 - s2.hx * k));
+      node.setAttribute("y", String(y2 - s2.hy * k));
     } else if (s2.pk === PK_LABEL) {
       node.setAttribute("x", String(x2));
       node.setAttribute("y", String(y2));
-      for (let c2 = node.firstChild; c2; c2 = c2.nextSibling) {
-        if (c2.nodeName === "tspan") c2.setAttribute("x", String(x2));
+      for (let c = node.firstChild; c; c = c.nextSibling) {
+        if (c.nodeName === "tspan") c.setAttribute("x", String(x2));
       }
     } else {
       node.setAttribute("cx", String(x2));
@@ -4185,15 +4219,15 @@ class Unit {
    * Size one mark at `k` times its spec's size (a glyph scales in `_place`).
    * @param {SVGElement} node @param {UnitMarkSpec} spec @param {number} k
    */
-  _size(node, spec, k2) {
+  _size(node, spec, k) {
     const s2 = (
       /** @type {any} */
       spec
     );
-    if (s2.pk === PK_CIRCLE) node.setAttribute("r", String(s2.r * k2));
+    if (s2.pk === PK_CIRCLE) node.setAttribute("r", String(s2.r * k));
     else if (s2.pk === PK_CORNER) {
-      node.setAttribute("width", String(2 * s2.hx * k2));
-      node.setAttribute("height", String(2 * s2.hy * k2));
+      node.setAttribute("width", String(2 * s2.hx * k));
+      node.setAttribute("height", String(2 * s2.hy * k));
     }
   }
   /**
@@ -4351,13 +4385,13 @@ class Unit {
       const vb = h2.spec.mark.viewBox;
       return { hw: h2.spec.s * vb[2] / 2, hh: h2.spec.s * vb[3] / 2 };
     });
-    const cell = boxes.reduce((m2, b) => Math.max(m2, 2 * b.hw, 2 * b.hh), 1);
+    const cell = boxes.reduce((m2, b2) => Math.max(m2, 2 * b2.hw, 2 * b2.hh), 1);
     const buckets = /* @__PURE__ */ new Map();
-    holed.forEach((h2, k2) => {
+    holed.forEach((h2, k) => {
       const key = Math.floor(h2.x / cell) + "," + Math.floor(h2.y / cell);
       const list = buckets.get(key);
-      if (list) list.push(k2);
-      else buckets.set(key, [k2]);
+      if (list) list.push(k);
+      else buckets.set(key, [k]);
     });
     const paths = /* @__PURE__ */ new Map();
     let ctx2d = null;
@@ -4384,18 +4418,18 @@ class Unit {
           if (list) near.push(...list);
         }
       }
-      near.sort((a2, b) => b - a2);
-      for (const k2 of near) {
-        const h2 = holed[k2];
-        const b = boxes[k2];
-        if (Math.abs(px - h2.x) > b.hw || Math.abs(py - h2.y) > b.hh) continue;
+      near.sort((a2, b2) => b2 - a2);
+      for (const k of near) {
+        const h2 = holed[k];
+        const b2 = boxes[k];
+        if (Math.abs(px - h2.x) > b2.hw || Math.abs(py - h2.y) > b2.hh) continue;
         const s2 = h2.spec;
         const vb = s2.mark.viewBox;
         const lx = (px - h2.x) / s2.s + vb[0] + vb[2] / 2;
         const ly = (py - h2.y) / s2.s + vb[1] + vb[3] / 2;
         let parts = paths.get(s2.d) || [];
         if (!parts.length) {
-          parts = s2.contours.map((c2) => new Path2D(c2));
+          parts = s2.contours.map((c) => new Path2D(c));
           paths.set(s2.d, parts);
         }
         for (const p2 of parts) {
@@ -4437,14 +4471,14 @@ class Unit {
    * @param {UnitMarkSpec} spec this mark's resolved spec
    * @returns {any}
    */
-  _drawDot(graphics, opts, dotR, color, i2, j, spec) {
-    const w = this.w;
-    const strokeW = w.config.stroke.show ? w.config.stroke.width : 0;
-    const strokeColor = Array.isArray(w.globals.stroke.colors) ? w.globals.stroke.colors[i2] || "none" : "none";
-    const fillOpacity = typeof w.config.fill.opacity === "number" ? w.config.fill.opacity : 1;
+  _drawDot(graphics, opts, dotR, color, i2, j2, spec) {
+    const w2 = this.w;
+    const strokeW = w2.config.stroke.show ? w2.config.stroke.width : 0;
+    const strokeColor = Array.isArray(w2.globals.stroke.colors) ? w2.globals.stroke.colors[i2] || "none" : "none";
+    const fillOpacity = typeof w2.config.fill.opacity === "number" ? w2.config.fill.opacity : 1;
     let el;
     if (spec.pk === PK_GLYPH) {
-      el = w.dom.Paper.path(spec.d);
+      el = w2.dom.Paper.path(spec.d);
       el.node.setAttribute("fill", color);
       if (spec.fillRule === "evenodd") {
         el.node.setAttribute("fill-rule", "evenodd");
@@ -4454,7 +4488,7 @@ class Unit {
     } else if (spec.pk === PK_CORNER && opts.shape === "image" && opts.image && opts.image.src) {
       const iw = opts.image.width || 20;
       const ih = opts.image.height || 20;
-      el = w.dom.Paper.image(opts.image.src);
+      el = w2.dom.Paper.image(opts.image.src);
       el.node.setAttribute("width", String(iw));
       el.node.setAttribute("height", String(ih));
       el.node.setAttribute("preserveAspectRatio", "xMidYMid meet");
@@ -4478,7 +4512,7 @@ class Unit {
     if (i2 >= 0) {
       el.node.classList.add("apexcharts-unit-area");
       el.node.setAttribute("i", String(i2));
-      el.node.setAttribute("j", String(j));
+      el.node.setAttribute("j", String(j2));
     }
     return el;
   }
@@ -4491,14 +4525,14 @@ class Unit {
    * @param {string} color @returns {string}
    */
   _tintFilter(color) {
-    const w = this.w;
+    const w2 = this.w;
     const NS = "http://www.w3.org/2000/svg";
     const tints = this._tints || (this._tints = /* @__PURE__ */ new Map());
     let id = tints.get(color);
     if (id) return id;
-    id = `apexcharts-unit-tint-${w.globals.chartID}-${tints.size}`;
+    id = `apexcharts-unit-tint-${w2.globals.chartID}-${tints.size}`;
     tints.set(color, id);
-    const svg = w.dom.Paper.node;
+    const svg = w2.dom.Paper.node;
     let defs = svg.querySelector("defs");
     if (!defs) {
       defs = BrowserAPIs.createElementNS(NS, "defs");
@@ -4549,13 +4583,13 @@ class Unit {
    */
   _shouldAnimate(update) {
     var _a;
-    const w = this.w;
-    const anim = w.config.chart.animations;
+    const w2 = this.w;
+    const anim = w2.config.chart.animations;
     if (!Environment.isBrowser()) return false;
     if (!anim || anim.enabled === false) return false;
     if (update && ((_a = anim.dynamicAnimation) == null ? void 0 : _a.enabled) === false) return false;
-    if (w.globals.shouldAnimate === false) return false;
-    if (w.globals.resized && !w.globals.dataChanged) return false;
+    if (w2.globals.shouldAnimate === false) return false;
+    if (w2.globals.resized && !w2.globals.dataChanged) return false;
     if (anim.respectReducedMotion && prefersReducedMotion()) return false;
     return true;
   }
@@ -4594,11 +4628,11 @@ class Unit {
     const [stiffness, damping] = springParams(gcfg.spring, speed);
     const live = this.ctx ? this.ctx._unitSprings : null;
     const springs = /* @__PURE__ */ new Map();
-    for (let k2 = 0; k2 < dots.length; k2++) {
-      const d2 = dots[k2];
+    for (let k = 0; k < dots.length; k++) {
+      const d2 = dots[k];
       const carried = live && !d2.isEnter && d2.key != null ? live.get(d2.key) : null;
-      const sx = carried ? carried.x : Rt(d2.cx0, stiffness, damping);
-      const sy = carried ? carried.y : Rt(d2.cy0, stiffness, damping);
+      const sx = carried ? carried.x : Gt(d2.cx0, stiffness, damping);
+      const sy = carried ? carried.y : Gt(d2.cy0, stiffness, damping);
       if (carried) {
         sx.stiffness = stiffness;
         sy.stiffness = stiffness;
@@ -4641,29 +4675,29 @@ class Unit {
    * @param {number} speed tween length, in ms (see _speed)
    */
   _runGather(dots, speed) {
-    const w = this.w;
-    const opts = w.config.plotOptions.unit;
+    const w2 = this.w;
+    const opts = w2.config.plotOptions.unit;
     const maxDelay = Math.min(speed * 0.6, 450);
     const n2 = dots.length;
-    for (let k2 = n2; k2--; ) {
-      dots[k2].delay = dots[k2].pair ? dots[k2 + 1].delay : n2 > 1 ? k2 / (n2 - 1) * maxDelay : 0;
+    for (let k = n2; k--; ) {
+      dots[k].delay = dots[k].pair ? dots[k + 1].delay : n2 > 1 ? k / (n2 - 1) * maxDelay : 0;
     }
     const gcfg = opts.gather || {};
     const motion = gcfg.motion || "auto";
     const useSpring = motion === "spring" || motion === "auto" && (!gcfg.easing || gcfg.easing === "outCubic");
     if (useSpring) this._seedSprings(dots, gcfg, speed);
     else if (this.ctx) this.ctx._unitSprings = null;
-    for (let k2 = 0; k2 < n2; k2++) {
-      const d2 = dots[k2];
+    for (let k = 0; k < n2; k++) {
+      const d2 = dots[k];
       if (d2.r0 !== d2.r1) {
         this._size(d2.node, d2.spec, d2.r0 / d2.r1);
         this._place(d2.node, d2.spec, d2.cx0, d2.cy0, d2.r0 / d2.r1);
       }
     }
     const memo = /* @__PURE__ */ new Map();
-    const wrap = w.dom.elWrap;
-    for (let k2 = 0; k2 < n2; k2++) {
-      const d2 = dots[k2];
+    const wrap = w2.dom.elWrap;
+    for (let k = 0; k < n2; k++) {
+      const d2 = dots[k];
       if (d2.fill0 && d2.fill1 && d2.fill0 !== d2.fill1) {
         d2._c0 = resolveRGBA(d2.fill0, memo, wrap);
         d2._c1 = resolveRGBA(d2.fill1, memo, wrap);
@@ -4681,20 +4715,20 @@ class Unit {
       const dt = Math.min(MAX_FRAME_STEP, Math.max(0, (now - last) / 1e3));
       last = now;
       let done = true;
-      for (let k2 = 0; k2 < n2; k2++) {
-        const d2 = dots[k2];
+      for (let k = 0; k < n2; k++) {
+        const d2 = dots[k];
         const elapsed = now - start - d2.delay;
         const t2 = Math.max(0, Math.min(1, elapsed / speed));
         const ec = easeOut(t2);
         let cx, cy;
         if (d2.sx && d2.sy) {
           if (elapsed >= 0 && !d2.released) {
-            Ot(d2.sx, d2.x);
-            Ot(d2.sy, d2.y);
+            te(d2.sx, d2.x);
+            te(d2.sy, d2.y);
             d2.released = true;
           }
-          const restX = Ft(d2.sx, dt);
-          const restY = Ft(d2.sy, dt);
+          const restX = Jt(d2.sx, dt);
+          const restY = Jt(d2.sy, dt);
           if (!d2.released || !restX || !restY) done = false;
           cx = d2.sx.value;
           cy = d2.sy.value;
@@ -4714,8 +4748,8 @@ class Unit {
         if (t2 < 1) done = false;
       }
       if (done) {
-        for (let k2 = 0; k2 < n2; k2++) {
-          const d2 = dots[k2];
+        for (let k = 0; k < n2; k++) {
+          const d2 = dots[k];
           d2.node.style.opacity = "";
           if (d2._c1 && d2.fill1) d2.node.setAttribute("fill", d2.fill1);
           if (d2.r0 !== d2.r1) {
@@ -4761,11 +4795,11 @@ class Unit {
    * @param {number} speed tween length, in ms (see _speed)
    */
   _runExits(group2, exits, opts, speed) {
-    const w = this.w;
-    const graphics = new Graphics(w, this.ctx);
+    const w2 = this.w;
+    const graphics = new Graphics(w2, this.ctx);
     const dotR = this._lastDotR;
-    const cx = w.layout.gridWidth / 2;
-    const cy = w.layout.gridHeight / 2;
+    const cx = w2.layout.gridWidth / 2;
+    const cy = w2.layout.gridHeight / 2;
     const drift = opts.layout === "grid" || opts.layout === "scatter" || opts.layout === "arc" || opts.layout === "custom" ? 0 : 0.35;
     const ghosts = [];
     exits.forEach((slot) => {
@@ -4786,8 +4820,8 @@ class Unit {
       }
       const t2 = Math.max(0, Math.min(1, (now - start) / speed));
       const e2 = easeOut(t2);
-      for (let k2 = 0; k2 < ghosts.length; k2++) {
-        const g2 = ghosts[k2];
+      for (let k = 0; k < ghosts.length; k++) {
+        const g2 = ghosts[k];
         if (drift) {
           const x2 = g2.x0 + (cx - g2.x0) * e2 * drift;
           const y2 = g2.y0 + (cy - g2.y0) * e2 * drift;
@@ -4824,11 +4858,11 @@ class Unit {
    * @returns {string[]}
    */
   _outerLabelLines(i2, value, total, opts) {
-    const w = this.w;
-    const name = w.seriesData.seriesNames[i2] || `series-${i2 + 1}`;
+    const w2 = this.w;
+    const name = w2.seriesData.seriesNames[i2] || `series-${i2 + 1}`;
     const percent2 = total > 0 ? value / total * 100 : 0;
     const cfg = opts.clusterLabels;
-    const text = typeof cfg.formatter === "function" ? cfg.formatter(name, { seriesIndex: i2, value, percent: percent2, w }) : `${name}
+    const text = typeof cfg.formatter === "function" ? cfg.formatter(name, { seriesIndex: i2, value, percent: percent2, w: w2 }) : `${name}
 ${percent2.toFixed(1)}%`;
     return String(text).split("\n");
   }
@@ -4840,24 +4874,24 @@ ${percent2.toFixed(1)}%`;
    * @returns {number}
    */
   _outerLabelGutter(counts, opts) {
-    const w = this.w;
+    const w2 = this.w;
     const cfg = opts.clusterLabels;
     const conn = cfg.external.connector || {};
-    const total = counts.reduce((a2, b) => a2 + b, 0);
+    const total = counts.reduce((a2, b2) => a2 + b2, 0);
     const lines = [];
-    counts.forEach((c2, i2) => {
-      if (c2 > 0) lines.push(...this._outerLabelLines(i2, c2, total, opts));
+    counts.forEach((c, i2) => {
+      if (c > 0) lines.push(...this._outerLabelLines(i2, c, total, opts));
     });
     if (!lines.length) return 0;
-    const width = measureLabelWidth(w, lines, {
+    const width = measureLabelWidth(w2, lines, {
       fontSize: cfg.fontSize,
-      fontFamily: cfg.fontFamily || w.config.chart.fontFamily,
+      fontFamily: cfg.fontFamily || w2.config.chart.fontFamily,
       fontWeight: cfg.fontWeight
     });
     const gap = conn.gap != null ? conn.gap : 8;
     const length = conn.length != null ? conn.length : 22;
     const room = width + gap + length + 8 + Math.abs(parseFloat(cfg.external.offsetX) || 0);
-    return Math.min(room, w.layout.gridWidth * 0.25);
+    return Math.min(room, w2.layout.gridWidth * 0.25);
   }
   /**
    * Plan and draw the outer labels. A band's anchor is one of its own dots - the
@@ -4877,7 +4911,7 @@ ${percent2.toFixed(1)}%`;
    *   on screen, so the labels must not wait for anything.
    */
   _drawOuterLabels(ret, clusters, counts, total, opts, gathering) {
-    const w = this.w;
+    const w2 = this.w;
     if (!Environment.isBrowser()) return;
     const cfg = opts.clusterLabels;
     const ext = cfg.external;
@@ -4886,16 +4920,16 @@ ${percent2.toFixed(1)}%`;
     const length = conn.length != null ? conn.length : 22;
     const offsetX = parseFloat(ext.offsetX) || 0;
     const offsetY = parseFloat(ext.offsetY) || 0;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
     const dotR = this._lastDotR;
-    const live = clusters.filter((c2) => c2.dots.length > 0);
+    const live = clusters.filter((c) => c.dots.length > 0);
     if (!live.length) return;
     let spreadX = 0;
     let spreadY = 0;
     if (live.length > 1) {
-      const xs = live.map((c2) => c2.cx);
-      const ys = live.map((c2) => c2.cy);
+      const xs = live.map((c) => c.cx);
+      const ys = live.map((c) => c.cy);
       spreadX = Math.max(...xs) - Math.min(...xs);
       spreadY = Math.max(...ys) - Math.min(...ys);
     }
@@ -4903,15 +4937,15 @@ ${percent2.toFixed(1)}%`;
     const fontSize = parseFloat(cfg.fontSize) || 13;
     const lineHeight = Math.round(fontSize * 1.35);
     const items = [];
-    live.slice().sort((a2, b) => a2.cy - b.cy).forEach((c2, k2) => {
-      const lines = this._outerLabelLines(c2.i, counts[c2.i], total, opts);
+    live.slice().sort((a2, b2) => a2.cy - b2.cy).forEach((c, k) => {
+      const lines = this._outerLabelLines(c.i, counts[c.i], total, opts);
       if (!lines.some((l2) => l2 !== "")) return;
-      const side = bandedByX ? c2.cx >= gw / 2 ? "right" : "left" : k2 % 2 === 0 ? "right" : "left";
+      const side = bandedByX ? c.cx >= gw / 2 ? "right" : "left" : k % 2 === 0 ? "right" : "left";
       const dir = side === "right" ? 1 : -1;
-      let best = c2.dots[0];
+      let best = c.dots[0];
       let bestScore = -Infinity;
-      c2.dots.forEach((d2) => {
-        const score = dir * d2.x - 0.75 * Math.abs(d2.y - c2.cy);
+      c.dots.forEach((d2) => {
+        const score = dir * d2.x - 0.75 * Math.abs(d2.y - c.cy);
         if (score > bestScore) {
           bestScore = score;
           best = d2;
@@ -4920,7 +4954,7 @@ ${percent2.toFixed(1)}%`;
       const anchor = { x: best.x + dir * (best.r || dotR), y: best.y };
       const elbow = { x: anchor.x + dir * gap, y: anchor.y };
       items.push({
-        i: c2.i,
+        i: c.i,
         lines,
         anchor,
         elbow,
@@ -4942,18 +4976,18 @@ ${percent2.toFixed(1)}%`;
         half
       );
     });
-    const group2 = new Graphics(w, this.ctx).group({
+    const group2 = new Graphics(w2, this.ctx).group({
       class: "apexcharts-unit-outer-labels"
     });
     if (gathering) {
-      const speed = Math.max(1, w.config.chart.animations.speed || 800);
+      const speed = Math.max(1, w2.config.chart.animations.speed || 800);
       group2.node.classList.add("apexcharts-unit-label-delay");
       group2.node.style.animationDelay = `${Math.min(speed * 0.45, 600) / 1e3}s`;
     }
     items.forEach((it) => {
-      const color = w.globals.colors[it.i] || w.globals.colors[0] || "#008FFB";
+      const color = w2.globals.colors[it.i] || w2.globals.colors[0] || "#008FFB";
       group2.add(
-        drawOuterLabel(w, {
+        drawOuterLabel(w2, {
           lines: it.lines,
           lineHeight,
           anchor: it.anchor,
@@ -4968,10 +5002,10 @@ ${percent2.toFixed(1)}%`;
           },
           style: {
             fontSize: cfg.fontSize,
-            fontFamily: cfg.fontFamily || w.config.chart.fontFamily,
+            fontFamily: cfg.fontFamily || w2.config.chart.fontFamily,
             fontWeight: cfg.fontWeight
           },
-          foreColor: cfg.color || w.config.chart.foreColor,
+          foreColor: cfg.color || w2.config.chart.foreColor,
           groupClass: "apexcharts-unit-outer-label-group",
           textClass: "apexcharts-unit-outer-label",
           connectorClass: "apexcharts-unit-label-connector"
@@ -4987,11 +5021,11 @@ ${percent2.toFixed(1)}%`;
    * @returns {string[]}
    */
   _clusterLabelLines(i2, value, total, opts) {
-    const w = this.w;
-    const name = w.seriesData.seriesNames[i2] || `series-${i2 + 1}`;
+    const w2 = this.w;
+    const name = w2.seriesData.seriesNames[i2] || `series-${i2 + 1}`;
     const percent2 = total > 0 ? value / total * 100 : 0;
     const cfg = opts.clusterLabels;
-    const text = typeof cfg.formatter === "function" ? cfg.formatter(name, { seriesIndex: i2, value, percent: percent2, w }) : `${name} (${percent2.toFixed(1)}%)`;
+    const text = typeof cfg.formatter === "function" ? cfg.formatter(name, { seriesIndex: i2, value, percent: percent2, w: w2 }) : `${name} (${percent2.toFixed(1)}%)`;
     return String(text).split("\n");
   }
   /**
@@ -5006,7 +5040,7 @@ ${percent2.toFixed(1)}%`;
    * @returns {SVGElement|undefined}
    */
   _drawClusterLabel(elSeries, cluster, value, total, opts, color) {
-    const w = this.w;
+    const w2 = this.w;
     if (!Environment.isBrowser()) return;
     const NS = "http://www.w3.org/2000/svg";
     const cfg = opts.clusterLabels;
@@ -5017,19 +5051,19 @@ ${percent2.toFixed(1)}%`;
     textEl.setAttribute("class", "apexcharts-unit-label");
     textEl.setAttribute("text-anchor", "middle");
     textEl.setAttribute("font-size", `${fontSize}px`);
-    textEl.setAttribute("font-family", cfg.fontFamily || w.config.chart.fontFamily || "inherit");
+    textEl.setAttribute("font-family", cfg.fontFamily || w2.config.chart.fontFamily || "inherit");
     textEl.setAttribute("font-weight", String(cfg.fontWeight || 600));
     textEl.setAttribute("fill", cfg.color || color);
     const bottom = cfg.position === "bottom";
-    const R = cluster.outerR + fontSize * 0.6 + 3 + (cfg.offsetY || 0);
+    const R2 = cluster.outerR + fontSize * 0.6 + 3 + (cfg.offsetY || 0);
     const estWidth = str.length * fontSize * 0.55;
-    const curved = !bottom && !cluster.flat && cfg.curved !== false && lines.length === 1 && estWidth <= Math.PI * R * 0.95;
+    const curved = !bottom && !cluster.flat && cfg.curved !== false && lines.length === 1 && estWidth <= Math.PI * R2 * 0.95;
     if (curved) {
       const yMid = cluster.cy;
-      const x1 = cluster.cx - R;
-      const x2 = cluster.cx + R;
-      const d2 = `M ${x1} ${yMid} A ${R} ${R} 0 0 1 ${x2} ${yMid}`;
-      const arcId = `apexcharts-unit-label-${w.globals.chartID}-${cluster.i}`;
+      const x1 = cluster.cx - R2;
+      const x2 = cluster.cx + R2;
+      const d2 = `M ${x1} ${yMid} A ${R2} ${R2} 0 0 1 ${x2} ${yMid}`;
+      const arcId = `apexcharts-unit-label-${w2.globals.chartID}-${cluster.i}`;
       const pathEl = BrowserAPIs.createElementNS(NS, "path");
       pathEl.setAttribute("id", arcId);
       pathEl.setAttribute("d", d2);
@@ -5052,10 +5086,10 @@ ${percent2.toFixed(1)}%`;
         const lh = Math.round(fontSize * 1.35);
         const y0 = bottom ? y2 : y2 - (lines.length - 1) * lh;
         textEl.setAttribute("y", String(y0));
-        lines.forEach((line, k2) => {
+        lines.forEach((line, k) => {
           const ts = BrowserAPIs.createElementNS(NS, "tspan");
           ts.setAttribute("x", String(cluster.cx));
-          ts.setAttribute("dy", k2 === 0 ? "0" : String(lh));
+          ts.setAttribute("dy", k === 0 ? "0" : String(lh));
           ts.textContent = line;
           textEl.appendChild(ts);
         });
@@ -5139,7 +5173,7 @@ function sharpDonutSegmentPath({ cx, cy, rIn, rOut, a0, a1, spanDeg }) {
   const largeArc = spanDeg > 180 ? 1 : 0;
   const A2 = ptAt(rOut, a0);
   const B = ptAt(rOut, a1);
-  const C2 = ptAt(rIn, a1);
+  const C = ptAt(rIn, a1);
   const Din = ptAt(rIn, a0);
   return [
     "M",
@@ -5152,7 +5186,7 @@ function sharpDonutSegmentPath({ cx, cy, rIn, rOut, a0, a1, spanDeg }) {
     1,
     xy(B),
     "L",
-    xy(C2),
+    xy(C),
     "A",
     rIn,
     rIn,
@@ -5163,8 +5197,8 @@ function sharpDonutSegmentPath({ cx, cy, rIn, rOut, a0, a1, spanDeg }) {
     "Z"
   ].join(" ");
 }
-function drilldownById(w, id) {
-  const dd = w.config.drilldown;
+function drilldownById(w2, id) {
+  const dd = w2.config.drilldown;
   const list = dd && Array.isArray(dd.series) ? dd.series : [];
   return list.find((s2) => s2 && s2.id === id);
 }
@@ -5175,7 +5209,7 @@ function segment(name, seen) {
   seen.set(n2, o2);
   return `${o2}:${n2}`;
 }
-function toNode(w, d2, i2, paletteFromParent, parentKey, seenIds = null, opts = {}, seen = /* @__PURE__ */ new Map()) {
+function toNode(w2, d2, i2, paletteFromParent, parentKey, seenIds = null, opts = {}, seen = /* @__PURE__ */ new Map()) {
   var _a, _b, _c;
   const isObj = d2 && typeof d2 === "object";
   const name = isObj ? (_b = (_a = d2.x) != null ? _a : d2.name) != null ? _b : "" : "";
@@ -5194,43 +5228,43 @@ function toNode(w, d2, i2, paletteFromParent, parentKey, seenIds = null, opts = 
   const kids2 = /* @__PURE__ */ new Map();
   if (isObj && Array.isArray(d2.children) && d2.children.length) {
     node.children = d2.children.map(
-      (c2, j) => toNode(w, c2, j, null, node._key, seenIds, opts, kids2)
+      (c, j2) => toNode(w2, c, j2, null, node._key, seenIds, opts, kids2)
     );
   } else if (isObj && d2.drilldown != null && opts.expandDrilldown !== false) {
     const visited = seenIds || /* @__PURE__ */ new Set();
     if (!visited.has(d2.drilldown)) {
-      const dd = drilldownById(w, d2.drilldown);
+      const dd = drilldownById(w2, d2.drilldown);
       if (dd && Array.isArray(dd.data) && dd.data.length) {
         const nextSeen = new Set(visited);
         nextSeen.add(d2.drilldown);
         const palette = Array.isArray(dd.colors) ? dd.colors : null;
         node.children = dd.data.map(
-          (c2, j) => toNode(w, c2, j, palette, node._key, nextSeen, opts, kids2)
+          (c, j2) => toNode(w2, c, j2, palette, node._key, nextSeen, opts, kids2)
         );
       }
     }
   }
   return node;
 }
-function buildHierarchy(w, opts = {}) {
+function buildHierarchy(w2, opts = {}) {
   const cfgSeries = (
     /** @type {any} */
-    w.config.series
+    w2.config.series
   );
   const first = cfgSeries && cfgSeries[0];
   const data = first && Array.isArray(first.data) ? first.data : cfgSeries;
   if (!Array.isArray(data)) return [];
   const seen = /* @__PURE__ */ new Map();
   return data.map(
-    (d2, i2) => toNode(w, d2, i2, null, "", null, opts, seen)
+    (d2, i2) => toNode(w2, d2, i2, null, "", null, opts, seen)
   );
 }
 function fillValues(node) {
   if (node.children && node.children.length) {
-    node.children.forEach((c2) => fillValues(c2));
+    node.children.forEach((c) => fillValues(c));
     if (node.value == null || isNaN(node.value)) {
       node.value = node.children.reduce(
-        (s2, c2) => s2 + Math.max(0, c2.value || 0),
+        (s2, c) => s2 + Math.max(0, c.value || 0),
         0
       );
     }
@@ -5244,8 +5278,8 @@ function morphKey(key) {
 }
 const Theme = _core.__apex_Theme;
 const BREADCRUMB_HEIGHT = 18;
-function breadcrumbConfig(w, localCfg) {
-  const shared = w.config.drilldown && w.config.drilldown.breadcrumb || {};
+function breadcrumbConfig(w2, localCfg) {
+  const shared = w2.config.drilldown && w2.config.drilldown.breadcrumb || {};
   return Object.assign(
     {
       show: true,
@@ -5261,13 +5295,13 @@ function breadcrumbConfig(w, localCfg) {
   );
 }
 const XHTML$2 = "http://www.w3.org/1999/xhtml";
-function avoidChromeOverlap(w, nav) {
+function avoidChromeOverlap(w2, nav) {
   const chrome = (
     /** @type {Element[]} */
-    [".apexcharts-title-text", ".apexcharts-subtitle-text"].map((s2) => w.dom.baseEl.querySelector(s2)).filter((el) => el !== null)
+    [".apexcharts-title-text", ".apexcharts-subtitle-text"].map((s2) => w2.dom.baseEl.querySelector(s2)).filter((el) => el !== null)
   );
   if (!chrome.length) return;
-  const wrapTop = w.dom.elWrap.getBoundingClientRect().top;
+  const wrapTop = w2.dom.elWrap.getBoundingClientRect().top;
   for (let pass = 0; pass < chrome.length + 1; pass++) {
     const nr = nav.getBoundingClientRect();
     const hit = chrome.find((el) => {
@@ -5278,11 +5312,11 @@ function avoidChromeOverlap(w, nav) {
     nav.style.top = `${hit.getBoundingClientRect().bottom - wrapTop + 4}px`;
   }
 }
-function breadcrumbCeiling(w, nav) {
-  const gridTop = w.layout.translateY || 0;
-  const elWrap = w.dom.elWrap;
+function breadcrumbCeiling(w2, nav) {
+  const gridTop = w2.layout.translateY || 0;
+  const elWrap = w2.dom.elWrap;
   if (!elWrap) return gridTop;
-  const labels = w.dom.baseEl.querySelectorAll(".apexcharts-yaxis-label");
+  const labels = w2.dom.baseEl.querySelectorAll(".apexcharts-yaxis-label");
   if (!labels.length) return gridTop;
   const wrapTop = elWrap.getBoundingClientRect().top;
   const navRect = nav.getBoundingClientRect();
@@ -5295,35 +5329,35 @@ function breadcrumbCeiling(w, nav) {
   }
   return ceiling;
 }
-function placeInReservedBand(w, ctx, nav, cfg) {
+function placeInReservedBand(w2, ctx, nav, cfg) {
   var _a;
   const dimHelpers = (_a = ctx == null ? void 0 : ctx.dimensions) == null ? void 0 : _a.dimHelpers;
   const titleArea = dimHelpers ? dimHelpers.getTitleSubtitleCoords("title").height + dimHelpers.getTitleSubtitleCoords("subtitle").height : 0;
   const navH = nav.getBoundingClientRect().height || BREADCRUMB_HEIGHT;
   const offsetY = cfg && cfg.offsetY || 0;
-  const ceiling = breadcrumbCeiling(w, nav);
+  const ceiling = breadcrumbCeiling(w2, nav);
   if (ceiling - titleArea >= navH + 1) {
     nav.style.top = `${ceiling - navH - 1 + offsetY}px`;
     return true;
   }
   nav.style.top = `${titleArea + offsetY}px`;
-  const dark = w.config.theme.mode === "dark";
+  const dark = w2.config.theme.mode === "dark";
   nav.style.background = dark ? "rgba(20,24,30,0.82)" : "rgba(255,255,255,0.86)";
-  nav.style.borderRadius = `${Theme.radius(w, 4)}px`;
+  nav.style.borderRadius = `${Theme.radius(w2, 4)}px`;
   return false;
 }
-function clearBreadcrumb(w) {
-  const elWrap = w.dom.elWrap;
+function clearBreadcrumb(w2) {
+  const elWrap = w2.dom.elWrap;
   if (!elWrap) return;
   const existing = elWrap.querySelector(".apexcharts-breadcrumb");
   if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
 }
-function renderBreadcrumb(w, opts) {
+function renderBreadcrumb(w2, opts) {
   if (!Environment.isBrowser()) return null;
-  const elWrap = w.dom.elWrap;
+  const elWrap = w2.dom.elWrap;
   if (!elWrap) return null;
-  clearBreadcrumb(w);
-  const cfg = opts.config || breadcrumbConfig(w);
+  clearBreadcrumb(w2);
+  const cfg = opts.config || breadcrumbConfig(w2);
   if (cfg.show === false) return null;
   const crumbs = opts.crumbs || [];
   if (crumbs.length < 2) return null;
@@ -5387,10 +5421,10 @@ function renderBreadcrumb(w, opts) {
   elWrap.appendChild(nav);
   return nav;
 }
-function refocusBreadcrumb(w, e2) {
+function refocusBreadcrumb(w2, e2) {
   var _a, _b, _c;
   if (e2.detail) return;
-  const el = ((_a = w.dom.elWrap) == null ? void 0 : _a.querySelector(".apexcharts-breadcrumb-item")) || ((_b = w.dom.Paper) == null ? void 0 : _b.node);
+  const el = ((_a = w2.dom.elWrap) == null ? void 0 : _a.querySelector(".apexcharts-breadcrumb-item")) || ((_b = w2.dom.Paper) == null ? void 0 : _b.node);
   (_c = el == null ? void 0 : el.focus) == null ? void 0 : _c.call(el);
 }
 function positionBreadcrumb(nav, cfg) {
@@ -5415,15 +5449,15 @@ function placeSubtree(node, vDepth, t0, t1, parent, state2) {
   if (vDepth > state2.maxDepth) state2.maxDepth = vDepth;
   if (node._leaf || node._clipped) return;
   const total = node.children.reduce(
-    (s2, c2) => s2 + Math.max(0, c2.value),
+    (s2, c) => s2 + Math.max(0, c.value),
     0
   );
   const denom = total || 1;
   let t2 = t0;
   for (let i2 = 0; i2 < node.children.length; i2++) {
-    const c2 = node.children[i2];
-    const span = (t1 - t0) * Math.max(0, c2.value) / denom;
-    placeSubtree(c2, vDepth + 1, t2, t2 + span, node, state2);
+    const c = node.children[i2];
+    const span = (t1 - t0) * Math.max(0, c.value) / denom;
+    placeSubtree(c, vDepth + 1, t2, t2 + span, node, state2);
     t2 += span;
   }
 }
@@ -5449,7 +5483,7 @@ function placeTree({ roots, nodesAll, focus, t0, t1, cap }) {
 }
 function sortTree(roots, sort) {
   if (sort !== "value" && sort !== "name") return;
-  const cmp = sort === "value" ? (a2, b) => (b.value || 0) - (a2.value || 0) : (a2, b) => String(a2.name).localeCompare(String(b.name));
+  const cmp = sort === "value" ? (a2, b2) => (b2.value || 0) - (a2.value || 0) : (a2, b2) => String(a2.name).localeCompare(String(b2.name));
   const walk = (list) => {
     list.sort(cmp);
     for (let i2 = 0; i2 < list.length; i2++) {
@@ -5477,12 +5511,12 @@ function validateStrict(roots, { type, remedy }) {
     var _a;
     if (msg || !((_a = node.children) == null ? void 0 : _a.length)) return;
     const sum2 = node.children.reduce(
-      (s2, c2) => s2 + Math.max(0, c2.value || 0),
+      (s2, c) => s2 + Math.max(0, c.value || 0),
       0
     );
-    const v = node.value;
-    if (v != null && Math.abs(sum2 - v) > 1e-6 * Math.max(Math.abs(v), sum2)) {
-      msg = `ApexCharts ${type}: partition 'strict' but "${node.name}" (${v}) != sum of its children (${sum2}). ${remedy}`;
+    const v2 = node.value;
+    if (v2 != null && Math.abs(sum2 - v2) > 1e-6 * Math.max(Math.abs(v2), sum2)) {
+      msg = `ApexCharts ${type}: partition 'strict' but "${node.name}" (${v2}) != sum of its children (${sum2}). ${remedy}`;
     }
     node.children.forEach(walk);
   };
@@ -5526,7 +5560,7 @@ function focusByKey(key, nodesAll, roots) {
   nodesAll.forEach(
     (n2) => {
       var _a2;
-      return (_a2 = n2.children) == null ? void 0 : _a2.forEach((c2) => c2._parent = n2);
+      return (_a2 = n2.children) == null ? void 0 : _a2.forEach((c) => c._parent = n2);
     }
   );
   const f2 = nodesAll.find((n2) => n2._key === key);
@@ -5547,7 +5581,7 @@ function lighten(color, amount) {
   if (typeof color !== "string" || color[0] !== "#") return color;
   let hex = color.slice(1);
   if (hex.length === 3) {
-    hex = hex.split("").map((c2) => c2 + c2).join("");
+    hex = hex.split("").map((c) => c + c).join("");
   }
   if (hex.length !== 6) return color;
   const num = parseInt(hex, 16);
@@ -5566,8 +5600,8 @@ function colorPass(node, color, tint, out) {
   out.push(node);
   if (node.children) {
     for (let i2 = 0; i2 < node.children.length; i2++) {
-      const c2 = node.children[i2];
-      colorPass(c2, c2.color || lighten(node._color, tint), tint, out);
+      const c = node.children[i2];
+      colorPass(c, c.color || lighten(node._color, tint), tint, out);
     }
   }
 }
@@ -5612,26 +5646,26 @@ function canWriteMarkup(s2) {
 function inputCanWriteMarkup(input) {
   const strings = [];
   const seen = /* @__PURE__ */ new WeakSet();
-  const walk = (v) => {
-    if (typeof v === "string") {
-      strings.push(v);
+  const walk = (v2) => {
+    if (typeof v2 === "string") {
+      strings.push(v2);
       return;
     }
-    if (!isPlain(v) || seen.has(v)) return;
-    seen.add(v);
-    for (const k2 of Object.keys(v)) {
-      if (k2 === "_parent") continue;
-      if (!Array.isArray(v)) strings.push(k2);
-      walk(v[k2]);
+    if (!isPlain(v2) || seen.has(v2)) return;
+    seen.add(v2);
+    for (const k of Object.keys(v2)) {
+      if (k === "_parent") continue;
+      if (!Array.isArray(v2)) strings.push(k);
+      walk(v2[k]);
     }
   };
   walk(input);
   return canWriteMarkup(strings.join(""));
 }
-const isPlain = (v) => {
-  if (!v || typeof v !== "object") return false;
-  if (Array.isArray(v)) return true;
-  const p2 = Object.getPrototypeOf(v);
+const isPlain = (v2) => {
+  if (!v2 || typeof v2 !== "object") return false;
+  if (Array.isArray(v2)) return true;
+  const p2 = Object.getPrototypeOf(v2);
   return p2 === Object.prototype || p2 === null;
 };
 const HOLD = 64976;
@@ -5654,18 +5688,18 @@ function heldInput(input) {
     (ch) => ch < "" || /[﷐-﷯]/.test(ch) || /[<>"'&]/.test(fold(ch)) ? sub(ch) : ch
   );
   const seen = /* @__PURE__ */ new WeakMap();
-  const copy = (v) => {
-    if (typeof v === "string") return str(v);
-    if (!isPlain(v)) return v;
-    if (seen.has(v)) return seen.get(v);
-    const arr = Array.isArray(v);
-    const c2 = arr ? [] : Object.create(Object.getPrototypeOf(v));
-    seen.set(v, c2);
-    for (const k2 of Object.keys(v)) {
-      const val = k2 === "_parent" ? v[k2] : copy(v[k2]);
-      if (arr) c2[k2] = val;
+  const copy = (v2) => {
+    if (typeof v2 === "string") return str(v2);
+    if (!isPlain(v2)) return v2;
+    if (seen.has(v2)) return seen.get(v2);
+    const arr = Array.isArray(v2);
+    const c = arr ? [] : Object.create(Object.getPrototypeOf(v2));
+    seen.set(v2, c);
+    for (const k of Object.keys(v2)) {
+      const val = k === "_parent" ? v2[k] : copy(v2[k]);
+      if (arr) c[k] = val;
       else {
-        Object.defineProperty(c2, str(k2), {
+        Object.defineProperty(c, str(k), {
           value: val,
           enumerable: true,
           writable: true,
@@ -5673,7 +5707,7 @@ function heldInput(input) {
         });
       }
     }
-    return c2;
+    return c;
   };
   const back = (out) => {
     if (Array.isArray(out)) return out.map(back);
@@ -5688,19 +5722,19 @@ function heldInput(input) {
 function nodeAsInput(node) {
   if (!node || typeof node !== "object") return node;
   const changed = {};
-  const c2 = node.color;
-  if (typeof c2 === "string" || Array.isArray(c2)) {
-    const clean = Array.isArray(c2) ? c2.map(
+  const c = node.color;
+  if (typeof c === "string" || Array.isArray(c)) {
+    const clean = Array.isArray(c) ? c.map(
       (x2) => typeof x2 === "string" ? cssColor(x2) : x2
-    ) : cssColor(c2);
-    if (Array.isArray(clean) ? clean.some((x2, i2) => x2 !== c2[i2]) : clean !== c2) {
+    ) : cssColor(c);
+    if (Array.isArray(clean) ? clean.some((x2, i2) => x2 !== c[i2]) : clean !== c) {
       changed.color = clean;
     }
   }
   if (Array.isArray(node.children)) {
     const kids2 = node.children.map(nodeAsInput);
     if (kids2.some(
-      (k2, i2) => k2 !== node.children[i2]
+      (k, i2) => k !== node.children[i2]
     )) {
       changed.children = kids2;
     }
@@ -5718,65 +5752,65 @@ function markupShape(html) {
   while (i2 < n2) {
     const lt = s2.indexOf("<", i2);
     if (lt < 0) break;
-    const c2 = s2[lt + 1] || "";
+    const c = s2[lt + 1] || "";
     if (s2.startsWith("<!--", lt)) {
       parts.push("!--");
-      const j = lt + 4;
-      if (s2[j] === ">") i2 = j + 1;
-      else if (s2.startsWith("->", j)) i2 = j + 2;
+      const j2 = lt + 4;
+      if (s2[j2] === ">") i2 = j2 + 1;
+      else if (s2.startsWith("->", j2)) i2 = j2 + 2;
       else {
-        const a2 = s2.indexOf("-->", j);
-        const b = s2.indexOf("--!>", j);
-        i2 = a2 < 0 && b < 0 ? n2 : a2 < 0 || b >= 0 && b < a2 ? b + 4 : a2 + 3;
+        const a2 = s2.indexOf("-->", j2);
+        const b2 = s2.indexOf("--!>", j2);
+        i2 = a2 < 0 && b2 < 0 ? n2 : a2 < 0 || b2 >= 0 && b2 < a2 ? b2 + 4 : a2 + 3;
       }
       continue;
     }
-    if (c2 === "/" && s2[lt + 2] === ">") {
+    if (c === "/" && s2[lt + 2] === ">") {
       i2 = lt + 3;
       continue;
     }
-    if (c2 === "!" || c2 === "?" || c2 === "/" && !ALPHA.test(s2[lt + 2] || "")) {
-      parts.push(c2);
+    if (c === "!" || c === "?" || c === "/" && !ALPHA.test(s2[lt + 2] || "")) {
+      parts.push(c);
       const end = s2.indexOf(">", lt + 2);
       i2 = end < 0 ? n2 : end + 1;
       continue;
     }
-    const close = c2 === "/";
-    if (!close && !ALPHA.test(c2)) {
+    const close = c === "/";
+    if (!close && !ALPHA.test(c)) {
       i2 = lt + 1;
       continue;
     }
-    let k2 = lt + (close ? 2 : 1);
-    const nameStart = k2;
-    while (k2 < n2 && !SPACE.test(s2[k2]) && s2[k2] !== "/" && s2[k2] !== ">") k2++;
-    parts.push((close ? "/" : "") + s2.slice(nameStart, k2).toLowerCase());
-    while (k2 < n2) {
-      const ch = s2[k2];
+    let k = lt + (close ? 2 : 1);
+    const nameStart = k;
+    while (k < n2 && !SPACE.test(s2[k]) && s2[k] !== "/" && s2[k] !== ">") k++;
+    parts.push((close ? "/" : "") + s2.slice(nameStart, k).toLowerCase());
+    while (k < n2) {
+      const ch = s2[k];
       if (SPACE.test(ch) || ch === "/") {
-        k2++;
+        k++;
         continue;
       }
       if (ch === ">") {
-        k2++;
+        k++;
         break;
       }
-      let a2 = ch === "=" ? k2 + 1 : k2;
+      let a2 = ch === "=" ? k + 1 : k;
       while (a2 < n2 && !SPACE.test(s2[a2]) && !"/>=".includes(s2[a2])) a2++;
-      parts.push("@" + s2.slice(k2, a2).toLowerCase());
-      k2 = a2;
-      while (k2 < n2 && SPACE.test(s2[k2])) k2++;
-      if (s2[k2] !== "=") continue;
-      k2++;
-      while (k2 < n2 && SPACE.test(s2[k2])) k2++;
-      const q = s2[k2];
+      parts.push("@" + s2.slice(k, a2).toLowerCase());
+      k = a2;
+      while (k < n2 && SPACE.test(s2[k])) k++;
+      if (s2[k] !== "=") continue;
+      k++;
+      while (k < n2 && SPACE.test(s2[k])) k++;
+      const q = s2[k];
       if (q === '"' || q === "'") {
-        const end = s2.indexOf(q, k2 + 1);
-        k2 = end < 0 ? n2 : end + 1;
+        const end = s2.indexOf(q, k + 1);
+        k = end < 0 ? n2 : end + 1;
       } else {
-        while (k2 < n2 && !SPACE.test(s2[k2]) && s2[k2] !== ">") k2++;
+        while (k < n2 && !SPACE.test(s2[k]) && s2[k] !== ">") k++;
       }
     }
-    i2 = k2;
+    i2 = k;
   }
   return parts.join(" ");
 }
@@ -5813,14 +5847,14 @@ function formatLabel(raw, run, opts = {}) {
 function cssColor(color) {
   return String(color != null ? color : "").replace(/[^#\w\s(),.%+\-/*]/g, "");
 }
-const escapeHtml$1 = (s2) => String(s2).replace(/[&<>"']/g, (c2) => `&#${c2.charCodeAt(0)};`);
+const escapeHtml$1 = (s2) => String(s2).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 class NodeTooltip {
   /**
    * @param {any} w
    * @param {any} [ctx] chart instance, handed to tooltip.custom as core does
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.total = 1;
     this._el = null;
@@ -5856,17 +5890,17 @@ class NodeTooltip {
     var _a;
     const t2 = this._tip();
     if (!t2) return;
-    const w = this.w;
+    const w2 = this.w;
     const pctTotal = (node.value / this.total * 100).toFixed(1);
     const parentVal = node._parent ? node._parent.value : this.total;
     const pctParent = parentVal > 0 ? (node.value / parentVal * 100).toFixed(1) : pctTotal;
-    let fn = w.config.tooltip.custom;
+    let fn = w2.config.tooltip.custom;
     if (Array.isArray(fn)) fn = fn[0];
     const out = typeof fn === "function" && fn({
-      series: w.seriesData.series,
+      series: w2.seriesData.series,
       seriesIndex: 0,
       dataPointIndex: -1,
-      w,
+      w: w2,
       ctx: this.ctx,
       node,
       percentOfParent: +pctParent,
@@ -5877,7 +5911,7 @@ class NodeTooltip {
     } else if (typeof out === "string" || typeof out === "number") {
       t2.innerHTML = out;
     } else {
-      const ty = w.config.tooltip.y;
+      const ty = w2.config.tooltip.y;
       const fmt = (_a = Array.isArray(ty) ? ty[0] : ty) == null ? void 0 : _a.formatter;
       const val = fmt ? nameAsHtml(
         node.name,
@@ -5886,7 +5920,7 @@ class NodeTooltip {
           (n2) => fmt(node.value, {
             seriesIndex: 0,
             dataPointIndex: -1,
-            w,
+            w: w2,
             node: n2
           })
         )
@@ -5901,7 +5935,7 @@ class NodeTooltip {
         group2.firstChild
       );
       marker.style.backgroundColor = node._color;
-      if (w.config.tooltip.fillSeriesColor) {
+      if (w2.config.tooltip.fillSeriesColor) {
         group2.style.backgroundColor = node._color;
       }
     }
@@ -5938,18 +5972,18 @@ class NodeTooltip {
   }
 }
 const CHAR_W_EM = 0.58;
-const lerp$1 = (a2, b, t2) => a2 + (b - a2) * t2;
-function resolveMode(w) {
-  const anims = w.config.chart.animations;
+const lerp$1 = (a2, b2, t2) => a2 + (b2 - a2) * t2;
+function resolveMode(w2) {
+  const anims = w2.config.chart.animations;
   if (!anims.enabled) return "none";
-  if (w.globals.dataChanged) {
-    return anims.dynamicAnimation.enabled && w.globals.shouldAnimate !== false ? "update" : "none";
+  if (w2.globals.dataChanged) {
+    return anims.dynamicAnimation.enabled && w2.globals.shouldAnimate !== false ? "update" : "none";
   }
-  return w.globals.resized ? "none" : "intro";
+  return w2.globals.resized ? "none" : "intro";
 }
-function durationFor(w, mode) {
+function durationFor(w2, mode) {
   var _a, _b;
-  const anims = w.config.chart.animations;
+  const anims = w2.config.chart.animations;
   if (!anims.enabled || mode === "none") return 0;
   if (mode === "intro") return (_a = anims.speed) != null ? _a : 500;
   const dyn = anims.dynamicAnimation;
@@ -5979,10 +6013,10 @@ class SunburstChart {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
+  constructor(w2, ctx) {
     this.ctx = ctx;
-    this.w = w;
-    const cnf = w.config;
+    this.w = w2;
+    const cnf = w2.config;
     this.cfg = cnf.plotOptions.sunburst;
     this.strokeWidth = cnf.stroke.show ? cnf.stroke.width : 0;
     this.strokeColor = Array.isArray(cnf.stroke.colors) ? cnf.stroke.colors[0] : cnf.stroke.colors || "#fff";
@@ -6000,7 +6034,7 @@ class SunburstChart {
     this._nodesAll = [];
     this._innerR = () => 0;
     this._outerR = () => 0;
-    this._tooltip = new NodeTooltip(w, this.ctx);
+    this._tooltip = new NodeTooltip(w2, this.ctx);
     this._lblSeq = 0;
     this._morphLeafIndex = 0;
     this._graphics = null;
@@ -6013,23 +6047,23 @@ class SunburstChart {
    * @returns {any} SVG group
    */
   draw(series) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     this._graphics = graphics;
     const g2 = graphics.group({ class: "apexcharts-sunburst" });
-    if (w.globals.noData || !series || !series.length) return g2;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
+    if (w2.globals.noData || !series || !series.length) return g2;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
     this.centerX = gw / 2 + (this.cfg.offsetX || 0);
     this.centerY = gh / 2 + (this.cfg.offsetY || 0);
-    this.maxRadius = Math.min(gw, gh) / 2.05 - this.strokeWidth - (!w.config.chart.sparkline.enabled ? w.config.chart.dropShadow.blur : 0);
+    this.maxRadius = Math.min(gw, gh) / 2.05 - this.strokeWidth - (!w2.config.chart.sparkline.enabled ? w2.config.chart.dropShadow.blur : 0);
     if (this.maxRadius < 5) return g2;
-    this._roots = buildHierarchy(w);
+    this._roots = buildHierarchy(w2);
     if (!this._roots.length) return g2;
     this._roots.forEach(fillValues);
     this._validateStrict();
     this._nodesAll = [];
-    const colors = w.globals.colors || [];
+    const colors = w2.globals.colors || [];
     this._roots.forEach((r2, i2) => {
       colorPass(
         r2,
@@ -6045,12 +6079,12 @@ class SunburstChart {
     g2.add(this._ringsG);
     g2.add(this._labelsG);
     this._focus = focusByKey(
-      w.globals.sunburstFocusKey,
+      w2.globals.sunburstFocusKey,
       this._nodesAll,
       this._roots
     );
     this._relayout(this._focus);
-    this._applyLayout(resolveMode(w));
+    this._applyLayout(resolveMode(w2));
     this._renderBreadcrumb();
     return g2;
   }
@@ -6116,8 +6150,8 @@ class SunburstChart {
    */
   _applyLayout(mode) {
     var _a;
-    const w = this.w;
-    const dur = durationFor(w, mode);
+    const w2 = this.w;
+    const dur = durationFor(w2, mode);
     const gen = ++this._zoomGen;
     const morph = (
       /** @type {any} */
@@ -6131,9 +6165,9 @@ class SunburstChart {
       this.ctx._sunburstPrevGeoms
     ) : null;
     const geo = (n2) => n2._cur || { a0: n2._t0, a1: n2._t1, iR: n2._iR, oR: n2._oR };
-    const pinch = (c2) => {
-      const m2 = (c2.a0 + c2.a1) / 2;
-      return { a0: m2, a1: m2, iR: c2.iR, oR: c2.iR };
+    const pinch = (c) => {
+      const m2 = (c.a0 + c.a1) / 2;
+      return { a0: m2, a1: m2, iR: c.iR, oR: c.iR };
     };
     this._nodesAll.forEach((node) => {
       if (node._show) {
@@ -6166,8 +6200,8 @@ class SunburstChart {
     });
     if (prev && dur && !morphActive) {
       const keys = new Set(this._nodesAll.map((n2) => n2._show && n2._key));
-      prev.forEach((p2, k2) => {
-        if (keys.has(k2) || !(p2._show || p2._cur)) return;
+      prev.forEach((p2, k) => {
+        if (keys.has(k) || !(p2._show || p2._cur)) return;
         const el = this._graphics.drawPath({
           fill: p2._color,
           stroke: this.strokeColor,
@@ -6176,13 +6210,13 @@ class SunburstChart {
         });
         el.node.setAttribute("data:name", p2.name);
         this._ringsG.add(el.attr({ opacity: p2._el.attr("opacity") }));
-        const c2 = geo(p2);
-        const g2 = { _el: el, _color: p2._color, name: p2.name, _key: k2, _cur: c2 };
+        const c = geo(p2);
+        const g2 = { _el: el, _color: p2._color, name: p2.name, _key: k, _cur: c };
         this._nodesAll.push(g2);
         if (this._midMorph(p2)) {
           this._adopt(g2, p2);
           this._continueMorph(g2, null, dur, gen);
-        } else this._animateArc(g2, c2, pinch(c2), dur, true, false, gen);
+        } else this._animateArc(g2, c, pinch(c), dur, true, false, gen);
       });
     }
     const end = Math.max(dur, morphDur);
@@ -6190,14 +6224,14 @@ class SunburstChart {
       this._ringsG.animate(end).after(() => {
         if (this._zoomGen === gen && this._ringsG.node.isConnected)
           new Animations(
-            w,
+            w2,
             /** @type {any} */
             this.ctx
           ).animationCompleted(
             this._ringsG.node
           );
       });
-    } else w.globals.animationEnded = true;
+    } else w2.globals.animationEnded = true;
     handOffGeoms(
       this.ctx,
       "_sunburstPrevGeoms",
@@ -6473,7 +6507,7 @@ class SunburstChart {
    */
   _renderCurvedLabel(node) {
     const style = this.cfg.dataLabels.style;
-    const w = this.w;
+    const w2 = this.w;
     const r2 = (node._iR + node._oR) / 2;
     const mid = ((node._t0 + node._t1) / 2 % 360 + 360) % 360;
     const flip = mid > 90 && mid < 270;
@@ -6484,7 +6518,7 @@ class SunburstChart {
     const p2 = this._ptAt(r2, to);
     const largeArc = Math.abs(to - from) > 180 ? 1 : 0;
     const sweep = flip ? 0 : 1;
-    const id = `apx-sb-lbl-${w.globals.cuid}-${this._lblSeq++}`;
+    const id = `apx-sb-lbl-${w2.globals.cuid}-${this._lblSeq++}`;
     const guide = BrowserAPIs.createElementNS(SVGNS$2, "path");
     guide.setAttribute("id", id);
     guide.setAttribute(
@@ -6626,10 +6660,10 @@ class IcicleChart {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
+  constructor(w2, ctx) {
     this.ctx = ctx;
-    this.w = w;
-    const cnf = w.config;
+    this.w = w2;
+    const cnf = w2.config;
     this.cfg = cnf.plotOptions.icicle;
     this.strokeWidth = cnf.stroke.show ? cnf.stroke.width : 0;
     this.strokeColor = Array.isArray(cnf.stroke.colors) ? cnf.stroke.colors[0] : cnf.stroke.colors || "#fff";
@@ -6643,7 +6677,7 @@ class IcicleChart {
     this._zoomGen = 0;
     this._roots = [];
     this._nodesAll = [];
-    this._tooltip = new NodeTooltip(w, this.ctx);
+    this._tooltip = new NodeTooltip(w2, this.ctx);
     this._graphics = null;
     this._cellsG = null;
     this._labelsG = null;
@@ -6654,13 +6688,13 @@ class IcicleChart {
    * @returns {any} SVG group
    */
   draw(series) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     this._graphics = graphics;
     const g2 = graphics.group({ class: "apexcharts-icicle" });
-    if (w.globals.noData || !series || !series.length) return g2;
-    this.width = w.layout.gridWidth;
-    this.height = w.layout.gridHeight;
+    if (w2.globals.noData || !series || !series.length) return g2;
+    this.width = w2.layout.gridWidth;
+    this.height = w2.layout.gridHeight;
     if (this.width < 5 || this.height < 5) return g2;
     const dir = this.cfg.direction;
     this._vertical = dir !== "right" && dir !== "left";
@@ -6684,12 +6718,12 @@ class IcicleChart {
     g2.add(this._cellsG);
     g2.add(this._labelsG);
     this._focus = focusByKey(
-      w.globals.icicleFocusKey,
+      w2.globals.icicleFocusKey,
       this._nodesAll,
       this._roots
     );
     this._relayout(this._focus);
-    this._applyLayout(resolveMode(w));
+    this._applyLayout(resolveMode(w2));
     this._renderBreadcrumb();
     return g2;
   }
@@ -6895,21 +6929,21 @@ class IcicleChart {
         if (!node._el) node._el = this._createCellEl(node);
         this._animateCell(node, was, this._box(node), dur, true, false, gen);
       } else if (node._el && node._cur) {
-        const c2 = node._cur;
+        const c = node._cur;
         const collapsed = {
-          x: c2.x + c2.w / 2,
-          y: c2.y + c2.h / 2,
+          x: c.x + c.w / 2,
+          y: c.y + c.h / 2,
           w: 0,
           h: 0
         };
-        this._animateCell(node, c2, collapsed, dur, true, false, gen);
+        this._animateCell(node, c, collapsed, dur, true, false, gen);
       }
     });
     handOffGeoms(this.ctx, "_iciclePrevGeoms", this._nodesAll, (n2) => {
       if (!n2._show && !n2._sub) return null;
-      const b = this._box(n2);
-      if (n2._sub) b.s = 1;
-      return () => n2._cur || b;
+      const b2 = this._box(n2);
+      if (n2._sub) b2.s = 1;
+      return () => n2._cur || b2;
     });
     this._renderLabels(dur);
   }
@@ -7277,10 +7311,10 @@ function stdDev(values) {
 }
 function fiveNumberSummary(values, opts = {}) {
   if (!Array.isArray(values) || values.length === 0) return null;
-  const sorted = values.slice().sort((a2, b) => a2 - b);
-  const q1 = x(sorted, 0.25);
-  const median = x(sorted, 0.5);
-  const q3 = x(sorted, 0.75);
+  const sorted = values.slice().sort((a2, b2) => a2 - b2);
+  const q1 = T(sorted, 0.25);
+  const median = T(sorted, 0.5);
+  const q3 = T(sorted, 0.75);
   const iqr = q3 - q1;
   let lo = sorted[0];
   let hi = sorted[sorted.length - 1];
@@ -7290,35 +7324,35 @@ function fiveNumberSummary(values, opts = {}) {
     const hiFence = q3 + 1.5 * iqr;
     let i2 = 0;
     while (i2 < sorted.length && sorted[i2] < loFence) i2++;
-    let j = sorted.length - 1;
-    while (j >= 0 && sorted[j] > hiFence) j--;
-    if (i2 <= j) {
+    let j2 = sorted.length - 1;
+    while (j2 >= 0 && sorted[j2] > hiFence) j2--;
+    if (i2 <= j2) {
       lo = sorted[i2];
-      hi = sorted[j];
-      outliers = sorted.slice(0, i2).concat(sorted.slice(j + 1));
+      hi = sorted[j2];
+      outliers = sorted.slice(0, i2).concat(sorted.slice(j2 + 1));
     }
   }
   return { summary: [lo, q1, median, q3, hi], outliers, iqr };
 }
 function kernelDensity(values, opts = {}) {
   if (!Array.isArray(values) || values.length === 0) return null;
-  const sorted = values.slice().sort((a2, b) => a2 - b);
+  const sorted = values.slice().sort((a2, b2) => a2 - b2);
   const n2 = sorted.length;
   let h2 = opts.bandwidth;
   if (!(typeof h2 === "number" && h2 > 0)) {
     const sd = stdDev(sorted);
-    const iqr = x(sorted, 0.75) - x(sorted, 0.25);
+    const iqr = T(sorted, 0.75) - T(sorted, 0.25);
     const spread = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
     h2 = 0.9 * spread * Math.pow(n2, -1 / 5);
   }
   if (!isFinite(h2) || h2 <= 0) {
-    const v = sorted[0];
-    const eps = Math.abs(v) > 0 ? Math.abs(v) * 1e-3 : 1e-3;
+    const v2 = sorted[0];
+    const eps = Math.abs(v2) > 0 ? Math.abs(v2) * 1e-3 : 1e-3;
     return {
       density: [
-        [v - eps, 0],
-        [v, 1],
-        [v + eps, 0]
+        [v2 - eps, 0],
+        [v2, 1],
+        [v2 + eps, 0]
       ],
       bandwidth: eps
     };
@@ -7344,16 +7378,16 @@ function normalizeCounts(counts, opts = {}) {
   let out = counts.slice();
   if (opts.cumulative) {
     let acc = 0;
-    out = out.map((c2) => acc += c2);
+    out = out.map((c) => acc += c);
   }
-  const total = counts.reduce((a2, b) => a2 + b, 0);
+  const total = counts.reduce((a2, b2) => a2 + b2, 0);
   if (total <= 0) return out;
   if (opts.normalize === "relative") {
-    return out.map((c2) => c2 / total * 100);
+    return out.map((c) => c / total * 100);
   }
   if (opts.normalize === "density") {
-    const w = opts.binWidth;
-    if (typeof w === "number" && w > 0) return out.map((c2) => c2 / (total * w));
+    const w2 = opts.binWidth;
+    if (typeof w2 === "number" && w2 > 0) return out.map((c) => c / (total * w2));
   }
   return out;
 }
@@ -7369,13 +7403,13 @@ function observationsOf(d2, allowFlatY) {
   if (!raw) return null;
   const out = [];
   for (let i2 = 0; i2 < raw.length; i2++) {
-    const v = Utils.parseNumber(raw[i2]);
-    if (v !== null && isFinite(v)) out.push(v);
+    const v2 = Utils.parseNumber(raw[i2]);
+    if (v2 !== null && isFinite(v2)) out.push(v2);
   }
   return out.length ? out : null;
 }
-function derivedStats(w, kind) {
-  const all = w.statsDerived || (w.statsDerived = {});
+function derivedStats(w2, kind) {
+  const all = w2.statsDerived || (w2.statsDerived = {});
   return all[kind] || (all[kind] = /* @__PURE__ */ new Map());
 }
 function deriveStat(derived, key, values, opts, fn) {
@@ -7388,21 +7422,21 @@ function isDerived(derived, key, value) {
   const e2 = (derived.get(key) || {}).e;
   return !!e2 && JSON.stringify(e2.density || e2.summary) === JSON.stringify(value);
 }
-function raincloudTransform(ser, w) {
+function raincloudTransform(ser, w2) {
   var _a, _b;
   if (!Array.isArray(ser)) return ser;
-  const violinCfg = ((_a = w.config.plotOptions) == null ? void 0 : _a.violin) || {};
+  const violinCfg = ((_a = w2.config.plotOptions) == null ? void 0 : _a.violin) || {};
   const kde = violinCfg.kde || {};
   const whiskers = ((_b = violinCfg.box) == null ? void 0 : _b.whiskers) || "minmax";
-  const ourDensity = derivedStats(w, "raincloudDensity");
-  const ourSummary = derivedStats(w, "raincloudSummary");
+  const ourDensity = derivedStats(w2, "raincloudDensity");
+  const ourSummary = derivedStats(w2, "raincloudSummary");
   return ser.map((s2, i2) => {
     if (!Array.isArray(s2 == null ? void 0 : s2.data) || s2.type && s2.type !== "raincloud" && s2.type !== "violin") {
       return s2;
     }
     let touched = false;
-    const data = s2.data.map((d2, j) => {
-      const key = i2 + ":" + j;
+    const data = s2.data.map((d2, j2) => {
+      const key = i2 + ":" + j2;
       const y2 = (d2 == null ? void 0 : d2.y) && typeof d2.y === "object" && !Array.isArray(d2.y) ? d2.y : {};
       const needDensity = !Array.isArray(y2.density) || !y2.density.length || isDerived(ourDensity, key, y2.density);
       const needSummary = !Array.isArray(y2.summary) || y2.summary.length !== 5 || isDerived(ourSummary, key, y2.summary);
@@ -7446,8 +7480,8 @@ class Breadcrumb {
    * @param {import('../../types/internal').ChartContext} ctx
    * @param {import('./Drilldown').default} drilldown
    */
-  constructor(w, ctx, drilldown) {
-    this.w = w;
+  constructor(w2, ctx, drilldown) {
+    this.w = w2;
     this.ctx = ctx;
     this.drilldown = drilldown;
   }
@@ -7456,8 +7490,8 @@ class Breadcrumb {
    */
   render(path) {
     if (!Environment.isBrowser()) return;
-    const w = this.w;
-    const elWrap = w.dom.elWrap;
+    const w2 = this.w;
+    const elWrap = w2.dom.elWrap;
     if (!elWrap) return;
     const existing = elWrap.querySelector(
       ".apexcharts-breadcrumb[aria-label^=Drill]"
@@ -7465,7 +7499,7 @@ class Breadcrumb {
     if (existing && existing.parentNode) {
       existing.parentNode.removeChild(existing);
     }
-    const cfg = w.config.drilldown && w.config.drilldown.breadcrumb;
+    const cfg = w2.config.drilldown && w2.config.drilldown.breadcrumb;
     if (!cfg || cfg.show === false) return;
     if (this.drilldown.depth === 0) return;
     const nav = BrowserAPIs.createElementNS(XHTML$1, "nav");
@@ -7518,7 +7552,7 @@ class Breadcrumb {
     if (this.w.globals.axisCharts) {
       placeInReservedBand(this.w, this.ctx, nav, cfg);
     }
-    avoidChromeOverlap(w, nav);
+    avoidChromeOverlap(w2, nav);
   }
   /**
    * @param {string|number} id
@@ -7549,8 +7583,8 @@ class DrilldownLoading {
   /**
    * @param {import('../../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
     this.el = null;
   }
   /** @returns {any} the drilldown.loading config, normalised. */
@@ -7611,9 +7645,9 @@ class Drilldown {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
+  constructor(w2, ctx) {
     var _a, _b;
-    this.w = w;
+    this.w = w2;
     this.ctx = ctx;
     this.stack = [];
     this._nav = 0;
@@ -7621,20 +7655,20 @@ class Drilldown {
     this._pending = null;
     this._warnedUnreachable = false;
     this._warnedNoSliceOffset = false;
-    this.breadcrumb = new Breadcrumb(w, ctx, this);
-    this.loading = new DrilldownLoading(w);
+    this.breadcrumb = new Breadcrumb(w2, ctx, this);
+    this.loading = new DrilldownLoading(w2);
     this._onPointSelect = this._onPointSelect.bind(this);
     this._afterRender = this._afterRender.bind(this);
     this._onPlotDown = this._onPlotDown.bind(this);
     this._onPlotClick = this._onPlotClick.bind(this);
     this._downAt = null;
     this._plotClickWired = null;
-    this._wasOn = !!((_a = w.config.drilldown) == null ? void 0 : _a.enabled);
+    this._wasOn = !!((_a = w2.config.drilldown) == null ? void 0 : _a.enabled);
     this.ctx.addEventListener("dataPointSelection", this._onPointSelect);
     this.ctx.addEventListener("mounted", this._afterRender);
     this.ctx.addEventListener("updated", this._afterRender);
-    if (((_b = w.config.drilldown) == null ? void 0 : _b.enabled) && w.config.markers) {
-      w.config.markers.discrete = this._drillMarkers(w.config.series);
+    if (((_b = w2.config.drilldown) == null ? void 0 : _b.enabled) && w2.config.markers) {
+      w2.config.markers.discrete = this._drillMarkers(w2.config.series);
     }
   }
   // ─── Observable state ──────────────────────────────────────────────────────
@@ -7725,7 +7759,7 @@ class Drilldown {
       // A resolver drill from a point with no id has nothing better to show
       // in the breadcrumb than the point it came from.
       name: (_a = child.name) != null ? _a : child.id == null ? this._pointLabel(triggerPoint, meta) : void 0,
-      keys: VIEW_FIELDS.filter((k2) => child[k2]),
+      keys: VIEW_FIELDS.filter((k) => child[k]),
       restore: this._snapshot()
     };
     this.stack.push(level);
@@ -7824,8 +7858,8 @@ class Drilldown {
    * @returns {boolean}
    */
   _stale() {
-    const w = this.w;
-    return !w || !w.globals || w.globals.isDestroyed === true || this._retired();
+    const w2 = this.w;
+    return !w2 || !w2.globals || w2.globals.isDestroyed === true || this._retired();
   }
   /** @returns {boolean} whether resolved async levels are cached. */
   _cacheEnabled() {
@@ -7868,13 +7902,13 @@ class Drilldown {
    */
   _snapshot() {
     const r2 = this.ctx.responsive;
-    const c2 = r2 ? r2.withoutBreakpoints(this.w.config) : this.w.config;
-    const snap = { series: this._uncollapseSeries(Utils.clone(c2.series)) };
-    if (Array.isArray(c2.labels) && c2.labels.length) {
-      snap.labels = Utils.clone(c2.labels);
+    const c = r2 ? r2.withoutBreakpoints(this.w.config) : this.w.config;
+    const snap = { series: this._uncollapseSeries(Utils.clone(c.series)) };
+    if (Array.isArray(c.labels) && c.labels.length) {
+      snap.labels = Utils.clone(c.labels);
     }
-    snap.chart = { type: c2.chart.type, stacked: c2.chart.stacked };
-    for (const k2 of VIEW_FIELDS) snap[k2] = Utils.clone(c2[k2]);
+    snap.chart = { type: c.chart.type, stacked: c.chart.stacked };
+    for (const k of VIEW_FIELDS) snap[k] = Utils.clone(c[k]);
     const last = this.w.globals.lastXAxis;
     if (snap.xaxis && last) {
       snap.xaxis.min = last.min;
@@ -7893,14 +7927,14 @@ class Drilldown {
    * @returns {any[]}
    */
   _uncollapseSeries(series) {
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     const entries = [
       ...gl.collapsedSeries || [],
       ...gl.ancillaryCollapsedSeries || []
     ];
     if (!entries.length) return series;
-    const type = w.config.chart.type;
+    const type = w2.config.chart.type;
     const objectFormPie = (type === "pie" || type === "donut" || type === "polarArea") && series.length === 1 && series[0] && typeof series[0] === "object" && Array.isArray(series[0].data);
     const container = objectFormPie ? series[0].data : series;
     for (const entry of entries) {
@@ -7925,7 +7959,7 @@ class Drilldown {
    * @param {Set<string>} [keys]
    */
   _copyOptionalViewFields(view, src, keys) {
-    for (const k2 of VIEW_FIELDS) if (keys ? keys.has(k2) : src[k2]) view[k2] = src[k2];
+    for (const k of VIEW_FIELDS) if (keys ? keys.has(k) : src[k]) view[k] = src[k];
   }
   /**
    * Build an updateOptions/updateSeries payload for drilling INTO a child level.
@@ -7970,19 +8004,19 @@ class Drilldown {
    */
   _apply(view, direction, meta) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     this._nav++;
-    w.interact.selectedDataPoints = [];
-    w.globals.collapsedSeries = [];
-    w.globals.collapsedSeriesIndices = [];
-    w.globals.ancillaryCollapsedSeries = [];
-    w.globals.ancillaryCollapsedSeriesIndices = [];
-    w.globals.allSeriesCollapsed = false;
-    w.globals.risingSeries = [];
+    w2.interact.selectedDataPoints = [];
+    w2.globals.collapsedSeries = [];
+    w2.globals.collapsedSeriesIndices = [];
+    w2.globals.ancillaryCollapsedSeries = [];
+    w2.globals.ancillaryCollapsedSeriesIndices = [];
+    w2.globals.allSeriesCollapsed = false;
+    w2.globals.risingSeries = [];
     view.markers = __spreadProps(__spreadValues({}, view.markers || {}), {
       discrete: this._drillMarkers(view.series)
     });
-    const animate = (!w.config.drilldown.animation || w.config.drilldown.animation.enabled !== false) && w.config.chart.animations.enabled !== false;
+    const animate = (!w2.config.drilldown.animation || w2.config.drilldown.animation.enabled !== false) && w2.config.chart.animations.enabled !== false;
     if (direction === "down") this._fire("drillDownStart", meta);
     (_a = this.ctx.highlightFilter) == null ? void 0 : _a.drillView(view);
     const runUpdate = (anim) => this.ctx.updateOptions(view, false, anim, false, false);
@@ -8223,9 +8257,9 @@ class Drilldown {
   }
   _afterRender() {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     if (this._retired()) return;
-    const on = (_a = w.config.drilldown) == null ? void 0 : _a.enabled;
+    const on = (_a = w2.config.drilldown) == null ? void 0 : _a.enabled;
     if (!on && !this.stack.length && !this._wasOn) return;
     this._wasOn = on;
     if (on) {
@@ -8233,8 +8267,8 @@ class Drilldown {
       this._wirePlotClick();
     }
     this.breadcrumb.render(this.path);
-    if (w.config.markers) {
-      w.config.markers.discrete = this._drillMarkers(on && w.config.series);
+    if (w2.config.markers) {
+      w2.config.markers.discrete = this._drillMarkers(on && w2.config.series);
     }
   }
   /**
@@ -8252,16 +8286,16 @@ class Drilldown {
    */
   _markDrillableTargets() {
     if (!Environment.isBrowser()) return;
-    const w = this.w;
-    const baseEl = w.dom.baseEl;
-    const series = w.config.series;
+    const w2 = this.w;
+    const baseEl = w2.dom.baseEl;
+    const series = w2.config.series;
     if (!baseEl || !Array.isArray(series)) return;
     const want = /* @__PURE__ */ new Set();
     series.forEach((s2, i2) => {
       if (s2 && Array.isArray(s2.data)) {
-        s2.data.forEach((point, j) => {
+        s2.data.forEach((point, j2) => {
           if (point && typeof point === "object" && point.drilldown != null) {
-            want.add(i2 + ":" + j);
+            want.add(i2 + ":" + j2);
           }
         });
       }
@@ -8269,9 +8303,9 @@ class Drilldown {
     if (!want.size) return;
     const found = /* @__PURE__ */ new Set();
     baseEl.querySelectorAll("[index][j]").forEach((node) => {
-      const k2 = node.getAttribute("index") + ":" + node.getAttribute("j");
-      if (!want.has(k2)) return;
-      found.add(k2);
+      const k = node.getAttribute("index") + ":" + node.getAttribute("j");
+      if (!want.has(k)) return;
+      found.add(k);
       if (this._isClickThroughMark(node)) {
         node.classList.remove("no-pointer-events");
       }
@@ -8335,8 +8369,8 @@ class Drilldown {
    * @returns {any}
    */
   _onPlotClick(e2) {
-    const w = this.w;
-    if (!w.config.drilldown || !w.config.drilldown.enabled) return void 0;
+    const w2 = this.w;
+    if (!w2.config.drilldown || !w2.config.drilldown.enabled) return void 0;
     const down = this._downAt;
     this._downAt = null;
     if (down && Math.hypot(e2.clientX - down.x, e2.clientY - down.y) > 4) {
@@ -8353,17 +8387,17 @@ class Drilldown {
     )) {
       return void 0;
     }
-    const i2 = w.interact.capturedSeriesIndex;
-    const j = w.interact.capturedDataPointIndex;
-    if (i2 == null || j == null || i2 < 0 || j < 0) return void 0;
-    if (!this._isPointBasedSeries(w.config.series[i2])) return void 0;
-    const point = this._pointAt(i2, j);
+    const i2 = w2.interact.capturedSeriesIndex;
+    const j2 = w2.interact.capturedDataPointIndex;
+    if (i2 == null || j2 == null || i2 < 0 || j2 < 0) return void 0;
+    if (!this._isPointBasedSeries(w2.config.series[i2])) return void 0;
+    const point = this._pointAt(i2, j2);
     if (!point || typeof point !== "object" || point.drilldown == null) {
       return void 0;
     }
     return this.drillDown(point.drilldown, point, {
       seriesIndex: i2,
-      dataPointIndex: j
+      dataPointIndex: j2
     });
   }
   /**
@@ -8396,9 +8430,9 @@ class Drilldown {
    * @returns {any[]}
    */
   _drillMarkers(series) {
-    const w = this.w;
-    const cfg = w.config.drilldown;
-    const authored = Array.isArray(w.config.markers && w.config.markers.discrete) ? w.config.markers.discrete.filter(
+    const w2 = this.w;
+    const cfg = w2.config.drilldown;
+    const authored = Array.isArray(w2.config.markers && w2.config.markers.discrete) ? w2.config.markers.discrete.filter(
       (d2) => !d2 || !d2[DRILL_MARKER]
     ) : [];
     const mk = cfg && cfg.marker || {};
@@ -8408,9 +8442,9 @@ class Drilldown {
       if (!this._seriesNeedsDrillMarker(i2, s2)) return;
       const data = s2 && Array.isArray(s2.data) ? s2.data : null;
       if (!data) return;
-      data.forEach((point, j) => {
+      data.forEach((point, j2) => {
         if (!point || typeof point !== "object" || point.drilldown == null) return;
-        const entry = { seriesIndex: i2, dataPointIndex: j, [DRILL_MARKER]: true };
+        const entry = { seriesIndex: i2, dataPointIndex: j2, [DRILL_MARKER]: true };
         if (mk.size !== void 0) entry.size = mk.size;
         if (mk.shape !== void 0) entry.shape = mk.shape;
         if (mk.fillColor !== void 0) entry.fillColor = mk.fillColor;
@@ -8451,8 +8485,8 @@ class Waterfall {
    * @param {any} w
    * @param {any} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
   }
   /** @returns {boolean} */
@@ -8467,41 +8501,41 @@ class Waterfall {
    */
   drawConnectors() {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     if (!this.isActive()) return;
-    const cfg = (_b = (_a = w.config.plotOptions) == null ? void 0 : _a.waterfall) == null ? void 0 : _b.connectors;
+    const cfg = (_b = (_a = w2.config.plotOptions) == null ? void 0 : _a.waterfall) == null ? void 0 : _b.connectors;
     if (!cfg || cfg.show === false) return;
-    const host = w.dom.elGraphical;
-    const geo = w.waterfallData && w.waterfallData.geometry;
+    const host = w2.dom.elGraphical;
+    const geo = w2.waterfallData && w2.waterfallData.geometry;
     if (!host || !geo) return;
     this.removeConnectors();
-    const graphics = new Graphics(w, this.ctx);
+    const graphics = new Graphics(w2, this.ctx);
     const group2 = graphics.group({ class: "apexcharts-waterfall-connectors" });
-    const color = cfg.color || w.config.grid.borderColor;
+    const color = cfg.color || w2.config.grid.borderColor;
     const strokeWidth = cfg.strokeWidth == null ? 1 : cfg.strokeWidth;
     const dashArray = cfg.strokeDashArray == null ? 3 : cfg.strokeDashArray;
     let drawn = 0;
     for (let i2 = 0; i2 < geo.length; i2++) {
       const bars = geo[i2];
       if (!Array.isArray(bars)) continue;
-      for (let j = 0; j < bars.length - 1; j++) {
-        const a2 = bars[j];
-        const b = bars[j + 1];
-        if (!a2 || !b) continue;
-        const gap = b.slotStart - a2.slotEnd;
+      for (let j2 = 0; j2 < bars.length - 1; j2++) {
+        const a2 = bars[j2];
+        const b2 = bars[j2 + 1];
+        if (!a2 || !b2) continue;
+        const gap = b2.slotStart - a2.slotEnd;
         if (!(gap > 0.5)) continue;
         const line = a2.horizontal ? graphics.drawLine(
           a2.levelEnd,
           a2.slotEnd,
           a2.levelEnd,
-          b.slotStart,
+          b2.slotStart,
           color,
           dashArray,
           strokeWidth
         ) : graphics.drawLine(
           a2.slotEnd,
           a2.levelEnd,
-          b.slotStart,
+          b2.slotStart,
           a2.levelEnd,
           color,
           dashArray,
@@ -8513,7 +8547,7 @@ class Waterfall {
       }
     }
     if (!drawn) return;
-    group2.attr("clip-path", `url(#gridRectBarMask${w.globals.cuid})`);
+    group2.attr("clip-path", `url(#gridRectBarMask${w2.globals.cuid})`);
     const xaxisEl = host.node.querySelector(".apexcharts-xaxis");
     if (xaxisEl) {
       host.node.insertBefore(group2.node, xaxisEl);
@@ -8539,11 +8573,11 @@ class Waterfall {
    * @param {any} group
    */
   holdUntilBarsLand(group2) {
-    const w = this.w;
-    const animate = Environment.isBrowser() && w.globals.shouldAnimate && !w.globals.animationEnded;
+    const w2 = this.w;
+    const animate = Environment.isBrowser() && w2.globals.shouldAnimate && !w2.globals.animationEnded;
     if (!animate) return;
     group2.node.classList.add("apexcharts-element-hidden");
-    w.globals.delayedElements.push({ el: group2.node, holdUntilComplete: true });
+    w2.globals.delayedElements.push({ el: group2.node, holdUntilComplete: true });
   }
 }
 function collapsedIndices(gl) {
@@ -8576,14 +8610,14 @@ function xKey(x2, datetime) {
 }
 function withX(data, categories) {
   return data.map(
-    (d2, j) => d2 !== null && typeof d2 === "object" ? d2 : {
-      x: categories && categories[j] !== void 0 ? categories[j] : j + 1,
+    (d2, j2) => d2 !== null && typeof d2 === "object" ? d2 : {
+      x: categories && categories[j2] !== void 0 ? categories[j2] : j2 + 1,
       y: d2
     }
   );
 }
-function readDatum$2(d2, j, categories) {
-  const fallbackX = categories && categories[j] !== void 0 ? categories[j] : j + 1;
+function readDatum$2(d2, j2, categories) {
+  const fallbackX = categories && categories[j2] !== void 0 ? categories[j2] : j2 + 1;
   if (d2 == null) {
     return {
       x: fallbackX,
@@ -8614,8 +8648,8 @@ function readDatum$2(d2, j, categories) {
   return { x: fallbackX, y: d2, isSubtotal: false, isTotal: false, rest: {} };
 }
 function isPrecomputed(data) {
-  for (let j = 0; j < data.length; j++) {
-    const d2 = data[j];
+  for (let j2 = 0; j2 < data.length; j2++) {
+    const d2 = data[j2];
     const y2 = Array.isArray(d2) ? d2[1] : d2 && typeof d2 === "object" ? d2.y : d2;
     if (Array.isArray(y2) && y2.length === 2) return true;
   }
@@ -8623,18 +8657,18 @@ function isPrecomputed(data) {
 }
 function fillFor(datum, kind, colors) {
   if (datum && datum.fillColor) return datum.fillColor;
-  const c2 = colors[kind];
-  return typeof c2 === "string" && c2 ? c2 : void 0;
+  const c = colors[kind];
+  return typeof c === "string" && c ? c : void 0;
 }
 function accumulate(data, categories, colors) {
   const rows = [];
   const values = [];
   let running = 0;
   let cut = 0;
-  for (let j = 0; j < data.length; j++) {
+  for (let j2 = 0; j2 < data.length; j2++) {
     const { x: x2, y: y2, isSubtotal, isTotal, rest } = readDatum$2(
-      data[j],
-      j,
+      data[j2],
+      j2,
       categories
     );
     let start;
@@ -8666,10 +8700,10 @@ function accumulate(data, categories, colors) {
   }
   return { data: rows, values };
 }
-function waterfallTransform(ser, w) {
+function waterfallTransform(ser, w2) {
   var _a, _b, _c;
-  const cnf = w.config;
-  const gl = w.globals;
+  const cnf = w2.config;
+  const gl = w2.globals;
   if (!Array.isArray(ser)) return ser;
   if (!gl.waterfallRawSeries) {
     gl.waterfallRawSeries = stashSeries(ser, gl);
@@ -8700,7 +8734,7 @@ function waterfallTransform(ser, w) {
     values[i2] = acc.values;
     return __spreadProps(__spreadValues({}, s2), { data: acc.data });
   });
-  w.waterfallData = {
+  w2.waterfallData = {
     values,
     // A non-null sink is what tells RangeBar to record the px box it drew each
     // column in, which the connector layer joins up. Fresh every parse.
@@ -8710,8 +8744,8 @@ function waterfallTransform(ser, w) {
 }
 registerSeriesTransform("waterfall", waterfallTransform);
 _core__default.registerFeatures({ waterfall: Waterfall });
-function readDatum$1(d2, j, categories) {
-  const fallbackX = categories && categories[j] !== void 0 ? categories[j] : j + 1;
+function readDatum$1(d2, j2, categories) {
+  const fallbackX = categories && categories[j2] !== void 0 ? categories[j2] : j2 + 1;
   if (d2 == null) return { x: fallbackX, y: null, rest: {} };
   if (Array.isArray(d2)) {
     return { x: d2[0] !== void 0 ? d2[0] : fallbackX, y: d2[1], rest: {} };
@@ -8722,8 +8756,8 @@ function readDatum$1(d2, j, categories) {
   return { x: fallbackX, y: d2, rest: {} };
 }
 function isPairShaped$1(data) {
-  for (let j = 0; j < data.length; j++) {
-    const d2 = data[j];
+  for (let j2 = 0; j2 < data.length; j2++) {
+    const d2 = data[j2];
     const y2 = Array.isArray(d2) ? d2[1] : d2 && typeof d2 === "object" ? d2.y : d2;
     if (Array.isArray(y2) && y2.length === 2) return true;
   }
@@ -8738,8 +8772,8 @@ function joinOnX$1(raw, categories) {
   for (let i2 = 0; i2 < raw.length; i2++) {
     const data = Array.isArray((_a = raw[i2]) == null ? void 0 : _a.data) ? raw[i2].data : [];
     const map = /* @__PURE__ */ new Map();
-    for (let j = 0; j < data.length; j++) {
-      const { x: x2, y: y2, rest } = readDatum$1(data[j], j, categories);
+    for (let j2 = 0; j2 < data.length; j2++) {
+      const { x: x2, y: y2, rest } = readDatum$1(data[j2], j2, categories);
       const key = x2 instanceof Date ? x2.getTime() : x2;
       if (!seen.has(key)) {
         seen.set(key, xs.length);
@@ -8756,10 +8790,10 @@ function joinOnX$1(raw, categories) {
   }
   return { xs, rows, byX };
 }
-function dumbbellTransform(ser, w) {
+function dumbbellTransform(ser, w2) {
   var _a;
-  const cnf = w.config;
-  const gl = w.globals;
+  const cnf = w2.config;
+  const gl = w2.globals;
   if (!Array.isArray(ser)) return ser;
   if (!gl.dumbbellRawSeries) {
     gl.dumbbellRawSeries = stashSeries(ser, gl);
@@ -8769,7 +8803,7 @@ function dumbbellTransform(ser, w) {
     (s2) => isPairShaped$1(Array.isArray(s2 == null ? void 0 : s2.data) ? s2.data : [])
   );
   if (alreadyPaired) {
-    w.dumbbellData = {
+    w2.dumbbellData = {
       form: "pairs",
       names: [],
       values: [],
@@ -8785,16 +8819,16 @@ function dumbbellTransform(ser, w) {
   const values = [];
   const order = [];
   const visible = [];
-  for (let k2 = 0; k2 < raw.length; k2++) {
-    if (collapsed.indexOf(k2) === -1) visible.push(k2);
+  for (let k = 0; k < raw.length; k++) {
+    if (collapsed.indexOf(k) === -1) visible.push(k);
   }
   const data = [];
-  for (let j = 0; j < xs.length; j++) {
+  for (let j2 = 0; j2 < xs.length; j2++) {
     const rowValues = [];
-    for (let k2 = 0; k2 < raw.length; k2++) {
-      const v = byX[k2].has(j) ? byX[k2].get(j) : null;
+    for (let k = 0; k < raw.length; k++) {
+      const v2 = byX[k].has(j2) ? byX[k].get(j2) : null;
       rowValues.push(
-        v === null || v === void 0 || !isFinite(v) ? null : v
+        v2 === null || v2 === void 0 || !isFinite(v2) ? null : v2
       );
     }
     values.push(rowValues);
@@ -8803,45 +8837,45 @@ function dumbbellTransform(ser, w) {
     let kLo = -1;
     let kHi = -1;
     for (let vi = 0; vi < visible.length; vi++) {
-      const k2 = visible[vi];
-      const v = rowValues[k2];
-      if (v === null) continue;
-      if (lo === null || v < lo) {
-        lo = v;
-        kLo = k2;
+      const k = visible[vi];
+      const v2 = rowValues[k];
+      if (v2 === null) continue;
+      if (lo === null || v2 < lo) {
+        lo = v2;
+        kLo = k;
       }
-      if (hi === null || v > hi) {
-        hi = v;
-        kHi = k2;
+      if (hi === null || v2 > hi) {
+        hi = v2;
+        kHi = k;
       }
     }
     if (lo === null || hi === null) {
       order.push(null);
-      data.push(__spreadProps(__spreadValues({}, rows[j]), { x: xs[j], y: null }));
+      data.push(__spreadProps(__spreadValues({}, rows[j2]), { x: xs[j2], y: null }));
       continue;
     }
     order.push([kLo, kHi]);
-    data.push(__spreadProps(__spreadValues({}, rows[j]), { x: xs[j], y: [lo, hi] }));
+    data.push(__spreadProps(__spreadValues({}, rows[j2]), { x: xs[j2], y: [lo, hi] }));
   }
-  w.dumbbellData = {
+  w2.dumbbellData = {
     form: "series",
     names: raw.map(
-      (s2, k2) => {
+      (s2, k) => {
         var _a2;
-        return (_a2 = s2 == null ? void 0 : s2.name) != null ? _a2 : `Series ${k2 + 1}`;
+        return (_a2 = s2 == null ? void 0 : s2.name) != null ? _a2 : `Series ${k + 1}`;
       }
     ),
     values,
     order,
     carrier: visible.length ? visible[0] : 0,
-    hidden: raw.map((_, k2) => k2).filter((k2) => collapsed.indexOf(k2) !== -1)
+    hidden: raw.map((_, k) => k).filter((k) => collapsed.indexOf(k) !== -1)
   };
-  const carrier = w.dumbbellData.carrier;
-  return raw.map((s2, k2) => __spreadProps(__spreadValues({}, s2), {
+  const carrier = w2.dumbbellData.carrier;
+  return raw.map((s2, k) => __spreadProps(__spreadValues({}, s2), {
     // Every endpoint stays a series so the legend keeps its name, its colour
     // and its click. Only one of them carries the merged rows: drawing the
     // same rows N times would stack N identical connectors.
-    data: k2 === carrier && visible.length ? data : []
+    data: k === carrier && visible.length ? data : []
   }));
 }
 registerSeriesTransform("dumbbell", dumbbellTransform);
@@ -8852,9 +8886,9 @@ class AxisMapping {
    * @param {import('../types/internal').ChartStateW} w
    * @returns {number}
    */
-  static xRatio(w) {
-    const gw = w.layout.gridWidth || 1;
-    return (w.globals.maxX - w.globals.minX) / gw;
+  static xRatio(w2) {
+    const gw = w2.layout.gridWidth || 1;
+    return (w2.globals.maxX - w2.globals.minX) / gw;
   }
   /**
    * Data-x -> pixels from the plot origin (usable as an SVG `x` attribute).
@@ -8862,8 +8896,8 @@ class AxisMapping {
    * @param {number} dataX
    * @returns {number}
    */
-  static dataXToPx(w, dataX) {
-    return (dataX - w.globals.minX) / AxisMapping.xRatio(w);
+  static dataXToPx(w2, dataX) {
+    return (dataX - w2.globals.minX) / AxisMapping.xRatio(w2);
   }
   /**
    * Pixels from the plot origin -> data-x. Feed it `screenX - svgLeft - translateX`.
@@ -8871,8 +8905,8 @@ class AxisMapping {
    * @param {number} px
    * @returns {number}
    */
-  static pxToDataX(w, px) {
-    return w.globals.minX + px * AxisMapping.xRatio(w);
+  static pxToDataX(w2, px) {
+    return w2.globals.minX + px * AxisMapping.xRatio(w2);
   }
   /**
    * The plot area on screen, in client px: its corner is where the plot's
@@ -8897,20 +8931,20 @@ class AxisMapping {
    * @param {import('../types/internal').ChartStateW} w
    * @returns {{ left: number, top: number, width: number, height: number, zoom: number }}
    */
-  static plotRect(w) {
+  static plotRect(w2) {
     var _a, _b, _c;
-    const svg = ((_a = w.dom.Paper) == null ? void 0 : _a.node) || ((_b = w.dom.baseEl) == null ? void 0 : _b.querySelector(".apexcharts-svg"));
-    const box = ((_c = svg || w.dom.elWrap) == null ? void 0 : _c.getBoundingClientRect()) || {
+    const svg = ((_a = w2.dom.Paper) == null ? void 0 : _a.node) || ((_b = w2.dom.baseEl) == null ? void 0 : _b.querySelector(".apexcharts-svg"));
+    const box = ((_c = svg || w2.dom.elWrap) == null ? void 0 : _c.getBoundingClientRect()) || {
       left: 0,
       top: 0,
       width: 0
     };
-    const zoom = (svg && w.globals.svgWidth ? box.width / w.globals.svgWidth : 1) || 1;
+    const zoom = (svg && w2.globals.svgWidth ? box.width / w2.globals.svgWidth : 1) || 1;
     return {
-      left: box.left + w.layout.translateX * zoom,
-      top: box.top + w.layout.translateY * zoom,
-      width: w.layout.gridWidth * zoom,
-      height: w.layout.gridHeight * zoom,
+      left: box.left + w2.layout.translateX * zoom,
+      top: box.top + w2.layout.translateY * zoom,
+      width: w2.layout.gridWidth * zoom,
+      height: w2.layout.gridHeight * zoom,
       zoom
     };
   }
@@ -8922,7 +8956,7 @@ class AxisMapping {
    * @param {{ left: number, zoom: number }} [plot]
    * @returns {number}
    */
-  static screenXToPlotPx(w, screenX, plot = AxisMapping.plotRect(w)) {
+  static screenXToPlotPx(w2, screenX, plot = AxisMapping.plotRect(w2)) {
     return (screenX - plot.left) / plot.zoom;
   }
 }
@@ -8932,8 +8966,8 @@ class StreamLabels {
    * @param {any} w
    * @param {any} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this._hovered = -1;
   }
@@ -8950,15 +8984,15 @@ class StreamLabels {
    * @param {number} v
    * @returns {number}
    */
-  _yPx(v) {
+  _yPx(v2) {
     var _a;
-    const w = this.w;
-    const gl = w.globals;
-    const h2 = w.layout.gridHeight;
+    const w2 = this.w;
+    const gl = w2.globals;
+    const h2 = w2.layout.gridHeight;
     const span = gl.maxY - gl.minY;
     if (!span || !isFinite(span)) return h2 / 2;
-    const frac = (v - gl.minY) / span;
-    return ((_a = w.config.yaxis[0]) == null ? void 0 : _a.reversed) ? frac * h2 : h2 - frac * h2;
+    const frac = (v2 - gl.minY) / span;
+    return ((_a = w2.config.yaxis[0]) == null ? void 0 : _a.reversed) ? frac * h2 : h2 - frac * h2;
   }
   /**
    * Draw (or redraw) everything this layer owns.
@@ -8980,24 +9014,24 @@ class StreamLabels {
    */
   drawLabels() {
     var _a, _b, _c, _d, _e, _f, _g;
-    const w = this.w;
+    const w2 = this.w;
     if (!this.isActive()) return;
-    const cfg = (_b = (_a = w.config.plotOptions) == null ? void 0 : _a.streamgraph) == null ? void 0 : _b.labels;
+    const cfg = (_b = (_a = w2.config.plotOptions) == null ? void 0 : _a.streamgraph) == null ? void 0 : _b.labels;
     if (!cfg || cfg.show === false) return;
-    const host = w.dom.elGraphical;
-    const data = w.streamgraphData;
+    const host = w2.dom.elGraphical;
+    const data = w2.streamgraphData;
     if (!host || !data) return;
     this.removeLabels();
-    const graphics = new Graphics(w, this.ctx);
+    const graphics = new Graphics(w2, this.ctx);
     const group2 = graphics.group({ class: "apexcharts-streamgraph-labels" });
     const fontSize = ((_c = cfg.style) == null ? void 0 : _c.fontSize) || "auto";
-    const fontFamily = ((_d = cfg.style) == null ? void 0 : _d.fontFamily) || w.config.chart.fontFamily;
+    const fontFamily = ((_d = cfg.style) == null ? void 0 : _d.fontFamily) || w2.config.chart.fontFamily;
     const fontWeight = ((_e = cfg.style) == null ? void 0 : _e.fontWeight) || 600;
     const minWidth = cfg.minWidth == null ? 24 : cfg.minWidth;
     const placed = [];
     for (let i2 = 0; i2 < data.order.length; i2++) {
-      const k2 = data.order[i2];
-      const label2 = this._placeLabel(k2, {
+      const k = data.order[i2];
+      const label2 = this._placeLabel(k, {
         fontSize,
         fontFamily,
         fontWeight,
@@ -9008,7 +9042,7 @@ class StreamLabels {
     }
     let drawn = 0;
     for (const label2 of this._deconflict(placed)) {
-      const k2 = label2.k;
+      const k = label2.k;
       const el = graphics.drawText({
         x: label2.x,
         y: label2.y,
@@ -9020,10 +9054,10 @@ class StreamLabels {
         fontSize: label2.fontSize,
         fontFamily,
         fontWeight,
-        foreColor: ((_g = (_f = cfg.style) == null ? void 0 : _f.colors) == null ? void 0 : _g[k2]) || label2.color,
+        foreColor: ((_g = (_f = cfg.style) == null ? void 0 : _f.colors) == null ? void 0 : _g[k]) || label2.color,
         cssClass: "apexcharts-streamgraph-label"
       });
-      el.node.setAttribute("data:realIndex", String(k2));
+      el.node.setAttribute("data:realIndex", String(k));
       group2.add(el);
       drawn++;
     }
@@ -9053,25 +9087,25 @@ class StreamLabels {
    * @param {{fontSize: string, fontFamily: string, fontWeight: any, minWidth: number, graphics: any}} opts
    * @returns {{k: number, weight: number, candidates: any[]}|null}
    */
-  _placeLabel(k2, { fontSize, fontFamily, fontWeight, minWidth, graphics }) {
-    const w = this.w;
-    const data = w.streamgraphData;
-    const lo = data.lows[k2];
-    const hi = data.highs[k2];
+  _placeLabel(k, { fontSize, fontFamily, fontWeight, minWidth, graphics }) {
+    const w2 = this.w;
+    const data = w2.streamgraphData;
+    const lo = data.lows[k];
+    const hi = data.highs[k];
     if (!lo || !hi) return null;
-    const xPx = w.globals.seriesXvalues[k2];
+    const xPx = w2.globals.seriesXvalues[k];
     const m2 = lo.length;
     if (!Array.isArray(xPx) || xPx.length < m2 || m2 === 0) return null;
     const thickness = new Array(m2);
     let peakT = 0;
-    for (let j = 0; j < m2; j++) {
-      const t2 = Math.abs(this._yPx(hi[j]) - this._yPx(lo[j]));
-      thickness[j] = t2;
+    for (let j2 = 0; j2 < m2; j2++) {
+      const t2 = Math.abs(this._yPx(hi[j2]) - this._yPx(lo[j2]));
+      thickness[j2] = t2;
       if (t2 > peakT) peakT = t2;
     }
     if (peakT <= 0) return null;
     const size = this._resolveFontSize(fontSize, peakT);
-    const name = String(data.names[k2]);
+    const name = String(data.names[k]);
     let px = size;
     let rect = graphics.getTextRects(
       name,
@@ -9128,18 +9162,18 @@ class StreamLabels {
       for (const cx of centres) {
         let anchor = run.l;
         let bestDx = Infinity;
-        for (let j = run.l; j <= run.r; j++) {
-          const dx = Math.abs(Number(xPx[j]) - cx);
+        for (let j2 = run.l; j2 <= run.r; j2++) {
+          const dx = Math.abs(Number(xPx[j2]) - cx);
           if (dx < bestDx) {
             bestDx = dx;
-            anchor = j;
+            anchor = j2;
           }
         }
         candidates.push({
           x: cx,
           y: (this._yPx(lo[anchor]) + this._yPx(hi[anchor])) / 2,
           text,
-          color: this._contrastOn(k2),
+          color: this._contrastOn(k),
           fontSize: `${px}px`,
           width: drawnWidth,
           height: rect.height
@@ -9147,7 +9181,7 @@ class StreamLabels {
       }
       if (candidates.length >= 6) break;
     }
-    return candidates.length ? { k: k2, weight: peakT, candidates } : null;
+    return candidates.length ? { k, weight: peakT, candidates } : null;
   }
   /**
    * The contiguous stretches where the band clears `needed`, thickest first.
@@ -9158,22 +9192,22 @@ class StreamLabels {
    */
   _runs(thickness, needed, m2) {
     const runs = [];
-    let j = 0;
-    while (j < m2) {
-      if (thickness[j] < needed) {
-        j++;
+    let j2 = 0;
+    while (j2 < m2) {
+      if (thickness[j2] < needed) {
+        j2++;
         continue;
       }
-      let end = j;
-      let maxT = thickness[j];
+      let end = j2;
+      let maxT = thickness[j2];
       while (end + 1 < m2 && thickness[end + 1] >= needed) {
         end++;
         if (thickness[end] > maxT) maxT = thickness[end];
       }
-      runs.push({ l: j, r: end, maxT });
-      j = end + 1;
+      runs.push({ l: j2, r: end, maxT });
+      j2 = end + 1;
     }
-    return runs.sort((a2, b) => b.maxT - a2.maxT);
+    return runs.sort((a2, b2) => b2.maxT - a2.maxT);
   }
   /**
    * The widest qualifying stretch in px, used to decide whether the name has to
@@ -9211,21 +9245,21 @@ class StreamLabels {
    * @returns {any[]}
    */
   _deconflict(labels) {
-    const byImportance = labels.slice().sort((a2, b) => b.weight - a2.weight);
+    const byImportance = labels.slice().sort((a2, b2) => b2.weight - a2.weight);
     const kept = [];
     const free = (box) => !kept.some(
       (o2) => box.left < o2.box.right && box.right > o2.box.left && box.top < o2.box.bottom && box.bottom > o2.box.top
     );
     for (const label2 of byImportance) {
-      for (const c2 of label2.candidates) {
+      for (const c of label2.candidates) {
         const box = {
-          left: c2.x - c2.width / 2,
-          right: c2.x + c2.width / 2,
-          top: c2.y - c2.height / 2,
-          bottom: c2.y + c2.height / 2
+          left: c.x - c.width / 2,
+          right: c.x + c.width / 2,
+          top: c.y - c.height / 2,
+          bottom: c.y + c.height / 2
         };
         if (free(box)) {
-          kept.push(__spreadProps(__spreadValues({ k: label2.k }, c2), { box }));
+          kept.push(__spreadProps(__spreadValues({ k: label2.k }, c), { box }));
           break;
         }
       }
@@ -9273,12 +9307,12 @@ class StreamLabels {
    * @param {number} k
    * @returns {string}
    */
-  _contrastOn(k2) {
+  _contrastOn(k) {
     var _a;
-    const w = this.w;
-    const fill = (_a = w.globals.colors) == null ? void 0 : _a[k2];
+    const w2 = this.w;
+    const fill = (_a = w2.globals.colors) == null ? void 0 : _a[k];
     const rgb = typeof fill === "string" ? Utils.parseHex(fill) : null;
-    if (!rgb) return w.config.chart.foreColor;
+    if (!rgb) return w2.config.chart.foreColor;
     return Utils.relativeLuminance(rgb) > 0.45 ? "#000000" : "#ffffff";
   }
   /** Drop the label layer, if one is present. */
@@ -9301,10 +9335,10 @@ class StreamLabels {
    * second listener per update.
    */
   bindHover() {
-    const w = this.w;
+    const w2 = this.w;
     if (!Environment.isBrowser()) return;
     if (this._hoverCfg().show === false) return;
-    const svg = w.dom.baseEl && w.dom.baseEl.querySelector(".apexcharts-svg");
+    const svg = w2.dom.baseEl && w2.dom.baseEl.querySelector(".apexcharts-svg");
     if (!svg || svg.__apexStreamHover) return;
     svg.__apexStreamHover = true;
     svg.addEventListener("mousemove", (e2) => {
@@ -9330,31 +9364,31 @@ class StreamLabels {
    * @returns {number}
    */
   _bandAt(e2) {
-    const w = this.w;
-    const d2 = w.streamgraphData;
+    const w2 = this.w;
+    const d2 = w2.streamgraphData;
     if (!d2 || !d2.order.length) return -1;
-    const plot = AxisMapping.plotRect(w);
-    const px = AxisMapping.screenXToPlotPx(w, e2.clientX, plot);
+    const plot = AxisMapping.plotRect(w2);
+    const px = AxisMapping.screenXToPlotPx(w2, e2.clientX, plot);
     const py = (e2.clientY - plot.top) / plot.zoom;
-    if (px < 0 || px > w.layout.gridWidth) return -1;
-    if (py < 0 || py > w.layout.gridHeight) return -1;
-    const xs = w.globals.seriesXvalues[d2.order[0]];
+    if (px < 0 || px > w2.layout.gridWidth) return -1;
+    if (py < 0 || py > w2.layout.gridHeight) return -1;
+    const xs = w2.globals.seriesXvalues[d2.order[0]];
     if (!Array.isArray(xs) || !xs.length) return -1;
-    const captured = w.interact ? w.interact.capturedDataPointIndex : -1;
-    let j = -1;
+    const captured = w2.interact ? w2.interact.capturedDataPointIndex : -1;
+    let j2 = -1;
     if (captured >= 0 && captured < xs.length) {
-      j = captured;
+      j2 = captured;
     } else {
       let best = Infinity;
       for (let i2 = 0; i2 < xs.length; i2++) {
         const dx = Math.abs(Number(xs[i2]) - px);
         if (dx < best) {
           best = dx;
-          j = i2;
+          j2 = i2;
         }
       }
     }
-    return j < 0 ? -1 : this.bandAt(py, j);
+    return j2 < 0 ? -1 : this.bandAt(py, j2);
   }
   /**
    * The band at client y in column `j`, for the default tooltip, which has
@@ -9364,9 +9398,9 @@ class StreamLabels {
    * @param {number} j
    * @returns {number} the band, or -1
    */
-  bandAtClientY(clientY, j) {
+  bandAtClientY(clientY, j2) {
     const plot = AxisMapping.plotRect(this.w);
-    return this.bandAt((clientY - plot.top) / plot.zoom, j);
+    return this.bandAt((clientY - plot.top) / plot.zoom, j2);
   }
   /**
    * The band containing plot y `py` in column `j`, else the nearest one, or
@@ -9382,7 +9416,7 @@ class StreamLabels {
    * @param {number} j
    * @returns {number}
    */
-  bandAt(py, j) {
+  bandAt(py, j2) {
     const gl = this.w.globals;
     const d2 = this.w.streamgraphData;
     const span = gl.maxY - gl.minY;
@@ -9390,19 +9424,19 @@ class StreamLabels {
     let nearest2 = -1;
     let gap = Infinity;
     for (let i2 = 0; i2 < d2.order.length; i2++) {
-      const k2 = d2.order[i2];
-      const hi = d2.highs[k2] && d2.highs[k2][j];
-      const lo = d2.lows[k2] && d2.lows[k2][j];
+      const k = d2.order[i2];
+      const hi = d2.highs[k] && d2.highs[k][j2];
+      const lo = d2.lows[k] && d2.lows[k][j2];
       if (lo == null || hi == null) continue;
       const a2 = this._yPx(hi);
-      const b = this._yPx(lo);
-      const top = Math.min(a2, b);
-      const bottom = Math.max(a2, b);
-      if (py >= top && py <= bottom) return k2;
+      const b2 = this._yPx(lo);
+      const top = Math.min(a2, b2);
+      const bottom = Math.max(a2, b2);
+      if (py >= top && py <= bottom) return k;
       const dist = py < top ? top - py : py - bottom;
       if (dist < gap) {
         gap = dist;
-        nearest2 = k2;
+        nearest2 = k;
       }
     }
     return nearest2;
@@ -9428,17 +9462,17 @@ class StreamLabels {
    *
    * @param {number} k
    */
-  _dim(k2) {
-    const w = this.w;
-    if (k2 === this._hovered) return;
-    this._hovered = k2;
+  _dim(k) {
+    const w2 = this.w;
+    if (k === this._hovered) return;
+    this._hovered = k;
     const cfg = this._hoverCfg();
     const dimmed = cfg.opacity == null ? 0.35 : cfg.opacity;
-    const bands = w.dom.baseEl.querySelectorAll(".apexcharts-series");
-    const labels = w.dom.baseEl.querySelectorAll(
+    const bands = w2.dom.baseEl.querySelectorAll(".apexcharts-series");
+    const labels = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-streamgraph-label"
     );
-    const focused = (el, index) => k2 < 0 || index === k2;
+    const focused = (el, index) => k < 0 || index === k;
     for (let i2 = 0; i2 < bands.length; i2++) {
       const el = (
         /** @type {any} */
@@ -9459,7 +9493,7 @@ class StreamLabels {
         if (!el.getAttribute("data:fill")) {
           el.setAttribute("data:fill", el.getAttribute("fill") || "");
         }
-        el.setAttribute("fill", w.config.chart.foreColor);
+        el.setAttribute("fill", w2.config.chart.foreColor);
         el.style.opacity = "0.65";
       }
     }
@@ -9476,9 +9510,9 @@ class StreamLabels {
   /** Put every band and label back the way it was drawn. */
   clearDim() {
     this._hovered = -1;
-    const w = this.w;
-    if (!w.dom.baseEl) return;
-    const bands = w.dom.baseEl.querySelectorAll(".apexcharts-series");
+    const w2 = this.w;
+    if (!w2.dom.baseEl) return;
+    const bands = w2.dom.baseEl.querySelectorAll(".apexcharts-series");
     for (let i2 = 0; i2 < bands.length; i2++) {
       const el = (
         /** @type {any} */
@@ -9486,7 +9520,7 @@ class StreamLabels {
       );
       el.style.opacity = "";
     }
-    const labels = w.dom.baseEl.querySelectorAll(
+    const labels = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-streamgraph-label"
     );
     for (let i2 = 0; i2 < labels.length; i2++) {
@@ -9507,17 +9541,17 @@ class StreamLabels {
    * @param {any} group
    */
   holdUntilBandsLand(group2) {
-    const w = this.w;
-    const animate = Environment.isBrowser() && w.globals.shouldAnimate && !w.globals.animationEnded;
+    const w2 = this.w;
+    const animate = Environment.isBrowser() && w2.globals.shouldAnimate && !w2.globals.animationEnded;
     if (!animate) return;
     group2.node.classList.add("apexcharts-element-hidden");
-    w.globals.delayedElements.push({ el: group2.node, holdUntilComplete: true });
+    w2.globals.delayedElements.push({ el: group2.node, holdUntilComplete: true });
   }
 }
 const OFFSETS = ["wiggle", "silhouette", "zero", "expand"];
 const ORDERS$1 = ["inside-out", "inverse", "none"];
-function readDatum(d2, j, categories) {
-  const fallbackX = categories && categories[j] !== void 0 ? categories[j] : j + 1;
+function readDatum(d2, j2, categories) {
+  const fallbackX = categories && categories[j2] !== void 0 ? categories[j2] : j2 + 1;
   if (d2 == null) return { x: fallbackX, y: null, rest: {} };
   if (Array.isArray(d2)) {
     return { x: d2[0] !== void 0 ? d2[0] : fallbackX, y: d2[1], rest: {} };
@@ -9528,8 +9562,8 @@ function readDatum(d2, j, categories) {
   return { x: fallbackX, y: d2, rest: {} };
 }
 function isPairShaped(data) {
-  for (let j = 0; j < data.length; j++) {
-    const d2 = data[j];
+  for (let j2 = 0; j2 < data.length; j2++) {
+    const d2 = data[j2];
     const y2 = Array.isArray(d2) ? d2[1] : d2 && typeof d2 === "object" ? d2.y : d2;
     if (Array.isArray(y2) && y2.length === 2) return true;
   }
@@ -9542,11 +9576,11 @@ function joinOnX(raw, categories, datetime, band) {
   const rows = [];
   const seen = /* @__PURE__ */ new Map();
   const grids = [];
-  for (let k2 = 0; k2 < raw.length; k2++) {
-    const data = band[k2] && Array.isArray((_a = raw[k2]) == null ? void 0 : _a.data) ? raw[k2].data : [];
+  for (let k = 0; k < raw.length; k++) {
+    const data = band[k] && Array.isArray((_a = raw[k]) == null ? void 0 : _a.data) ? raw[k].data : [];
     const grid = /* @__PURE__ */ new Map();
-    for (let j = 0; j < data.length; j++) {
-      const { x: x2, y: y2, rest } = readDatum(data[j], j, categories);
+    for (let j2 = 0; j2 < data.length; j2++) {
+      const { x: x2, y: y2, rest } = readDatum(data[j2], j2, categories);
       const key = xKey(x2, datetime);
       if (!seen.has(key)) {
         seen.set(key, xs.length);
@@ -9566,13 +9600,13 @@ function joinOnX(raw, categories, datetime, band) {
 }
 function sortColumns(keys) {
   const perm = [];
-  for (let j = 0; j < keys.length; j++) {
-    if (typeof keys[j] !== "number" || !isFinite(keys[j])) return null;
-    perm.push(j);
+  for (let j2 = 0; j2 < keys.length; j2++) {
+    if (typeof keys[j2] !== "number" || !isFinite(keys[j2])) return null;
+    perm.push(j2);
   }
-  perm.sort((a2, b) => keys[a2] - keys[b]);
-  for (let j = 0; j < perm.length; j++) {
-    if (perm[j] !== j) return perm;
+  perm.sort((a2, b2) => keys[a2] - keys[b2]);
+  for (let j2 = 0; j2 < perm.length; j2++) {
+    if (perm[j2] !== j2) return perm;
   }
   return null;
 }
@@ -9582,34 +9616,34 @@ function orderBands(mode, visible, values) {
   const sums = {};
   const peaks = {};
   for (let i2 = 0; i2 < visible.length; i2++) {
-    const k2 = visible[i2];
-    const v = values[k2];
+    const k = visible[i2];
+    const v2 = values[k];
     let sum2 = 0;
     let best = -Infinity;
     let bestJ = 0;
-    for (let j = 0; j < v.length; j++) {
-      sum2 += v[j];
-      if (v[j] > best) {
-        best = v[j];
-        bestJ = j;
+    for (let j2 = 0; j2 < v2.length; j2++) {
+      sum2 += v2[j2];
+      if (v2[j2] > best) {
+        best = v2[j2];
+        bestJ = j2;
       }
     }
-    sums[k2] = sum2;
-    peaks[k2] = bestJ;
+    sums[k] = sum2;
+    peaks[k] = bestJ;
   }
-  const byPeak = visible.slice().sort((a2, b) => peaks[a2] - peaks[b] || a2 - b);
+  const byPeak = visible.slice().sort((a2, b2) => peaks[a2] - peaks[b2] || a2 - b2);
   let top = 0;
   let bottom = 0;
   const tops = [];
   const bottoms = [];
   for (let i2 = 0; i2 < byPeak.length; i2++) {
-    const k2 = byPeak[i2];
+    const k = byPeak[i2];
     if (top < bottom) {
-      top += sums[k2];
-      tops.push(k2);
+      top += sums[k];
+      tops.push(k);
     } else {
-      bottom += sums[k2];
-      bottoms.push(k2);
+      bottom += sums[k];
+      bottoms.push(k);
     }
   }
   return bottoms.reverse().concat(tops);
@@ -9619,35 +9653,35 @@ function baselineFor(mode, order, stack, m2) {
   if (m2 === 0 || order.length === 0) return base;
   if (mode === "zero" || mode === "expand") return base;
   if (mode === "silhouette") {
-    for (let j = 0; j < m2; j++) {
+    for (let j2 = 0; j2 < m2; j2++) {
       let total = 0;
-      for (let i2 = 0; i2 < order.length; i2++) total += stack[order[i2]][j];
-      base[j] = -total / 2;
+      for (let i2 = 0; i2 < order.length; i2++) total += stack[order[i2]][j2];
+      base[j2] = -total / 2;
     }
     return base;
   }
   let y2 = 0;
-  for (let j = 1; j < m2; j++) {
+  for (let j2 = 1; j2 < m2; j2++) {
     let s1 = 0;
     let s2 = 0;
     let below = 0;
     for (let i2 = 0; i2 < order.length; i2++) {
       const vi = stack[order[i2]];
-      const now = vi[j];
-      const diff = now - vi[j - 1];
+      const now = vi[j2];
+      const diff = now - vi[j2 - 1];
       s1 += now;
       s2 += (diff / 2 + below) * now;
       below += diff;
     }
     if (s1) y2 -= s2 / s1;
-    base[j] = y2;
+    base[j2] = y2;
   }
   return base;
 }
-function streamgraphTransform(ser, w) {
+function streamgraphTransform(ser, w2) {
   var _a, _b, _c, _d;
-  const cnf = w.config;
-  const gl = w.globals;
+  const cnf = w2.config;
+  const gl = w2.globals;
   if (!Array.isArray(ser)) return ser;
   if (!gl.streamgraphRawSeries) {
     gl.streamgraphRawSeries = stashSeries(ser, gl);
@@ -9657,9 +9691,9 @@ function streamgraphTransform(ser, w) {
     (s2) => !(s2 == null ? void 0 : s2.type) || s2.type === "streamgraph" || s2.type === "rangeArea"
   );
   if (raw.some(
-    (s2, k2) => band[k2] && isPairShaped(Array.isArray(s2 == null ? void 0 : s2.data) ? s2.data : [])
+    (s2, k) => band[k] && isPairShaped(Array.isArray(s2 == null ? void 0 : s2.data) ? s2.data : [])
   )) {
-    w.streamgraphData = null;
+    w2.streamgraphData = null;
     return ser;
   }
   const opts = ((_a = cnf.plotOptions) == null ? void 0 : _a.streamgraph) || {};
@@ -9670,40 +9704,40 @@ function streamgraphTransform(ser, w) {
   const datetime = ((_c = cnf.xaxis) == null ? void 0 : _c.type) === "datetime";
   const { xs, keys, rows, grids } = joinOnX(raw, categories, datetime, band);
   const perm = sortColumns(keys);
-  const columns = perm ? perm.map((j) => xs[j]) : xs;
-  const columnRows = perm ? perm.map((j) => rows[j]) : rows;
+  const columns = perm ? perm.map((j2) => xs[j2]) : xs;
+  const columnRows = perm ? perm.map((j2) => rows[j2]) : rows;
   const m2 = columns.length;
   const lines = [];
   let colOf;
   let sawNegative = false;
   const values = [];
-  for (let k2 = 0; k2 < raw.length; k2++) {
+  for (let k = 0; k < raw.length; k++) {
     const row = new Array(m2);
-    if (!band[k2]) {
+    if (!band[k]) {
       row.fill(null);
-      if (collapsed.indexOf(k2) === -1) lines.push(k2);
+      if (collapsed.indexOf(k) === -1) lines.push(k);
       if (!colOf) {
         colOf = /* @__PURE__ */ new Map();
-        for (let j = 0; j < m2; j++) colOf.set(keys[perm ? perm[j] : j], j);
+        for (let j2 = 0; j2 < m2; j2++) colOf.set(keys[perm ? perm[j2] : j2], j2);
       }
-      const data = Array.isArray((_d = raw[k2]) == null ? void 0 : _d.data) ? raw[k2].data : [];
-      for (let j = 0; j < data.length; j++) {
-        const { x: x2, y: y2 } = readDatum(data[j], j, categories);
-        const c2 = colOf.get(xKey(x2, datetime));
-        if (c2 !== void 0) row[c2] = Utils.parseNumber(y2);
+      const data = Array.isArray((_d = raw[k]) == null ? void 0 : _d.data) ? raw[k].data : [];
+      for (let j2 = 0; j2 < data.length; j2++) {
+        const { x: x2, y: y2 } = readDatum(data[j2], j2, categories);
+        const c = colOf.get(xKey(x2, datetime));
+        if (c !== void 0) row[c] = Utils.parseNumber(y2);
       }
       values.push(row);
       continue;
     }
-    for (let j = 0; j < m2; j++) {
-      const src = grids[k2].get(perm ? perm[j] : j);
-      let v = src === void 0 || src === null ? 0 : Number(src);
-      if (!isFinite(v)) v = 0;
-      if (v < 0) {
+    for (let j2 = 0; j2 < m2; j2++) {
+      const src = grids[k].get(perm ? perm[j2] : j2);
+      let v2 = src === void 0 || src === null ? 0 : Number(src);
+      if (!isFinite(v2)) v2 = 0;
+      if (v2 < 0) {
         sawNegative = true;
-        v = 0;
+        v2 = 0;
       }
-      row[j] = v;
+      row[j2] = v2;
     }
     values.push(row);
   }
@@ -9714,8 +9748,8 @@ function streamgraphTransform(ser, w) {
     );
   }
   const visible = [];
-  for (let k2 = 0; k2 < raw.length; k2++) {
-    if (band[k2] && collapsed.indexOf(k2) === -1) visible.push(k2);
+  for (let k = 0; k < raw.length; k++) {
+    if (band[k] && collapsed.indexOf(k) === -1) visible.push(k);
   }
   let stack = (
     /** @type {number[][]} */
@@ -9723,11 +9757,11 @@ function streamgraphTransform(ser, w) {
   );
   if (offset === "expand") {
     stack = stack.map((row) => row.slice());
-    for (let j = 0; j < m2; j++) {
+    for (let j2 = 0; j2 < m2; j2++) {
       let total = 0;
-      for (let i2 = 0; i2 < visible.length; i2++) total += stack[visible[i2]][j];
+      for (let i2 = 0; i2 < visible.length; i2++) total += stack[visible[i2]][j2];
       if (total) {
-        for (let i2 = 0; i2 < visible.length; i2++) stack[visible[i2]][j] /= total;
+        for (let i2 = 0; i2 < visible.length; i2++) stack[visible[i2]][j2] /= total;
       }
     }
   }
@@ -9739,28 +9773,28 @@ function streamgraphTransform(ser, w) {
     lows[bandOrder[i2]] = new Array(m2);
     highs[bandOrder[i2]] = new Array(m2);
   }
-  for (let j = 0; j < m2; j++) {
-    let acc = base[j];
+  for (let j2 = 0; j2 < m2; j2++) {
+    let acc = base[j2];
     for (let i2 = 0; i2 < bandOrder.length; i2++) {
-      const k2 = bandOrder[i2];
+      const k = bandOrder[i2];
       const bandLo = (
         /** @type {number[]} */
-        lows[k2]
+        lows[k]
       );
       const bandHi = (
         /** @type {number[]} */
-        highs[k2]
+        highs[k]
       );
-      bandLo[j] = acc;
-      acc += stack[k2][j];
-      bandHi[j] = acc;
+      bandLo[j2] = acc;
+      acc += stack[k][j2];
+      bandHi[j2] = acc;
     }
   }
-  w.streamgraphData = {
+  w2.streamgraphData = {
     names: raw.map(
-      (s2, k2) => {
+      (s2, k) => {
         var _a2;
-        return (_a2 = s2 == null ? void 0 : s2.name) != null ? _a2 : `Series ${k2 + 1}`;
+        return (_a2 = s2 == null ? void 0 : s2.name) != null ? _a2 : `Series ${k + 1}`;
       }
     ),
     xs: columns,
@@ -9770,19 +9804,19 @@ function streamgraphTransform(ser, w) {
     order: bandOrder,
     lines,
     offset,
-    hidden: raw.map((_, k2) => k2).filter((k2) => collapsed.indexOf(k2) !== -1)
+    hidden: raw.map((_, k) => k).filter((k) => collapsed.indexOf(k) !== -1)
   };
-  return raw.map((s2, k2) => {
-    if (!band[k2]) {
-      if (collapsed.indexOf(k2) !== -1) return __spreadProps(__spreadValues({}, s2), { data: [] });
+  return raw.map((s2, k) => {
+    if (!band[k]) {
+      if (collapsed.indexOf(k) !== -1) return __spreadProps(__spreadValues({}, s2), { data: [] });
       return Array.isArray(s2 == null ? void 0 : s2.data) ? __spreadProps(__spreadValues({}, s2), { data: withX(s2.data, categories) }) : s2;
     }
-    const lo = lows[k2];
-    const hi = highs[k2];
+    const lo = lows[k];
+    const hi = highs[k];
     if (!lo || !hi) return __spreadProps(__spreadValues({}, s2), { data: [] });
     const data = new Array(m2);
-    for (let j = 0; j < m2; j++) {
-      data[j] = __spreadProps(__spreadValues({}, columnRows[j]), { x: columns[j], y: [lo[j], hi[j]] });
+    for (let j2 = 0; j2 < m2; j2++) {
+      data[j2] = __spreadProps(__spreadValues({}, columnRows[j2]), { x: columns[j2], y: [lo[j2], hi[j2]] });
     }
     return __spreadProps(__spreadValues({}, s2), { data });
   });
@@ -9808,8 +9842,8 @@ class SvgRenderer {
    * @param {any} w
    * @param {any} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.kind = "svg";
   }
@@ -9892,13 +9926,13 @@ function seriesEmitter(ctx, graphics) {
   const r2 = ctx && ctx.renderer;
   return r2 && r2.kind && r2.kind !== "svg" ? r2 : graphics;
 }
-function computeMarkCount(w) {
-  const series = w.config.series || [];
-  const type = w.config.chart.type;
+function computeMarkCount(w2) {
+  const series = w2.config.series || [];
+  const type = w2.config.chart.type;
   const scatterish = type === "scatter" || type === "bubble";
-  const markerSize = w.config.markers && w.config.markers.size;
+  const markerSize = w2.config.markers && w2.config.markers.size;
   const markersOn = Array.isArray(markerSize) ? markerSize.some((s2) => s2 > 0) : (markerSize || 0) > 0;
-  const labelsOn = !!(w.config.dataLabels && w.config.dataLabels.enabled);
+  const labelsOn = !!(w2.config.dataLabels && w2.config.dataLabels.enabled);
   const isHeatmap = type === "heatmap";
   let total = 0;
   let maxLen = 0;
@@ -9912,8 +9946,8 @@ function computeMarkCount(w) {
   if (maxLen >= LARGE_D) total = Math.max(total, maxLen);
   return total;
 }
-function hasCanvasUnsupportedFeature(w) {
-  const cfg = w.config;
+function hasCanvasUnsupportedFeature(w2) {
+  const cfg = w2.config;
   const po = cfg.plotOptions || {};
   const sf = cfg.stroke && cfg.stroke.fill;
   const fc = cfg.forecastDataPoints;
@@ -9924,8 +9958,8 @@ function hasCanvasUnsupportedFeature(w) {
     const t2 = st && st.filter && st.filter.type;
     return t2 && !OK_FILTER_TYPES.includes(t2);
   };
-  const hasType = (re) => (cfg.series || []).some(
-    (s2) => re.test(s2 && s2.type || cfg.chart.type)
+  const hasType = (re2) => (cfg.series || []).some(
+    (s2) => re2.test(s2 && s2.type || cfg.chart.type)
   );
   return !!(badFill(cfg.fill && cfg.fill.type) || // On a line-like series (line, area, rangeArea) an area outline takes its
   // paint from stroke.fill, a url() the canvas skips, so only the body
@@ -9974,10 +10008,10 @@ class RendererController {
    * @param {any} w
    * @param {any} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
-    this.svg = new SvgRenderer(w, ctx);
+    this.svg = new SvgRenderer(w2, ctx);
     this.active = this.svg;
     this._activeKind = "svg";
     this._instances = {};
@@ -10193,17 +10227,17 @@ function keyOf(s2, i2, by) {
 function orderKeys(keys, order) {
   if (!order || order === "first-seen") return keys.slice();
   if (order === "asc" || order === "desc") {
-    const sorted = keys.slice().sort((a2, b) => {
+    const sorted = keys.slice().sort((a2, b2) => {
       const na = Number(a2);
-      const nb = Number(b);
+      const nb = Number(b2);
       if (isFinite(na) && isFinite(nb)) return na - nb;
-      return a2 < b ? -1 : a2 > b ? 1 : 0;
+      return a2 < b2 ? -1 : a2 > b2 ? 1 : 0;
     });
     return order === "desc" ? sorted.reverse() : sorted;
   }
   if (Array.isArray(order)) {
-    const explicit = order.map(String).filter((k2) => keys.indexOf(k2) !== -1);
-    const rest = keys.filter((k2) => explicit.indexOf(k2) === -1);
+    const explicit = order.map(String).filter((k) => keys.indexOf(k) !== -1);
+    const rest = keys.filter((k) => explicit.indexOf(k) === -1);
     return explicit.concat(rest);
   }
   if (typeof order === "function") return keys.slice().sort(order);
@@ -10242,7 +10276,7 @@ function collectUnion(contributing, warnings, datetime) {
     );
   }
   const xIsNumeric = sawKeyed && unionX.every((x2) => typeof x2 === "number" && isFinite(x2));
-  if (xIsNumeric) unionX.sort((a2, b) => Number(a2) - Number(b));
+  if (xIsNumeric) unionX.sort((a2, b2) => Number(a2) - Number(b2));
   return { unionX, sawKeyed, plainMaxLen, xForm, xIsNumeric, datetime };
 }
 const POINT_MARK_TYPES = ["scatter", "bubble"];
@@ -10346,11 +10380,11 @@ function split(series, cfg = {}, host = {}) {
   const byKey = /* @__PURE__ */ new Map();
   const repeated = [];
   list.forEach((s2, i2) => {
-    const k2 = keyOf(s2, i2, s2 && s2[PIVOT_FACET] !== void 0 ? PIVOT_FACET : by);
-    if (k2 === null) repeated.push(s2);
+    const k = keyOf(s2, i2, s2 && s2[PIVOT_FACET] !== void 0 ? PIVOT_FACET : by);
+    if (k === null) repeated.push(s2);
     else {
-      if (!byKey.has(k2)) byKey.set(k2, []);
-      const arr = byKey.get(k2);
+      if (!byKey.has(k)) byKey.set(k, []);
+      const arr = byKey.get(k);
       if (arr) arr.push(s2);
     }
   });
@@ -10365,7 +10399,7 @@ function split(series, cfg = {}, host = {}) {
     dropped = keys.length - cfg.limit;
     keys = keys.slice(0, cfg.limit);
   }
-  const contributing = keys.reduce((acc, k2) => acc.concat(byKey.get(k2) || []), []).concat(repeated);
+  const contributing = keys.reduce((acc, k) => acc.concat(byKey.get(k) || []), []).concat(repeated);
   const u2 = collectUnion(contributing, warnings, host.datetime);
   const { align, seriesNames, flush } = makeAligner(
     u2,
@@ -10426,8 +10460,8 @@ function split2d(list, cfg, warnings, alignToUnion = true, datetime) {
   const repeated = [];
   const rowSeen = [];
   const colSeen = [];
-  const note = (arr, k2) => {
-    if (arr.indexOf(k2) === -1) arr.push(k2);
+  const note = (arr, k) => {
+    if (arr.indexOf(k) === -1) arr.push(k);
   };
   list.forEach((s2, i2) => {
     var _a, _b;
@@ -10503,7 +10537,7 @@ function split2d(list, cfg, warnings, alignToUnion = true, datetime) {
       const own = ((_a = cells.get(rk)) == null ? void 0 : _a.get(ck)) || [];
       const slice = own.concat(rowRepeats.get(rk) || []).concat(colRepeats.get(ck) || []).concat(repeated).map(align);
       panels.push({
-        key: [rk, ck].filter((k2) => k2 !== "").join(" / ") || "all",
+        key: [rk, ck].filter((k) => k !== "").join(" / ") || "all",
         rowKey: rk,
         colKey: ck,
         series: slice,
@@ -10539,8 +10573,8 @@ function observationValues(data) {
     let raw = d2;
     if (Array.isArray(d2)) raw = d2.length === 1 ? d2[0] : d2[1];
     else if (d2 && typeof d2 === "object") raw = d2.y !== void 0 ? d2.y : d2.x;
-    const v = Number(raw);
-    if (raw !== null && raw !== void 0 && isFinite(v)) out.push(v);
+    const v2 = Number(raw);
+    if (raw !== null && raw !== void 0 && isFinite(v2)) out.push(v2);
   }
   return out;
 }
@@ -10549,9 +10583,9 @@ function rawObservationArrays(data, out) {
   data.forEach((d2) => {
     const y2 = d2 && typeof d2 === "object" ? d2.y : null;
     if (!Array.isArray(y2)) return;
-    y2.forEach((v) => {
-      const n2 = Number(v);
-      if (v !== null && v !== void 0 && isFinite(n2)) out.push(n2);
+    y2.forEach((v2) => {
+      const n2 = Number(v2);
+      if (v2 !== null && v2 !== void 0 && isFinite(n2)) out.push(n2);
     });
   });
   return out;
@@ -10586,7 +10620,7 @@ function buildTypeFrames(splitResult, cfg, hostConfig, chartType) {
       (p2) => p2.series.map((s2) => observationValues(s2.data))
     );
     const union = panelSeriesVals.flat(2);
-    const binning = k(union, {
+    const binning = D(union, {
       bins: hcfg.bins,
       binWidth: hcfg.binWidth,
       range: hcfg.range
@@ -10603,13 +10637,13 @@ function buildTypeFrames(splitResult, cfg, hostConfig, chartType) {
       panelSeriesVals.forEach(
         (seriesVals) => seriesVals.forEach((vals) => {
           if (!vals.length) return;
-          const ys = normalizeCounts(C(vals, edges), {
+          const ys = normalizeCounts(F(vals, edges), {
             normalize: hcfg.normalize,
             cumulative: hcfg.cumulative,
             binWidth: binning.binWidth
           });
-          ys.forEach((v) => {
-            if (isFinite(v) && v > maxY) maxY = v;
+          ys.forEach((v2) => {
+            if (isFinite(v2) && v2 > maxY) maxY = v2;
           });
         })
       );
@@ -10652,9 +10686,9 @@ function buildTypeFrames(splitResult, cfg, hostConfig, chartType) {
       let max = -Infinity;
       panels.forEach(
         (p2) => p2.series.forEach((s2) => {
-          observationValues(s2.data).forEach((v) => {
-            if (v < min) min = v;
-            if (v > max) max = v;
+          observationValues(s2.data).forEach((v2) => {
+            if (v2 < min) min = v2;
+            if (v2 > max) max = v2;
           });
         })
       );
@@ -10675,9 +10709,9 @@ function buildTypeFrames(splitResult, cfg, hostConfig, chartType) {
     let maxZ = -Infinity;
     panels.forEach(
       (p2) => p2.series.forEach((s2) => {
-        zValues(s2.data).forEach((v) => {
-          if (v < minZ) minZ = v;
-          if (v > maxZ) maxZ = v;
+        zValues(s2.data).forEach((v2) => {
+          if (v2 < minZ) minZ = v2;
+          if (v2 > maxZ) maxZ = v2;
         });
       })
     );
@@ -10693,8 +10727,8 @@ function buildTypeFrames(splitResult, cfg, hostConfig, chartType) {
     panels.forEach((p2) => {
       let total = 0;
       p2.series.forEach((s2) => {
-        observationValues(s2.data).forEach((v) => {
-          total += Math.abs(v);
+        observationValues(s2.data).forEach((v2) => {
+          total += Math.abs(v2);
         });
       });
       totals.set(p2.key, total);
@@ -10747,27 +10781,27 @@ function extendByDatum(d2, ext, pos) {
   const y2 = yOf(d2);
   if (y2 === null || y2 === void 0) return;
   (Array.isArray(y2) ? y2 : [y2]).forEach((n2) => {
-    const v = Number(n2);
-    if (isFinite(v) && !(pos && v <= 0)) {
-      if (v < ext.min) ext.min = v;
-      if (v > ext.max) ext.max = v;
+    const v2 = Number(n2);
+    if (isFinite(v2) && !(pos && v2 <= 0)) {
+      if (v2 < ext.min) ext.min = v2;
+      if (v2 > ext.max) ext.max = v2;
     }
   });
 }
-function partOf(s2, d2, j) {
-  const p2 = d2 && typeof d2 === "object" && !Array.isArray(d2) && "highlight" in d2 ? d2.highlight : Array.isArray(s2.highlightData) ? s2.highlightData[j] : null;
+function partOf(s2, d2, j2) {
+  const p2 = d2 && typeof d2 === "object" && !Array.isArray(d2) && "highlight" in d2 ? d2.highlight : Array.isArray(s2.highlightData) ? s2.highlightData[j2] : null;
   return typeof p2 === "number" && isFinite(p2) ? p2 : null;
 }
-function decimalCount(v) {
-  if (typeof v !== "number" || !isFinite(v) || v % 1 === 0) return 0;
-  const s2 = String(v);
+function decimalCount(v2) {
+  if (typeof v2 !== "number" || !isFinite(v2) || v2 % 1 === 0) return 0;
+  const s2 = String(v2);
   if (s2.indexOf("e") !== -1 || s2.indexOf("E") !== -1) return 4;
   return Math.min(4, (s2.split(".")[1] || "").length);
 }
 function maxYDecimals(panels) {
   let max = 0;
-  const count = (v) => {
-    const d2 = decimalCount(v);
+  const count = (v2) => {
+    const d2 = decimalCount(v2);
     if (d2 > max) max = d2;
   };
   panels.forEach(
@@ -10787,10 +10821,10 @@ function yExtent(panels, parts = false, pos = false) {
   panels.forEach(
     (p2) => p2.series.forEach((s2) => {
       if (!Array.isArray(s2.data)) return;
-      s2.data.forEach((d2, j) => {
+      s2.data.forEach((d2, j2) => {
         extendByDatum(d2, ext, pos);
-        const v = parts ? partOf(s2, d2, j) : null;
-        if (v !== null) extendByDatum(v, ext, pos);
+        const v2 = parts ? partOf(s2, d2, j2) : null;
+        if (v2 !== null) extendByDatum(v2, ext, pos);
       });
     })
   );
@@ -10804,16 +10838,16 @@ function stacksInto(s2, opts) {
 }
 function stackedYExtent(panels, opts = {}) {
   const ext = { min: Infinity, max: -Infinity };
-  const fold2 = (v) => {
-    if (!isFinite(v)) return;
-    if (v < ext.min) ext.min = v;
-    if (v > ext.max) ext.max = v;
+  const fold2 = (v2) => {
+    if (!isFinite(v2)) return;
+    if (v2 < ext.min) ext.min = v2;
+    if (v2 > ext.max) ext.max = v2;
   };
   const scalarY = (d2) => {
     const y2 = yOf(d2);
     if (y2 === null || y2 === void 0 || Array.isArray(y2)) return null;
-    const v = Number(y2);
-    return isFinite(v) ? v : null;
+    const v2 = Number(y2);
+    return isFinite(v2) ? v2 : null;
   };
   panels.forEach((p2) => {
     const groups = /* @__PURE__ */ new Map();
@@ -10825,24 +10859,24 @@ function stackedYExtent(panels, opts = {}) {
         return;
       }
       const key = String((_a = s2.group) != null ? _a : "");
-      const pile = (k2) => {
-        const acc2 = groups.get(k2) || { pos: [], neg: [] };
-        groups.set(k2, acc2);
+      const pile = (k) => {
+        const acc2 = groups.get(k) || { pos: [], neg: [] };
+        groups.set(k, acc2);
         return acc2;
       };
       const acc = pile(key);
       const parts = opts.parts ? pile("~" + key) : null;
-      s2.data.forEach((d2, j) => {
-        [acc, parts].forEach((a2, k2) => {
+      s2.data.forEach((d2, j2) => {
+        [acc, parts].forEach((a2, k) => {
           if (!a2) return;
-          if (a2.pos[j] === void 0) {
-            a2.pos[j] = 0;
-            a2.neg[j] = 0;
+          if (a2.pos[j2] === void 0) {
+            a2.pos[j2] = 0;
+            a2.neg[j2] = 0;
           }
-          const v = k2 ? partOf(s2, d2, j) : scalarY(d2);
-          if (v === null) return;
-          if (v > 0) a2.pos[j] += v;
-          else a2.neg[j] += v;
+          const v2 = k ? partOf(s2, d2, j2) : scalarY(d2);
+          if (v2 === null) return;
+          if (v2 > 0) a2.pos[j2] += v2;
+          else a2.neg[j2] += v2;
         });
       });
     });
@@ -10859,13 +10893,13 @@ function yExtentInWindow(panels, _xForm, xMin, xMax, parts = false) {
   panels.forEach(
     (p2) => p2.series.forEach((s2) => {
       if (!Array.isArray(s2.data)) return;
-      s2.data.forEach((d2, j) => {
+      s2.data.forEach((d2, j2) => {
         if (d2 === null || typeof d2 !== "object") return;
         const x2 = Number(xKey(Array.isArray(d2) ? d2[0] : d2.x, true));
         if (!isFinite(x2) || x2 < xMin || x2 > xMax) return;
         extendByDatum(d2, ext);
-        const v = parts ? partOf(s2, d2, j) : null;
-        if (v !== null) extendByDatum(v, ext);
+        const v2 = parts ? partOf(s2, d2, j2) : null;
+        if (v2 !== null) extendByDatum(v2, ext);
       });
     })
   );
@@ -10898,15 +10932,15 @@ function resolve(splitResult, cfg = {}, host = {}) {
     if (!ext) return null;
     const ya = yaxes[ai] || {};
     if (ya.logarithmic && ext.min > 0) {
-      const b = ya.logBase || 10;
-      const L = (v) => +(Math.log(v) / Math.log(b)).toFixed(9);
-      const lo = Math.floor(L(ext.min));
-      const hi = Math.max(lo + 1, Math.ceil(L(ext.max)));
+      const b2 = ya.logBase || 10;
+      const L2 = (v2) => +(Math.log(v2) / Math.log(b2)).toFixed(9);
+      const lo = Math.floor(L2(ext.min));
+      const hi = Math.max(lo + 1, Math.ceil(L2(ext.max)));
       return {
-        min: __pow(b, lo),
-        max: __pow(b, hi),
+        min: __pow(b2, lo),
+        max: __pow(b2, hi),
         tickAmount: hi - lo,
-        decimals: Math.max(dataDecimals[ai], decimalCount(__pow(b, lo)))
+        decimals: Math.max(dataDecimals[ai], decimalCount(__pow(b2, lo)))
       };
     }
     if (barFamily && ext.min > 0) ext.min = 0;
@@ -10936,13 +10970,13 @@ function resolve(splitResult, cfg = {}, host = {}) {
     const groups = /* @__PURE__ */ new Map();
     splitResult.panels.forEach((p2) => {
       var _a;
-      const k2 = (_a = p2[dim]) != null ? _a : "";
-      groups.set(k2, (groups.get(k2) || []).concat(p2));
+      const k = (_a = p2[dim]) != null ? _a : "";
+      groups.set(k, (groups.get(k) || []).concat(p2));
     });
     const out = /* @__PURE__ */ new Map();
-    groups.forEach((panels, k2) => {
-      const b = boundsOf2(panels);
-      if (b) out.set(k2, b);
+    groups.forEach((panels, k) => {
+      const b2 = boundsOf2(panels);
+      if (b2) out.set(k, b2);
     });
     return out;
   };
@@ -10958,9 +10992,9 @@ function resolve(splitResult, cfg = {}, host = {}) {
   return { x: x2, y: y2, rowY, colY, colorOf, palette };
 }
 const DEFAULT_MIN_PANEL_HEIGHT = 80;
-function lastRowFor(c2, panelCount, cols, rows) {
+function lastRowFor(c, panelCount, cols, rows) {
   const inLastRow = panelCount - (rows - 1) * cols;
-  return c2 < inLastRow ? rows - 1 : rows - 2;
+  return c < inLastRow ? rows - 1 : rows - 2;
 }
 function resolveColumns(containerWidth, panelCount, cfg = {}) {
   var _a, _b;
@@ -11006,7 +11040,7 @@ function compute({
   const single = cols === 1;
   const cells = Array.from({ length: panelCount }, (_, i2) => {
     const r2 = Math.floor(i2 / cols);
-    const c2 = i2 % cols;
+    const c = i2 % cols;
     let showXLabels;
     let showYLabels;
     if (labelsMode === "none") {
@@ -11016,47 +11050,47 @@ function compute({
       showXLabels = true;
       showYLabels = true;
     } else {
-      showXLabels = scales.x === "independent" || r2 === lastRowFor(c2, panelCount, cols, rows);
-      showYLabels = scales.y === "independent" || scales.y === "independent-column" || c2 === 0;
+      showXLabels = scales.x === "independent" || r2 === lastRowFor(c, panelCount, cols, rows);
+      showYLabels = scales.y === "independent" || scales.y === "independent-column" || c === 0;
     }
-    return { i: i2, r: r2, c: c2, showXLabels, showYLabels };
+    return { i: i2, r: r2, c, showXLabels, showYLabels };
   });
   return { cols, rows, panelW, panelH, headerH, gap, cells, gridH, overflowH };
 }
 const DEFAULT_DIVERGING = ["#cf4d3f", "#8f9499", "#26a75b"];
-const lerp = (a2, b, t2) => a2 + (b - a2) * t2;
+const lerp = (a2, b2, t2) => a2 + (b2 - a2) * t2;
 function toHexPair(n2) {
-  const v = Math.max(0, Math.min(255, Math.round(n2)));
-  return v.toString(16).padStart(2, "0");
+  const v2 = Math.max(0, Math.min(255, Math.round(n2)));
+  return v2.toString(16).padStart(2, "0");
 }
 function mixColors(c1, c2, t2) {
   const a2 = Utils.parseColor(normalizeHex(c1));
-  const b = Utils.parseColor(normalizeHex(c2));
-  if (!a2 || !b) return c1;
-  return toHex(a2.map((v, k2) => lerp(v, b[k2], t2)));
+  const b2 = Utils.parseColor(normalizeHex(c2));
+  if (!a2 || !b2) return c1;
+  return toHex(a2.map((v2, k) => lerp(v2, b2[k], t2)));
 }
-function toHex(c2) {
-  return "#" + c2.slice(0, 3).map(toHexPair).join("") + (c2[3] < 1 ? toHexPair(c2[3] * 255) : "");
+function toHex(c) {
+  return "#" + c.slice(0, 3).map(toHexPair).join("") + (c[3] < 1 ? toHexPair(c[3] * 255) : "");
 }
-function normalizeHex(c2) {
-  const rgba = typeof c2 === "string" ? Utils.parseColor(c2.trim()) : null;
+function normalizeHex(c) {
+  const rgba = typeof c === "string" ? Utils.parseColor(c.trim()) : null;
   return rgba ? toHex(rgba) : "#000000";
 }
-function colorValueOf(w, i2, j) {
+function colorValueOf(w2, i2, j2) {
   const series = (
     /** @type {any} */
-    w.config.series[i2]
+    w2.config.series[i2]
   );
-  const datum = series && Array.isArray(series.data) ? series.data[j] : null;
-  return colorValueOfDatum(w, datum, i2, j);
+  const datum = series && Array.isArray(series.data) ? series.data[j2] : null;
+  return colorValueOfDatum(w2, datum, i2, j2);
 }
-function colorValueOfDatum(w, datum, i2, j) {
+function colorValueOfDatum(w2, datum, i2, j2) {
   var _a, _b, _c;
   if (!datum || typeof datum !== "object") return null;
-  const accessor = (_c = (_b = (_a = w.config.plotOptions) == null ? void 0 : _a.treemap) == null ? void 0 : _b.colorScale) == null ? void 0 : _c.colorValue;
+  const accessor = (_c = (_b = (_a = w2.config.plotOptions) == null ? void 0 : _a.treemap) == null ? void 0 : _b.colorScale) == null ? void 0 : _c.colorValue;
   let raw;
   if (typeof accessor === "function") {
-    raw = accessor(datum, { seriesIndex: i2, dataPointIndex: j, w });
+    raw = accessor(datum, { seriesIndex: i2, dataPointIndex: j2, w: w2 });
   } else if (typeof accessor === "string") {
     raw = datum[accessor];
   } else {
@@ -11067,43 +11101,43 @@ function colorValueOfDatum(w, datum, i2, j) {
   return Number.isFinite(n2) ? n2 : null;
 }
 function resolveStops(cfg, min, max, midpoint, explicit, el) {
-  const hex = (c2) => normalizeHex(Utils.getThemeColor(c2, el));
+  const hex = (c) => normalizeHex(Utils.getThemeColor(c, el));
   if (explicit) {
     return cfg.stops.filter((s2) => s2 && Number.isFinite(Number(s2.value))).map((s2) => ({
       value: Number(s2.value),
       color: hex(s2.color)
-    })).sort((a2, b) => a2.value - b.value);
+    })).sort((a2, b2) => a2.value - b2.value);
   }
   const colors = (Array.isArray(cfg.colors) && cfg.colors.length >= 2 ? cfg.colors : DEFAULT_DIVERGING).map(hex);
   const n2 = colors.length;
   if (midpoint != null && n2 >= 3) {
     const mid = Math.floor((n2 - 1) / 2);
     const out = [];
-    for (let k2 = 0; k2 <= mid; k2++) {
-      out.push({ value: lerp(min, midpoint, k2 / mid), color: colors[k2] });
+    for (let k = 0; k <= mid; k++) {
+      out.push({ value: lerp(min, midpoint, k / mid), color: colors[k] });
     }
-    for (let k2 = mid + 1; k2 < n2; k2++) {
+    for (let k = mid + 1; k < n2; k++) {
       out.push({
-        value: lerp(midpoint, max, (k2 - mid) / (n2 - 1 - mid)),
-        color: colors[k2]
+        value: lerp(midpoint, max, (k - mid) / (n2 - 1 - mid)),
+        color: colors[k]
       });
     }
     return out;
   }
-  return colors.map((c2, k2) => ({
-    value: lerp(min, max, k2 / (n2 - 1)),
-    color: c2
+  return colors.map((c, k) => ({
+    value: lerp(min, max, k / (n2 - 1)),
+    color: c
   }));
 }
-function buildContinuousScale(w) {
+function buildContinuousScale(w2) {
   var _a, _b, _c, _d;
-  const cs = (_c = (_b = (_a = w.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.colorScale;
+  const cs = (_c = (_b = (_a = w2.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.colorScale;
   const cfg = cs && cs.gradient;
   if (!cfg) return null;
   if (cfg.enabled === false) return null;
   const series = (
     /** @type {any} */
-    w.config.series || []
+    w2.config.series || []
   );
   let dataMin = Infinity;
   let dataMax = -Infinity;
@@ -11111,12 +11145,12 @@ function buildContinuousScale(w) {
   for (let i2 = 0; i2 < series.length; i2++) {
     const data = series[i2] && series[i2].data;
     if (!Array.isArray(data)) continue;
-    for (let j = 0; j < data.length; j++) {
-      const v = colorValueOfDatum(w, data[j], i2, j);
-      if (v == null) continue;
+    for (let j2 = 0; j2 < data.length; j2++) {
+      const v2 = colorValueOfDatum(w2, data[j2], i2, j2);
+      if (v2 == null) continue;
       found = true;
-      if (v < dataMin) dataMin = v;
-      if (v > dataMax) dataMax = v;
+      if (v2 < dataMin) dataMin = v2;
+      if (v2 > dataMax) dataMax = v2;
     }
   }
   if (!found && cfg.enabled !== true) return null;
@@ -11124,7 +11158,7 @@ function buildContinuousScale(w) {
     dataMin = 0;
     dataMax = 0;
   }
-  const pin2 = (v) => Number.isFinite(Number(v)) ? Number(v) : null;
+  const pin2 = (v2) => Number.isFinite(Number(v2)) ? Number(v2) : null;
   const pinMin = pin2(cfg.min);
   const pinMax = pin2(cfg.max);
   let min = pinMin != null ? pinMin : dataMin;
@@ -11147,23 +11181,23 @@ function buildContinuousScale(w) {
     max += 0.5;
   }
   const explicit = Array.isArray(cfg.stops) && cfg.stops.length >= 2;
-  const stops = resolveStops(cfg, min, max, midpoint, explicit, (_d = w.dom) == null ? void 0 : _d.elWrap);
+  const stops = resolveStops(cfg, min, max, midpoint, explicit, (_d = w2.dom) == null ? void 0 : _d.elWrap);
   if (stops.length < 2) return null;
   if (explicit) {
     if (pinMin == null) min = Math.min(min, stops[0].value);
     if (pinMax == null) max = Math.max(max, stops[stops.length - 1].value);
   }
-  const at = (v) => {
-    if (!Number.isFinite(v)) return stops[Math.floor(stops.length / 2)].color;
-    if (v <= stops[0].value) return stops[0].color;
+  const at = (v2) => {
+    if (!Number.isFinite(v2)) return stops[Math.floor(stops.length / 2)].color;
+    if (v2 <= stops[0].value) return stops[0].color;
     const last = stops[stops.length - 1];
-    if (v >= last.value) return last.color;
-    for (let k2 = 1; k2 < stops.length; k2++) {
-      const hi = stops[k2];
-      if (v <= hi.value) {
-        const lo = stops[k2 - 1];
+    if (v2 >= last.value) return last.color;
+    for (let k = 1; k < stops.length; k++) {
+      const hi = stops[k];
+      if (v2 <= hi.value) {
+        const lo = stops[k - 1];
         const span2 = hi.value - lo.value;
-        const t2 = span2 === 0 ? 0 : (v - lo.value) / span2;
+        const t2 = span2 === 0 ? 0 : (v2 - lo.value) / span2;
         return mixColors(lo.color, hi.color, t2);
       }
     }
@@ -11171,22 +11205,22 @@ function buildContinuousScale(w) {
   };
   const span = max - min;
   const legendStops = stops.map((s2) => {
-    const v = Math.min(max, Math.max(min, s2.value));
+    const v2 = Math.min(max, Math.max(min, s2.value));
     return {
-      percent: span && (v - min) / span,
-      color: v === s2.value ? s2.color : at(v)
+      percent: span && (v2 - min) / span,
+      color: v2 === s2.value ? s2.color : at(v2)
     };
   });
   return { min, max, midpoint, stops, at, legendStops };
 }
-function shadePercent(w, chartType, p2, negRange) {
-  const opts = w.config.plotOptions[chartType];
+function shadePercent(w2, chartType, p2, negRange) {
+  const opts = w2.config.plotOptions[chartType];
   const shadeIntensity = opts.shadeIntensity;
-  const k2 = shadeIntensity * 1.25;
-  if (w.globals.hasNegs || negRange) {
-    return opts.reverseNegativeShade ? (p2 < 0 ? p2 : 1 - p2) * k2 : p2 <= 0 ? 1 - (1 + p2) * shadeIntensity : (1 - p2) * shadeIntensity;
+  const k = shadeIntensity * 1.25;
+  if (w2.globals.hasNegs || negRange) {
+    return opts.reverseNegativeShade ? (p2 < 0 ? p2 : 1 - p2) * k : p2 <= 0 ? 1 - (1 + p2) * shadeIntensity : (1 - p2) * shadeIntensity;
   }
-  return chartType === "treemap" ? (1 - p2) * k2 : 1 - p2;
+  return chartType === "treemap" ? (1 - p2) * k : 1 - p2;
 }
 const TooltipUtils = _core.__apex_tooltip_Utils;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -11195,8 +11229,8 @@ class HeatmapGradientLegend {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.svgEl = null;
     this.arrowEl = null;
@@ -11218,12 +11252,12 @@ class HeatmapGradientLegend {
   _getFormatter() {
     const cfg = this._cfg();
     if (typeof cfg.formatter === "function") return cfg.formatter;
-    return (v) => {
-      if (!Number.isFinite(v)) return String(v);
-      const abs = Math.abs(v);
-      if (abs >= 1e3) return v.toFixed(0);
-      if (abs >= 10) return v.toFixed(1);
-      return v.toFixed(2);
+    return (v2) => {
+      if (!Number.isFinite(v2)) return String(v2);
+      const abs = Math.abs(v2);
+      if (abs >= 1e3) return v2.toFixed(0);
+      if (abs >= 10) return v2.toFixed(1);
+      return v2.toFixed(2);
     };
   }
   /**
@@ -11232,17 +11266,17 @@ class HeatmapGradientLegend {
    * strip serves them all rather than a near-copy per type.
    * @param {any} w
    */
-  static colorScaleOf(w) {
+  static colorScaleOf(w2) {
     var _a, _b, _c, _d, _e;
-    const type = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.chart) == null ? void 0 : _b.type;
+    const type = (_b = (_a = w2 == null ? void 0 : w2.config) == null ? void 0 : _a.chart) == null ? void 0 : _b.type;
     if (!type) return null;
-    return ((_e = (_d = (_c = w == null ? void 0 : w.config) == null ? void 0 : _c.plotOptions) == null ? void 0 : _d[type]) == null ? void 0 : _e.colorScale) || null;
+    return ((_e = (_d = (_c = w2 == null ? void 0 : w2.config) == null ? void 0 : _c.plotOptions) == null ? void 0 : _d[type]) == null ? void 0 : _e.colorScale) || null;
   }
   /**
    * @param {any} w
    */
-  static configFor(w) {
-    const cs = HeatmapGradientLegend.colorScaleOf(w);
+  static configFor(w2) {
+    const cs = HeatmapGradientLegend.colorScaleOf(w2);
     return cs && cs.gradientLegend || null;
   }
   /** This instance's gradient-legend config. */
@@ -11253,9 +11287,9 @@ class HeatmapGradientLegend {
    * True when the user has opted into the gradient legend variant.
    * @param {any} w
    */
-  static isEnabled(w) {
-    if (!HeatmapGradientLegend.supports(w)) return false;
-    const cfg = HeatmapGradientLegend.configFor(w);
+  static isEnabled(w2) {
+    if (!HeatmapGradientLegend.supports(w2)) return false;
+    const cfg = HeatmapGradientLegend.configFor(w2);
     return !!(cfg && cfg.enabled);
   }
   /**
@@ -11263,9 +11297,9 @@ class HeatmapGradientLegend {
    * through a `colorScale`. Everything else gets the categorical legend.
    * @param {any} w
    */
-  static supports(w) {
+  static supports(w2) {
     var _a, _b;
-    const type = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.chart) == null ? void 0 : _b.type;
+    const type = (_b = (_a = w2 == null ? void 0 : w2.config) == null ? void 0 : _a.chart) == null ? void 0 : _b.type;
     return type === "heatmap" || type === "treemap";
   }
   /**
@@ -11277,15 +11311,15 @@ class HeatmapGradientLegend {
    */
   draw(targetEl = null) {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const w = this.w;
+    const w2 = this.w;
     this._targetEl = targetEl;
     const elLegendWrap = (
       /** @type {HTMLElement} */
-      targetEl || w.dom.elLegendWrap
+      targetEl || w2.dom.elLegendWrap
     );
     if (!elLegendWrap) return;
     const cfg = this._cfg();
-    const position = w.config.legend.position;
+    const position = w2.config.legend.position;
     const isVertical = position === "left" || position === "right";
     const arrowSize = (_b = (_a = cfg.arrow) == null ? void 0 : _a.size) != null ? _b : 8;
     const arrowGutter = arrowSize + 4;
@@ -11309,7 +11343,7 @@ class HeatmapGradientLegend {
     svg.setAttribute("height", String(svgHeight));
     svg.setAttribute("overflow", "visible");
     const defs = BrowserAPIs.createElementNS(SVG_NS, "defs");
-    const gradId = `apexcharts-heatmap-gradient-${w.globals.cuid}`;
+    const gradId = `apexcharts-heatmap-gradient-${w2.globals.cuid}`;
     const linearGrad = BrowserAPIs.createElementNS(SVG_NS, "linearGradient");
     linearGrad.setAttribute("id", gradId);
     if (isVertical) {
@@ -11332,13 +11366,13 @@ class HeatmapGradientLegend {
     rect.setAttribute("y", String(stripY));
     rect.setAttribute("width", String(isVertical ? stripThickness : stripLength));
     rect.setAttribute("height", String(isVertical ? stripLength : stripThickness));
-    rect.setAttribute("rx", String(Theme.radius(w, 2)));
+    rect.setAttribute("rx", String(Theme.radius(w2, 2)));
     rect.setAttribute("fill", `url(#${gradId})`);
     svg.appendChild(rect);
     if (cfg.showLabels) {
-      const labelColor = ((_c = cfg.labelStyle) == null ? void 0 : _c.colors) || (Array.isArray(w.config.legend.labels.colors) ? w.config.legend.labels.colors[0] : w.config.legend.labels.colors) || w.config.chart.foreColor;
+      const labelColor = ((_c = cfg.labelStyle) == null ? void 0 : _c.colors) || (Array.isArray(w2.config.legend.labels.colors) ? w2.config.legend.labels.colors[0] : w2.config.legend.labels.colors) || w2.config.chart.foreColor;
       const labelFontSize = ((_d = cfg.labelStyle) == null ? void 0 : _d.fontSize) || "11px";
-      const labelFontFamily = ((_e = cfg.labelStyle) == null ? void 0 : _e.fontFamily) || w.config.chart.fontFamily;
+      const labelFontFamily = ((_e = cfg.labelStyle) == null ? void 0 : _e.fontFamily) || w2.config.chart.fontFamily;
       const fmt = this._getFormatter();
       const makeLabel = (text, x2, y2, anchor) => {
         const t2 = BrowserAPIs.createElementNS(SVG_NS, "text");
@@ -11362,33 +11396,33 @@ class HeatmapGradientLegend {
         svg.appendChild(makeLabel(fmt(max), stripX + stripLength + 6, midY, "start"));
       }
     }
-    const arrowColor = ((_f = cfg.arrow) == null ? void 0 : _f.color) || w.config.chart.foreColor;
+    const arrowColor = ((_f = cfg.arrow) == null ? void 0 : _f.color) || w2.config.chart.foreColor;
     const arrow2 = this._buildArrow(arrowColor);
     svg.appendChild(arrow2);
     this.arrowEl = arrow2;
     this._bandHitEls = [];
-    if (w.config.legend.onItemHover.highlightDataSeries && bands.length > 0) {
-      bands.forEach((b) => {
+    if (w2.config.legend.onItemHover.highlightDataSeries && bands.length > 0) {
+      bands.forEach((b2) => {
         const hit = BrowserAPIs.createElementNS(SVG_NS, "rect");
         if (isVertical) {
-          const yTop = stripY + stripLength - b.p2 * stripLength;
-          const yBot = stripY + stripLength - b.p1 * stripLength;
+          const yTop = stripY + stripLength - b2.p2 * stripLength;
+          const yBot = stripY + stripLength - b2.p1 * stripLength;
           hit.setAttribute("x", String(stripX));
           hit.setAttribute("y", String(yTop));
           hit.setAttribute("width", String(stripThickness));
           hit.setAttribute("height", String(Math.max(0, yBot - yTop)));
         } else {
-          hit.setAttribute("x", String(stripX + b.p1 * stripLength));
+          hit.setAttribute("x", String(stripX + b2.p1 * stripLength));
           hit.setAttribute("y", String(stripY));
           hit.setAttribute(
             "width",
-            String(Math.max(0, (b.p2 - b.p1) * stripLength))
+            String(Math.max(0, (b2.p2 - b2.p1) * stripLength))
           );
           hit.setAttribute("height", String(stripThickness));
         }
         hit.setAttribute("fill", "transparent");
         hit.setAttribute("class", "apexcharts-heatmap-gradient-band");
-        hit.setAttribute("data:range-index", String(b.index));
+        hit.setAttribute("data:range-index", String(b2.index));
         hit.style.cursor = "pointer";
         svg.appendChild(hit);
         this._bandHitEls.push(hit);
@@ -11410,11 +11444,11 @@ class HeatmapGradientLegend {
       tt.classList.add("apexcharts-heatmap-gradient-legend-value");
       tt.style.position = "absolute";
       tt.style.fontSize = ((_g = cfg.labelStyle) == null ? void 0 : _g.fontSize) || "11px";
-      tt.style.fontFamily = ((_h = cfg.labelStyle) == null ? void 0 : _h.fontFamily) || w.config.chart.fontFamily || "";
+      tt.style.fontFamily = ((_h = cfg.labelStyle) == null ? void 0 : _h.fontFamily) || w2.config.chart.fontFamily || "";
       tt.style.background = "rgba(0,0,0,0.65)";
       tt.style.color = "#fff";
       tt.style.padding = "2px 6px";
-      tt.style.borderRadius = `${Theme.radius(w, 3)}px`;
+      tt.style.borderRadius = `${Theme.radius(w2, 3)}px`;
       tt.style.pointerEvents = "none";
       tt.style.whiteSpace = "nowrap";
       tt.style.opacity = "0";
@@ -11447,8 +11481,8 @@ class HeatmapGradientLegend {
    * @returns {number}
    */
   _resolveStripLength(value, isVertical) {
-    const w = this.w;
-    const basis = isVertical ? w.globals.svgHeight || w.config.chart.height || 300 : w.globals.svgWidth || w.config.chart.width || 600;
+    const w2 = this.w;
+    const basis = isVertical ? w2.globals.svgHeight || w2.config.chart.height || 300 : w2.globals.svgWidth || w2.config.chart.width || 600;
     if (typeof value === "string") {
       const trimmed = value.trim();
       if (trimmed.endsWith("%")) {
@@ -11474,14 +11508,14 @@ class HeatmapGradientLegend {
    * @param {number} svgHeight
    */
   _applyWrapAlignment(elLegendWrap, position, isVertical, svgWidth, svgHeight) {
-    const w = this.w;
+    const w2 = this.w;
     const cfg = this._cfg();
     const align = cfg.align || "center";
     const edgePad = 12;
-    const chartWidth = w.globals.svgWidth || w.config.chart.width || 600;
-    const chartHeight = w.globals.svgHeight || w.config.chart.height || 300;
-    const userOffsetX = w.config.legend.offsetX || 0;
-    const userOffsetY = w.config.legend.offsetY || 0;
+    const chartWidth = w2.globals.svgWidth || w2.config.chart.width || 600;
+    const chartHeight = w2.globals.svgHeight || w2.config.chart.height || 300;
+    const userOffsetX = w2.config.legend.offsetX || 0;
+    const userOffsetY = w2.config.legend.offsetY || 0;
     elLegendWrap.style.position = "absolute";
     elLegendWrap.style.display = "block";
     elLegendWrap.style.overflow = "visible";
@@ -11535,21 +11569,21 @@ class HeatmapGradientLegend {
     if (this._grad) this._paintStops();
     if (!Environment.isBrowser()) return;
     if (this._targetEl) return;
-    const w = this.w;
-    const g2 = w.globals;
+    const w2 = this.w;
+    const g2 = w2.globals;
     const wrap = (
       /** @type {HTMLElement} */
-      w.dom.elLegendWrap
+      w2.dom.elLegendWrap
     );
     if (!wrap || !this._geom) return;
     if (!Number.isFinite(g2.gridWidth) || !Number.isFinite(g2.gridHeight)) return;
     const { isVertical, position, svgWidth, svgHeight, stripX, stripY, stripThickness } = this._geom;
     const align = this._cfg().align || "center";
-    const ox = w.config.legend.offsetX || 0;
-    const oy = w.config.legend.offsetY || 0;
+    const ox = w2.config.legend.offsetX || 0;
+    const oy = w2.config.legend.offsetY || 0;
     const dimHelpers = (_b = (_a = this.ctx) == null ? void 0 : _a.dimensions) == null ? void 0 : _b.dimHelpers;
     const titleArea = dimHelpers ? dimHelpers.getTitleSubtitleCoords("title").height + dimHelpers.getTitleSubtitleCoords("subtitle").height : 0;
-    const xAxisArea = w.layout.xAxisHeight || 0;
+    const xAxisArea = w2.layout.xAxisHeight || 0;
     const alongOffset = (extent, size) => {
       const avail = Math.max(0, extent - size);
       if (align === "start") return 0;
@@ -11579,16 +11613,16 @@ class HeatmapGradientLegend {
    * left exactly where centering put them. Runs post-paint (see caller).
    */
   _enforceMinPlotGap() {
-    const w = this.w;
+    const w2 = this.w;
     const wrap = (
       /** @type {HTMLElement} */
-      w.dom.elLegendWrap
+      w2.dom.elLegendWrap
     );
     const strip = this.svgEl && this.svgEl.querySelector("rect");
     if (!wrap || !strip || !this._geom) return;
-    if (!w.dom.baseEl || !w.dom.baseEl.querySelector(".apexcharts-svg")) return;
+    if (!w2.dom.baseEl || !w2.dom.baseEl.querySelector(".apexcharts-svg")) return;
     const s2 = strip.getBoundingClientRect();
-    const plot = TooltipUtils.plotRect(w);
+    const plot = TooltipUtils.plotRect(w2);
     if (!s2.width || !s2.height || !plot.width || !plot.height) return;
     const gr = {
       left: plot.left,
@@ -11658,7 +11692,7 @@ class HeatmapGradientLegend {
    */
   _onBandEnter(e2) {
     var _a, _b, _c, _d;
-    const w = this.w;
+    const w2 = this.w;
     const target2 = (
       /** @type {Element} */
       e2.currentTarget
@@ -11666,7 +11700,7 @@ class HeatmapGradientLegend {
     const idx = parseInt((_a = target2.getAttribute("data:range-index")) != null ? _a : "-1", 10);
     if (idx < 0 || idx === this._activeBandIndex) return;
     this._activeBandIndex = idx;
-    (_d = (_c = (_b = this.ctx) == null ? void 0 : _b.events) == null ? void 0 : _c.fireEvent) == null ? void 0 : _d.call(_c, "legendHover", [this.ctx, idx, w]);
+    (_d = (_c = (_b = this.ctx) == null ? void 0 : _b.events) == null ? void 0 : _c.fireEvent) == null ? void 0 : _d.call(_c, "legendHover", [this.ctx, idx, w2]);
     this._highlightRange(idx, "highlight");
   }
   /** Leaving a band clears the highlight. */
@@ -11684,7 +11718,7 @@ class HeatmapGradientLegend {
   _highlightRange(idx, action) {
     var _a;
     (((_a = this.panelsW) == null ? void 0 : _a.call(this)) || [this.w]).forEach(
-      (w) => new Series(w).highlightRangeInSeries(idx, action)
+      (w2) => new Series(w2).highlightRangeInSeries(idx, action)
     );
   }
   _attachHoverListeners() {
@@ -11710,16 +11744,16 @@ class HeatmapGradientLegend {
     if (!this.arrowEl) return;
     const opts = args[args.length - 1];
     if (!opts || typeof opts !== "object") return;
-    const w = opts.w || this.w;
+    const w2 = opts.w || this.w;
     const i2 = opts.seriesIndex;
-    const j = opts.dataPointIndex;
-    if (typeof i2 !== "number" || typeof j !== "number") return;
-    if (!HeatmapGradientLegend.supports(w)) return;
+    const j2 = opts.dataPointIndex;
+    if (typeof i2 !== "number" || typeof j2 !== "number") return;
+    if (!HeatmapGradientLegend.supports(w2)) return;
     let val;
     if (this._continuous) {
-      val = colorValueOf(w, i2, j);
+      val = colorValueOf(w2, i2, j2);
     } else {
-      val = (_c = (_b = (_a = w.seriesData) == null ? void 0 : _a.series) == null ? void 0 : _b[i2]) == null ? void 0 : _c[j];
+      val = (_c = (_b = (_a = w2.seriesData) == null ? void 0 : _a.series) == null ? void 0 : _b[i2]) == null ? void 0 : _c[j2];
     }
     if (val == null || Number.isNaN(val)) return;
     this._positionArrow(val);
@@ -11845,10 +11879,10 @@ class HeatmapGradientLegend {
    */
   _computeStops() {
     var _a;
-    const w = this.w;
-    const cs = HeatmapGradientLegend.colorScaleOf(w) || {};
+    const w2 = this.w;
+    const cs = HeatmapGradientLegend.colorScaleOf(w2) || {};
     const cfg = this._cfg();
-    const continuous = buildContinuousScale(w);
+    const continuous = buildContinuousScale(w2);
     if (continuous) {
       this._continuous = true;
       return {
@@ -11861,15 +11895,15 @@ class HeatmapGradientLegend {
     this._continuous = false;
     let dataMin = Infinity;
     let dataMax = -Infinity;
-    const rows = ((_a = w.seriesData) == null ? void 0 : _a.series) || [];
+    const rows = ((_a = w2.seriesData) == null ? void 0 : _a.series) || [];
     for (let i2 = 0; i2 < rows.length; i2++) {
       const row = rows[i2];
       if (!row) continue;
-      for (let j = 0; j < row.length; j++) {
-        const v = row[j];
-        if (v == null || Number.isNaN(v)) continue;
-        if (v < dataMin) dataMin = v;
-        if (v > dataMax) dataMax = v;
+      for (let j2 = 0; j2 < row.length; j2++) {
+        const v2 = row[j2];
+        if (v2 == null || Number.isNaN(v2)) continue;
+        if (v2 < dataMin) dataMin = v2;
+        if (v2 > dataMax) dataMax = v2;
       }
     }
     if (!Number.isFinite(dataMin)) dataMin = 0;
@@ -11893,7 +11927,7 @@ class HeatmapGradientLegend {
     if (cs.ranges && cs.ranges.length > 0) {
       const ranges = cs.ranges.map((r2, originalIndex) => __spreadProps(__spreadValues({}, r2), {
         _originalIndex: originalIndex
-      })).sort((a2, b) => a2.from - b.from);
+      })).sort((a2, b2) => a2.from - b2.from);
       const lo = ranges[0].from;
       const hi = ranges[ranges.length - 1].to;
       min = lo;
@@ -11906,13 +11940,13 @@ class HeatmapGradientLegend {
         bands.push({ index: r2._originalIndex, p1, p2 });
       });
     } else {
-      const baseColor = w.globals.colors[0] || "#008FFB";
+      const baseColor = w2.globals.colors[0] || "#008FFB";
       const utils = new Utils();
-      const type = w.config.chart.type;
-      const plot = w.config.plotOptions[type] || {};
+      const type = w2.config.chart.type;
+      const plot = w2.config.plotOptions[type] || {};
       const g2 = (
         /** @type {any} */
-        w.globals
+        w2.globals
       );
       const yExt = type === "heatmap" && !plot.distributed && !csWindow && g2.maxY >= g2.minY;
       const hi = yExt ? g2.maxY : max;
@@ -11921,11 +11955,11 @@ class HeatmapGradientLegend {
       for (let s2 = 0; s2 < n2; s2++) {
         const t2 = s2 / (n2 - 1);
         const p2 = total === 0 ? 0 : Math.min(min + t2 * (max - min), hi) / total;
-        const c2 = Math.max(-1, Math.min(1, shadePercent(w, type, p2, false)));
+        const c = Math.max(-1, Math.min(1, shadePercent(w2, type, p2, false)));
         const shaded = plot.enableShades ? utils.shadeColor(
-          w.config.theme.mode === "dark" ? -c2 : c2,
+          w2.config.theme.mode === "dark" ? -c : c,
           baseColor,
-          w.dom.elWrap
+          w2.dom.elWrap
         ) : baseColor;
         stops.push({ percent: t2, color: shaded });
       }
@@ -12086,23 +12120,23 @@ class TrellisChrome {
    */
   buildTitle(host) {
     const config = this.trellis.w.config;
-    const make = (k2) => {
+    const make = (k) => {
       var _a, _b, _c;
-      const cfg = config[k2];
+      const cfg = config[k];
       if (!cfg || !cfg.text) return null;
       const el = BrowserAPIs.createElement("div");
-      el.className = "apexcharts-trellis-" + k2;
+      el.className = "apexcharts-trellis-" + k;
       el.textContent = cfg.text;
       const { fontSize, fontWeight, fontFamily, color } = cfg.style || {};
       const s2 = el.style;
       if (fontSize) s2.fontSize = fontSize;
-      const fw = k2 === "title" ? (_c = (_b = (_a = this.trellis.ctx.opts) == null ? void 0 : _a.title) == null ? void 0 : _b.style) == null ? void 0 : _c.fontWeight : fontWeight;
+      const fw = k === "title" ? (_c = (_b = (_a = this.trellis.ctx.opts) == null ? void 0 : _a.title) == null ? void 0 : _b.style) == null ? void 0 : _c.fontWeight : fontWeight;
       if (fw) s2.fontWeight = String(fw);
       if (fontFamily) s2.fontFamily = fontFamily;
-      if (color || k2 !== "title") {
+      if (color || k !== "title") {
         s2.color = color || "var(--apx-fore, var(--apx-trellis-fore, #373d3f))";
       }
-      if (k2 !== "title") s2.padding = "0 0 6px";
+      if (k !== "title") s2.padding = "0 0 6px";
       if (cfg.align && cfg.align !== "left") s2.textAlign = cfg.align;
       host.appendChild(el);
       return el;
@@ -12292,17 +12326,17 @@ class TrellisChrome {
       buttons.pan.setAttribute("aria-pressed", String(tool === "pan"));
     };
     const makeButton = (kind, label2, onClick) => {
-      const b = BrowserAPIs.createElement("button");
-      b.className = `apexcharts-trellis-tool apexcharts-trellis-tool-${kind}`;
-      b.setAttribute("type", "button");
-      b.setAttribute("aria-label", label2);
-      b.setAttribute("title", label2);
-      b.innerHTML = /** @type {Record<string, string>} */
+      const b2 = BrowserAPIs.createElement("button");
+      b2.className = `apexcharts-trellis-tool apexcharts-trellis-tool-${kind}`;
+      b2.setAttribute("type", "button");
+      b2.setAttribute("aria-label", label2);
+      b2.setAttribute("title", label2);
+      b2.innerHTML = /** @type {Record<string, string>} */
       ICONS[kind];
-      b.addEventListener("click", onClick);
-      buttons[kind] = b;
-      bar.appendChild(b);
-      return b;
+      b2.addEventListener("click", onClick);
+      buttons[kind] = b2;
+      bar.appendChild(b2);
+      return b2;
     };
     const zoom = t2.cfg.zoom !== "none" && ((_c = (_b = (_a = t2.ctx.opts) == null ? void 0 : _a.chart) == null ? void 0 : _b.zoom) == null ? void 0 : _c.enabled) !== false;
     if (zoom) {
@@ -12661,10 +12695,10 @@ function addMethodName(kind) {
       return null;
   }
 }
-function captureAnnotations(w, ctx) {
-  const staticAnno = w.config.annotations ? Utils.clone(w.config.annotations) : null;
+function captureAnnotations(w2, ctx) {
+  const staticAnno = w2.config.annotations ? Utils.clone(w2.config.annotations) : null;
   const dynamic = [];
-  const mem = w.globals.memory && w.globals.memory.methodsToExec || [];
+  const mem = w2.globals.memory && w2.globals.memory.methodsToExec || [];
   for (const entry of mem) {
     if (!entry || entry.label !== "addAnnotation") continue;
     const kind = annotationKind(entry.method, ctx);
@@ -12679,15 +12713,15 @@ function captureMeasure(ctx) {
   const pins = m2.getPins();
   return Array.isArray(pins) && pins.length ? { pins } : null;
 }
-function captureViewState(w, ctx) {
+function captureViewState(w2, ctx) {
   var _a, _b;
-  const cfgX = w.config.xaxis || {};
-  const cfgYArr = Array.isArray(w.config.yaxis) ? w.config.yaxis : w.config.yaxis ? [w.config.yaxis] : [];
+  const cfgX = w2.config.xaxis || {};
+  const cfgYArr = Array.isArray(w2.config.yaxis) ? w2.config.yaxis : w2.config.yaxis ? [w2.config.yaxis] : [];
   const yWindows = cfgYArr.map(
     (y2) => axisWindow(y2 && y2.min, y2 && y2.max)
   );
   const anyY = yWindows.some((yw) => yw !== null);
-  const theme = w.config.theme;
+  const theme = w2.config.theme;
   const drilldown = ctx && ctx.drilldown;
   return {
     v: VIEWSTATE_VERSION,
@@ -12695,34 +12729,34 @@ function captureViewState(w, ctx) {
       xaxis: axisWindow(cfgX.min, cfgX.max),
       yaxis: anyY ? yWindows : null
     },
-    zoomed: !!w.interact.zoomed,
-    collapsed: (w.globals.collapsedSeriesIndices || []).slice(),
-    ancillaryCollapsed: (w.globals.ancillaryCollapsedSeriesIndices || []).slice(),
-    selectedDataPoints: cloneSelection(w.interact.selectedDataPoints),
+    zoomed: !!w2.interact.zoomed,
+    collapsed: (w2.globals.collapsedSeriesIndices || []).slice(),
+    ancillaryCollapsed: (w2.globals.ancillaryCollapsedSeriesIndices || []).slice(),
+    selectedDataPoints: cloneSelection(w2.interact.selectedDataPoints),
     theme: theme ? {
       mode: (_a = theme.mode) != null ? _a : null,
       palette: (_b = theme.palette) != null ? _b : null,
       // A palette the chart only defaulted to keeps following the mode
       // once restored; without this the restore would name it.
-      paletteExplicit: !!w.globals.themePaletteExplicit
+      paletteExplicit: !!w2.globals.themePaletteExplicit
     } : null,
-    locale: w.config.chart && w.config.chart.defaultLocale || null,
-    annotations: captureAnnotations(w, ctx),
+    locale: w2.config.chart && w2.config.chart.defaultLocale || null,
+    annotations: captureAnnotations(w2, ctx),
     drill: drilldown && drilldown.depth > 0 ? { path: drilldown.path.slice() } : null,
     measure: captureMeasure(ctx)
   };
 }
 function applyCollapsedSet(ctx, targetCollapsed, targetAncillary) {
-  const w = ctx.w;
+  const w2 = ctx.w;
   if (targetCollapsed == null && targetAncillary == null) return;
-  const names = w.globals.seriesNames || [];
+  const names = w2.globals.seriesNames || [];
   const target2 = /* @__PURE__ */ new Set([
     ...targetCollapsed || [],
     ...targetAncillary || []
   ]);
   const current = /* @__PURE__ */ new Set([
-    ...w.globals.collapsedSeriesIndices || [],
-    ...w.globals.ancillaryCollapsedSeriesIndices || []
+    ...w2.globals.collapsedSeriesIndices || [],
+    ...w2.globals.ancillaryCollapsedSeriesIndices || []
   ]);
   for (let realIndex = 0; realIndex < names.length; realIndex++) {
     const name = names[realIndex];
@@ -12786,14 +12820,14 @@ function applyViewState(ctx, view, { animate = true, mergeOptions } = {}) {
   restorePaletteChoice(ctx.w, view.theme);
   applyViewInteraction(ctx, view);
 }
-function restorePaletteChoice(w, theme) {
-  if (!w || !theme || theme.palette == null) return;
-  w.globals.themePaletteExplicit = typeof theme.paletteExplicit === "boolean" ? theme.paletteExplicit : theme.palette !== (w.config.theme.mode === "dark" ? "palette4" : "palette1");
+function restorePaletteChoice(w2, theme) {
+  if (!w2 || !theme || theme.palette == null) return;
+  w2.globals.themePaletteExplicit = typeof theme.paletteExplicit === "boolean" ? theme.paletteExplicit : theme.palette !== (w2.config.theme.mode === "dark" ? "palette4" : "palette1");
 }
 function applyViewInteraction(ctx, view) {
   if (!ctx || !view) return;
-  const w = ctx.w;
-  w.interact.zoomed = !!view.zoomed;
+  const w2 = ctx.w;
+  w2.interact.zoomed = !!view.zoomed;
   applyCollapsedSet(ctx, view.collapsed, view.ancillaryCollapsed);
   if (view.annotations && Array.isArray(view.annotations.dynamic)) {
     view.annotations.dynamic.forEach((a2) => {
@@ -12804,7 +12838,7 @@ function applyViewInteraction(ctx, view) {
     });
   }
   restoreSelection(ctx, view.selectedDataPoints);
-  if (view.locale && view.locale !== w.config.chart.defaultLocale) {
+  if (view.locale && view.locale !== w2.config.chart.defaultLocale) {
     ctx.setLocale(view.locale);
   }
   if (ctx.measure && typeof ctx.measure.setPins === "function") {
@@ -12941,11 +12975,11 @@ class TrellisVirtual {
   _liveWindow(skip) {
     const sibling = this.trellis.panels.find((p2) => p2 !== skip && p2.chart);
     if (!sibling || !sibling.chart) return null;
-    const w = sibling.chart.w;
-    const x2 = w.config.xaxis || {};
-    const y0 = Array.isArray(w.config.yaxis) ? w.config.yaxis[0] : w.config.yaxis;
+    const w2 = sibling.chart.w;
+    const x2 = w2.config.xaxis || {};
+    const y0 = Array.isArray(w2.config.yaxis) ? w2.config.yaxis[0] : w2.config.yaxis;
     return {
-      zoomed: !!w.interact.zoomed,
+      zoomed: !!w2.interact.zoomed,
       x: x2.min != null || x2.max != null ? { min: x2.min, max: x2.max } : null,
       y: y0 && (y0.min != null || y0.max != null) ? { min: y0.min, max: y0.max, tickAmount: y0.tickAmount } : null
     };
@@ -12960,11 +12994,11 @@ class TrellisVirtual {
   _patchYaxis(opts, patch) {
     const arr = Array.isArray(opts.yaxis) ? opts.yaxis : opts.yaxis ? [opts.yaxis] : [{}];
     arr.forEach((entry) => {
-      Object.keys(patch).forEach((k2) => {
-        if (k2 === "labels") {
+      Object.keys(patch).forEach((k) => {
+        if (k === "labels") {
           entry.labels = __spreadValues(__spreadValues({}, entry.labels || {}), patch.labels);
         } else {
-          entry[k2] = patch[k2];
+          entry[k] = patch[k];
         }
       });
     });
@@ -13185,37 +13219,37 @@ class TrellisTooltip {
    * @param {number} clientY
    */
   _hoverIndex(chart, clientX, clientY) {
-    const w = chart.w;
-    const gl = w.globals;
+    const w2 = chart.w;
+    const gl = w2.globals;
     const n2 = gl.dataPoints;
     if (!n2 || n2 < 1) return -1;
-    const gridWidth = w.layout.gridWidth;
+    const gridWidth = w2.layout.gridWidth;
     if (!gridWidth) return -1;
-    const plot = TooltipUtils.plotRect(w);
+    const plot = TooltipUtils.plotRect(w2);
     this._zoom = plot.zoom;
-    const hoverX = AxisMapping.screenXToPlotPx(w, clientX, plot);
+    const hoverX = AxisMapping.screenXToPlotPx(w2, clientX, plot);
     const edgePad = gl.barPadForNumericAxis || 0;
     if (hoverX < -edgePad || hoverX > gridWidth + edgePad) return -1;
-    const baseEl = w.dom && w.dom.baseEl;
+    const baseEl = w2.dom && w2.dom.baseEl;
     if (baseEl && baseEl.querySelector(".apexcharts-svg") && plot.height && (clientY < plot.top || clientY > plot.top + plot.height)) {
       return -1;
     }
-    let j;
+    let j2;
     if (gl.isBarHorizontal) {
-      j = Math.floor(
-        (clientY - plot.top) / plot.zoom / (w.layout.gridHeight / n2)
+      j2 = Math.floor(
+        (clientY - plot.top) / plot.zoom / (w2.layout.gridHeight / n2)
       );
-    } else if (w.axisFlags && w.axisFlags.isXNumeric) {
+    } else if (w2.axisFlags && w2.axisFlags.isXNumeric) {
       const xs = gl.seriesX.find((a2) => a2.length) || [];
-      const x2 = AxisMapping.pxToDataX(w, hoverX);
-      j = 0;
+      const x2 = AxisMapping.pxToDataX(w2, hoverX);
+      j2 = 0;
       for (let i2 = 1; i2 < xs.length; i2++) {
-        if (Math.abs(xs[i2] - x2) < Math.abs(xs[j] - x2)) j = i2;
+        if (Math.abs(xs[i2] - x2) < Math.abs(xs[j2] - x2)) j2 = i2;
       }
     } else {
-      j = (BAR_PATHWAY_TYPES.includes(w.config.chart.type) || w.config.xaxis.tickPlacement === "between") && !w.config.xaxis.convertedCatToNumeric ? Math.ceil(hoverX / (gridWidth / n2)) - 1 : Math.round(hoverX / (gridWidth / Math.max(1, n2 - 1)));
+      j2 = (BAR_PATHWAY_TYPES.includes(w2.config.chart.type) || w2.config.xaxis.tickPlacement === "between") && !w2.config.xaxis.convertedCatToNumeric ? Math.ceil(hoverX / (gridWidth / n2)) - 1 : Math.round(hoverX / (gridWidth / Math.max(1, n2 - 1)));
     }
-    return Math.max(0, Math.min(n2 - 1, j));
+    return Math.max(0, Math.min(n2 - 1, j2));
   }
   /**
    * One series' formatted value in one panel at index j, or null when there
@@ -13226,11 +13260,11 @@ class TrellisTooltip {
    * @param {number} nameIdx trellis-wide series index (formatter arg)
    * @param {number} j
    */
-  _valueAt(slice, name, nameIdx, j) {
+  _valueAt(slice, name, nameIdx, j2) {
     var _a, _b;
     const s2 = slice.series.find((sr) => sr.name === name);
     if (!s2 || !Array.isArray(s2.data)) return null;
-    const d2 = s2.data[j];
+    const d2 = s2.data[j2];
     if (d2 === null || d2 === void 0) return null;
     let y2 = d2;
     if (Array.isArray(d2)) y2 = d2[1];
@@ -13240,17 +13274,17 @@ class TrellisTooltip {
     const ttY = Array.isArray((_a = cfg.tooltip) == null ? void 0 : _a.y) ? cfg.tooltip.y[nameIdx] : (_b = cfg.tooltip) == null ? void 0 : _b.y;
     const yaxis0 = Array.isArray(cfg.yaxis) ? cfg.yaxis[0] : cfg.yaxis;
     const formatter = ttY && typeof ttY.formatter === "function" && ttY.formatter || yaxis0 && yaxis0.labels && typeof yaxis0.labels.formatter === "function" && yaxis0.labels.formatter || null;
-    const fmt = (v) => {
+    const fmt = (v2) => {
       if (formatter) {
         try {
           return String(
-            formatter(v, { seriesIndex: nameIdx, dataPointIndex: j, w: null })
+            formatter(v2, { seriesIndex: nameIdx, dataPointIndex: j2, w: null })
           );
         } catch (e2) {
-          return String(v);
+          return String(v2);
         }
       }
-      return String(v);
+      return String(v2);
     };
     return Array.isArray(y2) ? y2.map(fmt).join(" / ") : fmt(y2);
   }
@@ -13273,8 +13307,8 @@ class TrellisTooltip {
     this._e = e2;
     const cell = e2.target && e2.target.closest ? e2.target.closest(".apexcharts-trellis-cell") : null;
     const hovered = cell ? t2.panels.find((p2) => p2.cellEl === cell) : void 0;
-    const j = hovered && hovered.chart ? this._hoverIndex(hovered.chart, e2.clientX, e2.clientY) : -1;
-    if (!hovered || j === -1) {
+    const j2 = hovered && hovered.chart ? this._hoverIndex(hovered.chart, e2.clientX, e2.clientY) : -1;
+    if (!hovered || j2 === -1) {
       card.classList.remove("apexcharts-trellis-tooltip-active");
       this._key = null;
       return;
@@ -13284,7 +13318,7 @@ class TrellisTooltip {
       titleEl = this._titleEl = cell.querySelector(".apexcharts-tooltip-title");
     }
     const title = titleEl && titleEl.textContent || "";
-    const key = hovered.key + "\n" + j + "\n" + title;
+    const key = hovered.key + "\n" + j2 + "\n" + title;
     if (key !== this._key || split2 !== this._split || t2.scales !== this._scales) {
       this._key = key;
       this._split = split2;
@@ -13293,12 +13327,12 @@ class TrellisTooltip {
       split2.panels.forEach((slice) => {
         let vals = "";
         split2.seriesNames.forEach((name, ni) => {
-          const v = this._valueAt(slice, name, ni, j);
-          if (v === null) return;
+          const v2 = this._valueAt(slice, name, ni, j2);
+          if (v2 === null) return;
           const color = t2.scales ? t2.scales.colorOf(name) : "#008FFB";
           vals += `<span class="apexcharts-trellis-tooltip-val"><span class="apexcharts-trellis-tooltip-marker" style="background:${escapeAttr$1(
             color
-          )}"></span>${escapeHtml(v)}</span>`;
+          )}"></span>${escapeHtml(v2)}</span>`;
         });
         html += `<div class="apexcharts-trellis-tooltip-row${slice.key === hovered.key ? " apexcharts-trellis-tooltip-row-active" : ""}" data-key="${escapeAttr$1(slice.key)}"><span class="apexcharts-trellis-tooltip-key">${escapeHtml(
           slice.key
@@ -13356,11 +13390,11 @@ class TrellisExports {
       /** @type {HTMLElement} */
       this.trellis.elWrap
     );
-    const w = wrap.getBoundingClientRect();
+    const w2 = wrap.getBoundingClientRect();
     const r2 = el.getBoundingClientRect();
     return {
-      x: r2.left - w.left,
-      y: r2.top - w.top,
+      x: r2.left - w2.left,
+      y: r2.top - w2.top,
       w: r2.width,
       h: r2.height
     };
@@ -13569,16 +13603,16 @@ class TrellisExports {
     const t2 = this.trellis;
     const split2 = t2.split;
     if (!split2) return "";
-    const w = t2.w;
-    const delimiter = options.columnDelimiter || ((_c = (_b = (_a = w.config.chart.toolbar) == null ? void 0 : _a.export) == null ? void 0 : _b.csv) == null ? void 0 : _c.columnDelimiter) || ",";
-    const isDatetime = w.config.xaxis && w.config.xaxis.type === "datetime";
+    const w2 = t2.w;
+    const delimiter = options.columnDelimiter || ((_c = (_b = (_a = w2.config.chart.toolbar) == null ? void 0 : _a.export) == null ? void 0 : _b.csv) == null ? void 0 : _c.columnDelimiter) || ",";
+    const isDatetime = w2.config.xaxis && w2.config.xaxis.type === "datetime";
     const lineDelimiter = options.lineDelimiter || "\n";
-    const cell = (v, first) => {
-      if (v === null || v === void 0) return "";
-      const s2 = csvSafe(v, first);
+    const cell = (v2, first) => {
+      if (v2 === null || v2 === void 0) return "";
+      const s2 = csvSafe(v2, first);
       return /[",;\t\r\n]/.test(s2) || s2.indexOf(delimiter) !== -1 || s2.indexOf(lineDelimiter) !== -1 ? `"${s2.replace(/"/g, '""')}"` : s2;
     };
-    const cats = split2.xForm === "plain" && (((_d = w.config.xaxis.categories) == null ? void 0 : _d.length) ? w.config.xaxis.categories : w.config.labels || []);
+    const cats = split2.xForm === "plain" && (((_d = w2.config.xaxis.categories) == null ? void 0 : _d.length) ? w2.config.xaxis.categories : w2.config.labels || []);
     const xOut = (x2) => {
       var _a2;
       if (cats) x2 = (_a2 = cats[x2]) != null ? _a2 : x2 + 1;
@@ -13587,7 +13621,7 @@ class TrellisExports {
     };
     const names = split2.seriesNames;
     const lines = [
-      ["x", "facet", ...names].map((v) => cell(v)).join(delimiter)
+      ["x", "facet", ...names].map((v2) => cell(v2)).join(delimiter)
     ];
     split2.panels.forEach((slice) => {
       split2.unionX.forEach((x2, i2) => {
@@ -13604,7 +13638,7 @@ class TrellisExports {
           else if (d2 && typeof d2 === "object") y2 = d2.y;
           row.push(Array.isArray(y2) ? y2.join("|") : y2);
         });
-        lines.push(row.map((v, i3) => cell(v, i3 === 0)).join(delimiter));
+        lines.push(row.map((v2, i3) => cell(v2, i3 === 0)).join(delimiter));
       });
     });
     return lines.join(lineDelimiter);
@@ -13654,9 +13688,9 @@ function triggerDownload(href, filename, ext) {
   a2.click();
   document.body.removeChild(a2);
 }
-function csvSafe(v, first) {
-  const s2 = String(v);
-  if (typeof v === "number") return s2;
+function csvSafe(v2, first) {
+  const s2 = String(v2);
+  if (typeof v2 === "number") return s2;
   if (!isNaN(+s2) || !first && /^\s*[+-]\s*$/.test(s2)) return s2;
   const t2 = s2.replace(/([,;\t\r\n])(?=[\t\r"]*[=+\-@])/g, "$1'");
   return /^[=+\-@\t\r]/.test(t2) ? `'${t2}` : t2;
@@ -13669,21 +13703,21 @@ function escapeAttr(s2) {
 }
 const PLOT_TOP_OFFSET = 10;
 function dropPanelTopBand(dims) {
-  const w = dims.w;
-  if (!w.globals.axisCharts) return;
+  const w2 = dims.w;
+  if (!w2.globals.axisCharts) return;
   const gutter = dims.titleBlockPad || 0;
-  if (w.config.xaxis.position === "top") {
+  if (w2.config.xaxis.position === "top") {
     dims.gridPad.top -= gutter;
     return;
   }
-  const plotH = w.layout.gridHeight - dims.gridPad.top - dims.gridPad.bottom + gutter + PLOT_TOP_OFFSET;
+  const plotH = w2.layout.gridHeight - dims.gridPad.top - dims.gridPad.bottom + gutter + PLOT_TOP_OFFSET;
   dims.gridPad.top += topInkClearance(dims, plotH) - PLOT_TOP_OFFSET - gutter;
 }
 function topInkClearance(dims, plotH) {
-  const w = dims.w;
-  const cnf = w.config;
-  const gl = w.globals;
-  const graphics = new Graphics(w);
+  const w2 = dims.w;
+  const cnf = w2.config;
+  const gl = w2.globals;
+  const graphics = new Graphics(w2);
   const measure = (style) => {
     const r2 = (
       /** @type {{height: number, centerOffset?: number}} */
@@ -13702,8 +13736,8 @@ function topInkClearance(dims, plotH) {
       height: r2.height
     };
   };
-  const num = (v) => typeof v === "number" && isFinite(v) ? v : 0;
-  const largest = (v) => Math.max(0, ...[].concat(v).map(num));
+  const num = (v2) => typeof v2 === "number" && isFinite(v2) ? v2 : 0;
+  const largest = (v2) => Math.max(0, ...[].concat(v2).map(num));
   let need = 0;
   cnf.yaxis.forEach((yaxe) => {
     if (!yaxe.show || !yaxe.labels.show) return;
@@ -13714,7 +13748,7 @@ function topInkClearance(dims, plotH) {
       need = Math.max(need, ascent - fs / 3 - offY);
       return;
     }
-    const labels = w.labelData.labels || [];
+    const labels = w2.labelData.labels || [];
     const n2 = Math.max(1, labels.length);
     const lines = Math.max(
       0,
@@ -13723,8 +13757,8 @@ function topInkClearance(dims, plotH) {
       )
     );
     const rise = ascent + (lines ? lines / 2 * fs : 0) - offY;
-    const K = 1 - 1 / 2.2;
-    need = Math.max(need, (rise - K * plotH / n2) / (1 - K / n2));
+    const K2 = 1 - 1 / 2.2;
+    need = Math.max(need, (rise - K2 * plotH / n2) / (1 - K2 / n2));
   });
   if (cnf.stroke.show) need = Math.max(need, largest(cnf.stroke.width) / 2);
   const types = [cnf.chart.type].concat(
@@ -13837,8 +13871,8 @@ class Trellis {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.panels = [];
     this._stripEls = [];
@@ -13935,14 +13969,14 @@ class Trellis {
    */
   _deriveShared(split2, frames = true) {
     var _a, _b;
-    const w = this.w;
-    const c2 = w.config.chart;
+    const w2 = this.w;
+    const c = w2.config.chart;
     if (frames || !this._frames) {
       this._frames = buildTypeFrames(
         split2,
         this.cfg,
-        w.config,
-        c2.requestedType === "histogram" ? "histogram" : c2.type
+        w2.config,
+        c.requestedType === "histogram" ? "histogram" : c.type
       );
     }
     const yaxis = this._multiY();
@@ -13962,37 +13996,37 @@ class Trellis {
       );
     }
     this._axisNames = axisNames;
-    const theme = w.config.theme;
+    const theme = w2.config.theme;
     const scales = this.scales = resolve(
       split2,
       this._effectiveCfg(),
       __spreadValues({
-        chartType: c2.type,
+        chartType: c.type,
         userColors: this.ctx.opts && this.ctx.opts.colors,
         palette: theme.palette,
         // The page's own axes when there are several (see _multiY).
-        yaxis: yaxis || w.config.yaxis,
+        yaxis: yaxis || w2.config.yaxis,
         axisNames,
         yExtentOverride: this._frames.yExtentOverride
       }, this._stackingHost())
     );
-    if (((_a = theme.monochrome) == null ? void 0 : _a.enabled) || ((_b = theme.accessibility) == null ? void 0 : _b.colorBlindMode) || scales.palette.some((c3) => typeof c3 === "function")) {
+    if (((_a = theme.monochrome) == null ? void 0 : _a.enabled) || ((_b = theme.accessibility) == null ? void 0 : _b.colorBlindMode) || scales.palette.some((c2) => typeof c2 === "function")) {
       const colorOf = scales.colorOf;
       scales.colorOf = (name, raw) => {
         if (!raw) {
           for (const p2 of this.panels) {
             const pw = p2.chart && p2.chart.w;
             const i2 = pw ? pw.seriesData.seriesNames.indexOf(name) : -1;
-            const c3 = i2 > -1 && pw.globals.colors[i2];
-            if (typeof c3 === "function") {
-              return c3({
+            const c2 = i2 > -1 && pw.globals.colors[i2];
+            if (typeof c2 === "function") {
+              return c2({
                 value: pw.seriesData.series[i2][0] || 0,
                 seriesIndex: i2,
                 dataPointIndex: 0,
                 w: pw
               });
             }
-            if (c3) return c3;
+            if (c2) return c2;
           }
         }
         return colorOf(name);
@@ -14071,8 +14105,8 @@ class Trellis {
     if (!scales) return null;
     if (this._frames && this._frames.skipYaxisPush) return null;
     const yMode = this._yMode();
-    const b = yMode === "shared" ? scales.y : yMode === "independent-row" && scales.rowY ? scales.rowY.get((_a = slice.rowKey) != null ? _a : "") : yMode === "independent-column" && scales.colY ? scales.colY.get((_b = slice.colKey) != null ? _b : "") : null;
-    return b && (all || !Array.isArray(b)) ? b : null;
+    const b2 = yMode === "shared" ? scales.y : yMode === "independent-row" && scales.rowY ? scales.rowY.get((_a = slice.rowKey) != null ? _a : "") : yMode === "independent-column" && scales.colY ? scales.colY.get((_b = slice.colKey) != null ? _b : "") : null;
+    return b2 && (all || !Array.isArray(b2)) ? b2 : null;
   }
   /**
    * Horizontal bars measure along x, and the library reads that value axis
@@ -14158,7 +14192,7 @@ class Trellis {
   _render() {
     return __async(this, null, function* () {
       var _a, _b, _c;
-      const w = this.w;
+      const w2 = this.w;
       if (this._mounted || this._rendering) return;
       if (!Environment.isBrowser()) {
         console.warn(
@@ -14169,9 +14203,9 @@ class Trellis {
       this._rendering = true;
       const gen = this._gen;
       try {
-        this.cfg = w.config.trellis || {};
-        this.autoScaleYaxis = !!((_b = (_a = w.config.chart) == null ? void 0 : _a.zoom) == null ? void 0 : _b.autoScaleYaxis) && !this._multiY();
-        let inputSeries = w.config.series || [];
+        this.cfg = w2.config.trellis || {};
+        this.autoScaleYaxis = !!((_b = (_a = w2.config.chart) == null ? void 0 : _a.zoom) == null ? void 0 : _b.autoScaleYaxis) && !this._multiY();
+        let inputSeries = w2.config.series || [];
         if (Array.isArray(this.cfg.data)) {
           const pivoted = pivotRows(this.cfg.data, this.cfg);
           pivoted.warnings.forEach((msg) => console.warn(`ApexCharts: ${msg}`));
@@ -14229,7 +14263,7 @@ class Trellis {
         this.sync.prune(split$1.seriesNames);
         this._panelRenderer = choosePanelRenderer(
           split$1,
-          w.config,
+          w2.config,
           this.ctx.opts,
           RendererController._rendererRegistry.has("canvas")
         );
@@ -14305,7 +14339,7 @@ class Trellis {
           this.ctx.el,
           this._resizeHandler
         );
-        if (!useVirtual) w.globals.animationEnded = true;
+        if (!useVirtual) w2.globals.animationEnded = true;
         this._fire("trellisMounted", { panels: this.getPanels() });
       } finally {
         if (gen === this._gen) this._rendering = false;
@@ -14526,9 +14560,9 @@ class Trellis {
    * @param {HTMLElement} cell
    * @param {import('./TrellisLayout').TrellisCell} c
    */
-  _applyCellMutes(cell, c2) {
-    cell.classList.toggle("apexcharts-trellis-mute-x", !c2.showXLabels);
-    cell.classList.toggle("apexcharts-trellis-mute-y", !c2.showYLabels);
+  _applyCellMutes(cell, c) {
+    cell.classList.toggle("apexcharts-trellis-mute-x", !c.showXLabels);
+    cell.classList.toggle("apexcharts-trellis-mute-y", !c.showYLabels);
   }
   /**
    * Whether a panel has the axis chrome the trellis trims (the band above
@@ -14569,7 +14603,7 @@ class Trellis {
    */
   _assemblePanelOptions(i2, { noAnimation = false } = {}) {
     var _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
-    const w = this.w;
+    const w2 = this.w;
     const split2 = (
       /** @type {import('./TrellisSplit').TrellisSplitResult} */
       this.split
@@ -14581,7 +14615,7 @@ class Trellis {
     const slice = split2.panels[i2];
     const _a = this.ctx.opts || {}, {
       series: _s,
-      trellis: _t2,
+      trellis: _t,
       responsive: _r
     } = _a, userOpts = __objRest(_a, [
       "series",
@@ -14594,7 +14628,7 @@ class Trellis {
     }
     const userChart = base.chart || {};
     const userEvents = userChart.events || {};
-    const hostId = w.globals.chartID;
+    const hostId = w2.globals.chartID;
     const userAnimations = (_d = (_c = (_b = this.ctx.opts) == null ? void 0 : _b.chart) == null ? void 0 : _c.animations) == null ? void 0 : _d.enabled;
     const animationsOff = noAnimation || split2.panels.length > ANIMATION_PANEL_BUDGET && userAnimations === void 0;
     const isPlaceholder = slice.empty && (this.cfg.emptyPanels || "placeholder") === "placeholder";
@@ -14631,7 +14665,7 @@ class Trellis {
         // default (histogram, waterfall, sparkline) keeps the grid's zoom.
         zoom: {
           enabled: this.cfg.zoom !== "none" && ((_g = (_f = (_e = this.ctx.opts) == null ? void 0 : _e.chart) == null ? void 0 : _f.zoom) == null ? void 0 : _g.enabled) !== false,
-          resetControl: this.cfg.toolbar == "none" && w.config.chart.zoom.resetControl !== false
+          resetControl: this.cfg.toolbar == "none" && w2.config.chart.zoom.resetControl !== false
         }
       }, animationsOff ? { animations: { enabled: false } } : {}), this._panelRenderer ? { renderer: this._panelRenderer } : {}), {
         events: __spreadProps(__spreadValues({}, userEvents), {
@@ -14686,7 +14720,7 @@ class Trellis {
    */
   _panelDataPatch(i2) {
     var _a, _b, _c, _d;
-    const w = this.w;
+    const w2 = this.w;
     const split2 = (
       /** @type {import('./TrellisSplit').TrellisSplitResult} */
       this.split
@@ -14696,14 +14730,14 @@ class Trellis {
       this.scales
     );
     const slice = split2.panels[i2];
-    const type = w.config.chart.type;
+    const type = w2.config.chart.type;
     const series = slice.empty && (this.cfg.emptyPanels || "placeholder") === "placeholder" ? [placeholderSeries(split2, { chartType: type })] : slice.series;
     const patch = { series };
     if (["pie", "donut", "polarArea", "radialBar"].includes(type)) {
       patch.series = series.flatMap(
         (s2) => Array.isArray(s2.data) ? s2.data : []
       ).map(
-        (v) => typeof v === "number" && isFinite(v) ? v : 0
+        (v2) => typeof v2 === "number" && isFinite(v2) ? v2 : 0
       );
     } else {
       patch.colors = series.map(
@@ -14722,14 +14756,14 @@ class Trellis {
       const userY = (_a = this.ctx.opts) == null ? void 0 : _a.yaxis;
       const names = this._axisNames;
       patch.yaxis = /** @type {any[]} */
-      [].concat(yBounds).map((b, ai) => {
+      [].concat(yBounds).map((b2, ai) => {
         var _a2;
-        const entry = b ? { min: b.min, max: b.max, tickAmount: b.tickAmount } : {};
+        const entry = b2 ? { min: b2.min, max: b2.max, tickAmount: b2.tickAmount } : {};
         if (names) entry.seriesName = names[ai];
         const user = Array.isArray(userY) ? userY[ai] : userY;
-        if (b && typeof ((_a2 = user == null ? void 0 : user.labels) == null ? void 0 : _a2.formatter) !== "function") {
+        if (b2 && typeof ((_a2 = user == null ? void 0 : user.labels) == null ? void 0 : _a2.formatter) !== "function") {
           entry.labels = {
-            formatter: (val) => typeof val === "number" && isFinite(val) ? val.toFixed(b.decimals) : val
+            formatter: (val) => typeof val === "number" && isFinite(val) ? val.toFixed(b2.decimals) : val
           };
         }
         return entry;
@@ -14771,7 +14805,7 @@ class Trellis {
       const widths = this.panels.map((p2) => {
         var _a2, _b2, _c2, _d2, _e;
         return (_e = (_d2 = (_c2 = (_b2 = (_a2 = p2.chart) == null ? void 0 : _a2.w) == null ? void 0 : _b2.globals) == null ? void 0 : _c2.yLabelsCoords) == null ? void 0 : _d2[0]) == null ? void 0 : _e.width;
-      }).filter((v) => typeof v === "number" && isFinite(v));
+      }).filter((v2) => typeof v2 === "number" && isFinite(v2));
       if (!widths.length) return;
       const isHorizontal = !!((_d = (_c = (_b = (_a = this.panels[0]) == null ? void 0 : _a.chart) == null ? void 0 : _b.w) == null ? void 0 : _c.globals) == null ? void 0 : _d.isBarHorizontal);
       const labelPad = isHorizontal ? 0 : Y_LABEL_PAD;
@@ -14985,7 +15019,7 @@ class Trellis {
     if (!options || typeof options !== "object") return false;
     const keys = Object.keys(options);
     if (!keys.length) return false;
-    return keys.every((k2) => PANEL_ONLY_OPTIONS.includes(k2));
+    return keys.every((k) => PANEL_ONLY_OPTIONS.includes(k));
   }
   /**
    * Re-derive each live panel's options from the host's (already merged)
@@ -15030,14 +15064,14 @@ class Trellis {
    */
   updateSeries(newSeries, animate = true) {
     return __async(this, null, function* () {
-      const w = this.w;
+      const w2 = this.w;
       if (Array.isArray(this.cfg.data) && this.cfg.data.length) {
         console.warn(
           "ApexCharts: this trellis renders from trellis.data; update it via updateOptions({ trellis: { data } })."
         );
         return Promise.resolve();
       }
-      w.config.series = newSeries;
+      w2.config.series = newSeries;
       if (this.ctx.opts) this.ctx.opts.series = newSeries;
       if (!this._mounted) return this.ctx.render();
       const nextSplit = split(newSeries || [], this.cfg, this._splitHost());
@@ -15110,8 +15144,8 @@ class Trellis {
     this._tool = null;
     this.sync.currentWindow = null;
     this.chrome.destroyGradientLegend();
-    const c2 = this.chrome;
-    c2.elLegend = c2.elToolbar = c2.elTitle = c2.elSubtitle = c2.elBreadcrumb = null;
+    const c = this.chrome;
+    c.elLegend = c.elToolbar = c.elTitle = c.elSubtitle = c.elBreadcrumb = null;
     this._elChromeTop = null;
     if (this.gridTooltip) {
       this.gridTooltip.destroy();
@@ -15154,10 +15188,10 @@ class Measure {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
-    this.graphics = new Graphics(w);
+    this.graphics = new Graphics(w2);
     this.pins = [];
     this.drag = null;
     this.armed = false;
@@ -15325,15 +15359,15 @@ class Measure {
     this._clearLive();
     if (!commit || !d2) return;
     const a2 = this._resolve(d2.a);
-    const b = this._resolve(d2.b);
-    if (Math.abs(a2.gx - b.gx) < 2 && Math.abs(a2.gy - b.gy) < 2) return;
+    const b2 = this._resolve(d2.b);
+    if (Math.abs(a2.gx - b2.gx) < 2 && Math.abs(a2.gy - b2.gy) < 2) return;
     const mode = this._mode();
     if (this._cfg().pinOnRelease !== false) {
-      this.pins.push({ xa: a2.x, ya: a2.y, xb: b.x, yb: b.y, mode });
+      this.pins.push({ xa: a2.x, ya: a2.y, xb: b2.x, yb: b2.y, mode });
       this._renderPins();
       (_b = (_a = this.ctx.history) == null ? void 0 : _a.snapshot) == null ? void 0 : _b.call(_a, "measure");
     }
-    this._fireMeasured(a2, b);
+    this._fireMeasured(a2, b2);
   }
   /** Public: remove all pinned rulers. */
   clearMeasures() {
@@ -15407,11 +15441,11 @@ class Measure {
    *  the drag (ZoomPanSelection never sees it). */
   _arm() {
     if (this.armed || !this._enabled()) return;
-    const w = this.w;
-    const parent = w.dom.elGraphical;
+    const w2 = this.w;
+    const parent = w2.dom.elGraphical;
     if (!parent) return;
     this.armed = true;
-    const pane = this.graphics.drawRect(0, 0, w.layout.gridWidth, w.layout.gridHeight);
+    const pane = this.graphics.drawRect(0, 0, w2.layout.gridWidth, w2.layout.gridHeight);
     pane.node.setAttribute("class", "apexcharts-measure-capture");
     pane.node.setAttribute("fill", "transparent");
     pane.node.style.cursor = "crosshair";
@@ -15443,11 +15477,11 @@ class Measure {
    * sides, so a ruler drawn there landed tens of px off the pointer.
    */
   _plotRect() {
-    const w = this.w;
-    if (!w.dom.baseEl || !w.dom.baseEl.querySelector(".apexcharts-svg")) {
+    const w2 = this.w;
+    if (!w2.dom.baseEl || !w2.dom.baseEl.querySelector(".apexcharts-svg")) {
       return null;
     }
-    return TooltipUtils.plotRect(w);
+    return TooltipUtils.plotRect(w2);
   }
   /** [min,max] for the primary y-axis, preferring the rendered nice scale. */
   _yRange() {
@@ -15463,15 +15497,15 @@ class Measure {
    * @param {number} cx @param {number} cy
    */
   _project(cx, cy) {
-    const w = this.w;
+    const w2 = this.w;
     const rect = this._plotRect();
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
-    const clamp = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
+    const clamp = (v2) => v2 < 0 ? 0 : v2 > 1 ? 1 : v2;
     const fx = rect && rect.width ? clamp((cx - rect.left) / rect.width) : 0;
     const fy = rect && rect.height ? clamp((cy - rect.top) / rect.height) : 0;
     const [ymin, ymax] = this._yRange();
-    const x2 = w.globals.minX + fx * (w.globals.maxX - w.globals.minX);
+    const x2 = w2.globals.minX + fx * (w2.globals.maxX - w2.globals.minX);
     const y2 = ymax - fy * (ymax - ymin);
     return { x: x2, y: y2, gx: fx * gw, gy: fy * gh };
   }
@@ -15480,14 +15514,14 @@ class Measure {
    * @param {number} x @param {number} y
    */
   _dataToGrid(x2, y2) {
-    const w = this.w;
-    const gw = w.layout.gridWidth;
-    const gh = w.layout.gridHeight;
-    const xr = w.globals.maxX - w.globals.minX || 1;
+    const w2 = this.w;
+    const gw = w2.layout.gridWidth;
+    const gh = w2.layout.gridHeight;
+    const xr = w2.globals.maxX - w2.globals.minX || 1;
     const [ymin, ymax] = this._yRange();
     const yr = ymax - ymin || 1;
     return {
-      gx: (x2 - w.globals.minX) / xr * gw,
+      gx: (x2 - w2.globals.minX) / xr * gw,
       gy: gh - (y2 - ymin) / yr * gh
     };
   }
@@ -15537,13 +15571,13 @@ class Measure {
     }
     const mode = this._mode();
     const a2 = this._resolve(rawA);
-    const b = this._resolve(rawB);
+    const b2 = this._resolve(rawB);
     if (this._cfg().pinOnRelease !== false) {
-      this.pins.push({ xa: a2.x, ya: a2.y, xb: b.x, yb: b.y, mode });
+      this.pins.push({ xa: a2.x, ya: a2.y, xb: b2.x, yb: b2.y, mode });
       this._renderPins();
       (_b = (_a = this.ctx.history) == null ? void 0 : _a.snapshot) == null ? void 0 : _b.call(_a, "measure");
     }
-    this._fireMeasured(a2, b);
+    this._fireMeasured(a2, b2);
     if (!this.persistent) this._disarm();
   }
   _cancelDrag() {
@@ -15561,9 +15595,9 @@ class Measure {
    * @param {{x:number,y:number}} a @param {{x:number,y:number}} b
    * @returns {{dx:number,dy:number,pct:number,slope:number}}
    */
-  _stats(a2, b) {
-    const dx = b.x - a2.x;
-    const dy = b.y - a2.y;
+  _stats(a2, b2) {
+    const dx = b2.x - a2.x;
+    const dy = b2.y - a2.y;
     return {
       dx,
       dy,
@@ -15572,11 +15606,11 @@ class Measure {
     };
   }
   /** @param {number} v */
-  _fmt(v) {
-    if (!isFinite(v)) return "n/a";
-    const a2 = Math.abs(v);
-    if (a2 !== 0 && (a2 < 0.01 || a2 >= 1e6)) return v.toExponential(2);
-    return String(Math.round(v * 100) / 100);
+  _fmt(v2) {
+    if (!isFinite(v2)) return "n/a";
+    const a2 = Math.abs(v2);
+    if (a2 !== 0 && (a2 < 0.01 || a2 >= 1e6)) return v2.toExponential(2);
+    return String(Math.round(v2 * 100) / 100);
   }
   /** getComputedStyle of the graphical layer (browser only), for CSS vars. */
   _computedStyle() {
@@ -15604,28 +15638,28 @@ class Measure {
     if (cfgVal) return cfgVal;
     const style = cs !== void 0 ? cs : this._computedStyle();
     const read = (n2) => style ? style.getPropertyValue(n2).trim() : "";
-    const v = read(varName);
-    if (v && role && v === read(varName + "-ig")) {
+    const v2 = read(varName);
+    if (v2 && role && v2 === read(varName + "-ig")) {
       const ds = this.ctx && this.ctx.theme && this.ctx.theme.designSystem;
-      return Gt(ds, role, this.w.config.theme.mode) || fallback;
+      return ve(ds, role, this.w.config.theme.mode) || fallback;
     }
-    return v || fallback;
+    return v2 || fallback;
   }
   /** Resolved semantic colors (config -> CSS var -> built-in default). */
   _colors() {
-    const c2 = this._cfg().colors || {};
+    const c = this._cfg().colors || {};
     const cs = this._computedStyle();
     return {
-      up: this._resolveColor(c2.up, "--apx-measure-up", "#16a34a", cs, "positive"),
-      down: this._resolveColor(c2.down, "--apx-measure-down", "#dc2626", cs, "negative"),
-      neutral: this._resolveColor(c2.neutral, "--apx-measure-neutral", "#64748b", cs, "neutral"),
-      guide: this._resolveColor(c2.guide, "--apx-measure-guide", "#94a3b8", cs, "guide")
+      up: this._resolveColor(c.up, "--apx-measure-up", "#16a34a", cs, "positive"),
+      down: this._resolveColor(c.down, "--apx-measure-down", "#dc2626", cs, "negative"),
+      neutral: this._resolveColor(c.neutral, "--apx-measure-neutral", "#64748b", cs, "neutral"),
+      guide: this._resolveColor(c.guide, "--apx-measure-guide", "#94a3b8", cs, "guide")
     };
   }
   /** @param {number} dy */
   _dirColor(dy) {
-    const c2 = this._colors();
-    return dy === 0 ? c2.neutral : dy > 0 ? c2.up : c2.down;
+    const c = this._colors();
+    return dy === 0 ? c.neutral : dy > 0 ? c.up : c.down;
   }
   /** @param {number} dy */
   _dirClass(dy) {
@@ -15654,12 +15688,12 @@ class Measure {
    * @param {{dx:number,dy:number,pct:number,slope:number}} st @param {string} mode
    * @returns {string[]}
    */
-  _label(a2, b, st, mode) {
+  _label(a2, b2, st, mode) {
     const fn = this._cfg().label;
     if (typeof fn === "function") {
       const out = fn({
         from: { x: a2.x, y: a2.y },
-        to: { x: b.x, y: b.y },
+        to: { x: b2.x, y: b2.y },
         dx: st.dx,
         dy: st.dy,
         percentChange: st.pct,
@@ -15671,7 +15705,7 @@ class Measure {
     if (mode === "span") {
       const arrow2 = st.dy === 0 ? "" : st.dy > 0 ? " ↑" : " ↓";
       const pct = isFinite(st.pct) ? "(" + this._fmtPct(st.pct) + ")" : "";
-      return [this._fmtY(st.dy) + "  " + pct + arrow2, this._fmtX(a2.x) + "  to  " + this._fmtX(b.x)];
+      return [this._fmtY(st.dy) + "  " + pct + arrow2, this._fmtX(a2.x) + "  to  " + this._fmtX(b2.x)];
     }
     return ["Δx " + this._fmtDx(st.dx), "Δy " + this._fmtY(st.dy), this._fmtPct(st.pct)];
   }
@@ -15690,11 +15724,11 @@ class Measure {
    * Format a y value (a delta) via the y-axis label formatter when present.
    * @param {number} v
    */
-  _fmtY(v) {
+  _fmtY(v2) {
     const cf = this._cfg().format && this._cfg().format.y;
     if (typeof cf === "function") {
       try {
-        const s2 = cf(v);
+        const s2 = cf(v2);
         if (s2 != null) return String(s2);
       } catch (e2) {
       }
@@ -15702,12 +15736,12 @@ class Measure {
     const f2 = this.w.globals.yLabelFormatters && this.w.globals.yLabelFormatters[0];
     if (typeof f2 === "function") {
       try {
-        const s2 = f2(v, { seriesIndex: 0, dataPointIndex: -1, w: this.w });
+        const s2 = f2(v2, { seriesIndex: 0, dataPointIndex: -1, w: this.w });
         if (s2 != null && s2 !== "") return String(s2);
       } catch (e2) {
       }
     }
-    return this._fmt(v);
+    return this._fmt(v2);
   }
   /**
    * Format an x value: a short date for datetime x, else the x-label formatter
@@ -15715,7 +15749,7 @@ class Measure {
    * @param {number} x
    */
   _fmtX(x2) {
-    const w = this.w;
+    const w2 = this.w;
     const cf = this._cfg().format && this._cfg().format.x;
     if (typeof cf === "function") {
       try {
@@ -15724,7 +15758,7 @@ class Measure {
       } catch (e2) {
       }
     }
-    if (w.config.xaxis.type === "datetime") {
+    if (w2.config.xaxis.type === "datetime") {
       const d2 = new Date(x2);
       return d2.toLocaleDateString(void 0, {
         day: "numeric",
@@ -15732,10 +15766,10 @@ class Measure {
         year: "numeric"
       });
     }
-    const f2 = w.globals.xLabelFormatter;
+    const f2 = w2.globals.xLabelFormatter;
     if (typeof f2 === "function") {
       try {
-        const s2 = f2(x2, { w });
+        const s2 = f2(x2, { w: w2 });
         if (s2 != null && s2 !== "") return String(s2);
       } catch (e2) {
       }
@@ -15744,13 +15778,13 @@ class Measure {
   }
   /** The live overlay group, created lazily inside elGraphical. */
   _liveGroup() {
-    const w = this.w;
+    const w2 = this.w;
     if (this._live && this._live.node && this._live.node.parentNode) {
       return this._live;
     }
     const g2 = this.graphics.group({ class: "apexcharts-measure-live" });
     g2.node.style.pointerEvents = "none";
-    if (w.dom.elGraphical) w.dom.elGraphical.add(g2);
+    if (w2.dom.elGraphical) w2.dom.elGraphical.add(g2);
     this._live = g2;
     return g2;
   }
@@ -15766,22 +15800,22 @@ class Measure {
     const g2 = this._liveGroup();
     while (g2.node.firstChild) g2.node.removeChild(g2.node.firstChild);
     const a2 = this._resolve(this.drag.a);
-    const b = this._resolve(this.drag.b);
-    this._drawRuler(g2, a2, b, false, this._mode());
+    const b2 = this._resolve(this.drag.b);
+    this._drawRuler(g2, a2, b2, false, this._mode());
   }
   /** Redraw all pinned rulers into a fresh group (called after each render). */
   _renderPins() {
-    const w = this.w;
-    const old = w.dom.baseEl && w.dom.baseEl.querySelector(".apexcharts-measure-pins");
+    const w2 = this.w;
+    const old = w2.dom.baseEl && w2.dom.baseEl.querySelector(".apexcharts-measure-pins");
     if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (!this.pins.length || !w.dom.elGraphical) return;
+    if (!this.pins.length || !w2.dom.elGraphical) return;
     const g2 = this.graphics.group({ class: "apexcharts-measure-pins" });
     g2.node.style.pointerEvents = "none";
-    w.dom.elGraphical.add(g2);
+    w2.dom.elGraphical.add(g2);
     this.pins.forEach((p2) => {
       const a2 = __spreadProps(__spreadValues({}, this._dataToGrid(p2.xa, p2.ya)), { x: p2.xa, y: p2.ya });
-      const b = __spreadProps(__spreadValues({}, this._dataToGrid(p2.xb, p2.yb)), { x: p2.xb, y: p2.yb });
-      this._drawRuler(g2, a2, b, true, p2.mode || "span");
+      const b2 = __spreadProps(__spreadValues({}, this._dataToGrid(p2.xb, p2.yb)), { x: p2.xb, y: p2.yb });
+      this._drawRuler(g2, a2, b2, true, p2.mode || "span");
     });
   }
   /**
@@ -15792,13 +15826,13 @@ class Measure {
    * @param {boolean} [pinned]
    * @param {string} [mode] 'span' (finance-style band, default) | 'free'
    */
-  _drawRuler(g2, a2, b, pinned, mode) {
-    const st = this._stats(a2, b);
+  _drawRuler(g2, a2, b2, pinned, mode) {
+    const st = this._stats(a2, b2);
     const rg = this.graphics.group({
       class: "apexcharts-measure-ruler " + this._dirClass(st.dy) + (pinned ? " apexcharts-measure-pinned" : "")
     });
-    if ((mode || this._mode()) === "free") this._drawFree(rg, a2, b, st);
-    else this._drawSpan(rg, a2, b, st);
+    if ((mode || this._mode()) === "free") this._drawFree(rg, a2, b2, st);
+    else this._drawSpan(rg, a2, b2, st);
     g2.add(rg);
   }
   /** Endpoint dots on the series line (skipped when markers:false).
@@ -15845,13 +15879,13 @@ class Measure {
    * @param {{gx:number,gy:number,x:number,y:number}} b
    * @param {{dx:number,dy:number,pct:number,slope:number}} st
    */
-  _drawSpan(g2, a2, b, st) {
-    const w = this.w;
+  _drawSpan(g2, a2, b2, st) {
+    const w2 = this.w;
     const cfg = this._cfg();
-    const gh = w.layout.gridHeight;
+    const gh = w2.layout.gridHeight;
     const color = this._dirColor(st.dy);
-    const lx = Math.min(a2.gx, b.gx);
-    const rx = Math.max(a2.gx, b.gx);
+    const lx = Math.min(a2.gx, b2.gx);
+    const rx = Math.max(a2.gx, b2.gx);
     if (cfg.band !== false) {
       const band = this.graphics.drawRect(lx, 0, Math.max(0, rx - lx), gh, 0);
       band.node.setAttribute("class", "apexcharts-measure-band");
@@ -15859,19 +15893,19 @@ class Measure {
       g2.add(band);
     }
     if (cfg.guides !== false) {
-      [a2, b].forEach((p2) => {
+      [a2, b2].forEach((p2) => {
         const vline = this.graphics.drawLine(p2.gx, 0, p2.gx, gh, this._colors().guide, 4, 1);
         vline.node.setAttribute("class", "apexcharts-measure-vline");
         g2.add(vline);
       });
     }
-    [a2, b].forEach((p2) => this._dot(g2, p2, color));
-    const lines = this._label(a2, b, st, "span");
+    [a2, b2].forEach((p2) => this._dot(g2, p2, color));
+    const lines = this._label(a2, b2, st, "span");
     const longest = lines.reduce((m2, s2) => Math.max(m2, s2.length), 0);
     const boxW = Math.max(148, longest * 6.4);
     const boxH = 20 + lines.length * 15;
     let bx = (lx + rx) / 2 - boxW / 2;
-    bx = Math.max(2, Math.min(bx, w.layout.gridWidth - boxW - 2));
+    bx = Math.max(2, Math.min(bx, w2.layout.gridWidth - boxW - 2));
     this._readout(g2, lines, bx, 4, boxW, boxH, color);
   }
   /**
@@ -15881,18 +15915,18 @@ class Measure {
    * @param {{gx:number,gy:number,x:number,y:number}} b
    * @param {{dx:number,dy:number,pct:number,slope:number}} st
    */
-  _drawFree(g2, a2, b, st) {
+  _drawFree(g2, a2, b2, st) {
     const color = this._dirColor(st.dy);
-    const line = this.graphics.drawLine(a2.gx, a2.gy, b.gx, b.gy, color, 0, 2);
+    const line = this.graphics.drawLine(a2.gx, a2.gy, b2.gx, b2.gy, color, 0, 2);
     line.node.setAttribute("class", "apexcharts-measure-line");
     g2.add(line);
-    [a2, b].forEach((p2) => this._dot(g2, p2, color));
-    const lines = this._label(a2, b, st, "free");
+    [a2, b2].forEach((p2) => this._dot(g2, p2, color));
+    const lines = this._label(a2, b2, st, "free");
     const longest = lines.reduce((m2, s2) => Math.max(m2, s2.length), 0);
     const boxW = Math.max(72, longest * 6.2);
     const boxH = 16 + lines.length * 15;
-    let bx = (a2.gx + b.gx) / 2 + 8;
-    let by = (a2.gy + b.gy) / 2 - boxH / 2;
+    let bx = (a2.gx + b2.gx) / 2 + 8;
+    let by = (a2.gy + b2.gy) / 2 - boxH / 2;
     bx = Math.max(2, Math.min(bx, this.w.layout.gridWidth - boxW - 2));
     by = Math.max(2, Math.min(by, this.w.layout.gridHeight - boxH - 2));
     this._readout(g2, lines, bx, by, boxW, boxH, color);
@@ -15900,11 +15934,11 @@ class Measure {
   /**
    * @param {{x:number,y:number}} a @param {{x:number,y:number}} b
    */
-  _fireMeasured(a2, b) {
-    const st = this._stats(a2, b);
+  _fireMeasured(a2, b2) {
+    const st = this._stats(a2, b2);
     const payload = {
       from: { x: a2.x, y: a2.y },
-      to: { x: b.x, y: b.y },
+      to: { x: b2.x, y: b2.y },
       dx: st.dx,
       dy: st.dy,
       percentChange: st.pct,
@@ -15959,8 +15993,8 @@ class LinkedViews {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this._dimmed = false;
     this._wired = false;
@@ -16033,24 +16067,24 @@ class LinkedViews {
    */
   applyDim(min, max) {
     if (!this._enabled()) return;
-    const w = this.w;
-    const baseEl = w.dom.baseEl;
+    const w2 = this.w;
+    const baseEl = w2.dom.baseEl;
     if (!baseEl) return;
-    const dimOpacity = w.config.chart.link.dimOpacity;
-    if (w.dom.elWrap && typeof dimOpacity === "number") {
-      w.dom.elWrap.style.setProperty("--apx-cf-dim", String(dimOpacity));
+    const dimOpacity = w2.config.chart.link.dimOpacity;
+    if (w2.dom.elWrap && typeof dimOpacity === "number") {
+      w2.dom.elWrap.style.setProperty("--apx-cf-dim", String(dimOpacity));
     }
-    const seriesX = w.globals.seriesX || [];
+    const seriesX = w2.globals.seriesX || [];
     const marks2 = baseEl.querySelectorAll(MARK_SELECTOR);
     marks2.forEach((node) => {
       const jAttr = node.getAttribute("j");
       if (jAttr === null) return;
-      const j = parseInt(jAttr, 10);
+      const j2 = parseInt(jAttr, 10);
       const iAttr = node.getAttribute("index");
       const i2 = iAttr === null ? 0 : parseInt(iAttr, 10);
       const row = seriesX[i2] || seriesX[0];
       if (!row) return;
-      const x2 = row[j];
+      const x2 = row[j2];
       if (x2 == null) return;
       node.classList.toggle(DIMMED_CLASS, x2 < min || x2 > max);
     });
@@ -16091,7 +16125,7 @@ class LinkedViews {
   _cf() {
     const link = this.w.config.chart.link;
     const id = link && (link.id || this.w.config.chart.group);
-    return id ? Cn.get(id) : null;
+    return id ? Hn.get(id) : null;
   }
   _isPie() {
     return PIE_TYPES.indexOf(this.w.config.chart.type) !== -1;
@@ -16166,15 +16200,15 @@ class LinkedViews {
    * @param {any} agg
    */
   _injectSeries(agg) {
-    const w = this.w;
+    const w2 = this.w;
     this._lastValues = this._sigOf(agg);
-    w.config.series = this._seriesFromAgg(agg);
+    w2.config.series = this._seriesFromAgg(agg);
     if (agg.type === "matrix") return;
     if (this._isPie()) {
-      w.config.labels = agg.labels.map(String);
+      w2.config.labels = agg.labels.map(String);
     } else if (agg.type === "category") {
-      if (!w.config.xaxis) w.config.xaxis = {};
-      w.config.xaxis.categories = agg.labels.map(String);
+      if (!w2.config.xaxis) w2.config.xaxis = {};
+      w2.config.xaxis.categories = agg.labels.map(String);
     } else if (agg.type === "range") {
       this._pinRangeDomain(agg.edges);
     }
@@ -16186,11 +16220,11 @@ class LinkedViews {
    */
   _pinRangeDomain(edges) {
     if (!Array.isArray(edges) || edges.length < 2) return;
-    const w = this.w;
-    if (!w.config.xaxis) w.config.xaxis = /** @type {any} */
+    const w2 = this.w;
+    if (!w2.config.xaxis) w2.config.xaxis = /** @type {any} */
     {};
-    if (w.config.xaxis.min == null) w.config.xaxis.min = edges[0];
-    if (w.config.xaxis.max == null) w.config.xaxis.max = edges[edges.length - 1];
+    if (w2.config.xaxis.min == null) w2.config.xaxis.min = edges[0];
+    if (w2.config.xaxis.max == null) w2.config.xaxis.max = edges[edges.length - 1];
   }
   /** @param {import('./Crossfilter').default} cf */
   _wire(cf) {
@@ -16284,14 +16318,14 @@ class LinkedViews {
   _applySelfDim() {
     const cf = this._cf();
     if (!cf) return;
-    const w = this.w;
-    const baseEl = w.dom.baseEl;
+    const w2 = this.w;
+    const baseEl = w2.dom.baseEl;
     if (!baseEl) return;
     const chartId = this._chartId();
     const filter = cf.filterOf(chartId);
-    const dimOpacity = w.config.chart.link.dimOpacity;
-    if (w.dom.elWrap && typeof dimOpacity === "number") {
-      w.dom.elWrap.style.setProperty("--apx-cf-dim", String(dimOpacity));
+    const dimOpacity = w2.config.chart.link.dimOpacity;
+    if (w2.dom.elWrap && typeof dimOpacity === "number") {
+      w2.dom.elWrap.style.setProperty("--apx-cf-dim", String(dimOpacity));
     }
     const isCategory = filter instanceof Set;
     const isRange = Array.isArray(filter);
@@ -16349,7 +16383,7 @@ _core__default.registerFeatures({
   linkedViews: LinkedViews,
   crossfilter: (
     /** @type {any} */
-    Cn
+    Hn
   )
 });
 const Options = _core.__apex_Options;
@@ -16380,8 +16414,8 @@ class InkLayer {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this._wired = false;
     this._drag = null;
@@ -16412,11 +16446,11 @@ class InkLayer {
   }
   // ─── P5: snap to gridlines ────────────────────────────────────────────────
   /** @param {number} v @param {number[]} ticks @returns {number} nearest tick */
-  _nearest(v, ticks) {
-    let best = v;
+  _nearest(v2, ticks) {
+    let best = v2;
     let bd = Infinity;
     for (let i2 = 0; i2 < ticks.length; i2++) {
-      const d2 = Math.abs(ticks[i2] - v);
+      const d2 = Math.abs(ticks[i2] - v2);
       if (d2 < bd) {
         bd = d2;
         best = ticks[i2];
@@ -16489,14 +16523,14 @@ class InkLayer {
    * re-runs this without double-binding the untouched annotations.
    */
   _attach() {
-    const w = this.w;
-    const baseEl = w.dom.baseEl;
+    const w2 = this.w;
+    const baseEl = w2.dom.baseEl;
     if (!baseEl) return;
     TYPES.forEach((type) => {
       this._annoList(type).forEach((anno, index) => {
         if (!this._isDraggable(anno)) return;
         if (!anno.id) {
-          anno.id = "apexcharts-ink-" + type + "-" + index + "-" + w.globals.chartID;
+          anno.id = "apexcharts-ink-" + type + "-" + index + "-" + w2.globals.chartID;
         }
         baseEl.querySelectorAll("." + anno.id).forEach((el) => {
           if (el.__inkBound) return;
@@ -16527,14 +16561,14 @@ class InkLayer {
    */
   _onDown(e2, type, index) {
     if (e2.button && e2.button !== 0) return;
-    const w = this.w;
-    const doc = w.dom.baseEl && w.dom.baseEl.ownerDocument;
+    const w2 = this.w;
+    const doc = w2.dom.baseEl && w2.dom.baseEl.ownerDocument;
     if (!doc) return;
     e2.stopPropagation();
     if (e2.cancelable) e2.preventDefault();
     const isTouch = e2.type === "touchstart";
     const ev = isTouch ? e2.touches[0] : e2;
-    const svgRoot = w.dom.Paper && w.dom.Paper.node;
+    const svgRoot = w2.dom.Paper && w2.dom.Paper.node;
     const ctm = svgRoot && svgRoot.getScreenCTM ? svgRoot.getScreenCTM() : null;
     const anno = this._annoList(type)[index];
     let mode = "move";
@@ -16542,7 +16576,7 @@ class InkLayer {
     let origX = 0;
     let origW = 0;
     if (type === "xaxis" && anno.x2 != null) {
-      rect = w.dom.baseEl.querySelector(".apexcharts-annotation-rect." + anno.id);
+      rect = w2.dom.baseEl.querySelector(".apexcharts-annotation-rect." + anno.id);
       if (rect) {
         const r2 = rect.getBoundingClientRect();
         if (Math.abs(ev.clientX - r2.left) <= EDGE_PX) mode = "resize-x1";
@@ -16555,7 +16589,7 @@ class InkLayer {
       type,
       index,
       anno,
-      els: Array.from(w.dom.baseEl.querySelectorAll("." + anno.id)),
+      els: Array.from(w2.dom.baseEl.querySelectorAll("." + anno.id)),
       mode,
       rect,
       origX,
@@ -16630,14 +16664,14 @@ class InkLayer {
    * @param {any} d @param {any} anno
    */
   _applyDelta(d2, anno) {
-    const w = this.w;
-    const dxData = w.layout.gridWidth ? d2.dxPixel * (w.globals.xRange / w.layout.gridWidth) : 0;
+    const w2 = this.w;
+    const dxData = w2.layout.gridWidth ? d2.dxPixel * (w2.globals.xRange / w2.layout.gridWidth) : 0;
     if (d2.type === "point") {
       const { newX, newY } = this._invertPoint(anno, d2.dxPixel, d2.dyPixel);
       anno.x = this._snapX(newX);
       if (newY != null) {
         const yi = anno.yAxisIndex || 0;
-        const map = w.globals.seriesYAxisMap;
+        const map = w2.globals.seriesYAxisMap;
         anno.y = this._snapY(newY, map && map[yi] ? map[yi][0] : 0);
       }
       return;
@@ -16661,11 +16695,11 @@ class InkLayer {
     }
     if (d2.type === "yaxis") {
       const yi = anno.yAxisIndex || 0;
-      const map = w.globals.seriesYAxisMap;
+      const map = w2.globals.seriesYAxisMap;
       const si = map && map[yi] ? map[yi][0] : 0;
-      const yRange = w.globals.yRange ? w.globals.yRange[si] : null;
-      if (yRange == null || !w.layout.gridHeight) return;
-      const dyData = -d2.dyPixel * (yRange / w.layout.gridHeight);
+      const yRange = w2.globals.yRange ? w2.globals.yRange[si] : null;
+      if (yRange == null || !w2.layout.gridHeight) return;
+      const dyData = -d2.dyPixel * (yRange / w2.layout.gridHeight);
       if (typeof anno.y2 === "number") {
         if (typeof anno.y === "number") anno.y += dyData;
         anno.y2 += dyData;
@@ -16680,20 +16714,20 @@ class InkLayer {
    * @returns {{newX:any, newY:any}}
    */
   _invertPoint(anno, dxPixel, dyPixel) {
-    const w = this.w;
-    const categoryX = (w.config.xaxis.type === "category" || w.config.xaxis.convertedCatToNumeric) && !w.axisFlags.dataFormatXNumeric;
+    const w2 = this.w;
+    const categoryX = (w2.config.xaxis.type === "category" || w2.config.xaxis.convertedCatToNumeric) && !w2.axisFlags.dataFormatXNumeric;
     let newX = anno.x;
-    if (!categoryX && typeof anno.x === "number" && w.layout.gridWidth) {
-      newX = anno.x + dxPixel * (w.globals.xRange / w.layout.gridWidth);
+    if (!categoryX && typeof anno.x === "number" && w2.layout.gridWidth) {
+      newX = anno.x + dxPixel * (w2.globals.xRange / w2.layout.gridWidth);
     }
     let newY = anno.y;
     const yi = anno.yAxisIndex || 0;
-    const map = w.globals.seriesYAxisMap;
+    const map = w2.globals.seriesYAxisMap;
     const si = map && map[yi] ? map[yi][0] : 0;
-    const yRange = w.globals.yRange ? w.globals.yRange[si] : null;
-    const logY = w.config.yaxis[yi] && w.config.yaxis[yi].logarithmic;
-    if (typeof anno.y === "number" && yRange != null && !logY && w.layout.gridHeight) {
-      newY = anno.y - dyPixel * (yRange / w.layout.gridHeight);
+    const yRange = w2.globals.yRange ? w2.globals.yRange[si] : null;
+    const logY = w2.config.yaxis[yi] && w2.config.yaxis[yi].logarithmic;
+    if (typeof anno.y === "number" && yRange != null && !logY && w2.layout.gridHeight) {
+      newY = anno.y - dyPixel * (yRange / w2.layout.gridHeight);
     }
     return { newX, newY };
   }
@@ -16704,8 +16738,8 @@ class InkLayer {
    * @param {string} type @param {any} anno @param {number} index
    */
   _redrawAnno(type, anno, index) {
-    const w = this.w;
-    const baseEl = w.dom.baseEl;
+    const w2 = this.w;
+    const baseEl = w2.dom.baseEl;
     const annotations = this.ctx.annotations;
     if (!baseEl || !annotations) return;
     baseEl.querySelectorAll("." + anno.id).forEach((el) => el.remove());
@@ -16792,10 +16826,10 @@ class InkLayer {
    * @returns {any} the created annotation config
    */
   createAt(x2, y2, opts = {}) {
-    const w = this.w;
+    const w2 = this.w;
     this._wire();
     this._createSeq += 1;
-    const id = "apexcharts-ink-new-" + this._createSeq + "-" + w.globals.chartID;
+    const id = "apexcharts-ink-new-" + this._createSeq + "-" + w2.globals.chartID;
     const anno = Utils.extend(new Options().pointAnnotation, {
       x: x2,
       y: y2,
@@ -16804,10 +16838,10 @@ class InkLayer {
       draggable: true,
       label: { text: opts.text || "Note" }
     });
-    if (!w.config.annotations) w.config.annotations = {};
-    if (!Array.isArray(w.config.annotations.points)) w.config.annotations.points = [];
-    w.config.annotations.points.push(anno);
-    const index = w.config.annotations.points.length - 1;
+    if (!w2.config.annotations) w2.config.annotations = {};
+    if (!Array.isArray(w2.config.annotations.points)) w2.config.annotations.points = [];
+    w2.config.annotations.points.push(anno);
+    const index = w2.config.annotations.points.length - 1;
     this._redrawAnno("point", anno, index);
     this._checkpoint("ink:create");
     this._fireCreated("point", anno, index);
@@ -16826,10 +16860,10 @@ class InkLayer {
    * @returns {any} the created annotation config
    */
   createLineAt(axis, val, opts = {}) {
-    const w = this.w;
+    const w2 = this.w;
     this._wire();
     this._createSeq += 1;
-    const id = "apexcharts-ink-new-" + this._createSeq + "-" + w.globals.chartID;
+    const id = "apexcharts-ink-new-" + this._createSeq + "-" + w2.globals.chartID;
     const type = axis === "y" ? "yaxis" : "xaxis";
     const defaults = type === "yaxis" ? new Options().yAxisAnnotation : new Options().xAxisAnnotation;
     const over = {
@@ -16846,10 +16880,10 @@ class InkLayer {
     if (type === "yaxis") over.y = val;
     else over.x = val;
     const anno = Utils.extend(defaults, over);
-    if (!w.config.annotations) w.config.annotations = {};
-    if (!Array.isArray(w.config.annotations[type])) w.config.annotations[type] = [];
-    w.config.annotations[type].push(anno);
-    const index = w.config.annotations[type].length - 1;
+    if (!w2.config.annotations) w2.config.annotations = {};
+    if (!Array.isArray(w2.config.annotations[type])) w2.config.annotations[type] = [];
+    w2.config.annotations[type].push(anno);
+    const index = w2.config.annotations[type].length - 1;
     this._redrawAnno(type, anno, index);
     this._checkpoint("ink:create");
     this._fireCreated(type, anno, index);
@@ -16862,21 +16896,21 @@ class InkLayer {
    * @returns {{x:any, y:any}|null}
    */
   _pixelToData(clientX, clientY) {
-    const w = this.w;
-    if (!w.globals.axisCharts || !w.dom.baseEl || !w.dom.baseEl.querySelector(".apexcharts-svg")) {
+    const w2 = this.w;
+    if (!w2.globals.axisCharts || !w2.dom.baseEl || !w2.dom.baseEl.querySelector(".apexcharts-svg")) {
       return null;
     }
-    const g2 = TooltipUtils.plotRect(w);
+    const g2 = TooltipUtils.plotRect(w2);
     if (!g2.width || !g2.height) return null;
     const fx = (clientX - g2.left) / g2.width;
     const fy = (clientY - g2.top) / g2.height;
-    const minX = w.globals.minX;
-    const xRange = w.globals.xRange;
-    const minY = w.globals.minYArr && w.globals.minYArr[0] != null ? w.globals.minYArr[0] : w.globals.minY;
-    const yRange = w.globals.yRange && w.globals.yRange[0] != null ? w.globals.yRange[0] : w.globals.maxY - w.globals.minY;
+    const minX = w2.globals.minX;
+    const xRange = w2.globals.xRange;
+    const minY = w2.globals.minYArr && w2.globals.minYArr[0] != null ? w2.globals.minYArr[0] : w2.globals.minY;
+    const yRange = w2.globals.yRange && w2.globals.yRange[0] != null ? w2.globals.yRange[0] : w2.globals.maxY - w2.globals.minY;
     let x2 = minX + fx * xRange;
     const y2 = minY + (1 - fy) * yRange;
-    const categoryX = (w.config.xaxis.type === "category" || w.config.xaxis.convertedCatToNumeric) && !w.axisFlags.dataFormatXNumeric;
+    const categoryX = (w2.config.xaxis.type === "category" || w2.config.xaxis.convertedCatToNumeric) && !w2.axisFlags.dataFormatXNumeric;
     if (categoryX) x2 = Math.round(x2);
     return { x: x2, y: y2 };
   }
@@ -16890,8 +16924,8 @@ class InkLayer {
   // ─── P3: tool palette ────────────────────────────────────────────────────
   /** Render a minimal "add note" toggle into the chart wrap (once per render). */
   _renderPalette() {
-    const w = this.w;
-    const elWrap = w.dom.elWrap;
+    const w2 = this.w;
+    const elWrap = w2.dom.elWrap;
     if (!elWrap || elWrap.querySelector(".apexcharts-ink-palette")) return;
     const doc = elWrap.ownerDocument;
     const bar = doc.createElement("div");
@@ -16909,7 +16943,7 @@ class InkLayer {
     bs.cursor = "pointer";
     bs.font = "12px sans-serif";
     bs.padding = "4px 9px";
-    bs.borderRadius = `${Theme.radius(w, 5)}px`;
+    bs.borderRadius = `${Theme.radius(w2, 5)}px`;
     bs.border = "1px solid #6366f1";
     bs.color = "#4338ca";
     bs.background = "#fff";
@@ -16955,13 +16989,13 @@ class InkLayer {
    */
   static _isLight(hex) {
     const h2 = String(hex || "").replace("#", "");
-    const full = h2.length === 3 ? h2.split("").map((c2) => c2 + c2).join("") : h2;
+    const full = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2;
     const n2 = parseInt(full, 16);
     if (isNaN(n2) || full.length !== 6) return false;
     const r2 = n2 >> 16 & 255;
     const g2 = n2 >> 8 & 255;
-    const b = n2 & 255;
-    return (0.299 * r2 + 0.587 * g2 + 0.114 * b) / 255 > 0.72;
+    const b2 = n2 & 255;
+    return (0.299 * r2 + 0.587 * g2 + 0.114 * b2) / 255 > 0.72;
   }
   /** @param {any} style */
   static _isBold(style) {
@@ -16975,19 +17009,19 @@ class InkLayer {
    * @param {Function} onClick @param {string} [extraClass] @param {boolean} [isSvg]
    */
   _cardBtn(doc, content, title, onClick, extraClass, isSvg) {
-    const b = doc.createElement("button");
-    b.type = "button";
-    b.className = "apexcharts-ink-btn" + (extraClass ? " " + extraClass : "");
-    b.title = title;
-    b.setAttribute("aria-label", title);
-    if (isSvg) b.innerHTML = content;
-    else b.textContent = content;
-    b.addEventListener("mousedown", (e2) => e2.preventDefault());
-    b.addEventListener("click", (e2) => {
+    const b2 = doc.createElement("button");
+    b2.type = "button";
+    b2.className = "apexcharts-ink-btn" + (extraClass ? " " + extraClass : "");
+    b2.title = title;
+    b2.setAttribute("aria-label", title);
+    if (isSvg) b2.innerHTML = content;
+    else b2.textContent = content;
+    b2.addEventListener("mousedown", (e2) => e2.preventDefault());
+    b2.addEventListener("click", (e2) => {
       e2.stopPropagation();
       onClick();
     });
-    return b;
+    return b2;
   }
   /**
    * Uppercase row caption ("Label" / "Line" / "Marker") for the editor card.
@@ -17005,18 +17039,18 @@ class InkLayer {
    * @param {any} doc @param {string} c
    * @param {(c: string) => void} pick @param {string} [extraClass]
    */
-  _mkSwatch(doc, c2, pick, extraClass) {
+  _mkSwatch(doc, c, pick, extraClass) {
     const sw = doc.createElement("button");
     sw.type = "button";
     sw.className = "apexcharts-ink-swatch" + (extraClass ? " " + extraClass : "");
-    sw.title = c2;
-    sw.setAttribute("aria-label", "Color " + c2);
-    sw.dataset.color = c2;
-    sw.style.background = c2;
+    sw.title = c;
+    sw.setAttribute("aria-label", "Color " + c);
+    sw.dataset.color = c;
+    sw.style.background = c;
     sw.addEventListener("mousedown", (e2) => e2.preventDefault());
     sw.addEventListener("click", (e2) => {
       e2.stopPropagation();
-      pick(c2);
+      pick(c);
     });
     return sw;
   }
@@ -17026,10 +17060,10 @@ class InkLayer {
    * @param {{select?: boolean}} [opts] select: preselect the text (create / dblclick)
    */
   _startEdit(type, index, opts = {}) {
-    const w = this.w;
+    const w2 = this.w;
     const anno = this._annoList(type)[index];
-    const baseEl = w.dom.baseEl;
-    const elWrap = w.dom.elWrap;
+    const baseEl = w2.dom.baseEl;
+    const elWrap = w2.dom.elWrap;
     if (!anno || !anno.id || !baseEl || !elWrap) return;
     this._closeEditor(false);
     const doc = baseEl.ownerDocument;
@@ -17062,8 +17096,8 @@ class InkLayer {
     if (type !== "point") {
       rowStyle.appendChild(this._cardLabel(doc, "Label"));
     }
-    this._noteColors().forEach((c2) => {
-      rowStyle.appendChild(this._mkSwatch(doc, c2, (col) => this._applyColor(col)));
+    this._noteColors().forEach((c) => {
+      rowStyle.appendChild(this._mkSwatch(doc, c, (col) => this._applyColor(col)));
     });
     const sep = doc.createElement("span");
     sep.className = "apexcharts-ink-sep";
@@ -17078,11 +17112,11 @@ class InkLayer {
       const rowLine = doc.createElement("div");
       rowLine.className = "apexcharts-ink-card-row";
       rowLine.appendChild(this._cardLabel(doc, "Line"));
-      this._noteColors().forEach((c2) => {
+      this._noteColors().forEach((c) => {
         rowLine.appendChild(
           this._mkSwatch(
             doc,
-            c2,
+            c,
             (col) => this._applyLineColor(col),
             "apexcharts-ink-swatch--line"
           )
@@ -17142,7 +17176,7 @@ class InkLayer {
     const ed = this._editor;
     if (!ed || ed.card.contains(
       /** @type {Node} */
-      gt(e2)
+      Ft(e2)
     )) return;
     this._closeEditor(true);
   }
@@ -17154,9 +17188,9 @@ class InkLayer {
   _positionCard() {
     const ed = this._editor;
     if (!ed) return;
-    const w = this.w;
-    const baseEl = w.dom.baseEl;
-    const elWrap = w.dom.elWrap;
+    const w2 = this.w;
+    const baseEl = w2.dom.baseEl;
+    const elWrap = w2.dom.elWrap;
     const anno = this._annoList(ed.type)[ed.index];
     if (!baseEl || !elWrap || !anno) return;
     const anchor = baseEl.querySelector(
@@ -17270,18 +17304,18 @@ class InkLayer {
    * (axis annotations), with text/border contrast following the luminance.
    * @param {string} c
    */
-  _applyColor(c2) {
+  _applyColor(c) {
     const ed = this._editor;
     if (!ed) return;
-    const light = InkLayer._isLight(c2);
+    const light = InkLayer._isLight(c);
     this._applyStyle("ink:style", (anno) => {
-      anno.label.style.background = c2;
+      anno.label.style.background = c;
       anno.label.style.color = light ? "#334155" : "#ffffff";
-      anno.label.borderColor = light ? "#cbd5e1" : c2;
+      anno.label.borderColor = light ? "#cbd5e1" : c;
       if (ed.type === "point") {
         if (!anno.marker) anno.marker = {};
-        anno.marker.strokeColor = light ? "#334155" : c2;
-        anno.marker.fillColor = light ? "#ffffff" : c2;
+        anno.marker.strokeColor = light ? "#334155" : c;
+        anno.marker.fillColor = light ? "#ffffff" : c;
       }
     });
   }
@@ -17289,12 +17323,12 @@ class InkLayer {
    * Line-stroke color for axis annotations, separate from the label chip.
    * @param {string} c
    */
-  _applyLineColor(c2) {
+  _applyLineColor(c) {
     const ed = this._editor;
     if (!ed || ed.type === "point") return;
     this._applyStyle("ink:style", (anno) => {
-      anno.borderColor = c2;
-      if (anno.x2 != null || anno.y2 != null) anno.fillColor = c2;
+      anno.borderColor = c;
+      if (anno.x2 != null || anno.y2 != null) anno.fillColor = c;
     });
   }
   /**
@@ -17305,8 +17339,8 @@ class InkLayer {
     this._applyStyle("ink:style", (anno) => {
       const cur = parseFloat(anno.label.style.fontSize) || 11;
       let i2 = 0;
-      for (let k2 = 1; k2 < FONT_STEPS.length; k2++) {
-        if (Math.abs(FONT_STEPS[k2] - cur) < Math.abs(FONT_STEPS[i2] - cur)) i2 = k2;
+      for (let k = 1; k < FONT_STEPS.length; k++) {
+        if (Math.abs(FONT_STEPS[k] - cur) < Math.abs(FONT_STEPS[i2] - cur)) i2 = k;
       }
       i2 = Math.min(FONT_STEPS.length - 1, Math.max(0, i2 + dir));
       anno.label.style.fontSize = FONT_STEPS[i2] + "px";
@@ -17411,9 +17445,9 @@ function markPerspectivesTokenDecoded() {
   state.perspectivesTokenDecoded = true;
   reevaluateLicenseAcrossCharts();
 }
-function premiumFeaturesInUse(w, ctx) {
+function premiumFeaturesInUse(w2, ctx) {
   var _a;
-  const chart = w && w.config && w.config.chart || {};
+  const chart = w2 && w2.config && w2.config.chart || {};
   const used = [];
   if (chart.type === "unit") used.push("unit");
   if (chart.requestedType === "raincloud") used.push("raincloud");
@@ -17441,10 +17475,10 @@ function premiumFeaturesInUse(w, ctx) {
   if ((_a = ctx._highlightFilter) == null ? void 0 : _a.isActive()) used.push("highlight-filter");
   return used;
 }
-function resolveKey(w) {
-  const perChart = w && w.config && w.config.chart && w.config.chart.license;
+function resolveKey(w2) {
+  const perChart = w2 && w2.config && w2.config.chart && w2.config.chart.license;
   if (perChart) return perChart;
-  const singleton = m.getKey();
+  const singleton = M.getKey();
   if (singleton) return singleton;
   const apex = Environment.getApex();
   if (apex && apex.license) return apex.license;
@@ -17453,22 +17487,22 @@ function resolveKey(w) {
 const PREMIUM_PLANS = /* @__PURE__ */ new Set(["premium", "embedded", "oem"]);
 function licensedForPremium(key) {
   if (!key) return false;
-  const result = m.validateKey(key);
+  const result = M.validateKey(key);
   if (!result.valid) return false;
   const plan = l(result.data && result.data.plan);
   return plan !== null && PREMIUM_PLANS.has(plan);
 }
 function reinstateWatermark(ctx, elWrap) {
-  const node = T.add(elWrap, { manage: false });
+  const node = O.add(elWrap, { manage: false });
   ctx._wmPainted = true;
   if (!node || typeof MutationObserver === "undefined") return;
   if (ctx._wmNodeObserver && ctx._wmObservedNode === node) return;
   if (ctx._wmNodeObserver) ctx._wmNodeObserver.disconnect();
   const nodeObs = new MutationObserver(() => {
-    const n2 = T.node(elWrap);
+    const n2 = O.node(elWrap);
     if (!n2) return;
     nodeObs.disconnect();
-    T.applyStyles(n2);
+    O.applyStyles(n2);
     nodeObs.takeRecords();
     nodeObs.observe(n2, { attributes: true, attributeFilter: ["style"] });
   });
@@ -17482,7 +17516,7 @@ function addWatermark(ctx, elWrap) {
   if (ctx._wmWrapObserver && ctx._wmObservedWrap === elWrap) return;
   if (ctx._wmWrapObserver) ctx._wmWrapObserver.disconnect();
   const wrapObs = new MutationObserver(() => {
-    if (!T.node(elWrap)) reinstateWatermark(ctx, elWrap);
+    if (!O.node(elWrap)) reinstateWatermark(ctx, elWrap);
   });
   wrapObs.observe(elWrap, { childList: true });
   ctx._wmWrapObserver = wrapObs;
@@ -17502,7 +17536,7 @@ function teardownWatermark(ctx, elWrap) {
   ctx._wmObservedNode = null;
   ctx._wmObservedWrap = null;
   const wrap = elWrap || ctx.w && ctx.w.dom && ctx.w.dom.elWrap;
-  if (wrap) T.remove(wrap, { manage: false });
+  if (wrap) O.remove(wrap, { manage: false });
 }
 function notifyTrial(ctx, key, features) {
   if (ctx._premiumLicenseNotified) return;
@@ -17514,7 +17548,7 @@ function notifyTrial(ctx, key, features) {
     );
     return;
   }
-  const result = m.validateKey(key);
+  const result = M.validateKey(key);
   if (result.valid) {
     const plan = result.data && result.data.plan || "current";
     console.warn(
@@ -17522,27 +17556,27 @@ function notifyTrial(ctx, key, features) {
     );
     return;
   }
-  if (key !== m.getKey()) {
+  if (key !== M.getKey()) {
     console.error(`[Apex] ${result.message}`);
   }
 }
-function enforceLicense(w, ctx) {
+function enforceLicense(w2, ctx) {
   try {
     if (!Environment.isBrowser()) return;
-    if (w && w.globals && w.globals.isDestroyed) {
+    if (w2 && w2.globals && w2.globals.isDestroyed) {
       enforced.delete(ctx);
       return;
     }
-    const elWrap = w && w.dom && w.dom.elWrap;
+    const elWrap = w2 && w2.dom && w2.dom.elWrap;
     if (!elWrap) return;
-    const features = premiumFeaturesInUse(w, ctx);
+    const features = premiumFeaturesInUse(w2, ctx);
     if (features.length === 0) {
       enforced.delete(ctx);
       teardownWatermark(ctx, elWrap);
       return;
     }
     enforced.add(ctx);
-    const key = resolveKey(w);
+    const key = resolveKey(w2);
     if (licensedForPremium(key)) {
       teardownWatermark(ctx, elWrap);
       return;
@@ -17567,24 +17601,24 @@ function reevaluateLicenseAcrossCharts() {
     });
   }
   Array.from(enforced).forEach((ctx) => {
-    const w = ctx && ctx.w;
-    const elWrap = w && w.dom && w.dom.elWrap;
-    if (!w || w.globals.isDestroyed || !elWrap || elWrap.isConnected === false) {
+    const w2 = ctx && ctx.w;
+    const elWrap = w2 && w2.dom && w2.dom.elWrap;
+    if (!w2 || w2.globals.isDestroyed || !elWrap || elWrap.isConnected === false) {
       enforced.delete(ctx);
       return;
     }
     if (visited.has(ctx)) return;
-    enforceLicense(w, ctx);
+    enforceLicense(w2, ctx);
   });
 }
-m.onChange(reevaluateLicenseAcrossCharts);
+M.onChange(reevaluateLicenseAcrossCharts);
 class Storyboard {
   /**
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this._beats = [];
     this._observer = null;
@@ -17611,7 +17645,7 @@ class Storyboard {
     if (!doc || typeof IntersectionObserver === "undefined") return 0;
     let root = null;
     if (opts.scroller) {
-      root = typeof opts.scroller === "string" ? vt(this.ctx.el, opts.scroller) : opts.scroller;
+      root = typeof opts.scroller === "string" ? Kt(this.ctx.el, opts.scroller) : opts.scroller;
     }
     this._beats = this._resolveBeats(this.ctx.el, root, opts.beats);
     if (!this._beats.length) return 0;
@@ -17623,9 +17657,9 @@ class Storyboard {
       (entries) => this._onIntersect(entries),
       { root, rootMargin: `-${top}% 0px -${bottom}%`, threshold: 0 }
     );
-    this._beats.forEach((b) => {
+    this._beats.forEach((b2) => {
       var _a2;
-      return (_a2 = this._observer) == null ? void 0 : _a2.observe(b.el);
+      return (_a2 = this._observer) == null ? void 0 : _a2.observe(b2.el);
     });
     this._used = true;
     enforceLicense(this.w, this.ctx);
@@ -17644,10 +17678,10 @@ class Storyboard {
   _resolveBeats(chartEl, root, beatsOpt) {
     const beats = [];
     if (Array.isArray(beatsOpt)) {
-      beatsOpt.forEach((b, i2) => {
+      beatsOpt.forEach((b2, i2) => {
         var _a, _b;
-        if (!b) return;
-        const el = b.el && typeof b.el === "object" ? b.el : b.selector ? vt(chartEl, b.selector) : null;
+        if (!b2) return;
+        const el = b2.el && typeof b2.el === "object" ? b2.el : b2.selector ? Kt(chartEl, b2.selector) : null;
         if (!el) {
           console.warn(
             `apexcharts: storyboard beat ${i2} has no resolvable element; skipped.`
@@ -17656,18 +17690,18 @@ class Storyboard {
         }
         beats.push({
           el,
-          key: (_b = (_a = b.key) != null ? _a : el.getAttribute("data-apex-beat")) != null ? _b : String(i2),
-          view: b.view,
-          options: b.options,
-          announce: b.announce,
-          onEnter: typeof b.onEnter === "function" ? b.onEnter : void 0,
+          key: (_b = (_a = b2.key) != null ? _a : el.getAttribute("data-apex-beat")) != null ? _b : String(i2),
+          view: b2.view,
+          options: b2.options,
+          announce: b2.announce,
+          onEnter: typeof b2.onEnter === "function" ? b2.onEnter : void 0,
           // Set here, never read from the beat: page code built this view.
           trusted: true
         });
       });
       return beats;
     }
-    const found = root ? Array.from(root.querySelectorAll("[data-apex-beat]")) : bt(chartEl, "[data-apex-beat]");
+    const found = root ? Array.from(root.querySelectorAll("[data-apex-beat]")) : Ot(chartEl, "[data-apex-beat]");
     found.forEach((el, i2) => {
       beats.push({
         el,
@@ -17687,7 +17721,7 @@ class Storyboard {
    */
   _onIntersect(entries) {
     entries.forEach((entry) => {
-      const idx = this._beats.findIndex((b) => b.el === entry.target);
+      const idx = this._beats.findIndex((b2) => b2.el === entry.target);
       if (idx < 0) return;
       if (entry.isIntersecting) {
         this._activate(idx);
@@ -17716,8 +17750,8 @@ class Storyboard {
     const animate = (opts.animate !== void 0 ? opts.animate : this._animate) && !prefersReducedMotion();
     if (beat.view != null || beat.options) {
       if (this.ctx.perspectives) {
-        const v = (_a = beat.view) != null ? _a : {};
-        const token = typeof v === "string" || v.view ? v : { view: this._normalizeView(v) };
+        const v2 = (_a = beat.view) != null ? _a : {};
+        const token = typeof v2 === "string" || v2.view ? v2 : { view: this._normalizeView(v2) };
         this.ctx.perspectives._applyToken(
           token,
           { animate, mergeOptions: beat.options },
@@ -17772,7 +17806,7 @@ class Storyboard {
    * @param {{ animate?: boolean }} [opts]
    */
   goTo(indexOrKey, opts = {}) {
-    const idx = typeof indexOrKey === "number" ? indexOrKey : this._beats.findIndex((b) => b.key === indexOrKey);
+    const idx = typeof indexOrKey === "number" ? indexOrKey : this._beats.findIndex((b2) => b2.key === indexOrKey);
     if (idx >= 0 && idx < this._beats.length) this._activate(idx, opts);
   }
   /**
@@ -17806,9 +17840,9 @@ class Storyboard {
    * @private
    */
   _announce(message) {
-    const w = this.w;
-    if (!w.config.chart.accessibility.announcements.enabled) return;
-    const baseEl = w.dom.baseEl;
+    const w2 = this.w;
+    if (!w2.config.chart.accessibility.announcements.enabled) return;
+    const baseEl = w2.dom.baseEl;
     if (!baseEl) return;
     const region = baseEl.querySelector(".apexcharts-sr-status");
     if (!region) return;
@@ -17862,21 +17896,21 @@ function copySafe(value, seen = /* @__PURE__ */ new WeakMap()) {
   if (Array.isArray(value)) {
     const arr = [];
     seen.set(value, arr);
-    value.forEach((v, i2) => {
-      arr[i2] = copySafe(v, seen);
+    value.forEach((v2, i2) => {
+      arr[i2] = copySafe(v2, seen);
     });
     return arr;
   }
   if (!Utils.is("Object", value)) return value;
   const out = {};
   seen.set(value, out);
-  Object.keys(value).forEach((k2) => {
-    if (!UNSAFE_KEYS.includes(k2)) out[k2] = copySafe(value[k2], seen);
+  Object.keys(value).forEach((k) => {
+    if (!UNSAFE_KEYS.includes(k)) out[k] = copySafe(value[k], seen);
   });
   return out;
 }
-function addMarkup(v, set) {
-  const items = Array.isArray(v) ? v : [v];
+function addMarkup(v2, set) {
+  const items = Array.isArray(v2) ? v2 : [v2];
   items.forEach((s2) => {
     if (typeof s2 === "string") set.add(s2);
   });
@@ -17900,17 +17934,17 @@ function collectAnnotationsMarkup(annotations, set) {
     );
   }
 }
-function isTrustedMarkup(v, trusted) {
+function isTrustedMarkup(v2, trusted) {
   const one = (s2) => typeof s2 === "string" && trusted.has(s2);
-  return Array.isArray(v) ? v.every(one) : one(v);
+  return Array.isArray(v2) ? v2.every(one) : one(v2);
 }
-function markupOrText(v, trusted) {
+function markupOrText(v2, trusted) {
   const one = (s2) => {
     if (typeof s2 === "string" && trusted.has(s2)) return s2;
     const text = String(s2 != null ? s2 : "");
     return text.includes("<") ? textAsHtml(text) : text;
   };
-  return Array.isArray(v) ? v.map(one) : one(v);
+  return Array.isArray(v2) ? v2.map(one) : one(v2);
 }
 function sanitizePoint(p2, trusted) {
   if (!p2 || typeof p2 !== "object") return;
@@ -17959,8 +17993,8 @@ class Perspectives {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this._saved = [];
     this._counter = 0;
@@ -18004,7 +18038,7 @@ class Perspectives {
     const list = cfg.chart && cfg.chart.perspectives && cfg.chart.perspectives.serializeOptions;
     const whitelist = Array.isArray(list) ? list : DEFAULT_SERIALIZE_OPTIONS;
     return whitelist.filter(
-      (k2) => typeof k2 === "string" && !TOKEN_DENIED_OPTIONS.includes(k2) && !UNSAFE_KEYS.includes(k2)
+      (k) => typeof k === "string" && !TOKEN_DENIED_OPTIONS.includes(k) && !UNSAFE_KEYS.includes(k)
     );
   }
   /**
@@ -18015,14 +18049,14 @@ class Perspectives {
    * @private
    */
   _trustedMarkup() {
-    const w = this.w;
+    const w2 = this.w;
     const set = new Set(this._seenMarkup);
-    collectAnnotationsMarkup(w.config.annotations, set);
-    collectOptionsMarkup(w.config, set);
-    const initial = w.globals.initialConfig;
+    collectAnnotationsMarkup(w2.config.annotations, set);
+    collectOptionsMarkup(w2.config, set);
+    const initial = w2.globals.initialConfig;
     collectAnnotationsMarkup(initial && initial.annotations, set);
     collectOptionsMarkup(initial, set);
-    const mem = w.globals.memory && w.globals.memory.methodsToExec || [];
+    const mem = w2.globals.memory && w2.globals.memory.methodsToExec || [];
     mem.forEach((e2) => {
       if (e2 && e2.label === "addAnnotation") collectPointMarkup(e2.params, set);
     });
@@ -18147,17 +18181,17 @@ class Perspectives {
     const options = {};
     const src = token.options;
     if (src && typeof src === "object") {
-      this._optionKeys().forEach((k2) => {
-        if (Object.prototype.hasOwnProperty.call(src, k2)) {
-          options[k2] = copySafe(src[k2]);
+      this._optionKeys().forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(src, k)) {
+          options[k] = copySafe(src[k]);
         }
       });
       sanitizeAnnotations(options.annotations, trusted);
       sanitizeOptionsMarkup(options, trusted);
     }
     const view = {};
-    Object.keys(token.view).forEach((k2) => {
-      if (!UNSAFE_KEYS.includes(k2)) view[k2] = token.view[k2];
+    Object.keys(token.view).forEach((k) => {
+      if (!UNSAFE_KEYS.includes(k)) view[k] = token.view[k];
     });
     if (view.annotations && typeof view.annotations === "object") {
       const anno = copySafe(view.annotations);
@@ -18214,7 +18248,7 @@ class Perspectives {
     try {
       const token = JSON.parse(
         base64urlDecode(str),
-        (k2, v) => UNSAFE_KEYS.includes(k2) ? void 0 : v
+        (k, v2) => UNSAFE_KEYS.includes(k) ? void 0 : v2
       );
       if (!token || typeof token !== "object") return null;
       if (token.v !== PERSPECTIVE_VERSION) {
@@ -18321,8 +18355,8 @@ function pathBox(d2) {
   let sx = 0;
   let sy = 0;
   let cmd = "";
-  let k2 = 0;
-  const num = () => Number(tokens[k2++]);
+  let k = 0;
+  const num = () => Number(tokens[k++]);
   const take = (x2, y2) => {
     if (!isFinite(x2) || !isFinite(y2)) return;
     left = Math.min(left, x2);
@@ -18342,9 +18376,9 @@ function pathBox(d2) {
     px = x2;
     py = y2;
   };
-  while (k2 < tokens.length) {
-    if (/^[a-z]$/i.test(tokens[k2])) {
-      cmd = tokens[k2++];
+  while (k < tokens.length) {
+    if (/^[a-z]$/i.test(tokens[k])) {
+      cmd = tokens[k++];
       if (cmd === "Z" || cmd === "z") {
         px = sx;
         py = sy;
@@ -18379,11 +18413,11 @@ function pathBox(d2) {
         points(3);
         break;
       case "A":
-        k2 += 5;
+        k += 5;
         points(1);
         break;
       default:
-        k2++;
+        k++;
     }
   }
   return isFinite(left) ? { x: left, y: top, width: right - left, height: bottom - top } : null;
@@ -18520,11 +18554,11 @@ class CanvasMarkerRef {
    * @param {any} [v]
    * @returns {any}
    */
-  attr(a2, v) {
+  attr(a2, v2) {
     if (typeof a2 === "string") {
-      if (a2 === "fill" && v !== void 0) this._g._setMarkerFill(this._i, v);
-      else if (a2 === "rel" && v !== void 0) this._g._mdi[this._i] = v;
-      return v === void 0 ? null : this;
+      if (a2 === "fill" && v2 !== void 0) this._g._setMarkerFill(this._i, v2);
+      else if (a2 === "rel" && v2 !== void 0) this._g._mdi[this._i] = v2;
+      return v2 === void 0 ? null : this;
     }
     if (a2 && a2.fill !== void 0) this._g._setMarkerFill(this._i, a2.fill);
     if (a2 && a2.rel !== void 0) this._g._mdi[this._i] = a2.rel;
@@ -18607,8 +18641,8 @@ class CanvasMark {
       }, toggle() {
       }, contains: () => false },
       /** @param {string} k @param {any} v */
-      setAttribute(k2, v) {
-        self._applyAttr(k2, v);
+      setAttribute(k, v2) {
+        self._applyAttr(k, v2);
       },
       getAttribute: () => null,
       removeAttribute() {
@@ -18627,34 +18661,34 @@ class CanvasMark {
    * @param {string} k
    * @param {any} v
    */
-  _applyAttr(k2, v) {
+  _applyAttr(k, v2) {
     const cmd = this._cmd;
     if (!cmd) return;
-    if (k2 === "clip-path") {
-      const clip = plotClip(v);
+    if (k === "clip-path") {
+      const clip = plotClip(v2);
       if (clip !== void 0) cmd.clip = clip;
       return;
     }
-    if (k2 === "index") {
-      cmd.si = cmd.z = Number(v);
+    if (k === "index") {
+      cmd.si = cmd.z = Number(v2);
       return;
     }
-    const sk = STYLE_KEYS[k2];
-    if (sk !== void 0) cmd[sk] = v;
+    const sk = STYLE_KEYS[k];
+    if (sk !== void 0) cmd[sk] = v2;
   }
   /**
    * @param {any} a
    * @param {any} [v]
    * @returns {any}
    */
-  attr(a2, v) {
+  attr(a2, v2) {
     if (typeof a2 === "string") {
-      if (v === void 0) return null;
-      this._applyAttr(a2, v);
+      if (v2 === void 0) return null;
+      this._applyAttr(a2, v2);
       return this;
     }
-    for (const k2 in a2) {
-      if (a2[k2] !== void 0) this._applyAttr(k2, a2[k2]);
+    for (const k in a2) {
+      if (a2[k] !== void 0) this._applyAttr(k, a2[k]);
     }
     return this;
   }
@@ -18677,18 +18711,18 @@ class CanvasMark {
     return this;
   }
   /** @param {any} v */
-  fill(v) {
-    if (typeof v === "object") return this.attr(v);
-    return this.attr("fill", v);
+  fill(v2) {
+    if (typeof v2 === "object") return this.attr(v2);
+    return this.attr("fill", v2);
   }
   /** @param {any} v */
-  stroke(v) {
-    if (typeof v === "object") {
-      if (v.color !== void 0) this.attr("stroke", v.color);
-      if (v.width !== void 0) this.attr("stroke-width", v.width);
+  stroke(v2) {
+    if (typeof v2 === "object") {
+      if (v2.color !== void 0) this.attr("stroke", v2.color);
+      if (v2.width !== void 0) this.attr("stroke-width", v2.width);
       return this;
     }
-    return this.attr("stroke", v);
+    return this.attr("stroke", v2);
   }
   /** @param {string} d */
   plot(d2) {
@@ -18723,9 +18757,9 @@ class CanvasMark {
 }
 class CanvasGraphics {
   /** @param {any} w */
-  constructor(w) {
-    this.w = w;
-    this._g = new Graphics(w);
+  constructor(w2) {
+    this.w = w2;
+    this._g = new Graphics(w2);
     this._list = [];
     this._mx = new Float64Array(16);
     this._my = new Float64Array(16);
@@ -18790,15 +18824,15 @@ class CanvasGraphics {
     this._styles = [];
     this._styleMap = /* @__PURE__ */ new Map();
     this._resetStyleCache();
-    const c2 = this.w.config;
-    const series = c2.series || [];
-    const ms = c2.markers && c2.markers.size;
+    const c = this.w.config;
+    const series = c.series || [];
+    const ms = c.markers && c.markers.size;
     let mcap = 16;
     let rcap = 16;
     for (let i2 = 0; i2 < series.length; i2++) {
       const s2 = series[i2];
       const n2 = s2 && Array.isArray(s2.data) ? s2.data.length : 0;
-      const t2 = s2 && s2.type || c2.chart && c2.chart.type;
+      const t2 = s2 && s2.type || c.chart && c.chart.type;
       if (t2 === "heatmap") rcap += n2;
       else if (t2 === "scatter" || t2 === "bubble" || (Array.isArray(ms) ? ms[i2] : ms) > 0) {
         mcap += n2;
@@ -18965,13 +18999,13 @@ class CanvasGraphics {
    * @param {any} opts {fill, fillOpacity, stroke, strokeWidth, radius, seriesIndex, dataPointIndex}
    * @returns {any}
    */
-  drawRectCell(x2, y2, w, h2, opts = {}) {
+  drawRectCell(x2, y2, w2, h2, opts = {}) {
     const styleId = this._rectStyleId(opts);
     if (this._crn >= this._crcap) this._growRects();
     const i2 = this._crn++;
     this._crx[i2] = x2 || 0;
     this._cry[i2] = y2 || 0;
-    this._crw[i2] = w > 0 ? w : 0;
+    this._crw[i2] = w2 > 0 ? w2 : 0;
     this._crh[i2] = h2 > 0 ? h2 : 0;
     this._crstyle[i2] = styleId;
     this._crsi[i2] = opts.seriesIndex == null ? -1 : opts.seriesIndex;
@@ -19245,8 +19279,8 @@ const TWO_PI = Math.PI * 2;
 const DPR_CAP = 2;
 class CanvasCompositor {
   /** @param {any} w */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
     this._host = null;
     this._canvas = null;
     this._c2d = null;
@@ -19288,7 +19322,7 @@ class CanvasCompositor {
     const margin = Math.ceil(largest + 8);
     const clips = Grid.maskRects(this.w);
     const pad = { left: margin, top: margin, right: margin, bottom: margin };
-    const reach = (v) => Number.isFinite(v) ? Math.ceil(v) : 0;
+    const reach = (v2) => Number.isFinite(v2) ? Math.ceil(v2) : 0;
     Object.values(clips).forEach((r2) => {
       pad.left = Math.max(pad.left, reach(-r2.x));
       pad.top = Math.max(pad.top, reach(-r2.y));
@@ -19308,12 +19342,12 @@ class CanvasCompositor {
     const { gw, gh, pad, clips } = this._plotDims();
     this._pad = pad;
     this._clips = clips;
-    const w = gw + pad.left + pad.right;
+    const w2 = gw + pad.left + pad.right;
     const h2 = gh + pad.top + pad.bottom;
     const fo = BrowserAPIs.createElementNS(SVGNS, "foreignObject");
     fo.setAttribute("x", String(-pad.left));
     fo.setAttribute("y", String(-pad.top));
-    fo.setAttribute("width", String(w));
+    fo.setAttribute("width", String(w2));
     fo.setAttribute("height", String(h2));
     fo.setAttribute("class", "apexcharts-canvas-series");
     fo.style.overflow = "visible";
@@ -19322,9 +19356,9 @@ class CanvasCompositor {
       BrowserAPIs.createElement("canvas")
     );
     canvas.setAttribute("class", "apexcharts-series-canvas");
-    canvas.width = Math.max(1, Math.round(w * this._dpr));
+    canvas.width = Math.max(1, Math.round(w2 * this._dpr));
     canvas.height = Math.max(1, Math.round(h2 * this._dpr));
-    canvas.style.width = w + "px";
+    canvas.style.width = w2 + "px";
     canvas.style.height = h2 + "px";
     canvas.style.pointerEvents = "none";
     fo.appendChild(canvas);
@@ -19416,14 +19450,14 @@ class CanvasCompositor {
     ctx.setTransform(dpr, 0, 0, dpr, left * dpr, top * dpr);
     this._clipRect = null;
     if (list.length) {
-      const ordered = list.length > 1 ? list.map((c2, i2) => [c2, i2]).sort(
-        (a2, b) => a2[0].z === b[0].z ? a2[1] - b[1] : a2[0].z - b[0].z
+      const ordered = list.length > 1 ? list.map((c, i2) => [c, i2]).sort(
+        (a2, b2) => a2[0].z === b2[0].z ? a2[1] - b2[1] : a2[0].z - b2[0].z
       ).map((pair) => pair[0]) : list;
       for (let i2 = 0; i2 < ordered.length; i2++) {
-        const c2 = ordered[i2];
-        this._alpha = this._dim ? this._seriesAlpha(c2.si) : 1;
-        this._clipTo(ctx, c2.clip);
-        this._paintOne(ctx, c2);
+        const c = ordered[i2];
+        this._alpha = this._dim ? this._seriesAlpha(c.si) : 1;
+        this._clipTo(ctx, c.clip);
+        this._paintOne(ctx, c);
       }
       this._clipTo(ctx, null);
     }
@@ -19485,15 +19519,15 @@ class CanvasCompositor {
       }
       const baseFillA = style.fillOpacity == null ? 1 : Number(style.fillOpacity);
       const baseStrokeA = style.strokeOpacity == null ? 1 : Number(style.strokeOpacity);
-      let j = i2;
-      while (j < n2 && rstyle[j] === styleId) {
-        const w = rw[j];
-        const h2 = rh[j];
-        if (w > 0 && h2 > 0) {
-          const f2 = dimming ? this._seriesAlpha(shim.rectSeries(j)) : 1;
+      let j2 = i2;
+      while (j2 < n2 && rstyle[j2] === styleId) {
+        const w2 = rw[j2];
+        const h2 = rh[j2];
+        if (w2 > 0 && h2 > 0) {
+          const f2 = dimming ? this._seriesAlpha(shim.rectSeries(j2)) : 1;
           if (useRound) {
             ctx.beginPath();
-            cx.roundRect(rx[j], ry[j], w, h2, radius);
+            cx.roundRect(rx[j2], ry[j2], w2, h2, radius);
             if (doFill) {
               ctx.globalAlpha = baseFillA * f2;
               ctx.fill();
@@ -19505,17 +19539,17 @@ class CanvasCompositor {
           } else {
             if (doFill) {
               ctx.globalAlpha = baseFillA * f2;
-              ctx.fillRect(rx[j], ry[j], w, h2);
+              ctx.fillRect(rx[j2], ry[j2], w2, h2);
             }
             if (doStroke) {
               ctx.globalAlpha = baseStrokeA * f2;
-              ctx.strokeRect(rx[j], ry[j], w, h2);
+              ctx.strokeRect(rx[j2], ry[j2], w2, h2);
             }
           }
         }
-        j++;
+        j2++;
       }
-      i2 = j;
+      i2 = j2;
     }
     ctx.globalAlpha = 1;
     ctx.restore();
@@ -19577,15 +19611,15 @@ class CanvasCompositor {
       const baseFillA = style.fillOpacity == null ? 1 : Number(style.fillOpacity);
       const baseStrokeA = style.strokeOpacity == null ? 1 : Number(style.strokeOpacity);
       if (shapeId === 0) {
-        let j = i2;
-        while (j < n2 && mshape[j] === 0 && mstyle[j] === styleId) {
-          const r2 = msize[j] || 0;
-          const y2 = my[j];
+        let j2 = i2;
+        while (j2 < n2 && mshape[j2] === 0 && mstyle[j2] === styleId) {
+          const r2 = msize[j2] || 0;
+          const y2 = my[j2];
           if (r2 > 0 && y2 === y2) {
             ctx.beginPath();
-            ctx.arc(mx[j], y2, r2, 0, TWO_PI);
+            ctx.arc(mx[j2], y2, r2, 0, TWO_PI);
             if (dimming) {
-              const f2 = this._seriesAlpha(shim.markerSeries(j));
+              const f2 = this._seriesAlpha(shim.markerSeries(j2));
               if (doFill) {
                 ctx.globalAlpha = baseFillA * f2;
                 ctx.fill();
@@ -19599,18 +19633,18 @@ class CanvasCompositor {
               if (doStroke) ctx.stroke();
             }
           }
-          j++;
+          j2++;
         }
         ctx.globalAlpha = 1;
-        i2 = j;
+        i2 = j2;
       } else {
         const dpr = this._dpr;
         const ox = this._pad.left;
         const oy = this._pad.top;
-        let j = i2;
-        while (j < n2 && mshape[j] === shapeId && mstyle[j] === styleId) {
-          const y2 = my[j];
-          const size = msize[j];
+        let j2 = i2;
+        while (j2 < n2 && mshape[j2] === shapeId && mstyle[j2] === styleId) {
+          const y2 = my[j2];
+          const size = msize[j2];
           if (y2 === y2 && size > 0) {
             const p2 = this._unitPath(shim, shapeId, size);
             if (p2) {
@@ -19619,10 +19653,10 @@ class CanvasCompositor {
                 0,
                 0,
                 dpr,
-                (ox + mx[j]) * dpr,
+                (ox + mx[j2]) * dpr,
                 (oy + y2) * dpr
               );
-              const f2 = dimming ? this._seriesAlpha(shim.markerSeries(j)) : 1;
+              const f2 = dimming ? this._seriesAlpha(shim.markerSeries(j2)) : 1;
               if (doFill) {
                 ctx.globalAlpha = baseFillA * f2;
                 ctx.fill(p2);
@@ -19633,11 +19667,11 @@ class CanvasCompositor {
               }
             }
           }
-          j++;
+          j2++;
         }
         ctx.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
         ctx.globalAlpha = 1;
-        i2 = j;
+        i2 = j2;
       }
     }
   }
@@ -19653,8 +19687,8 @@ class CanvasCompositor {
     if (!cmd.nxs.length) return;
     ctx.beginPath();
     this._numericPolygon(ctx, cmd.nxs, cmd.nys, cmd.ncloseY);
-    const b = cmd.nbelow;
-    if (b == null ? void 0 : b.xs.length) this._numericPolygon(ctx, b.xs, b.ys, b.closeY);
+    const b2 = cmd.nbelow;
+    if (b2 == null ? void 0 : b2.xs.length) this._numericPolygon(ctx, b2.xs, b2.ys, b2.closeY);
     if (this._applyFill(ctx, cmd)) {
       ctx.fill(cmd.fillRule === "evenodd" ? "evenodd" : "nonzero");
     }
@@ -19670,8 +19704,8 @@ class CanvasCompositor {
   _numericPolygon(ctx, xs, ys, closeY) {
     const n2 = xs.length;
     ctx.moveTo(xs[0], ys[0]);
-    for (let k2 = 1; k2 < n2; k2++) {
-      ctx.lineTo(xs[k2], ys[k2]);
+    for (let k = 1; k < n2; k++) {
+      ctx.lineTo(xs[k], ys[k]);
     }
     if (closeY != null) {
       ctx.lineTo(xs[n2 - 1], closeY);
@@ -19820,12 +19854,12 @@ class CanvasRenderer {
    * @param {any} w
    * @param {any} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.kind = "canvas";
-    this._g = new CanvasGraphics(w);
-    this._compositor = new CanvasCompositor(w);
+    this._g = new CanvasGraphics(w2);
+    this._compositor = new CanvasCompositor(w2);
     this._hitCtx = void 0;
   }
   // ── lifecycle ──
@@ -19891,8 +19925,8 @@ class CanvasRenderer {
    * @param {number} x @param {number} y @param {number} w @param {number} h
    * @param {any} opts
    */
-  drawRectCell(x2, y2, w, h2, opts) {
-    return this._g.drawRectCell(x2, y2, w, h2, opts);
+  drawRectCell(x2, y2, w2, h2, opts) {
+    return this._g.drawRectCell(x2, y2, w2, h2, opts);
   }
   /**
    * @param {number} r
@@ -19950,17 +19984,17 @@ class CanvasRenderer {
     const ry = g2._cry;
     const rw = g2._crw;
     const rh = g2._crh;
-    for (let k2 = n2 - 1; k2 >= 0; k2--) {
-      const w = rw[k2];
-      const h2 = rh[k2];
-      if (w <= 0 || h2 <= 0) continue;
-      if (px >= rx[k2] && px < rx[k2] + w && py >= ry[k2] && py < ry[k2] + h2) {
+    for (let k = n2 - 1; k >= 0; k--) {
+      const w2 = rw[k];
+      const h2 = rh[k];
+      if (w2 <= 0 || h2 <= 0) continue;
+      if (px >= rx[k] && px < rx[k] + w2 && py >= ry[k] && py < ry[k] + h2) {
         return {
-          seriesIndex: g2._crsi[k2],
-          dataPointIndex: g2._crdi[k2],
-          x: rx[k2],
-          y: ry[k2],
-          width: w,
+          seriesIndex: g2._crsi[k],
+          dataPointIndex: g2._crdi[k],
+          x: rx[k],
+          y: ry[k],
+          width: w2,
           height: h2
         };
       }
@@ -19983,8 +20017,8 @@ class CanvasRenderer {
    */
   _hitTestMarks(px, py) {
     const list = this._g.displayList();
-    for (let k2 = list.length - 1; k2 >= 0; k2--) {
-      const cmd = list[k2];
+    for (let k = list.length - 1; k >= 0; k--) {
+      const cmd = list[k];
       if (cmd.tag !== "path" || cmd.dj == null || !cmd.d) continue;
       const filled = !!cmd.fill && cmd.fill !== "none";
       const stroked = !!cmd.stroke && cmd.stroke !== "none" && cmd.strokeWidth > 0;
@@ -20043,13 +20077,13 @@ class CanvasRenderer {
     if (clip && (px < clip.x || px > clip.x + clip.width || py < clip.y || py > clip.y + clip.height)) {
       return null;
     }
-    for (let k2 = n2 - 1; k2 >= 0; k2--) {
-      const size = g2._msize[k2];
-      const x2 = g2._mx[k2];
-      const y2 = g2._my[k2];
-      const j = g2._mdi[k2];
-      if (!(size > 0) || y2 !== y2 || j < 0) continue;
-      const style = g2.markerStyle(k2);
+    for (let k = n2 - 1; k >= 0; k--) {
+      const size = g2._msize[k];
+      const x2 = g2._mx[k];
+      const y2 = g2._my[k];
+      const j2 = g2._mdi[k];
+      if (!(size > 0) || y2 !== y2 || j2 < 0) continue;
+      const style = g2.markerStyle(k);
       const stroked = !!(style == null ? void 0 : style.stroke) && style.stroke !== "none" && style.strokeWidth > 0;
       const halfStroke = stroked ? style.strokeWidth / 2 : 0;
       const reach = size * 1.2 + halfStroke;
@@ -20057,13 +20091,13 @@ class CanvasRenderer {
       const dy = py - y2;
       if (dx < -reach || dx > reach || dy < -reach || dy > reach) continue;
       let hit;
-      if (g2._mshape[k2] === 0) {
+      if (g2._mshape[k] === 0) {
         hit = dx * dx + dy * dy <= (size + halfStroke) * (size + halfStroke);
       } else {
-        hit = this._hitsMarkerShape(k2, dx, dy, size, style, stroked);
+        hit = this._hitsMarkerShape(k, dx, dy, size, style, stroked);
       }
       if (hit) {
-        return { seriesIndex: g2._msi[k2], dataPointIndex: j, x: x2, y: y2, size };
+        return { seriesIndex: g2._msi[k], dataPointIndex: j2, x: x2, y: y2, size };
       }
     }
     return null;
@@ -20079,12 +20113,12 @@ class CanvasRenderer {
    * @param {boolean} stroked
    * @returns {boolean}
    */
-  _hitsMarkerShape(k2, dx, dy, size, style, stroked) {
+  _hitsMarkerShape(k, dx, dy, size, style, stroked) {
     const ctx = this._hitContext();
     if (!ctx) return false;
     let path;
     try {
-      path = new Path2D(this._g.markerPath(0, 0, this._g._mshape[k2], size));
+      path = new Path2D(this._g.markerPath(0, 0, this._g._mshape[k], size));
     } catch (e2) {
       return false;
     }
@@ -20108,8 +20142,8 @@ class CanvasRenderer {
    */
   findMark(seriesIndex, dataPointIndex) {
     const list = this._g.displayList();
-    for (let k2 = 0; k2 < list.length; k2++) {
-      const cmd = list[k2];
+    for (let k = 0; k < list.length; k++) {
+      const cmd = list[k];
       if (cmd.tag !== "path" || !cmd.d) continue;
       if (cmd.si !== seriesIndex || cmd.dj !== dataPointIndex) continue;
       const box = markBox(cmd);
@@ -20130,13 +20164,13 @@ class CanvasRenderer {
    */
   findMarker(seriesIndex, dataPointIndex) {
     const g2 = this._g;
-    for (let k2 = g2.markerCount() - 1; k2 >= 0; k2--) {
-      if (g2._msi[k2] !== seriesIndex || g2._mdi[k2] !== dataPointIndex) continue;
-      const size = g2._msize[k2];
-      const y2 = g2._my[k2];
+    for (let k = g2.markerCount() - 1; k >= 0; k--) {
+      if (g2._msi[k] !== seriesIndex || g2._mdi[k] !== dataPointIndex) continue;
+      const size = g2._msize[k];
+      const y2 = g2._my[k];
       if (!(size > 0) || y2 !== y2) continue;
-      const x2 = g2._mx[k2];
-      const d2 = g2.markerPath(x2, y2, g2._mshape[k2], size);
+      const x2 = g2._mx[k];
+      const d2 = g2.markerPath(x2, y2, g2._mshape[k], size);
       return { seriesIndex, dataPointIndex, x: x2, y: y2, size, d: d2 };
     }
     return null;
@@ -20156,15 +20190,15 @@ class CanvasRenderer {
     const n2 = g2.rectCount ? g2.rectCount() : 0;
     const si = g2._crsi;
     const di = g2._crdi;
-    for (let k2 = n2 - 1; k2 >= 0; k2--) {
-      if (si[k2] === seriesIndex && di[k2] === dataPointIndex) {
+    for (let k = n2 - 1; k >= 0; k--) {
+      if (si[k] === seriesIndex && di[k] === dataPointIndex) {
         return {
           seriesIndex,
           dataPointIndex,
-          x: g2._crx[k2],
-          y: g2._cry[k2],
-          width: g2._crw[k2],
-          height: g2._crh[k2],
+          x: g2._crx[k],
+          y: g2._cry[k],
+          width: g2._crw[k],
+          height: g2._crh[k],
           radius: g2._cellRadius || 0
         };
       }
@@ -20226,15 +20260,15 @@ _core__default.registerRenderer(
    * @param {any} w
    * @param {any} ctx
    */
-  (w, ctx) => new CanvasRenderer(w, ctx)
+  (w2, ctx) => new CanvasRenderer(w2, ctx)
 );
 class ContextMenu {
   /**
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.menu = null;
     this._items = [];
@@ -20291,19 +20325,19 @@ class ContextMenu {
    * @returns {{x:number,y:number}|null}
    */
   _clientToData(cx, cy) {
-    const w = this.w;
-    if (!w.globals.axisCharts || !w.dom.baseEl || !w.dom.baseEl.querySelector(".apexcharts-svg")) {
+    const w2 = this.w;
+    if (!w2.globals.axisCharts || !w2.dom.baseEl || !w2.dom.baseEl.querySelector(".apexcharts-svg")) {
       return null;
     }
-    const r2 = TooltipUtils.plotRect(w);
+    const r2 = TooltipUtils.plotRect(w2);
     if (!r2.width || !r2.height) return null;
-    const clamp = (v) => v < 0 ? 0 : v > 1 ? 1 : v;
+    const clamp = (v2) => v2 < 0 ? 0 : v2 > 1 ? 1 : v2;
     const fx = clamp((cx - r2.left) / r2.width);
     const fy = clamp((cy - r2.top) / r2.height);
-    const x2 = w.globals.minX + fx * (w.globals.maxX - w.globals.minX);
-    const s2 = w.globals.yAxisScale && w.globals.yAxisScale[0];
-    const ymin = s2 && isFinite(s2.niceMin) ? s2.niceMin : w.globals.minY;
-    const ymax = s2 && isFinite(s2.niceMax) ? s2.niceMax : w.globals.maxY;
+    const x2 = w2.globals.minX + fx * (w2.globals.maxX - w2.globals.minX);
+    const s2 = w2.globals.yAxisScale && w2.globals.yAxisScale[0];
+    const ymin = s2 && isFinite(s2.niceMin) ? s2.niceMin : w2.globals.minY;
+    const ymax = s2 && isFinite(s2.niceMax) ? s2.niceMax : w2.globals.maxY;
     const y2 = ymax - fy * (ymax - ymin);
     return { x: x2, y: y2 };
   }
@@ -20422,12 +20456,12 @@ class ContextMenu {
    */
   open(clientX, clientY) {
     this.close();
-    const w = this.w;
-    const elWrap = w.dom.elWrap;
+    const w2 = this.w;
+    const elWrap = w2.dom.elWrap;
     const doc = this._doc();
     if (!elWrap || !doc) return;
     const data = this._clientToData(clientX, clientY);
-    const g2 = w.globals;
+    const g2 = w2.globals;
     const context = {
       x: data ? data.x : null,
       y: data ? data.y : null,
@@ -20461,7 +20495,7 @@ class ContextMenu {
     elWrap.appendChild(menu);
     this.menu = menu;
     const wrapRect = elWrap.getBoundingClientRect();
-    const zoom = TooltipUtils.plotRect(w).zoom;
+    const zoom = TooltipUtils.plotRect(w2).zoom;
     let left = (clientX - wrapRect.left) / zoom;
     let top = (clientY - wrapRect.top) / zoom;
     const mw = menu.offsetWidth;
@@ -20500,7 +20534,7 @@ class ContextMenu {
   _onDocDown(e2) {
     if (this.menu && this.menu.contains(
       /** @type {Node} */
-      gt(e2)
+      Ft(e2)
     ))
       return;
     this.close();
@@ -20551,8 +20585,8 @@ class History {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.stack = [];
     this.pointer = -1;
@@ -20581,8 +20615,8 @@ class History {
    * disabling stops capturing (the stack is kept for a later re-enable).
    */
   _readConfig() {
-    const w = this.w;
-    const cfg = w.config.chart && w.config.chart.history || {};
+    const w2 = this.w;
+    const cfg = w2.config.chart && w2.config.chart.history || {};
     this.enabled = !!cfg.enabled;
     this.maxDepth = cfg.maxDepth > 0 ? cfg.maxDepth : 100;
     this.coalesceMs = cfg.coalesceMs != null ? cfg.coalesceMs : 250;
@@ -20669,7 +20703,7 @@ class History {
       /** @type {any} */
       this.ctx.el
     );
-    const origin = gt(e2);
+    const origin = Ft(e2);
     this._engaged = !!(el && origin && el.contains(origin));
   }
   /**
@@ -20684,7 +20718,7 @@ class History {
       this.ctx.el
     );
     if (!el) return;
-    const active = yt(el);
+    const active = It(el);
     if (isEditableTarget(active)) return;
     if (!(el.contains(active) || this._engaged)) return;
     const redo = key === "y" || e2.shiftKey;
@@ -20772,15 +20806,15 @@ class History {
    * @returns {{ config: any, seriesSig: string|null }}
    */
   _cloneConfigCOW() {
-    const w = this.w;
+    const w2 = this.w;
     const prev = this.stack[this.pointer];
     let seriesSig = null;
     try {
-      seriesSig = JSON.stringify(w.config.series);
+      seriesSig = JSON.stringify(w2.config.series);
     } catch (e2) {
       seriesSig = null;
     }
-    const config = this.ctx.responsive ? this.ctx.responsive.withoutBreakpoints(w.config) : w.config;
+    const config = this.ctx.responsive ? this.ctx.responsive.withoutBreakpoints(w2.config) : w2.config;
     let cloned;
     if (prev && seriesSig !== null && prev.seriesSig === seriesSig) {
       const _a = config, { series: _series } = _a, rest = __objRest(_a, ["series"]);
@@ -20896,7 +20930,7 @@ class History {
    * @param {boolean} [animate]
    */
   jump(id, animate = true) {
-    const idx = this.stack.findIndex((c2) => c2.id === id);
+    const idx = this.stack.findIndex((c) => c.id === id);
     if (idx === -1 || idx === this.pointer) return;
     this.pointer = idx;
     this._restore(this.stack[idx], animate);
@@ -20931,7 +20965,7 @@ class History {
    * @returns {{ id: string, label: string, at: number }[]}
    */
   entries() {
-    return this.stack.map((c2) => ({ id: c2.id, label: c2.label, at: c2.at }));
+    return this.stack.map((c) => ({ id: c.id, label: c.label, at: c.at }));
   }
   /** Lightweight state for the historyChange event / a history-rail UI. */
   state() {
@@ -20970,16 +21004,16 @@ const CMD_RE = /([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g;
 const NUM_RE = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;
 function mapPathAffine(d2, ax, bx, ay, by, rk = 1) {
   const out = [];
-  const x2 = (v) => ax * v + bx;
-  const y2 = (v) => ay * v + by;
+  const x2 = (v2) => ax * v2 + bx;
+  const y2 = (v2) => ay * v2 + by;
   CMD_RE.lastIndex = 0;
   let match;
   while ((match = CMD_RE.exec(d2)) !== null) {
     const cmd = match[1].toUpperCase();
     const nums = (match[2].match(NUM_RE) || []).map(parseFloat);
     if (cmd === "Z") out.push("Z");
-    else if (cmd === "H") for (const v of nums) out.push(`H ${x2(v)}`);
-    else if (cmd === "V") for (const v of nums) out.push(`V ${y2(v)}`);
+    else if (cmd === "H") for (const v2 of nums) out.push(`H ${x2(v2)}`);
+    else if (cmd === "V") for (const v2 of nums) out.push(`V ${y2(v2)}`);
     else if (cmd === "A") {
       for (let i2 = 0; i2 + 6 < nums.length; i2 += 7) {
         out.push(
@@ -20996,32 +21030,32 @@ function mapPathAffine(d2, ax, bx, ay, by, rk = 1) {
   }
   return out.join(" ");
 }
-function detectStreamScroll(w, realIndex, newXPixels, newYPixels) {
+function detectStreamScroll(w2, realIndex, newXPixels, newYPixels) {
   var _a;
-  const gl = w.globals;
+  const gl = w2.globals;
   const frame = gl.prevStreamFrame;
-  if (!frame || !gl.dataChanged || !((_a = w.axisFlags) == null ? void 0 : _a.isXNumeric)) return null;
+  if (!frame || !gl.dataChanged || !((_a = w2.axisFlags) == null ? void 0 : _a.isXNumeric)) return null;
   const oldX = frame.seriesX[realIndex];
   const oldY = frame.seriesY[realIndex];
-  const newX = w.seriesData.seriesX[realIndex];
-  const newY = w.seriesData.series[realIndex];
+  const newX = w2.seriesData.seriesX[realIndex];
+  const newY = w2.seriesData.series[realIndex];
   if (!oldX || !oldY || !newX || !newY) return null;
   if (oldX.length < 3 || newX.length < 3) return null;
-  let k2 = -1;
+  let k = -1;
   for (let i2 = 0; i2 < oldX.length; i2++) {
     if (oldX[i2] === newX[0]) {
-      k2 = i2;
+      k = i2;
       break;
     }
   }
-  if (k2 === -1) return null;
-  const overlap = Math.min(oldX.length - k2, newX.length);
+  if (k === -1) return null;
+  const overlap = Math.min(oldX.length - k, newX.length);
   if (overlap < 2) return null;
   const appended = newX.length - overlap;
-  if (k2 === 0 && appended === 0) return null;
+  if (k === 0 && appended === 0) return null;
   for (let i2 = 0; i2 < overlap; i2++) {
-    if (oldX[k2 + i2] !== newX[i2]) return null;
-    const oy = oldY[k2 + i2];
+    if (oldX[k + i2] !== newX[i2]) return null;
+    const oy = oldY[k + i2];
     const ny = newY[i2];
     if (oy !== ny && !(oy == null && ny == null)) return null;
   }
@@ -21029,30 +21063,30 @@ function detectStreamScroll(w, realIndex, newXPixels, newYPixels) {
   const oldYP = frame.yPixels[realIndex];
   if (!oldXP || !oldYP) return null;
   let a2 = -1;
-  let b = -1;
+  let b2 = -1;
   for (let i2 = 0; i2 < overlap; i2++) {
-    if (oldXP[k2 + i2] == null || oldYP[k2 + i2] == null || newXPixels[i2] == null || newYPixels[i2] == null) {
+    if (oldXP[k + i2] == null || oldYP[k + i2] == null || newXPixels[i2] == null || newYPixels[i2] == null) {
       continue;
     }
     if (a2 === -1) a2 = i2;
-    b = i2;
+    b2 = i2;
   }
-  if (a2 === -1 || b <= a2) return null;
+  if (a2 === -1 || b2 <= a2) return null;
   const nxA = (
     /** @type {number} */
     newXPixels[a2]
   );
   const nxB = (
     /** @type {number} */
-    newXPixels[b]
+    newXPixels[b2]
   );
   const oxA = (
     /** @type {number} */
-    oldXP[k2 + a2]
+    oldXP[k + a2]
   );
   const oxB = (
     /** @type {number} */
-    oldXP[k2 + b]
+    oldXP[k + b2]
   );
   if (Math.abs(nxB - nxA) < 1e-6) return null;
   const ax = (oxB - oxA) / (nxB - nxA);
@@ -21062,9 +21096,9 @@ function detectStreamScroll(w, realIndex, newXPixels, newYPixels) {
   if (Math.abs(bx) < 0.5) return null;
   let yLo = a2;
   let yHi = a2;
-  for (let i2 = a2; i2 <= b; i2++) {
+  for (let i2 = a2; i2 <= b2; i2++) {
     const ny = newYPixels[i2];
-    if (ny == null || oldYP[k2 + i2] == null) continue;
+    if (ny == null || oldYP[k + i2] == null) continue;
     if (ny < /** @type {number} */
     newYPixels[yLo]) yLo = i2;
     if (ny > /** @type {number} */
@@ -21082,28 +21116,28 @@ function detectStreamScroll(w, realIndex, newXPixels, newYPixels) {
   );
   if (Math.abs(nyHi - nyLo) > 1e-6) {
     ay = /** @type {number} */
-    (oldYP[k2 + yHi] - /** @type {number} */
-    oldYP[k2 + yLo]) / (nyHi - nyLo);
+    (oldYP[k + yHi] - /** @type {number} */
+    oldYP[k + yLo]) / (nyHi - nyLo);
     by = /** @type {number} */
-    oldYP[k2 + yLo] - ay * nyLo;
+    oldYP[k + yLo] - ay * nyLo;
   } else {
     by = /** @type {number} */
-    oldYP[k2 + yLo] - nyLo;
+    oldYP[k + yLo] - nyLo;
   }
   if (!isFinite(ay) || !isFinite(by) || ay < 0.2 || ay > 5) return null;
-  const m2 = Math.floor((a2 + b) / 2);
-  if (m2 !== a2 && m2 !== b && newXPixels[m2] != null && oldXP[k2 + m2] != null) {
+  const m2 = Math.floor((a2 + b2) / 2);
+  if (m2 !== a2 && m2 !== b2 && newXPixels[m2] != null && oldXP[k + m2] != null) {
     const predX = ax * /** @type {number} */
     newXPixels[m2] + bx;
     if (Math.abs(predX - /** @type {number} */
-    oldXP[k2 + m2]) > 1.5) {
+    oldXP[k + m2]) > 1.5) {
       return null;
     }
-    if (newYPixels[m2] != null && oldYP[k2 + m2] != null) {
+    if (newYPixels[m2] != null && oldYP[k + m2] != null) {
       const predY = ay * /** @type {number} */
       newYPixels[m2] + by;
       if (Math.abs(predY - /** @type {number} */
-      oldYP[k2 + m2]) > 1.5) {
+      oldYP[k + m2]) > 1.5) {
         return null;
       }
     }
@@ -21124,18 +21158,18 @@ function areaMorph(from, to, interp, num, ri) {
 }
 function spans(d2) {
   const out = [];
-  for (const b of d2.split("M").slice(1)) {
-    if (!/[A-Z]/i.test(b)) continue;
-    const xs = parsePath("M" + b).flatMap(
-      ([c2, ...v]) => c2 === "V" ? [] : v.filter((_, k2) => !(k2 % 2))
+  for (const b2 of d2.split("M").slice(1)) {
+    if (!/[A-Z]/i.test(b2)) continue;
+    const xs = parsePath("M" + b2).flatMap(
+      ([c, ...v2]) => c === "V" ? [] : v2.filter((_, k) => !(k % 2))
     );
     out.push([Math.min(...xs), Math.max(...xs)]);
   }
   return out;
 }
-function fits(a2, b) {
+function fits(a2, b2) {
   const o2 = spans(a2);
-  return spans(b).every(
+  return spans(b2).every(
     ([b0, b1]) => o2.some(([o0, o1]) => b0 > o0 - 0.5 && b1 < o1 + 0.5)
   );
 }
@@ -21188,10 +21222,10 @@ const isPoint = (p2) => p2 && typeof p2 === "object" && !Array.isArray(p2);
 const ownOpacity = (node, attr = "fill-opacity") => {
   var _a;
   const cmd = (_a = node.instance) == null ? void 0 : _a._cmd;
-  const v = parseFloat(
+  const v2 = parseFloat(
     cmd ? cmd[attr.replace("-o", "O")] : node.getAttribute(attr)
   );
-  return isFinite(v) ? v : 1;
+  return isFinite(v2) ? v2 : 1;
 };
 function solid(paint2) {
   const s2 = typeof paint2 === "string" ? paint2.trim() : "";
@@ -21220,9 +21254,9 @@ function drawnAt(t2) {
   let y2 = parseFloat(t2.getAttribute("y"));
   String(t2.getAttribute("transform") || "").replace(
     /translate\(\s*([^\s,)]+)[\s,]*([^\s,)]*)\s*\)/g,
-    (_m, a2, b) => {
+    (_m, a2, b2) => {
       x2 += parseFloat(a2) || 0;
-      y2 += parseFloat(b) || 0;
+      y2 += parseFloat(b2) || 0;
       return "";
     }
   );
@@ -21296,7 +21330,7 @@ function insertAfter(node, n2) {
   const kids2 = Array.from(parent.childNodes);
   parent.insertBefore(n2, kids2[kids2.indexOf(node) + 1] || null);
 }
-const addClass = (n2, c2) => n2.setAttribute("class", `${n2.getAttribute("class") || ""} ${c2}`.trim());
+const addClass = (n2, c) => n2.setAttribute("class", `${n2.getAttribute("class") || ""} ${c}`.trim());
 function forward(target2, type, e2) {
   try {
     const init = e2.touches ? {
@@ -21320,8 +21354,8 @@ function forward(target2, type, e2) {
 function stripSeries(s2) {
   if (!isPoint(s2)) return s2;
   const _a = s2, { highlightData: _hd, highlight: _h } = _a, rest = __objRest(_a, ["highlightData", "highlight"]);
-  ["data", "children"].forEach((k2) => {
-    if (Array.isArray(rest[k2])) rest[k2] = rest[k2].map(stripPoint);
+  ["data", "children"].forEach((k) => {
+    if (Array.isArray(rest[k])) rest[k] = rest[k].map(stripPoint);
   });
   return rest;
 }
@@ -21340,23 +21374,23 @@ function slicePoints(series) {
 }
 const carries = (d2) => isPoint(d2) && ("highlight" in d2 || "highlightData" in d2 || [d2.data, d2.children].some((a2) => Array.isArray(a2) && a2.some(carries)));
 const stripPoint = (d2) => isPoint(d2) && ("highlight" in d2 || Array.isArray(d2.children)) ? stripSeries(d2) : d2;
-function indexOfSeries(w, series) {
+function indexOfSeries(w2, series) {
   if (typeof series === "number") return series;
-  const list = w.config && w.config.series || [];
+  const list = w2.config && w2.config.series || [];
   for (let i2 = 0; i2 < list.length; i2++) {
     if (list[i2] && list[i2].name === series) return i2;
   }
   return -1;
 }
-function hasHighlights(w) {
-  return !!(w && w.weaveHighlights && w.weaveHighlights.records.length);
+function hasHighlights(w2) {
+  return !!(w2 && w2.weaveHighlights && w2.weaveHighlights.records.length);
 }
-function resolveHighlightRow(w, seriesIndex) {
-  if (!hasHighlights(w)) return null;
+function resolveHighlightRow(w2, seriesIndex) {
+  if (!hasHighlights(w2)) return null;
   let resolved = null;
-  for (const record of w.weaveHighlights.records) {
+  for (const record of w2.weaveHighlights.records) {
     for (const entry of record.entries) {
-      if (indexOfSeries(w, entry.series) === seriesIndex) resolved = entry.values;
+      if (indexOfSeries(w2, entry.series) === seriesIndex) resolved = entry.values;
     }
   }
   return resolved;
@@ -21365,8 +21399,8 @@ const PIE = "p:";
 const CIRCLE = ["pie", "donut", "polarArea"];
 function piePass(hf, p2) {
   var _a;
-  const w = hf.w;
-  const hd = w.highlightData;
+  const w2 = hf.w;
+  const hd = w2.highlightData;
   if (!hd) return;
   if (hf._render !== p2) hf._beginRender(p2, PIE);
   if (!hd.active && !((_a = hf._prev()) == null ? void 0 : _a.size)) return;
@@ -21390,10 +21424,10 @@ function piePass(hf, p2) {
     ap
   };
   p2.animatePaths = (el, a2) => {
-    const c2 = __spreadValues({}, a2);
+    const c = __spreadValues({}, a2);
     ap.call(p2, el, a2);
-    c2.run = a2.dur;
-    s2.arcs[a2.i] = { a: c2, el };
+    c.run = a2.dur;
+    s2.arcs[a2.i] = { a: c, el };
   };
   p2.drawArcs = (...args) => {
     const g2 = da.apply(p2, args);
@@ -21417,12 +21451,12 @@ function piePass(hf, p2) {
 function wrapCentre(hf, p2) {
   const ri = p2.renderInnerDataLabels;
   const pi = p2.printInnerLabels;
-  p2.renderInnerDataLabels = (g2, c2, o2) => centre(hf, () => ri.call(p2, g2, labelsCfg(hf, c2, 0), o2));
-  p2.printInnerLabels = (c2, name, val, el) => centre(
+  p2.renderInnerDataLabels = (g2, c, o2) => centre(hf, () => ri.call(p2, g2, labelsCfg(hf, c, 0), o2));
+  p2.printInnerLabels = (c, name, val, el) => centre(
     hf,
     () => pi.call(
       p2,
-      labelsCfg(hf, c2, el ? +el.parentNode.getAttribute("rel") - 1 : -1),
+      labelsCfg(hf, c, el ? +el.parentNode.getAttribute("rel") - 1 : -1),
       name,
       val,
       el
@@ -21447,23 +21481,23 @@ function centre(hf, fn) {
     gl.seriesTotals = keep;
   }
 }
-function labelsCfg(hf, c2, i2) {
+function labelsCfg(hf, c, i2) {
   var _a, _b;
-  const w = hf.w;
-  const hd = w.highlightData;
-  if (!(hd == null ? void 0 : hd.active)) return c2;
-  const vals = w.seriesData.series;
+  const w2 = hf.w;
+  const hd = w2.highlightData;
+  if (!(hd == null ? void 0 : hd.active)) return c;
+  const vals = w2.seriesData.series;
   const parts = hd.parts.map((r2) => r2[0]);
   const part = i2 > -1 && ((_b = (_a = hf.cfg.dataLabels) == null ? void 0 : _a.value) != null ? _b : "part") === "part" ? parts[i2] : null;
-  const sum2 = (a2) => a2.reduce((t2, v) => t2 + (finite(v) ? v : 0), 0);
-  const tf = c2.total.formatter;
-  const vf = c2.value.formatter;
-  return __spreadProps(__spreadValues({}, c2), {
-    total: __spreadProps(__spreadValues({}, c2.total), {
+  const sum2 = (a2) => a2.reduce((t2, v2) => t2 + (finite(v2) ? v2 : 0), 0);
+  const tf = c.total.formatter;
+  const vf = c.value.formatter;
+  return __spreadProps(__spreadValues({}, c), {
+    total: __spreadProps(__spreadValues({}, c.total), {
       formatter: tf && ((x2) => tf(x2, { highlight: info(sum2(parts), sum2(vals)) }))
     }),
-    value: __spreadProps(__spreadValues({}, c2.value), {
-      formatter: (v, x2) => vf(part != null ? part : v, x2, {
+    value: __spreadProps(__spreadValues({}, c.value), {
+      formatter: (v2, x2) => vf(part != null ? part : v2, x2, {
         highlight: i2 > -1 ? info(parts[i2], vals[i2]) : void 0
       })
     })
@@ -21476,28 +21510,28 @@ const proxy = (p2, size, own) => Object.create(p2, __spreadValues({
 }, own));
 function paint(hf, p2, g2, s2) {
   var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
-  const w = hf.w;
-  const gl = w.globals;
+  const w2 = hf.w;
+  const gl = w2.globals;
   const cfg = hf.cfg;
-  const hd = w.highlightData;
+  const hd = w2.highlightData;
   const active = hd.active;
   const prevMap = hf._prev();
   const type = p2.chartType;
   const polar = type === "polarArea";
-  const R = gl.radialSize;
+  const R2 = gl.radialSize;
   const base = type === "donut" ? p2.donutSize : 0;
   const fadeTo = active ? (_a = cfg.fadeOpacity) != null ? _a : 0.2 : 1;
   const morph = ((_b = hf.ctx.morphTypeChange) == null ? void 0 : _b.isActive()) === true;
   const mount = !gl.dataChanged || !gl.shouldAnimate;
   const area = ((_c = cfg.pie) == null ? void 0 : _c.encoding) === "area";
-  const vals = w.seriesData.series;
+  const vals = w2.seriesData.series;
   const byPart = ((_e = (_d = cfg.dataLabels) == null ? void 0 : _d.value) != null ? _e : "part") === "part";
   const outline2 = p2.strokeWidth > 0 && ((_g = (_f = cfg.outline) == null ? void 0 : _f.width) != null ? _g : 1) > 0 ? { opacity: (_i = (_h = cfg.outline) == null ? void 0 : _h.opacity) != null ? _i : 1 } : null;
   const labelsWas = (_j = gl.prevHighlightLabels) == null ? void 0 : _j.get(-1);
   const rides = [];
-  const has = (n2, c2) => {
+  const has = (n2, c) => {
     var _a2, _b2;
-    return ((_a2 = n2.classList) == null ? void 0 : _a2.contains(c2)) || ` ${(_b2 = n2.getAttribute) == null ? void 0 : _b2.call(n2, "class")} `.indexOf(` ${c2} `) > -1;
+    return ((_a2 = n2.classList) == null ? void 0 : _a2.contains(c)) || ` ${(_b2 = n2.getAttribute) == null ? void 0 : _b2.call(n2, "class")} `.indexOf(` ${c} `) > -1;
   };
   Array.from(g2.node.childNodes).filter((n2) => has(n2, "apexcharts-pie-series")).forEach((sg) => {
     var _a2, _b2, _c2, _d2, _e2, _f2;
@@ -21513,7 +21547,7 @@ function paint(hf, p2, g2, s2) {
     const whole = vals[i2];
     const pv = active ? (_a2 = hd.parts[i2]) == null ? void 0 : _a2[0] : null;
     const size = p2.sliceSizes[i2];
-    const full = polar ? size : R;
+    const full = polar ? size : R2;
     const anim = Environment.isBrowser() && !!arc && arc.a.run > 0 && !morph;
     const delayMs = +(arc == null ? void 0 : arc.a.animBeginArr[i2]) || 0;
     const share = pv != null && whole > 0 ? pv / whole : null;
@@ -21522,27 +21556,27 @@ function paint(hf, p2, g2, s2) {
     if (share != null && share > 0) {
       over = share > 1;
       if (polar) {
-        toR = Math.min(R, size * share);
+        toR = Math.min(R2, size * share);
       } else {
         const t3 = Math.min(share, 1);
-        toR = area ? Math.sqrt(base * base + t3 * (R * R - base * base)) : base + (R - base) * t3;
+        toR = area ? Math.sqrt(base * base + t3 * (R2 * R2 - base * base)) : base + (R2 - base) * t3;
       }
     }
     const was = (_b2 = prev == null ? void 0 : prev.lr) != null ? _b2 : prev == null ? void 0 : prev.fr;
     let target2 = toR;
     const exit = toR == null && was != null && anim;
     if (exit) {
-      target2 = gl.collapsedSeriesIndices.indexOf(i2) > -1 ? was * R : active ? base : full;
+      target2 = gl.collapsedSeriesIndices.indexOf(i2) > -1 ? was * R2 : active ? base : full;
     }
     const lands = exit && !active;
     let fromR = target2;
     let cover = false;
     if (target2 != null && anim && !mount) {
-      if (was != null) fromR = was * R;
+      if (was != null) fromR = was * R2;
       else if (prev || cfg.enter === "baseline") fromR = base;
       else {
         cover = true;
-        fromR = polar ? (_c2 = arc.a.prevSize) != null ? _c2 : size : R;
+        fromR = polar ? (_c2 = arc.a.prevSize) != null ? _c2 : size : R2;
       }
       if (!exit && !(Math.abs(arc.a.prevEndAngle - arc.a.prevStartAngle) > 0.01)) {
         fromR = target2;
@@ -21588,7 +21622,7 @@ function paint(hf, p2, g2, s2) {
     const a1 = !plain ? own : lands ? alpha : 1;
     if (target2 != null) {
       const px = proxy(p2, full);
-      part = new Graphics(w).drawPath({
+      part = new Graphics(w2).drawPath({
         d: "",
         fill: ink,
         stroke: node.getAttribute("stroke"),
@@ -21611,7 +21645,7 @@ function paint(hf, p2, g2, s2) {
       if (over && !exit) addClass(pn, "apexcharts-highlight-overflow");
       mirrorFilter(node, pn);
       if (over && !exit || exit && (prev == null ? void 0 : prev.edge)) {
-        edge = new Graphics(w).drawPath({
+        edge = new Graphics(w2).drawPath({
           d: "",
           fill: "none",
           stroke: "#fff",
@@ -21624,7 +21658,7 @@ function paint(hf, p2, g2, s2) {
         sg.appendChild(edge.node);
         moves(edge.node);
         const ex = proxy(p2, full, { strokeWidth: { value: 1 } });
-        wedge(ex, edge, polar ? size : R - 2, polar ? arc == null ? void 0 : arc.a.prevSize : R - 2);
+        wedge(ex, edge, polar ? size : R2 - 2, polar ? arc == null ? void 0 : arc.a.prevSize : R2 - 2);
       }
       if (polar && over && !exit) {
         pn.removeAttribute("pointer-events");
@@ -21637,7 +21671,7 @@ function paint(hf, p2, g2, s2) {
         show(0);
         hf._tween(
           hf.ctx.morphTypeChange.getSpeed(),
-          w.config.chart.animations.dynamicAnimation.speed,
+          w2.config.chart.animations.dynamicAnimation.speed,
           show,
           () => els.forEach((n2) => n2.removeAttribute("opacity"))
         );
@@ -21667,7 +21701,7 @@ function paint(hf, p2, g2, s2) {
         outline: outline2 && __spreadProps(__spreadValues({}, outline2), { color: gl.colors[i2] }),
         also: (t3) => {
           if (part) {
-            rec.lr = mix(r0, r1, t3) / R;
+            rec.lr = mix(r0, r1, t3) / R2;
             rec.la = mix(a0, a1, t3);
             part.node.setAttribute("fill-opacity", String(rec.la));
           }
@@ -21684,7 +21718,7 @@ function paint(hf, p2, g2, s2) {
       }
     );
     if (toR != null) {
-      Object.assign(rec, { fr: toR / R, edge: over, n: part.node });
+      Object.assign(rec, { fr: toR / R2, edge: over, n: part.node });
     }
     const lg = p2.sliceLabelGroups[i2];
     const t2 = lg && Array.from(lg.childNodes).find(
@@ -21699,7 +21733,7 @@ function paint(hf, p2, g2, s2) {
         delete p2.sliceLabelGroups[i2];
         return;
       }
-      label(w, p2, node, t2, i2, byPart ? pv : null, whole, toR, base);
+      label(w2, p2, node, t2, i2, byPart ? pv : null, whole, toR, base);
     }
     if (t2 && anim && !mount && labelsWas) {
       rides.push({ t: t2, src: labelsWas.get(i2), el: arc.el, delayMs, arc });
@@ -21707,27 +21741,27 @@ function paint(hf, p2, g2, s2) {
   });
   if (rides.length) hf._ride = () => ride(hf, rides);
 }
-function label(w, p2, node, t2, i2, pv, whole, r2, base) {
+function label(w2, p2, node, t2, i2, pv, whole, r2, base) {
   var _a, _b;
-  const fmt = w.config.dataLabels.formatter;
+  const fmt = w2.config.dataLabels.formatter;
   if (pv != null) {
-    const pct = (_b = (_a = w.globals.seriesPercent[i2]) == null ? void 0 : _a[0]) != null ? _b : 0;
-    const v = whole ? pct * pv / whole : 0;
+    const pct = (_b = (_a = w2.globals.seriesPercent[i2]) == null ? void 0 : _a[0]) != null ? _b : 0;
+    const v2 = whole ? pct * pv / whole : 0;
     t2.textContent = String(
-      fmt ? fmt(v, {
+      fmt ? fmt(v2, {
         seriesIndex: i2,
         dataPointIndex: i2,
-        series: w.seriesData.series,
-        w,
+        series: w2.seriesData.series,
+        w: w2,
         highlight: info(pv, whole)
-      }) : v + "%"
+      }) : v2 + "%"
     );
   }
   const fs = parseFloat(t2.getAttribute("font-size")) || 12;
   const a0 = Number(node.getAttribute("data:startAngle"));
   const span = Number(node.getAttribute("data:angle"));
   if (pv != null && r2 != null && r2 - base >= 1.2 * fs) {
-    const off = w.config.plotOptions.pie.dataLabels.offset;
+    const off = w2.config.plotOptions.pie.dataLabels.offset;
     const at = Utils.polarToCartesian(
       p2.centerX,
       p2.centerY,
@@ -21737,7 +21771,7 @@ function label(w, p2, node, t2, i2, pv, whole, r2, base) {
     t2.setAttribute("x", at.x);
     t2.setAttribute("y", at.y);
   }
-  const box = new Graphics(w).getTextRects(
+  const box = new Graphics(w2).getTextRects(
     t2.textContent,
     t2.getAttribute("font-size"),
     t2.getAttribute("font-family"),
@@ -21760,7 +21794,7 @@ function label(w, p2, node, t2, i2, pv, whole, r2, base) {
     return d2 >= base && d2 <= r2 && ang <= span;
   });
   if (!on) {
-    t2.setAttribute("fill", w.config.chart.foreColor);
+    t2.setAttribute("fill", w2.config.chart.foreColor);
     t2.removeAttribute("filter");
   }
 }
@@ -21775,9 +21809,9 @@ function ride(hf, rides) {
       delayMs,
       arc.a.run,
       (e2) => {
-        const k2 = 1 - e2;
-        if (k2 > 0 && src)
-          t2.setAttribute("transform", `translate(${dx * k2} ${dy * k2})`);
+        const k = 1 - e2;
+        if (k > 0 && src)
+          t2.setAttribute("transform", `translate(${dx * k} ${dy * k})`);
         else t2.removeAttribute("transform");
         if (!src) {
           if (e2 < 1) t2.setAttribute("opacity", String(e2));
@@ -21799,16 +21833,16 @@ const LANE = 0.45;
 const LANE_CLS = `${PART} apexcharts-radialbar-highlight-lane`;
 function radialPass(hf, r2) {
   var _a, _b, _c, _d, _e, _f;
-  const w = hf.w;
-  const hd = w.highlightData;
+  const w2 = hf.w;
+  const hd = w2.highlightData;
   const said = (_b = (_a = hf.ctx.lastUpdateOptions) == null ? void 0 : _a.tooltip) == null ? void 0 : _b.enabled;
   if (said != null) hf._tipUser = said;
-  else if (hf._tipOn) w.config.tooltip.enabled = false;
+  else if (hf._tipOn) w2.config.tooltip.enabled = false;
   hf._tipOn = false;
   if (!hd) return;
   if (hf._render !== r2) hf._beginRender(r2, RAD);
   morphOut(hf);
-  const rb = w.config.plotOptions.radialBar;
+  const rb = w2.config.plotOptions.radialBar;
   const asked = (_c = hf.cfg.radialBar) == null ? void 0 : _c.indicator;
   hf._ind = asked != null ? asked : rb.shape === "needle" ? "needle" : "arc";
   if (rb.shape === "needle" && !((_d = rb.needle) == null ? void 0 : _d.showValueArc)) {
@@ -21821,7 +21855,7 @@ function radialPass(hf, r2) {
     }
   }
   if (!hd.active && !((_e = hf._prev()) == null ? void 0 : _e.size)) return;
-  const tt = w.config.tooltip;
+  const tt = w2.config.tooltip;
   if (hd.active && !tt.enabled && hf._tipUser == null && Environment.isBrowser()) {
     tt.enabled = true;
     hf._tipOn = true;
@@ -21837,18 +21871,18 @@ function radialPass(hf, r2) {
   const ap = r2.animatePaths;
   const arcs = /* @__PURE__ */ new Set();
   r2.animatePaths = (el, a2) => {
-    const c2 = __spreadValues({}, a2);
+    const c = __spreadValues({}, a2);
     ap.call(r2, el, a2);
     if (a2.isTrack) return;
-    c2.run = a2.dur;
-    arcs.add(c2.i);
-    ring(hf, r2, el, c2, ap);
+    c.run = a2.dur;
+    arcs.add(c.i);
+    ring(hf, r2, el, c, ap);
   };
   if (((_f = hf.ctx.morphTypeChange) == null ? void 0 : _f.isActive()) === true) {
     Promise.resolve().then(() => {
       var _a2;
-      if (hf._render !== r2 || w.globals.isDestroyed) return;
-      (_a2 = w.dom.baseEl) == null ? void 0 : _a2.querySelectorAll(
+      if (hf._render !== r2 || w2.globals.isDestroyed) return;
+      (_a2 = w2.dom.baseEl) == null ? void 0 : _a2.querySelectorAll(
         ".apexcharts-radial-series .apexcharts-radialbar-area"
       ).forEach(
         (n2) => arcs.has(+n2.getAttribute("j")) || ring(hf, r2, n2.instance, null, ap)
@@ -21856,44 +21890,44 @@ function radialPass(hf, r2) {
     });
   }
 }
-function ring(hf, r2, el, c2, ap) {
+function ring(hf, r2, el, c, ap) {
   var _a, _b, _c, _d, _e, _f;
-  const w = hf.w;
-  const gl = w.globals;
+  const w2 = hf.w;
+  const gl = w2.globals;
   const cfg = hf.cfg;
-  const hd = w.highlightData;
+  const hd = w2.highlightData;
   const active = hd.active;
   const node = el.node;
-  const i2 = c2 ? c2.i : Number(node.getAttribute("j"));
+  const i2 = c ? c.i : Number(node.getAttribute("j"));
   const key = RAD + i2;
-  const morph = !c2;
+  const morph = !c;
   const mount = !gl.dataChanged || !gl.shouldAnimate;
   const prevMap = hf._prev();
   const prev = mount ? void 0 : prevMap == null ? void 0 : prevMap.get(key);
-  const rb = w.config.plotOptions.radialBar;
+  const rb = w2.config.plotOptions.radialBar;
   const ind = hf._ind;
   const st = node.getAttribute("stroke");
   const fl = node.getAttribute("fill");
   const paint2 = st && st !== "transparent" ? st : morph && fl && fl !== "none" ? fl : null;
   const needle = i2 === 0 && (ind === "needle" || !paint2);
-  const whole = w.seriesData.series[i2];
+  const whole = w2.seriesData.series[i2];
   const pv = active && gl.collapsedSeriesIndices.indexOf(i2) < 0 ? (_b = (_a = hd.parts[i2]) == null ? void 0 : _a[0]) != null ? _b : null : null;
   const start = r2.startAngle;
-  const wholeEnd = c2 ? c2.endAngle : r2._arcEnd(whole);
-  const run = c2 ? c2.run : 0;
+  const wholeEnd = c ? c.endAngle : r2._arcEnd(whole);
+  const run = c ? c.run : 0;
   const anim = Environment.isBrowser() && run > 0;
-  const delayMs = c2 ? +c2.animBeginArr[i2] || 0 : 0;
+  const delayMs = c ? +c.animBeginArr[i2] || 0 : 0;
   const fadeTo = (_c = cfg.fadeOpacity) != null ? _c : 0.2;
   const faded = active && !needle && !!paint2;
   const REST = { f: fadeTo, o: 0 };
-  const size = c2 ? c2.size : Math.hypot(
+  const size = c ? c.size : Math.hypot(
     node.getAttribute("data:cx") - gl.circleGeometry.cx,
     node.getAttribute("data:cy") - gl.circleGeometry.cy
   );
   if (ind === "lanes" && paint2) {
     lanes(hf, r2, el, {
       i: i2,
-      c: c2,
+      c,
       prev,
       mount,
       pv,
@@ -21905,7 +21939,7 @@ function ring(hf, r2, el, c2, ap) {
       size,
       paint: paint2
     });
-    if (i2 === 0) needlePart(hf, r2, el, false, pv, mount, morph, c2);
+    if (i2 === 0) needlePart(hf, r2, el, false, pv, mount, morph, c);
     return;
   }
   const toE = faded && pv != null ? r2._arcEnd(pv) : null;
@@ -21921,7 +21955,7 @@ function ring(hf, r2, el, c2, ap) {
     else if (prev || cfg.enter === "baseline") fromE = start;
     else {
       cover = true;
-      fromE = finite(c2.prevEndAngle) ? c2.prevEndAngle : wholeEnd;
+      fromE = finite(c.prevEndAngle) ? c.prevEndAngle : wholeEnd;
     }
   }
   const arcD = (e2) => {
@@ -21935,12 +21969,12 @@ function ring(hf, r2, el, c2, ap) {
   };
   let part = null;
   if (target2 != null && paint2) {
-    part = new Graphics(w).drawPath({
+    part = new Graphics(w2).drawPath({
       d: "",
       stroke: paint2,
       strokeWidth: morph ? r2.getStrokeWidth({
         size: gl.circleGeometry.r,
-        series: w.seriesData.series
+        series: w2.seriesData.series
       }) : Number(node.getAttribute("stroke-width")),
       fill: "none",
       // The whole's own strength, taken before the whole is faded.
@@ -21957,16 +21991,16 @@ function ring(hf, r2, el, c2, ap) {
     mirrorFilter(node, pn);
     if (has && toE - wholeEnd > 0.01) bindHit(node, pn);
     else pn.setAttribute("pointer-events", "none");
-    if (c2 && anim && !mount) {
+    if (c && anim && !mount) {
       pn.setAttribute("d", arcD(fromE));
-      ap.call(r2, part, __spreadProps(__spreadValues({}, c2), {
+      ap.call(r2, part, __spreadProps(__spreadValues({}, c), {
         endAngle: target2,
         prevStartAngle: start,
         prevEndAngle: fromE,
         isTrack: true
       }));
-    } else if (c2) {
-      ap.call(r2, part, __spreadProps(__spreadValues({}, c2), { endAngle: target2, dur: run, isTrack: true }));
+    } else if (c) {
+      ap.call(r2, part, __spreadProps(__spreadValues({}, c), { endAngle: target2, dur: run, isTrack: true }));
     } else {
       pn.setAttribute("d", arcD(target2));
     }
@@ -21976,9 +22010,9 @@ function ring(hf, r2, el, c2, ap) {
   let tick = null;
   if (part && (k1 || k0 && anim)) {
     const sw = Number(part.node.getAttribute("stroke-width")) || 0;
-    const cx = c2 ? c2.centerX : gl.circleGeometry.cx;
-    const cy = c2 ? c2.centerY : gl.circleGeometry.cy;
-    tick = new Graphics(w).drawPath({
+    const cx = c ? c.centerX : gl.circleGeometry.cx;
+    const cy = c ? c.centerY : gl.circleGeometry.cy;
+    tick = new Graphics(w2).drawPath({
       d: "",
       fill: "none",
       stroke: "#fff",
@@ -21996,7 +22030,7 @@ function ring(hf, r2, el, c2, ap) {
       const q = Utils.polarToCartesian(cx, cy, size + sw / 2, a2);
       tn.setAttribute("d", `M ${p2.x} ${p2.y} L ${q.x} ${q.y}`);
     };
-    const a0 = anim ? finite(c2.prevEndAngle) && !mount ? c2.prevEndAngle : start : wholeEnd;
+    const a0 = anim ? finite(c.prevEndAngle) && !mount ? c.prevEndAngle : start : wholeEnd;
     at(a0);
     if (a0 !== wholeEnd) {
       tick.animate(run, delayMs).during((t2) => at(mix(a0, wholeEnd, t2)));
@@ -22011,13 +22045,13 @@ function ring(hf, r2, el, c2, ap) {
     const e0 = fromE != null ? fromE : 0;
     const e1 = target2 != null ? target2 : 0;
     if (part) rec.e = e1;
-    if (part && c2 && anim && !mount && e0 !== e1) {
+    if (part && c && anim && !mount && e0 !== e1) {
       rec.e = e0;
       part.animate(run, delayMs).during(
         (t2) => rec.e != null && (rec.e = mix(e0, e1, t2))
       );
     }
-    const sp = w.config.chart.animations.dynamicAnimation.speed;
+    const sp = w2.config.chart.animations.dynamicAnimation.speed;
     hf._fade(
       node,
       mount && !morph ? faded ? REST : PLAIN : cover ? COVERED : prev ? { f: prev.f, o: 0 } : PLAIN,
@@ -22052,18 +22086,18 @@ function ring(hf, r2, el, c2, ap) {
     );
     if (part) rec.n = part.node;
   }
-  if (i2 === 0) needlePart(hf, r2, el, needle, pv, mount, morph, c2);
+  if (i2 === 0) needlePart(hf, r2, el, needle, pv, mount, morph, c);
 }
 function lanes(hf, r2, el, o2) {
   var _a, _b, _c, _d, _e, _f, _g;
-  const { i: i2, c: c2, prev, mount, pv, whole, wholeEnd, run, anim, delayMs, size } = o2;
-  const w = hf.w;
-  const gl = w.globals;
+  const { i: i2, c, prev, mount, pv, whole, wholeEnd, run, anim, delayMs, size } = o2;
+  const w2 = hf.w;
+  const gl = w2.globals;
   const cfg = hf.cfg;
-  const rb = w.config.plotOptions.radialBar;
-  const active = w.highlightData.active;
+  const rb = w2.config.plotOptions.radialBar;
+  const active = w2.highlightData.active;
   const node = el.node;
-  const morph = !c2;
+  const morph = !c;
   const start = r2.startAngle;
   const s1 = active && gl.collapsedSeriesIndices.indexOf(i2) < 0 ? 1 : 0;
   const go = morph ? Environment.isBrowser() && !!s1 : anim && !mount;
@@ -22071,7 +22105,7 @@ function lanes(hf, r2, el, o2) {
   const s0 = morph ? 0 : go ? (_a = prev == null ? void 0 : prev.s) != null ? _a : 0 : s1;
   const clock = morph ? {
     delayMs: hf.ctx.morphTypeChange.getSpeed(),
-    speed: w.config.chart.animations.dynamicAnimation.speed
+    speed: w2.config.chart.animations.dynamicAnimation.speed
   } : { delayMs, speed: run };
   if (i2 === 0) lineClock(hf, go ? __spreadProps(__spreadValues({}, clock), { el }) : null);
   if (!s1 && !s0) return;
@@ -22082,19 +22116,19 @@ function lanes(hf, r2, el, o2) {
   let e0 = e1;
   if (morph) e0 = cfg.enter === "baseline" ? start : we1;
   else if (go) {
-    we0 = (_b = prev == null ? void 0 : prev.we) != null ? _b : finite(c2.prevEndAngle) ? c2.prevEndAngle : we1;
+    we0 = (_b = prev == null ? void 0 : prev.we) != null ? _b : finite(c.prevEndAngle) ? c.prevEndAngle : we1;
     e0 = (_c = prev == null ? void 0 : prev.e) != null ? _c : cfg.enter === "baseline" ? start : we0;
   } else if (sweep) we0 = e0 = start;
   const f1 = s1 ? (_f = (_e = (_d = cfg.radialBar) == null ? void 0 : _d.lanes) == null ? void 0 : _e.opacity) != null ? _f : LANE : 1;
   const f0 = morph ? 1 : go ? prev ? prev.f : 1 : f1;
   const sw = morph ? r2.getStrokeWidth({
     size: gl.circleGeometry.r,
-    series: w.seriesData.series
+    series: w2.seriesData.series
   }) : Number(node.getAttribute("stroke-width"));
   const own = node.getAttribute("stroke-opacity");
   const lane = (cls) => {
     var _a2;
-    const p2 = new Graphics(w).drawPath({
+    const p2 = new Graphics(w2).drawPath({
       d: "",
       stroke: o2.paint,
       strokeWidth: sw,
@@ -22118,13 +22152,13 @@ function lanes(hf, r2, el, o2) {
   if (pv != null && (pv > (whole != null ? whole : 0) || pv > (typeof rb.max === "number" ? rb.max : 100))) {
     addClass(pl.node, "apexcharts-highlight-overflow");
   }
-  const n2 = w.seriesData.series.length;
+  const n2 = w2.seriesData.series.length;
   const tn = tracksOf(r2)[rb.inverseOrder ? n2 - 1 - i2 : i2];
   const t0 = tn && [tn.getAttribute("d"), tn.getAttribute("stroke-width")];
   const pct = t0 ? (parseFloat(t0[1]) || 0) / (sw || 1) : 0;
   let it = null;
   if (tn) {
-    it = new Graphics(w).drawPath({
+    it = new Graphics(w2).drawPath({
       d: "",
       stroke: tn.getAttribute("stroke"),
       strokeWidth: 0,
@@ -22144,27 +22178,27 @@ function lanes(hf, r2, el, o2) {
   const gap = one ? Math.max(2, sw * 0.12) : Math.max(1, Math.min(sw * 0.08, r2.margin / 3));
   const inset = one ? 0 : Math.max(0, (3 * gap - r2.margin) / 2);
   const lw = Math.max(0.5, (sw - gap) / 2 - inset);
-  const arcAt = (e2, R) => {
+  const arcAt = (e2, R2) => {
     const span = e2 - start;
     return span > 0.01 ? r2.getPiePath({
       me: r2,
       startAngle: start,
       angle: span === r2.fullAngle ? r2.fullAngle - 0.01 : span,
-      size: R
+      size: R2
     }) : "";
   };
-  const trackAt = (R) => {
+  const trackAt = (R2) => {
     const ts = r2.trackStartAngle;
-    let te = r2.trackEndAngle;
-    if (Math.abs(te) + Math.abs(ts) >= 360) {
-      te = 360 - Math.abs(r2.startAngle) - 0.1;
+    let te2 = r2.trackEndAngle;
+    if (Math.abs(te2) + Math.abs(ts) >= 360) {
+      te2 = 360 - Math.abs(r2.startAngle) - 0.1;
     }
-    const span = te < ts ? r2.fullAngle + te - ts : te - ts;
+    const span = te2 < ts ? r2.fullAngle + te2 - ts : te2 - ts;
     return r2.getPiePath({
       me: r2,
       startAngle: ts,
       angle: span === r2.fullAngle ? span - 0.01 : span,
-      size: R
+      size: R2
     });
   };
   const put = (m2, d2, width) => {
@@ -22175,8 +22209,8 @@ function lanes(hf, r2, el, o2) {
     d: null,
     c: !active,
     f: f1,
-    cx: c2 ? c2.centerX : gl.circleGeometry.cx,
-    cy: c2 ? c2.centerY : gl.circleGeometry.cy
+    cx: c ? c.centerX : gl.circleGeometry.cx,
+    cy: c ? c.centerY : gl.circleGeometry.cy
   };
   hf._targets.set(RAD + i2, rec);
   const draw = (s2, we, e2) => {
@@ -22310,9 +22344,9 @@ function morphOut(hf) {
 }
 function outPlan(hf, from) {
   var _a, _b, _c, _d, _e;
-  const w = hf.w;
-  const gl = w.globals;
-  const root = (_a = w.dom.baseEl) == null ? void 0 : _a.querySelector(".apexcharts-radialbar");
+  const w2 = hf.w;
+  const gl = w2.globals;
+  const root = (_a = w2.dom.baseEl) == null ? void 0 : _a.querySelector(".apexcharts-radialbar");
   if (from !== "radialBar" && from !== "gauge" || !root) return null;
   const mt = hf.ctx.morphTypeChange;
   const cx = (_c = (_b = gl.circleGeometry) == null ? void 0 : _b.cx) != null ? _c : 0;
@@ -22355,7 +22389,7 @@ function outPlan(hf, from) {
     ghost: () => {
       const KEEP = "data-hf-ghost";
       keep.forEach((m2) => m2.setAttribute(KEEP, ""));
-      const clone = w.dom.Paper.node.cloneNode(true);
+      const clone = w2.dom.Paper.node.cloneNode(true);
       keep.forEach((m2) => m2.removeAttribute(KEEP));
       const kept = new Set(clone.querySelectorAll(`[${KEEP}]`));
       const up = /* @__PURE__ */ new Set();
@@ -22394,8 +22428,8 @@ function tracksOf(r2) {
   };
   const kids2 = [...((_b = (_a = r2.w.dom.Paper) == null ? void 0 : _a.node) == null ? void 0 : _b.childNodes) || []];
   let found = [];
-  for (let k2 = kids2.length - 1; k2 >= 0 && !found.length; k2--) {
-    const t2 = [...kids2[k2].childNodes || []].find(
+  for (let k = kids2.length - 1; k >= 0 && !found.length; k--) {
+    const t2 = [...kids2[k].childNodes || []].find(
       (m2) => is(m2, "apexcharts-tracks")
     );
     if (t2) {
@@ -22409,27 +22443,27 @@ function tracksOf(r2) {
 function centreLanes(hf, r2) {
   const ri = r2.renderInnerDataLabels;
   const pi = r2.printInnerLabels;
-  r2.renderInnerDataLabels = (g2, c2, o2) => {
-    const out = ri(g2 || r2.dataLabelsGroup, c2, o2);
-    wholeLine(hf, r2, c2, -1, out);
+  r2.renderInnerDataLabels = (g2, c, o2) => {
+    const out = ri(g2 || r2.dataLabelsGroup, c, o2);
+    wholeLine(hf, r2, c, -1, out);
     return out;
   };
-  r2.printInnerLabels = (c2, name, val, el) => {
-    pi(c2, name, val, el);
-    wholeLine(hf, r2, c2, el ? +el.parentNode.getAttribute("rel") - 1 : -1);
+  r2.printInnerLabels = (c, name, val, el) => {
+    pi(c, name, val, el);
+    wholeLine(hf, r2, c, el ? +el.parentNode.getAttribute("rel") - 1 : -1);
   };
 }
-function wholeLine(hf, r2, c2, i2, group2) {
+function wholeLine(hf, r2, c, i2, group2) {
   var _a, _b, _c;
-  const w = hf.w;
-  const gl = w.globals;
+  const w2 = hf.w;
+  const gl = w2.globals;
   if (hf._ind !== "lanes") return;
-  const active = w.highlightData.active;
+  const active = w2.highlightData.active;
   let st = r2._hfLine;
   if (!st) {
     const mount = !gl.dataChanged || !gl.shouldAnimate;
     const prev = mount ? void 0 : (_a = hf._prev()) == null ? void 0 : _a.get(LINE$1);
-    const now = active ? wholeText(hf, c2, -1) : "";
+    const now = active ? wholeText(hf, c, -1) : "";
     const o1 = now ? 1 : 0;
     const o0 = mount || !Environment.isBrowser() ? o1 : (_b = prev == null ? void 0 : prev.f) != null ? _b : 0;
     st = r2._hfLine = { node: null, rec: null };
@@ -22451,42 +22485,42 @@ function wholeLine(hf, r2, c2, i2, group2) {
     st.node = null;
     if (!rec || !rec.lf && rec.done) return;
     const kids2 = group2.node.childNodes;
-    const v = c2.value.show ? kids2[kids2.length - 1] : null;
-    if (!v) return;
+    const v2 = c.value.show ? kids2[kids2.length - 1] : null;
+    if (!v2) return;
     if (rec.pv != null && !rec.done) {
-      rec.hold = v.textContent;
-      v.textContent = rec.pv;
+      rec.hold = v2.textContent;
+      v2.textContent = rec.pv;
     }
-    rec.vt = v.textContent;
-    const now = active ? wholeText(hf, c2, -1) : "";
-    const t2 = drawLine(w, c2, v, now || rec.t);
+    rec.vt = v2.textContent;
+    const now = active ? wholeText(hf, c, -1) : "";
+    const t2 = drawLine(w2, c, v2, now || rec.t);
     group2.add(t2);
     st.node = t2.node;
   } else if (active) {
-    const t2 = wholeText(hf, c2, i2);
-    const v = (_c = w.dom.baseEl) == null ? void 0 : _c.querySelector(".apexcharts-datalabel-value");
-    if (!st.node && t2 && i2 > -1 && v) {
-      st.node = drawLine(w, c2, v, t2).node;
-      v.parentNode.appendChild(st.node);
+    const t2 = wholeText(hf, c, i2);
+    const v2 = (_c = w2.dom.baseEl) == null ? void 0 : _c.querySelector(".apexcharts-datalabel-value");
+    if (!st.node && t2 && i2 > -1 && v2) {
+      st.node = drawLine(w2, c, v2, t2).node;
+      v2.parentNode.appendChild(st.node);
     }
     if (st.node) st.node.textContent = t2;
-    if (rec && v) rec.vt = v.textContent;
+    if (rec && v2) rec.vt = v2.textContent;
   }
   lineLook(st);
 }
-function drawLine(w, c2, v, text) {
-  const fv = parseFloat(c2.value.fontSize) || 14;
+function drawLine(w2, c, v2, text) {
+  const fv = parseFloat(c.value.fontSize) || 14;
   const fw = Math.max(11, Math.round(fv / 2));
-  const t2 = new Graphics(w).drawText({
-    x: +v.getAttribute("x"),
+  const t2 = new Graphics(w2).drawText({
+    x: +v2.getAttribute("x"),
     // Clear of the value's descenders, at the default sizes too.
-    y: +v.getAttribute("y") + fv / 4 + 4 + fw * 0.8,
+    y: +v2.getAttribute("y") + fv / 4 + 4 + fw * 0.8,
     text,
     textAnchor: "middle",
     fontSize: fw + "px",
-    fontFamily: c2.value.fontFamily,
+    fontFamily: c.value.fontFamily,
     fontWeight: 400,
-    foreColor: v.getAttribute("fill"),
+    foreColor: v2.getAttribute("fill"),
     cssClass: "apexcharts-datalabel-whole"
   });
   t2.node.setAttribute("aria-hidden", "true");
@@ -22507,9 +22541,9 @@ function lineClock(hf, clock) {
     rec.run = false;
     if (rec.f) return;
     rec.done = true;
-    const v = (_a2 = st.node) == null ? void 0 : _a2.previousSibling;
-    if (rec.hold != null && v && v.textContent === rec.pv) {
-      v.textContent = rec.vt = rec.hold;
+    const v2 = (_a2 = st.node) == null ? void 0 : _a2.previousSibling;
+    if (rec.hold != null && v2 && v2.textContent === rec.pv) {
+      v2.textContent = rec.vt = rec.hold;
     }
     (_b = st.node) == null ? void 0 : _b.remove();
     st.node = null;
@@ -22533,43 +22567,43 @@ function lineClock(hf, clock) {
     clock.el
   );
 }
-function wholeText(hf, c2, i2) {
+function wholeText(hf, c, i2) {
   var _a, _b;
-  const w = hf.w;
+  const w2 = hf.w;
   const dl = hf.cfg.dataLabels || {};
-  const vals = w.seriesData.series;
-  const parts = w.highlightData.parts.map((p2) => p2[0]);
-  const k2 = i2 > -1 ? i2 : vals.length < 2 ? 0 : -1;
+  const vals = w2.seriesData.series;
+  const parts = w2.highlightData.parts.map((p2) => p2[0]);
+  const k = i2 > -1 ? i2 : vals.length < 2 ? 0 : -1;
   const say = (fn, h2) => {
     const plain = String(fn(h2));
     const own = String(fn(__spreadProps(__spreadValues({}, h2), { lane: "whole" })));
     return own !== plain ? own : "/ " + plain;
   };
-  if (k2 > -1) {
-    if (((_a = dl.value) != null ? _a : "part") !== "part" || !finite(parts[k2])) return "";
-    return say((h2) => c2.value.formatter(vals[k2], w, h2), {
-      highlight: info(parts[k2], vals[k2])
+  if (k > -1) {
+    if (((_a = dl.value) != null ? _a : "part") !== "part" || !finite(parts[k])) return "";
+    return say((h2) => c.value.formatter(vals[k], w2, h2), {
+      highlight: info(parts[k], vals[k])
     });
   }
-  if (!c2.total.show || ((_b = dl.total) != null ? _b : "part") !== "part" || !c2.total.formatter || !parts.some(finite)) {
+  if (!c.total.show || ((_b = dl.total) != null ? _b : "part") !== "part" || !c.total.formatter || !parts.some(finite)) {
     return "";
   }
-  const sum2 = (a2) => a2.reduce((t2, v) => t2 + (finite(v) ? v : 0), 0);
-  return say((h2) => c2.total.formatter(w, h2), {
+  const sum2 = (a2) => a2.reduce((t2, v2) => t2 + (finite(v2) ? v2 : 0), 0);
+  return say((h2) => c.total.formatter(w2, h2), {
     highlight: info(sum2(parts), sum2(vals))
   });
 }
-function needlePart(hf, r2, el, needle, pv, mount, morph, c2) {
+function needlePart(hf, r2, el, needle, pv, mount, morph, c) {
   var _a, _b, _c;
-  const w = hf.w;
-  const gl = w.globals;
+  const w2 = hf.w;
+  const gl = w2.globals;
   const cfg = hf.cfg;
-  const active = w.highlightData.active;
+  const active = w2.highlightData.active;
   const prev = mount ? void 0 : (_a = hf._prev()) == null ? void 0 : _a.get(NEEDLE);
   const toA = needle && pv != null ? r2._angleAtValue(pv) : null;
   if (toA == null && !prev) return;
-  const rb = w.config.plotOptions.radialBar;
-  const motion = morph ? null : rb.shape === "needle" ? r2.needleMotion() : c2 && c2.run > 0 && Environment.isBrowser() ? { speed: c2.run, delay: +c2.animBeginArr[0] || 0 } : null;
+  const rb = w2.config.plotOptions.radialBar;
+  const motion = morph ? null : rb.shape === "needle" ? r2.needleMotion() : c && c.run > 0 && Environment.isBrowser() ? { speed: c.run, delay: +c.animBeginArr[0] || 0 } : null;
   let a0;
   let o0 = 1;
   let a1 = (
@@ -22582,7 +22616,7 @@ function needlePart(hf, r2, el, needle, pv, mount, morph, c2) {
     if (!motion) return;
     a0 = prev.ang;
     o0 = prev.op;
-    a1 = active && needle ? r2.startAngle : r2._angleAtValue(w.seriesData.series[0]);
+    a1 = active && needle ? r2.startAngle : r2._angleAtValue(w2.seriesData.series[0]);
     o1 = 0;
   } else if (!motion) {
     a0 = a1;
@@ -22593,7 +22627,7 @@ function needlePart(hf, r2, el, needle, pv, mount, morph, c2) {
     o0 = prev.op;
   } else {
     a0 = r2._angleAtValue(
-      gl.dataChanged ? gl.previousPaths[0] : w.seriesData.series[0]
+      gl.dataChanged ? gl.previousPaths[0] : w2.seriesData.series[0]
     );
     o0 = 0;
   }
@@ -22601,12 +22635,12 @@ function needlePart(hf, r2, el, needle, pv, mount, morph, c2) {
   const own = ((_b = cfg.radialBar) == null ? void 0 : _b.needle) || {};
   const base = rb.needle || {};
   const ncfg = {};
-  const none = (v) => v != null && !(parseFloat(v) > 0);
+  const none = (v2) => v2 != null && !(parseFloat(v2) > 0);
   const thin = none(base.baseWidth) && none(base.tipWidth);
-  NEEDLE_KEYS.forEach((k2) => {
+  NEEDLE_KEYS.forEach((k) => {
     var _a2;
-    const gone = k2 === "length" ? none(base.length) : thin && (k2 === "baseWidth" || k2 === "tipWidth");
-    ncfg[k2] = (_a2 = own[k2]) != null ? _a2 : gone ? void 0 : base[k2];
+    const gone = k === "length" ? none(base.length) : thin && (k === "baseWidth" || k === "tipWidth");
+    ncfg[k] = (_a2 = own[k]) != null ? _a2 : gone ? void 0 : base[k];
   });
   const color = (_c = own.color) != null ? _c : gl.colors[0];
   const { path, cx, cy } = r2.needlePath(
@@ -22614,11 +22648,11 @@ function needlePart(hf, r2, el, needle, pv, mount, morph, c2) {
       size: cg.r,
       centerX: cg.cx,
       centerY: cg.cy,
-      series: w.seriesData.series
+      series: w2.seriesData.series
     },
     ncfg
   );
-  const graphics = new Graphics(w);
+  const graphics = new Graphics(w2);
   const g2 = graphics.group({ class: "apexcharts-gauge-needle-highlight" });
   if (leave || !Environment.isBrowser()) {
     g2.node.setAttribute("pointer-events", "none");
@@ -22640,17 +22674,17 @@ function needlePart(hf, r2, el, needle, pv, mount, morph, c2) {
   const arcs = el.node.parentNode.parentNode;
   arcs.insertBefore(g2.node, arcs.childNodes[0] || null);
   const place = () => {
-    const k2 = [...arcs.childNodes].filter((c3) => c3 !== g2.node);
-    const h2 = k2.findIndex(
-      (c3) => {
+    const k = [...arcs.childNodes].filter((c2) => c2 !== g2.node);
+    const h2 = k.findIndex(
+      (c2) => {
         var _a2;
-        return ` ${(_a2 = c3.getAttribute) == null ? void 0 : _a2.call(c3, "class")} `.includes(
+        return ` ${(_a2 = c2.getAttribute) == null ? void 0 : _a2.call(c2, "class")} `.includes(
           " apexcharts-radialbar-hollow "
         );
       }
     );
     if (h2 < 0 || g2.node.parentNode !== arcs) return false;
-    arcs.insertBefore(g2.node, k2[h2 + 1] || null);
+    arcs.insertBefore(g2.node, k[h2 + 1] || null);
     return true;
   };
   if (!place()) Promise.resolve().then(place);
@@ -22673,7 +22707,7 @@ function needlePart(hf, r2, el, needle, pv, mount, morph, c2) {
     set(a1, 0);
     hf._tween(
       hf.ctx.morphTypeChange.getSpeed(),
-      w.config.chart.animations.dynamicAnimation.speed,
+      w2.config.chart.animations.dynamicAnimation.speed,
       (t2) => set(a1, t2),
       land
     );
@@ -22706,9 +22740,9 @@ function needlePart(hf, r2, el, needle, pv, mount, morph, c2) {
 }
 function ownNeedle(hf, r2, g2) {
   var _a, _b;
-  const w = hf.w;
-  const gl = w.globals;
-  const active = w.highlightData.active;
+  const w2 = hf.w;
+  const gl = w2.globals;
+  const active = w2.highlightData.active;
   const mount = !gl.dataChanged || !gl.shouldAnimate;
   const prev = mount ? void 0 : (_a = hf._prev()) == null ? void 0 : _a.get(OWN);
   if (!active && !prev) return;
@@ -22724,7 +22758,7 @@ function ownNeedle(hf, r2, g2) {
   const mt = hf.ctx.morphTypeChange;
   const m2 = (mt == null ? void 0 : mt.isActive()) ? {
     delay: mt.getSpeed(),
-    speed: w.config.chart.animations.dynamicAnimation.speed
+    speed: w2.config.chart.animations.dynamicAnimation.speed
   } : r2.needleMotion();
   if (m2 && f0 !== f1) {
     rec.run = true;
@@ -22739,7 +22773,7 @@ function ownNeedle(hf, r2, g2) {
   if (active && Environment.isBrowser()) {
     Promise.resolve().then(() => {
       var _a2;
-      const el = w.dom.baseEl;
+      const el = w2.dom.baseEl;
       const whole = el == null ? void 0 : el.querySelector(".apexcharts-radialbar-slice-0");
       if (!whole || !g2.node.isConnected) return;
       bindHit(whole, g2.node);
@@ -22750,9 +22784,9 @@ function ownNeedle(hf, r2, g2) {
     });
   }
 }
-function drilldownAsLevels(w) {
+function drilldownAsLevels(w2) {
   var _a, _b, _c, _d;
-  return !!((_d = (_c = (_b = (_a = w == null ? void 0 : w.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.nested) == null ? void 0 : _d.drilldownAsLevels);
+  return !!((_d = (_c = (_b = (_a = w2 == null ? void 0 : w2.config) == null ? void 0 : _a.plotOptions) == null ? void 0 : _b.treemap) == null ? void 0 : _c.nested) == null ? void 0 : _d.drilldownAsLevels);
 }
 const TILE = "t:";
 const CLASS = "apexcharts-highlight-tile";
@@ -22772,8 +22806,8 @@ function treeParse(hf, type) {
     );
   }
   const onParent = (d2, path) => {
-    const k2 = kids(hf.w, d2, path);
-    return !!k2 && ("highlight" in d2 || k2[0].some((c2) => onParent(c2, k2[1])));
+    const k = kids(hf.w, d2, path);
+    return !!k && ("highlight" in d2 || k[0].some((c) => onParent(c, k[1])));
   };
   if (raw.some(
     (s2) => ((s2 == null ? void 0 : s2.data) || []).some((d2) => onParent(d2, []))
@@ -22785,51 +22819,51 @@ function treeParse(hf, type) {
   }
   return true;
 }
-function kids(w, d2, path) {
+function kids(w2, d2, path) {
   if (!isPoint(d2)) return null;
   if (Array.isArray(d2.children) && d2.children.length) return [d2.children, path];
   const id = d2.drilldown;
-  const dd = id != null && drilldownAsLevels(w) && !path.includes(id) && drilldownById(w, id);
+  const dd = id != null && drilldownAsLevels(w2) && !path.includes(id) && drilldownById(w2, id);
   return dd && Array.isArray(dd.data) && dd.data.length ? [dd.data, [...path, id]] : null;
 }
 function treeSeries(hf, base, parts) {
-  const w = hf.w;
+  const w2 = hf.w;
   return base.map((s2, i2) => {
     const out = stripSeries(s2);
     const row = Array.isArray(parts == null ? void 0 : parts[i2]) ? parts[i2] : null;
     if (typeof parts !== "function" && !row) return out;
-    let k2 = 0;
+    let k = 0;
     const leaf2 = (d2, path) => {
       var _a, _b, _c;
-      const c2 = kids(w, d2, path);
-      if (c2) {
-        const ch = c2[0].map((x2) => leaf2(stripSeries(x2), c2[1]));
-        const pt3 = __spreadValues({}, d2);
-        const src = c2[0];
-        if (c2[1] === path) pt3.children = ch;
+      const c = kids(w2, d2, path);
+      if (c) {
+        const ch = c[0].map((x2) => leaf2(stripSeries(x2), c[1]));
+        const pt2 = __spreadValues({}, d2);
+        const src = c[0];
+        if (c[1] === path) pt2.children = ch;
         else {
-          Object.defineProperty(pt3, "children", {
+          Object.defineProperty(pt2, "children", {
             get: () => {
               var _a2;
-              return drilldownAsLevels(w) && ((_a2 = drilldownById(w, d2.drilldown)) == null ? void 0 : _a2.data) === src ? ch : void 0;
+              return drilldownAsLevels(w2) && ((_a2 = drilldownById(w2, d2.drilldown)) == null ? void 0 : _a2.data) === src ? ch : void 0;
             }
           });
         }
-        return pt3;
+        return pt2;
       }
-      const j = k2++;
-      const pt2 = isPoint(d2) ? __spreadValues({}, d2) : { x: "", y: d2 };
-      if (path.includes(pt2.drilldown)) delete pt2.drilldown;
-      pt2.highlight = typeof parts === "function" ? parts({
+      const j2 = k++;
+      const pt = isPoint(d2) ? __spreadValues({}, d2) : { x: "", y: d2 };
+      if (path.includes(pt.drilldown)) delete pt.drilldown;
+      pt.highlight = typeof parts === "function" ? parts({
         seriesIndex: i2,
-        dataPointIndex: j,
+        dataPointIndex: j2,
         seriesName: s2.name,
-        x: (_a = pt2.x) != null ? _a : pt2.name,
-        value: typeof ((_b = pt2.y) != null ? _b : pt2.value) === "number" ? (_c = pt2.y) != null ? _c : pt2.value : null,
+        x: (_a = pt.x) != null ? _a : pt.name,
+        value: typeof ((_b = pt.y) != null ? _b : pt.value) === "number" ? (_c = pt.y) != null ? _c : pt.value : null,
         datum: d2,
-        w
-      }) : row == null ? void 0 : row[j];
-      return pt2;
+        w: w2
+      }) : row == null ? void 0 : row[j2];
+      return pt;
     };
     if (Array.isArray(out.data))
       out.data = out.data.map((d2) => leaf2(d2, []));
@@ -22838,9 +22872,9 @@ function treeSeries(hf, base, parts) {
 }
 function treemapPass(hf, tm) {
   var _a, _b, _c;
-  const w = hf.w;
-  const gl = w.globals;
-  const hd = w.highlightData;
+  const w2 = hf.w;
+  const gl = w2.globals;
+  const hd = w2.highlightData;
   if (!hd) return void 0;
   hf._beginRender(tm, TILE);
   hf._tmDefs.forEach((n2) => {
@@ -22850,7 +22884,7 @@ function treemapPass(hf, tm) {
   hf._tmDefs = [];
   const tiles = hf._tiles = /* @__PURE__ */ new Map();
   const active = hd.active;
-  const vals = w.seriesData.series;
+  const vals = w2.seriesData.series;
   rollUp(tm, active ? hd.parts : null, vals);
   const prevMap = hf._prev();
   if (!active && !(prevMap == null ? void 0 : prevMap.size)) return void 0;
@@ -22866,7 +22900,7 @@ function treemapPass(hf, tm) {
   const dyn = tm.dynamicAnim;
   const anim = morph || !!(gl.dataChanged && dyn.enabled && gl.shouldAnimate);
   const speed = morph ? hf.ctx.morphTypeChange.getSpeed() : dyn.speed;
-  const fore = w.config.chart.foreColor;
+  const fore = w2.config.chart.foreColor;
   let warned2 = false;
   if (active) wrapParentTip(hf, tm);
   let bound = null;
@@ -22895,17 +22929,17 @@ function treemapPass(hf, tm) {
     const rec = bound;
     bound = null;
     if ((rec == null ? void 0 : rec.lb) && /rotate/.test(a2[0].node.getAttribute("transform") || "")) {
-      const run = new Graphics(w).getTextRects(a2[2], String(a2[1])).width;
+      const run = new Graphics(w2).getTextRects(a2[2], String(a2[1])).width;
       rec.need = 0.5 + run / 2 / (a2[6] - a2[4]);
       rec.tone = null;
       tone(rec, fore);
     }
   };
-  return (el, i2, j, pathFill, leaf2) => {
+  return (el, i2, j2, pathFill, leaf2) => {
     var _a2, _b2, _c2, _d;
     const key = TILE + leaf2._key;
-    const ij = i2 + "|" + j;
-    const whole = (_a2 = vals[i2]) == null ? void 0 : _a2[j];
+    const ij = i2 + "|" + j2;
+    const whole = (_a2 = vals[i2]) == null ? void 0 : _a2[j2];
     const prev = anim ? (prevMap == null ? void 0 : prevMap.get(key)) || (whole ? void 0 : byIJ.get(ij)) : void 0;
     if (!active && !prev) return void 0;
     if (URL$1.test(pathFill)) {
@@ -22918,7 +22952,7 @@ function treemapPass(hf, tm) {
       }
       return void 0;
     }
-    const p2 = active ? (_b2 = hd.parts[i2]) == null ? void 0 : _b2[j] : null;
+    const p2 = active ? (_b2 = hd.parts[i2]) == null ? void 0 : _b2[j2] : null;
     if (!whole && !prev) return void 0;
     const share = finite(p2) && whole ? p2 / whole : null;
     let to = active ? {
@@ -22937,7 +22971,7 @@ function treemapPass(hf, tm) {
     } else if (anim) {
       const was = (
         /** @type {any} */
-        (_c2 = gl.previousPaths[i2]) == null ? void 0 : _c2[j]
+        (_c2 = gl.previousPaths[i2]) == null ? void 0 : _c2[j2]
       );
       if (morph || ((_d = was == null ? void 0 : was.rect) == null ? void 0 : _d.width) > 0) {
         from = cfg.enter === "baseline" ? { s: 0, f: 1, c: to.c } : { s: 1, f: 0, c: to.c };
@@ -22946,8 +22980,8 @@ function treemapPass(hf, tm) {
     }
     const moves = from.s !== to.s || from.f !== to.f || from.c !== to.c;
     if (!active && !moves) return void 0;
-    const g2 = w.dom.Paper.gradient("linear", (add) => {
-      for (let k2 = 0; k2 < 4; k2++) add.stop(0, pathFill, 1);
+    const g2 = w2.dom.Paper.gradient("linear", (add) => {
+      for (let k = 0; k < 4; k++) add.stop(0, pathFill, 1);
     });
     g2.from(0, 1).to(0, 0);
     hf._tmDefs.push(g2.node);
@@ -22976,14 +23010,14 @@ function treemapPass(hf, tm) {
     hf._targets.set(key, rec);
     tiles.set(ij, rec);
     const ease = colourEase(from.c, to.c);
-    const write = (L) => {
-      rec.ls = L.s;
-      rec.lf = L.f;
-      rec.lc = L.c;
-      stops.forEach((n2, k2) => {
-        n2.setAttribute("offset", String(k2 === 0 ? 0 : k2 === 3 ? 1 : L.s));
-        n2.setAttribute("stop-color", L.c);
-        n2.setAttribute("stop-opacity", String(k2 < 2 ? 1 : L.f));
+    const write = (L2) => {
+      rec.ls = L2.s;
+      rec.lf = L2.f;
+      rec.lc = L2.c;
+      stops.forEach((n2, k) => {
+        n2.setAttribute("offset", String(k === 0 ? 0 : k === 3 ? 1 : L2.s));
+        n2.setAttribute("stop-color", L2.c);
+        n2.setAttribute("stop-opacity", String(k < 2 ? 1 : L2.f));
       });
       tone(rec, fore);
     };
@@ -23035,18 +23069,18 @@ function rollUp(tm, parts, vals) {
       n2.highlight = parts ? info(finite(p2) ? p2 : null, (_b = vals[n2._si]) == null ? void 0 : _b[n2._di]) : void 0;
       return n2.highlight;
     }
-    let v = null;
-    kids2.forEach((c2) => {
-      const h2 = walk(c2);
+    let v2 = null;
+    kids2.forEach((c) => {
+      const h2 = walk(c);
       if (h2 && h2.value != null && !(h2.value * (h2.total || 0) < 0)) {
-        v = (v || 0) + Math.abs(h2.value);
+        v2 = (v2 || 0) + Math.abs(h2.value);
       }
     });
     if (!parts) return n2.highlight = void 0;
     const total = tm._subtreeArea(n2);
-    const share = v != null && total ? v / total : null;
+    const share = v2 != null && total ? v2 / total : null;
     n2.highlight = {
-      value: v,
+      value: v2,
       total,
       share,
       overflow: share != null && share > 1
@@ -23065,11 +23099,11 @@ function wrapParentTip(hf, tm) {
     if ((h2 == null ? void 0 : h2.value) == null || tt.show === false || typeof ((_b = (_a = hf.w.config.plotOptions.treemap.parents) == null ? void 0 : _a.tooltip) == null ? void 0 : _b.formatter) === "function") {
       return;
     }
-    const v = (_c = tm._tip()) == null ? void 0 : _c.querySelector(".apexcharts-tooltip-text-y-value");
-    if (!v) return;
+    const v2 = (_c = tm._tip()) == null ? void 0 : _c.querySelector(".apexcharts-tooltip-text-y-value");
+    if (!v2) return;
     let rest = `/ ${tm._formatValue(h2.total, node._si)}`;
     if (tt.share && h2.total) rest += ` · ${Math.round(h2.share * 100)}%`;
-    v.innerHTML = `${tm._formatValue(h2.value, node._si)} <span class="apexcharts-highlight-total" style="font-weight: 400; opacity: 0.6">${rest}</span>`;
+    v2.innerHTML = `${tm._formatValue(h2.value, node._si)} <span class="apexcharts-highlight-total" style="font-weight: 400; opacity: 0.6">${rest}</span>`;
   };
 }
 function tone(rec, fore) {
@@ -23090,16 +23124,16 @@ function texts(n2) {
   })(n2);
   return out;
 }
-function colourEase(a2, b) {
+function colourEase(a2, b2) {
   const x2 = Utils.parseColor(String(a2).trim());
-  const y2 = Utils.parseColor(String(b).trim());
-  if (a2 === b || !(x2 == null ? void 0 : x2.every(finite)) || !(y2 == null ? void 0 : y2.every(finite))) {
-    return (t2) => t2 >= 1 ? b : a2;
+  const y2 = Utils.parseColor(String(b2).trim());
+  if (a2 === b2 || !(x2 == null ? void 0 : x2.every(finite)) || !(y2 == null ? void 0 : y2.every(finite))) {
+    return (t2) => t2 >= 1 ? b2 : a2;
   }
-  return (t2) => t2 >= 1 ? b : `rgba(${[0, 1, 2].map((k2) => Math.round(mix(x2[k2], y2[k2], t2))).join(",")},${+mix(x2[3], y2[3], t2).toFixed(3)})`;
+  return (t2) => t2 >= 1 ? b2 : `rgba(${[0, 1, 2].map((k) => Math.round(mix(x2[k], y2[k], t2))).join(",")},${+mix(x2[3], y2[3], t2).toFixed(3)})`;
 }
-["prevHighlightParts", "prevHighlightLabels"].forEach((k2) => {
-  if (Series.HELD.indexOf(k2) === -1) Series.HELD.push(k2);
+["prevHighlightParts", "prevHighlightLabels"].forEach((k) => {
+  if (Series.HELD.indexOf(k) === -1) Series.HELD.push(k);
 });
 const FLIP_X = "apexcharts-flip-x";
 const FLIP_Y = "apexcharts-flip-y";
@@ -23115,8 +23149,8 @@ function seriesHasHighlight(s2) {
   if (Array.isArray(s2.highlightData)) return true;
   const d2 = s2.data;
   if (!Array.isArray(d2)) return false;
-  for (let j = 0; j < d2.length; j++) {
-    const p2 = d2[j];
+  for (let j2 = 0; j2 < d2.length; j2++) {
+    const p2 = d2[j2];
     if (isPoint(p2)) {
       if ("highlight" in p2) return true;
     } else if (p2 != null) return false;
@@ -23129,17 +23163,17 @@ function axisSeriesType(s2, chartType) {
 function partAxisType(t2) {
   return t2 === "bar" || t2 === "column" || t2 === "line" || t2 === "area";
 }
-function partAt(pt2, hd, j) {
-  return isPoint(pt2) && "highlight" in pt2 ? pt2.highlight : hd ? hd[j] : null;
+function partAt(pt, hd, j2) {
+  return isPoint(pt) && "highlight" in pt ? pt.highlight : hd ? hd[j2] : null;
 }
 class HighlightFilter {
   /**
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
+  constructor(w2, ctx) {
     var _a, _b, _c, _d;
-    this.w = w;
+    this.w = w2;
     this.ctx = ctx;
     this._targets = /* @__PURE__ */ new Map();
     this._render = null;
@@ -23193,10 +23227,10 @@ class HighlightFilter {
    * parse is where the chart finds out.
    */
   canDrawParts() {
-    const w = this.w;
-    const cnf = w.config;
+    const w2 = this.w;
+    const cnf = w2.config;
     const type = cnf.chart.type;
-    if (!w.globals.axisCharts) {
+    if (!w2.globals.axisCharts) {
       return CIRCLE.indexOf(type) > -1 || type === "radialBar";
     }
     const nc = cnf.plotOptions.treemap.nested || {};
@@ -23204,12 +23238,12 @@ class HighlightFilter {
     // (a plugin's setup runs at construction) the config is read as Data's
     // isNestedTreemap reads it: nesting not turned off, and a point with
     // children, or a drilldown ref read as a level.
-    !(type === "treemap" && (w.globals.treemapRoots || !this._parsed && nc.enabled !== false && /** @type {any[]} */
+    !(type === "treemap" && (w2.globals.treemapRoots || !this._parsed && nc.enabled !== false && /** @type {any[]} */
     (cnf.series || []).some(
       (s2) => (s2 && Array.isArray(s2.data) ? s2.data : []).some(
         (d2) => d2 && (d2.children && d2.children.length || nc.drilldownAsLevels && d2.drilldown != null)
       )
-    ))) && !w.rangeData.seriesRange.length && // A histogram's rows are bins built from the observations, so a part
+    ))) && !w2.rangeData.seriesRange.length && // A histogram's rows are bins built from the observations, so a part
     // per observation has no bar of its own to sit on.
     cnf.chart.requestedType !== "histogram";
   }
@@ -23220,14 +23254,14 @@ class HighlightFilter {
    * still draws as it always has, with no parts.
    */
   _drawsAxisParts() {
-    const w = this.w;
-    const type = w.config.chart.type;
-    if (!w.globals.comboCharts) {
+    const w2 = this.w;
+    const type = w2.config.chart.type;
+    if (!w2.globals.comboCharts) {
       return type === "bar" || type === "line" || type === "area" || type === "treemap";
     }
     const series = (
       /** @type {any[]} */
-      w.config.series || []
+      w2.config.series || []
     );
     return series.length > 0 && series.every((s2) => partAxisType(axisSeriesType(s2, type)));
   }
@@ -23254,8 +23288,8 @@ class HighlightFilter {
    */
   valueAt(seriesIndex, dataPointIndex) {
     var _a, _b, _c;
-    const v = (_c = (_b = (_a = this.w.highlightData) == null ? void 0 : _a.parts) == null ? void 0 : _b[seriesIndex]) == null ? void 0 : _c[this.w.globals.axisCharts ? dataPointIndex : 0];
-    return v == null ? null : v;
+    const v2 = (_c = (_b = (_a = this.w.highlightData) == null ? void 0 : _a.parts) == null ? void 0 : _b[seriesIndex]) == null ? void 0 : _c[this.w.globals.axisCharts ? dataPointIndex : 0];
+    return v2 == null ? null : v2;
   }
   /** @param {string} key @param {string} msg */
   _warn(key, msg) {
@@ -23269,16 +23303,16 @@ class HighlightFilter {
    */
   parse() {
     var _a, _b, _c;
-    const w = this.w;
-    const cnf = w.config;
+    const w2 = this.w;
+    const cnf = w2.config;
     const cfg = this.cfg;
     const series = (
       /** @type {any[]} */
       cnf.series || []
     );
-    const values = w.seriesData.series || [];
+    const values = w2.seriesData.series || [];
     this._parsed = true;
-    if (!w.globals.axisCharts) return this._parseCircle();
+    if (!w2.globals.axisCharts) return this._parseCircle();
     const stacked = !!cnf.chart.stacked;
     const type = cnf.chart.type;
     const barLike = (i2) => {
@@ -23286,10 +23320,10 @@ class HighlightFilter {
       return seriesType === "bar" || seriesType === "column";
     };
     const nested = treeParse(this, type);
-    const plugged = hasHighlights(w);
+    const plugged = hasHighlights(w2);
     let present = false;
     for (let i2 = 0; i2 < series.length; i2++) {
-      if (nested ? carries({ data: (_a = series[i2]) == null ? void 0 : _a.data }) : seriesHasHighlight(series[i2]) || plugged && !!resolveHighlightRow(w, i2)) {
+      if (nested ? carries({ data: (_a = series[i2]) == null ? void 0 : _a.data }) : seriesHasHighlight(series[i2]) || plugged && !!resolveHighlightRow(w2, i2)) {
         present = true;
         break;
       }
@@ -23298,11 +23332,11 @@ class HighlightFilter {
     if (present && !supported) this._unsupported();
     const axes = (
       /** @type {number[][]} */
-      (w.globals.seriesYAxisMap || []).map((s2, k2) => s2 && s2.length ? k2 : -1).filter((k2) => k2 > -1)
+      (w2.globals.seriesYAxisMap || []).map((s2, k) => s2 && s2.length ? k : -1).filter((k) => k > -1)
     );
-    if (present && supported && stacked && (axes.length > 1 || axes.some((k2) => {
+    if (present && supported && stacked && (axes.length > 1 || axes.some((k) => {
       var _a2;
-      return (_a2 = cnf.yaxis[k2]) == null ? void 0 : _a2.logarithmic;
+      return (_a2 = cnf.yaxis[k]) == null ? void 0 : _a2.logarithmic;
     }))) {
       supported = false;
       this._warn(
@@ -23318,12 +23352,12 @@ class HighlightFilter {
     const parts = [];
     let mismatch = false;
     let pluggedMismatch = false;
-    const gl = w.globals;
+    const gl = w2.globals;
     for (let i2 = 0; i2 < values.length; i2++) {
       const s2 = series[i2] || {};
       const data = Array.isArray(s2.data) ? s2.data : [];
       const own = !nested && Array.isArray(s2.highlightData);
-      const hd = nested ? null : own ? s2.highlightData : plugged ? resolveHighlightRow(w, i2) : null;
+      const hd = nested ? null : own ? s2.highlightData : plugged ? resolveHighlightRow(w2, i2) : null;
       const collapsed = gl.collapsedSeriesIndices.indexOf(i2) > -1 || gl.ancillaryCollapsedSeriesIndices.indexOf(i2) > -1;
       if (hd && !collapsed && hd.length !== data.length) {
         if (own) mismatch = true;
@@ -23331,9 +23365,9 @@ class HighlightFilter {
       }
       const row = [];
       const n2 = values[i2] ? values[i2].length : 0;
-      for (let j = 0; j < n2; j++) {
-        const v = partAt(data[j], hd, j);
-        row.push(finite(v) ? collapsed ? 0 : v : null);
+      for (let j2 = 0; j2 < n2; j2++) {
+        const v2 = partAt(data[j2], hd, j2);
+        row.push(finite(v2) ? collapsed ? 0 : v2 : null);
       }
       parts.push(row);
     }
@@ -23365,17 +23399,17 @@ class HighlightFilter {
     const extend = active && cfg.axis !== "clamp" && type !== "treemap" && !cnf.plotOptions.bar.isFunnel && !(stacked && cnf.chart.stackType === "100%");
     let keyOf2 = null;
     if (stacked) {
-      keyOf2 = (i2, j) => barLike(i2) ? this._barKey(i2, j) : w.labelData.seriesGroupIndex[i2] + "/" + CoreUtils.stackKey(w, i2, j);
+      keyOf2 = (i2, j2) => barLike(i2) ? this._barKey(i2, j2) : w2.labelData.seriesGroupIndex[i2] + "/" + CoreUtils.stackKey(w2, i2, j2);
     }
     const ext = extend ? this._runningExt(parts, keyOf2, barLike) : null;
     this._publish(parts, ext);
   }
   /** Warn once that this chart type draws no parts. */
   _unsupported() {
-    const c2 = this.w.config.chart;
+    const c = this.w.config.chart;
     this._warn(
       "type",
-      `parts are not drawn on this chart (type "${c2.requestedType || c2.type}"). Supported: column, bar, line and area (stacked too), funnel, pie, donut, polarArea, radialBar, gauge and treemap.`
+      `parts are not drawn on this chart (type "${c.requestedType || c.type}"). Supported: column, bar, line and area (stacked too), funnel, pie, donut, polarArea, radialBar, gauge and treemap.`
     );
   }
   /** @param {boolean} supported */
@@ -23398,11 +23432,11 @@ class HighlightFilter {
    * like a one-datum series.
    */
   _parseCircle() {
-    const w = this.w;
-    const cnf = w.config;
+    const w2 = this.w;
+    const cnf = w2.config;
     const cfg = this.cfg;
-    const gl = w.globals;
-    const n2 = (w.seriesData.series || []).length;
+    const gl = w2.globals;
+    const n2 = (w2.seriesData.series || []).length;
     const pts = slicePoints(
       /** @type {any[]} */
       cnf.series
@@ -23423,15 +23457,15 @@ class HighlightFilter {
       );
       arr = null;
     }
-    if (arr && arr.some((v) => Array.isArray(v))) {
-      if (arr.some((v) => Array.isArray(v) && v.length !== 1)) {
+    if (arr && arr.some((v2) => Array.isArray(v2))) {
+      if (arr.some((v2) => Array.isArray(v2) && v2.length !== 1)) {
         this._warn(
           "rows",
           "highlightFilter.data takes one value per slice (or ring); a row of several values is ignored."
         );
         arr = null;
       } else {
-        arr = arr.map((v) => Array.isArray(v) ? v[0] : v);
+        arr = arr.map((v2) => Array.isArray(v2) ? v2[0] : v2);
       }
     }
     const supported = this.canDrawParts();
@@ -23443,10 +23477,10 @@ class HighlightFilter {
     }
     const parts = [];
     for (let i2 = 0; i2 < n2; i2++) {
-      const pt2 = point ? pts[i2] : null;
-      const v = pt2 && "highlight" in pt2 ? pt2.highlight : arr ? arr[i2] : null;
+      const pt = point ? pts[i2] : null;
+      const v2 = pt && "highlight" in pt ? pt.highlight : arr ? arr[i2] : null;
       parts.push([
-        finite(v) ? gl.collapsedSeriesIndices.indexOf(i2) > -1 ? 0 : v : null
+        finite(v2) ? gl.collapsedSeriesIndices.indexOf(i2) > -1 ? 0 : v2 : null
       ]);
     }
     this._publish(parts, null);
@@ -23535,9 +23569,9 @@ class HighlightFilter {
   }
   /** Animations are on for updates at all, and this render is an update. */
   _animatesUpdate() {
-    const w = this.w;
-    const a2 = w.config.chart.animations;
-    return !!(Environment.isBrowser() && a2.enabled && a2.dynamicAnimation.enabled && w.globals.dataChanged && !prefersReducedMotion());
+    const w2 = this.w;
+    const a2 = w2.config.chart.animations;
+    return !!(Environment.isBrowser() && a2.enabled && a2.dynamicAnimation.enabled && w2.globals.dataChanged && !prefersReducedMotion());
   }
   /**
    * One tween on the feature's own rAF clock, with the morph's curve (core's
@@ -23553,8 +23587,8 @@ class HighlightFilter {
    * @param {any} [el] the mark whose runner clock to run on
    */
   _tween(delayMs, duration, onFrame, onDone, curve, el) {
-    const w = this.w;
-    const ease = curve || morphEasing(w);
+    const w2 = this.w;
+    const ease = curve || morphEasing(w2);
     const live = this._live;
     let done = false;
     const job = {
@@ -23570,7 +23604,7 @@ class HighlightFilter {
     const start = performance.now() + delayMs;
     const step = (now) => {
       if (done) return;
-      if (w.globals.isDestroyed) {
+      if (w2.globals.isDestroyed) {
         done = true;
         live.delete(job);
         return;
@@ -23623,25 +23657,25 @@ class HighlightFilter {
    */
   bar(bar, o2) {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const w = this.w;
-    const hd = w.highlightData;
+    const w2 = this.w;
+    const hd = w2.highlightData;
     if (!hd) return void 0;
     if (this._render !== bar) this._beginRender(bar, BAR);
     const prevMap = this._prev();
     const active = hd.active;
     if (!active && !(prevMap == null ? void 0 : prevMap.size)) return void 0;
-    const { j, realIndex } = o2;
-    const key = BAR + `${realIndex}::${bar._keys(realIndex)[j]}`;
+    const { j: j2, realIndex } = o2;
+    const key = BAR + `${realIndex}::${bar._keys(realIndex)[j2]}`;
     this._seen.add(key);
     const prev = prevMap == null ? void 0 : prevMap.get(key);
-    const p2 = active ? (_a = hd.parts[realIndex]) == null ? void 0 : _a[j] : null;
+    const p2 = active ? (_a = hd.parts[realIndex]) == null ? void 0 : _a[j2] : null;
     if (!active && !prev) return void 0;
     const cfg = this.cfg;
-    const has = !!active && (hd.parts[realIndex] || []).some((v) => v != null);
+    const has = !!active && (hd.parts[realIndex] || []).some((v2) => v2 != null);
     const leavePlain = this._leavePlain(has);
     const fadeTo = active && !leavePlain ? (_b = cfg.fadeOpacity) != null ? _b : 0.2 : 1;
-    const whole = (_c = w.seriesData.series[realIndex]) == null ? void 0 : _c[j];
-    const stacked = !!w.config.chart.stacked;
+    const whole = (_c = w2.seriesData.series[realIndex]) == null ? void 0 : _c[j2];
+    const stacked = !!w2.config.chart.stacked;
     const geo = active && stacked ? this._stackGeometry(bar, o2, p2, whole, prev) : p2 == null ? null : this._barGeometry(bar, o2, p2, whole);
     const hl = {
       paint: (el, r2) => this._paintBar(o2, el, r2, {
@@ -23715,25 +23749,25 @@ class HighlightFilter {
    * ghost's own transform, so frame 0 is the screen as it was.
    */
   _orphans() {
-    const w = this.w;
+    const w2 = this.w;
     const prev = this._prev();
-    if (!prev || w.globals.isDestroyed || !this._animates()) return;
+    if (!prev || w2.globals.isDestroyed || !this._animates()) return;
     let ghosts = null;
     prev.forEach((t2, key) => {
       var _a, _b;
       if (this._seen.has(key) || key.indexOf(BAR) !== 0) return;
       if (!ghosts) {
         const g2 = ghosts = /* @__PURE__ */ new Map();
-        (_a = w.dom.elGraphical) == null ? void 0 : _a.node.querySelectorAll(".apexcharts-bar-ghost").forEach((n2) => {
-          const k2 = n2.getAttribute("data:ghostKey");
-          if (!g2.has(k2)) g2.set(k2, n2);
+        (_a = w2.dom.elGraphical) == null ? void 0 : _a.node.querySelectorAll(".apexcharts-bar-ghost").forEach((n2) => {
+          const k = n2.getAttribute("data:ghostKey");
+          if (!g2.has(k)) g2.set(k, n2);
         });
       }
       const ghost = ghosts.get(key.slice(BAR.length));
       if (!ghost) return;
       ghost.setAttribute("fill-opacity", String(t2.f));
       if (!t2.d) return;
-      const part = new Graphics(w, this.ctx).drawPath({
+      const part = new Graphics(w2, this.ctx).drawPath({
         d: t2.d,
         stroke: "none",
         strokeWidth: 0,
@@ -23754,7 +23788,7 @@ class HighlightFilter {
       st.transformBox = "fill-box";
       st.transformOrigin = isFinite(edge) ? horiz ? `${edge - lo}px 50%` : `50% ${edge - lo}px` : origin;
       const step = () => {
-        if (!ghost.parentNode || w.globals.isDestroyed) {
+        if (!ghost.parentNode || w2.globals.isDestroyed) {
           node.remove();
           return;
         }
@@ -23771,22 +23805,22 @@ class HighlightFilter {
    * @param {any} bar @param {any} o @param {number} p @param {number} whole
    */
   _barGeometry(bar, o2, p2, whole) {
-    const w = this.w;
-    const { j, realIndex, translationsIndex, paths } = o2;
+    const w2 = this.w;
+    const { j: j2, realIndex, translationsIndex, paths } = o2;
     const h2 = bar.barHelpers;
-    const strokeWidth = h2.getStrokeWidth(o2.i, j, realIndex);
+    const strokeWidth = h2.getStrokeWidth(o2.i, j2, realIndex);
     if (bar.isFunnel) {
       const share = whole ? Math.min(Math.abs(p2 / whole), 1) : 0;
-      const c2 = w.layout.gridWidth / 2;
+      const c = w2.layout.gridWidth / 2;
       return {
-        pathTo: scalePath(paths.pathTo, (x2) => c2 + (x2 - c2) * share),
-        base: scalePath(paths.pathTo, () => c2),
+        pathTo: scalePath(paths.pathTo, (x2) => c + (x2 - c) * share),
+        base: scalePath(paths.pathTo, () => c),
         overflow: false
         // clamped to the stage, see above
       };
     }
-    const ax = w.config.yaxis[w.globals.seriesYAxisReverseMap[realIndex]];
-    const pv = (ax == null ? void 0 : ax.logarithmic) && !w.globals.invalidLogScale && this._cu ? Math.max(0, this._cu.getLogValAtSeriesIndex(p2, realIndex)) : p2;
+    const ax = w2.config.yaxis[w2.globals.seriesYAxisReverseMap[realIndex]];
+    const pv = (ax == null ? void 0 : ax.logarithmic) && !w2.globals.invalidLogScale && this._cu ? Math.max(0, this._cu.getLogValAtSeriesIndex(p2, realIndex)) : p2;
     if (bar.isHorizontal) {
       const x1 = o2.zeroW;
       const x2 = h2.getXForValue(pv, o2.zeroW);
@@ -23797,7 +23831,7 @@ class HighlightFilter {
         v2: x2,
         strokeWidth,
         realIndex,
-        j,
+        j: j2,
         dir: pv >= 0 ? 1 : -1,
         horizontal: true
       });
@@ -23817,7 +23851,7 @@ class HighlightFilter {
       v2: y2,
       strokeWidth,
       realIndex,
-      j,
+      j: j2,
       dir: pv >= 0 ? 1 : -1,
       horizontal: false
     });
@@ -23841,11 +23875,11 @@ class HighlightFilter {
    */
   _rect(h2, o2) {
     const sw = Array.isArray(o2.strokeWidth) ? o2.strokeWidth[o2.realIndex] : o2.strokeWidth;
-    const c2 = (sw || 0) / 2;
+    const c = (sw || 0) / 2;
     const d2 = o2.v2 - o2.v1;
-    if (Math.abs(d2) < 2 * c2) {
+    if (Math.abs(d2) < 2 * c) {
       const m2 = o2.v1 + d2 / 2;
-      const s2 = c2 * o2.dir * (h2.barCtx.isReversed ? -1 : 1) * (o2.horizontal ? -1 : 1);
+      const s2 = c * o2.dir * (h2.barCtx.isReversed ? -1 : 1) * (o2.horizontal ? -1 : 1);
       o2 = __spreadProps(__spreadValues({}, o2), { v1: m2 + s2, v2: m2 - s2 });
     }
     return h2.barRect(o2);
@@ -23867,14 +23901,14 @@ class HighlightFilter {
    */
   _stackGeometry(bar, o2, p2, whole, prev) {
     var _a, _b;
-    const w = this.w;
-    const { j, realIndex, translationsIndex: ti, paths } = o2;
+    const w2 = this.w;
+    const { j: j2, realIndex, translationsIndex: ti, paths } = o2;
     const h2 = bar.barHelpers;
     const horiz = bar.isHorizontal;
     const zero = horiz ? o2.zeroW : o2.zeroH;
     if (!this._br) {
       this._br = h2.createBorderRadiusArr(
-        (((_a = w.highlightData) == null ? void 0 : _a.parts) || []).map((r3) => r3.map((v3) => v3 != null ? v3 : 0))
+        (((_a = w2.highlightData) == null ? void 0 : _a.parts) || []).map((r3) => r3.map((v3) => v3 != null ? v3 : 0))
       );
       if (Utils.isSafari()) {
         this._br = /** @type {string[][]} */
@@ -23887,49 +23921,49 @@ class HighlightFilter {
       /** @type {string[][]} */
       this._br
     );
-    const key = this._barKey(realIndex, j);
-    let c2 = this._stk.get(key);
-    if (!c2) {
-      c2 = { p: zero, n: zero, raw: 0, any: false };
-      this._stk.set(key, c2);
+    const key = this._barKey(realIndex, j2);
+    let c = this._stk.get(key);
+    if (!c) {
+      c = { p: zero, n: zero, raw: 0, any: false };
+      this._stk.set(key, c);
     }
-    const pct = w.config.chart.stackType === "100%";
+    const pct = w2.config.chart.stackType === "100%";
     let tot = this._stk.get("%");
     if (pct && !tot) {
       this._stk.set("%", tot = /* @__PURE__ */ new Map());
-      w.seriesData.series.forEach(
-        (s2, i2) => s2.forEach((x2, k2) => {
-          const b = this._barKey(i2, k2);
-          tot.set(b, (tot.get(b) || 0) + (+x2 || 0));
+      w2.seriesData.series.forEach(
+        (s2, i2) => s2.forEach((x2, k) => {
+          const b2 = this._barKey(i2, k);
+          tot.set(b2, (tot.get(b2) || 0) + (+x2 || 0));
         })
       );
     }
     const total = pct && tot.get(key);
     const val = p2 == null ? null : pct ? total ? 100 * p2 / total : 0 : p2;
-    const v = val != null ? val : 0;
+    const v2 = val != null ? val : 0;
     const neg = val != null ? val < 0 : (prev == null ? void 0 : prev.s) != null ? prev.s < 0 : whole < 0;
     const at = (x2, from) => horiz ? h2.getXForValue(x2, from) : h2.getYForValue(x2, from, ti);
-    let v1 = neg ? c2.n : c2.p;
-    let v2 = at(v, v1);
-    if (neg) c2.n = v2;
-    else c2.p = v2;
+    let v1 = neg ? c.n : c.p;
+    let v22 = at(v2, v1);
+    if (neg) c.n = v22;
+    else c.p = v22;
     if (p2 != null) {
-      c2.raw += p2;
-      c2.any = true;
+      c.raw += p2;
+      c.any = true;
     }
-    const raw = c2.raw;
-    const any = c2.any;
-    const edge = { p: c2.p, n: c2.n };
+    const raw = c.raw;
+    const any = c.any;
+    const edge = { p: c.p, n: c.n };
     let overflow = false;
     if (pct) {
       const a2 = at(100, zero);
-      const b = at(-100, zero);
-      const lo = Math.min(a2, b);
-      const hi = Math.max(a2, b);
+      const b2 = at(-100, zero);
+      const lo = Math.min(a2, b2);
+      const hi = Math.max(a2, b2);
       const cap = (x2) => Math.min(hi, Math.max(lo, x2));
-      overflow = cap(v2) !== v2;
+      overflow = cap(v22) !== v22;
       v1 = cap(v1);
-      v2 = cap(v2);
+      v22 = cap(v22);
       edge.p = cap(edge.p);
       edge.n = cap(edge.n);
     }
@@ -23939,14 +23973,14 @@ class HighlightFilter {
     try {
       r2 = this._rect(h2, {
         a: horiz ? paths.barYPosition : paths.barXPosition,
-        len: horiz ? w.globals.barHeight : w.globals.barWidth,
+        len: horiz ? w2.globals.barHeight : w2.globals.barWidth,
         v1,
-        v2,
+        v2: v22,
         // As the renderer strokes its stacked segments: columns with the
         // configured width, bars with the datum's.
-        strokeWidth: horiz ? h2.getStrokeWidth(o2.i, j, realIndex) : bar.strokeWidth,
+        strokeWidth: horiz ? h2.getStrokeWidth(o2.i, j2, realIndex) : bar.strokeWidth,
         realIndex,
-        j,
+        j: j2,
         dir: neg ? -1 : 1,
         horizontal: horiz
       });
@@ -23957,11 +23991,11 @@ class HighlightFilter {
       pathTo: p2 == null ? null : r2.pathTo,
       square: r2.squarePathTo,
       base: r2.base,
-      flip: p2 != null && bar.cornerFlip((_b = br[realIndex]) == null ? void 0 : _b[j], v),
+      flip: p2 != null && bar.cornerFlip((_b = br[realIndex]) == null ? void 0 : _b[j2], v2),
       s: neg ? -1 : 1,
       overflow,
       val,
-      label: horiz ? { x: v2, barWidth: Math.abs(v2 - v1), keep: val === 0 } : { y: v2, barHeight: Math.abs(v2 - v1), keep: val === 0 },
+      label: horiz ? { x: v22, barWidth: Math.abs(v22 - v1), keep: val === 0 } : { y: v22, barHeight: Math.abs(v22 - v1), keep: val === 0 },
       // The stacked total, on the side of the stack core puts it (by the
       // sign the drawing series' label reads), or false when the stack has
       // no part at all.
@@ -23973,9 +24007,9 @@ class HighlightFilter {
    * (BarStacked): its series group, then its CoreUtils.stackKey.
    * @param {number} i @param {number} j
    */
-  _barKey(i2, j) {
-    const w = this.w;
-    return w.labelData.seriesGroupIndex[i2] + "|" + CoreUtils.stackKey(w, i2, j);
+  _barKey(i2, j2) {
+    const w2 = this.w;
+    return w2.labelData.seriesGroupIndex[i2] + "|" + CoreUtils.stackKey(w2, i2, j2);
   }
   /**
    * Line.draw, once per series right after its whole has been rendered and
@@ -23993,8 +24027,8 @@ class HighlightFilter {
    */
   line(ln, type, series, i2, realIndex, ti, paths) {
     var _a, _b, _c, _d;
-    const w = this.w;
-    const hd = w.highlightData;
+    const w2 = this.w;
+    const hd = w2.highlightData;
     if (!hd || type !== "line" && type !== "area") return;
     if (this._render !== ln) this._beginRender(ln, LINE);
     const sg = ln._stackGroup(realIndex);
@@ -24009,27 +24043,27 @@ class HighlightFilter {
     const key = LINE + realIndex;
     const prev = prevMap == null ? void 0 : prevMap.get(key);
     if (!active && !prev) return;
-    const gl = w.globals;
+    const gl = w2.globals;
     const animate = this._animates();
     const area = type === "area";
     const raw = active ? hd.parts[realIndex] || [] : [];
-    const has = raw.some((v) => v != null);
+    const has = raw.some((v2) => v2 != null);
     const leavePlain = this._leavePlain(has);
     const flat = active && ln._shapeOnly;
-    const paint2 = (m3, k2) => m3 && (m3._cmd ? m3._cmd[k2] : m3.node.getAttribute(k2));
+    const paint2 = (m3, k) => m3 && (m3._cmd ? m3._cmd[k] : m3.node.getAttribute(k));
     const marks2 = (
       /** @type {any[]} */
       ln.marks || []
     );
     const fillMark = area ? marks2.find((m3) => paint2(m3, "fill") !== "none") : null;
     const strokeMark = marks2.find((m3) => m3 !== fillMark);
-    const [ink, alpha] = fillMark && w.config.chart.stacked ? solid(paint2(fillMark, "fill")) : [fillMark && paint2(fillMark, "fill"), 1];
+    const [ink, alpha] = fillMark && w2.config.chart.stacked ? solid(paint2(fillMark, "fill")) : [fillMark && paint2(fillMark, "fill"), 1];
     const looks = marks2.concat(
       area ? marks2.filter((m3) => m3 !== fillMark && !m3._cmd).map((m3) => m3.node.nextElementSibling).filter(
         (x2) => /#forecastMask/.test((x2 == null ? void 0 : x2.getAttribute("clip-path")) || "")
       ).map((node) => ({ node })) : []
     );
-    const pp = active && !flat && (has || w.config.chart.stacked) ? this._lineBuild(
+    const pp = active && !flat && (has || w2.config.chart.stacked) ? this._lineBuild(
       ln,
       type,
       series,
@@ -24046,7 +24080,7 @@ class HighlightFilter {
     const exit = !to && !!(prev == null ? void 0 : prev.d) && animate;
     const base = active && animate && (exit || to && !(prev == null ? void 0 : prev.d) && (prev || this.cfg.enter === "baseline")) ? this._lineBase(ln, type, series, i2, realIndex, ti, has ? raw : null) : null;
     let sa = null;
-    if (pp && w.config.chart.stacked) {
+    if (pp && w2.config.chart.stacked) {
       this._swap(ln, () => ln._recordStackTops(realIndex, pp.yArrj, pp.S[i2]));
       this._stkPrev.push(pp.yArrj);
       if (banded) {
@@ -24069,21 +24103,21 @@ class HighlightFilter {
       if (prev == null ? void 0 : prev.d) {
         from = { d: prev.d, a: prev.a || to.a };
         if (!exit) {
-          scroll = detectStreamScroll(w, realIndex, paths.xArrj, paths.yArrj);
+          scroll = detectStreamScroll(w2, realIndex, paths.xArrj, paths.yArrj);
           if (scroll) {
             from = {
               d: projectPathToPrevFrame(to.d, scroll),
               a: projectPathToPrevFrame(to.a, scroll)
             };
           } else {
-            const b = pp || paths;
-            const r2 = reconcileSeriesPaths(w, {
+            const b2 = pp || paths;
+            const r2 = reconcileSeriesPaths(w2, {
               type,
               realIndex,
               pathFromLine: prev.d,
               pathFromArea: prev.a || "",
-              linePaths: b.linePaths,
-              areaPaths: b.areaPaths
+              linePaths: b2.linePaths,
+              areaPaths: b2.areaPaths
             });
             if (r2 == null ? void 0 : r2.line) [from.d, interp.d] = [r2.line.from, r2.line.toInterp];
             if (r2 == null ? void 0 : r2.area) [from.a, interp.a] = [r2.area.from, r2.area.toInterp];
@@ -24112,7 +24146,7 @@ class HighlightFilter {
         j: "h",
         realIndex,
         delay: i2,
-        speed: w.config.chart.animations.dynamicAnimation.speed,
+        speed: w2.config.chart.animations.dynamicAnimation.speed,
         cls: `apexcharts-${type} apexcharts-line-highlight-part`,
         chartType: type,
         clip: `url(#gridRectMask${gl.cuid})`,
@@ -24152,7 +24186,7 @@ class HighlightFilter {
         n2 == null ? void 0 : n2.attr("fill-rule", "evenodd");
         const clip = !strokeMark._cmd && strokeMark.node.getAttribute("clip-path");
         if (n2 && clip && clip.indexOf("nonForecast") > -1) {
-          const fc = w.config.forecastDataPoints;
+          const fc = w2.config.forecastDataPoints;
           n2.attr("clip-path", clip);
           nf = this._emitPart(g2, __spreadProps(__spreadValues({}, stroke2), {
             // (its own mount reveal mask)
@@ -24167,7 +24201,7 @@ class HighlightFilter {
         }
       }
       const r2 = this.ctx.renderer;
-      if ((!r2 || !r2.kind || r2.kind === "svg") && w.config.chart.animations.enabled && !gl.resized && !gl.dataChanged) {
+      if ((!r2 || !r2.kind || r2.kind === "svg") && w2.config.chart.animations.enabled && !gl.resized && !gl.dataChanged) {
         [n2, area && strokeMark].forEach((el) => {
           const dash = el && el.node.getAttribute("stroke-dasharray");
           if (el && (!dash || dash === "0")) {
@@ -24230,22 +24264,22 @@ class HighlightFilter {
    * @param {any[]} [pct] the whole's drawn 100% row, if any
    */
   _partRow(raw, i2, realIndex, pct) {
-    const w = this.w;
+    const w2 = this.w;
     const cu = (
       /** @type {CoreUtils} */
       this._cu
     );
-    const ax = w.config.yaxis[w.globals.seriesYAxisReverseMap[realIndex]];
-    const whole = w.seriesData.series[realIndex] || [];
+    const ax = w2.config.yaxis[w2.globals.seriesYAxisReverseMap[realIndex]];
+    const whole = w2.seriesData.series[realIndex] || [];
     const row = pct ? raw.map(
-      (v, j) => v == null ? v : whole[j] ? v * pct[j] / whole[j] : 0
-    ) : (ax == null ? void 0 : ax.logarithmic) && !w.globals.invalidLogScale ? raw.map((v) => cu.getLogValAtSeriesIndex(v, realIndex)) : raw.slice();
+      (v2, j2) => v2 == null ? v2 : whole[j2] ? v2 * pct[j2] / whole[j2] : 0
+    ) : (ax == null ? void 0 : ax.logarithmic) && !w2.globals.invalidLogScale ? raw.map((v2) => cu.getLogValAtSeriesIndex(v2, realIndex)) : raw.slice();
     const ft = (
       /** @type {any} */
-      w.config.fill.type
+      w2.config.fill.type
     );
     const last = row.length - 1;
-    if ((ft === "gradient" || ft[i2] === "gradient") && row[last] != null && row.every((v) => v === row[0])) {
+    if ((ft === "gradient" || ft[i2] === "gradient") && row[last] != null && row.every((v2) => v2 === row[0])) {
       row[last] += 1e-6;
     }
     return row;
@@ -24260,8 +24294,8 @@ class HighlightFilter {
    * @param {any[]} row
    */
   _lineBuild(ln, type, series, i2, realIndex, ti, row) {
-    const w = this.w;
-    const pa = w.globals.pointsArray;
+    const w2 = this.w;
+    const pa = w2.globals.pointsArray;
     const had = pa[realIndex];
     const len = had ? had.length : 0;
     const keep = [ln._shapeOnly, ln.appendPathFrom];
@@ -24310,13 +24344,13 @@ class HighlightFilter {
    */
   _lineBase(ln, type, series, i2, realIndex, ti, pattern) {
     const row = (pattern || series[i2]).map(
-      (v) => v == null ? null : 0
+      (v2) => v2 == null ? null : 0
     );
-    const b = this._lineBuild(ln, type, series, i2, realIndex, ti, row);
+    const b2 = this._lineBuild(ln, type, series, i2, realIndex, ti, row);
     return {
-      d: b.linePaths.join(" "),
-      a: b.areaPaths.join(" "),
-      num: b.numericXY
+      d: b2.linePaths.join(" "),
+      a: b2.areaPaths.join(" "),
+      num: b2.numericXY
     };
   }
   /**
@@ -24333,7 +24367,7 @@ class HighlightFilter {
    * `force` tweens even when the look stays.
    * @param {{width: number, land?: {f: number, o: number}, done?: () => void, rec: any, ease?: (t: number) => number, also?: (t: number) => void, force?: boolean}} opt
    */
-  _fadeLine(type, marks2, a2, b, opt) {
+  _fadeLine(type, marks2, a2, b2, opt) {
     var _a, _b, _c, _d, _e, _f, _g;
     const cfg = this.cfg;
     const fo = (_a = cfg.fadeOpacity) != null ? _a : 0.2;
@@ -24350,25 +24384,25 @@ class HighlightFilter {
     const items = marks2.map((m2) => {
       var _a2;
       const node = m2.node;
-      const own = names.map((k3) => node.getAttribute(k3));
-      const k2 = parseFloat((_a2 = own[0]) != null ? _a2 : "1");
+      const own = names.map((k2) => node.getAttribute(k2));
+      const k = parseFloat((_a2 = own[0]) != null ? _a2 : "1");
       return {
         node,
         own,
-        k: isFinite(k2) ? k2 : 1,
+        k: isFinite(k) ? k : 1,
         fill: type === "area" && (m2._cmd ? m2._cmd.fill : node.getAttribute("fill")) !== "none"
       };
     });
     const set = (f2, o2) => {
       rec.lf = f2;
       rec.lo = o2;
-      items.forEach(({ node, own, k: k2, fill }) => {
+      items.forEach(({ node, own, k, fill }) => {
         if (f2 >= 1 && o2 <= 0) {
           names.forEach(
             (x2, q) => own[q] == null ? node.removeAttribute(x2) : node.setAttribute(x2, own[q])
           );
         } else if (fill) {
-          node.setAttribute("fill-opacity", String(k2 * f2 * mix(1, fo, o2)));
+          node.setAttribute("fill-opacity", String(k * f2 * mix(1, fo, o2)));
         } else if (type === "area") {
           node.setAttribute("stroke-opacity", String(f2 * mix(1, oo, o2)));
           node.setAttribute("stroke-width", String(mix(opt.width, ow, o2)));
@@ -24382,7 +24416,7 @@ class HighlightFilter {
       });
     };
     const frame = (t2) => {
-      set(mix(a2.f, b.f, t2), mix(a2.o, b.o, t2));
+      set(mix(a2.f, b2.f, t2), mix(a2.o, b2.o, t2));
       opt.also && opt.also(t2);
     };
     const land = () => {
@@ -24390,7 +24424,7 @@ class HighlightFilter {
       if (opt.land) set(opt.land.f, opt.land.o);
       opt.done && opt.done();
     };
-    if (this._animates() && (a2.f !== b.f || a2.o !== b.o || opt.done || opt.force)) {
+    if (this._animates() && (a2.f !== b2.f || a2.o !== b2.o || opt.done || opt.force)) {
       rec.run = true;
       this._tween(
         0,
@@ -24416,45 +24450,45 @@ class HighlightFilter {
    */
   _lineLabels(ln, type, i2, realIndex, raw, pp, paths) {
     var _a, _b, _c, _d;
-    const w = this.w;
+    const w2 = this.w;
     const gl = (
       /** @type {any} */
-      w.globals
+      w2.globals
     );
     const wrap = ln.elDataLabelsWrap;
-    if (!w.config.dataLabels.enabled || !(wrap == null ? void 0 : wrap.node) || ln._shapeOnly) return;
-    const part = ((_a = w.highlightData) == null ? void 0 : _a.active) && ((_c = (_b = this.cfg.dataLabels) == null ? void 0 : _b.value) != null ? _c : "part") === "part";
+    if (!w2.config.dataLabels.enabled || !(wrap == null ? void 0 : wrap.node) || ln._shapeOnly) return;
+    const part = ((_a = w2.highlightData) == null ? void 0 : _a.active) && ((_c = (_b = this.cfg.dataLabels) == null ? void 0 : _b.value) != null ? _c : "part") === "part";
     if (part) {
       const node = wrap.node;
       while (node.firstChild) node.removeChild(node.firstChild);
       const boxes = gl.dataLabelsRects;
       boxes[realIndex] = [];
       gl.lastDrawnDataLabelsIndexes[realIndex] = [];
-      if (pp && raw.some((v) => v != null)) {
-        const dl = new DataLabels(w, this.ctx);
-        for (let j = 0; j < pp.xArrj.length - 1; j++) {
+      if (pp && raw.some((v2) => v2 != null)) {
+        const dl = new DataLabels(w2, this.ctx);
+        for (let j2 = 0; j2 < pp.xArrj.length - 1; j2++) {
           const pos = ln.lineHelpers.calculatePoints({
             series: pp.S,
-            x: pp.xArrj[j + 1],
-            y: pp.yArrj[j + 1],
+            x: pp.xArrj[j2 + 1],
+            y: pp.yArrj[j2 + 1],
             realIndex,
             i: i2,
-            j,
+            j: j2,
             prevY: pp.yArrj[0]
           });
           pos.x.forEach((x2, q) => {
-            if (raw[j ? j + 1 : q] == null) {
+            if (raw[j2 ? j2 + 1 : q] == null) {
               boxes[realIndex].push({ x: NaN, y: NaN, width: 0, height: 0 });
               return;
             }
             const el = dl.drawDataLabel({
               type,
               pos: {
-                x: j ? [x2] : q ? [NaN, x2] : [x2, NaN],
+                x: j2 ? [x2] : q ? [NaN, x2] : [x2, NaN],
                 y: pos.y
               },
               i: realIndex,
-              j: j ? j + 1 : 1,
+              j: j2 ? j2 + 1 : 1,
               row: raw
             });
             if (el) wrap.add(el);
@@ -24464,7 +24498,7 @@ class HighlightFilter {
     }
     const xs = part ? pp == null ? void 0 : pp.xArrj : paths.xArrj;
     const ys = part ? pp == null ? void 0 : pp.yArrj : paths.yArrj;
-    if (!this._animates() || !xs || seriesJoin(w, realIndex)) return;
+    if (!this._animates() || !xs || seriesJoin(w2, realIndex)) return;
     const rise = gl.riseLabels;
     if (rise == null ? void 0 : rise.has(realIndex)) {
       const r2 = new Map(rise);
@@ -24491,11 +24525,11 @@ class HighlightFilter {
    * @returns {Map<number, Map<number, {x: number, y: number, o: number, els: any[]}>> | null}
    */
   _captureLabels() {
-    const w = this.w;
-    const type = w.config.chart.type;
-    const root = w.dom.baseEl;
+    const w2 = this.w;
+    const type = w2.config.chart.type;
+    const root = w2.dom.baseEl;
     const circle = CIRCLE.indexOf(type) > -1;
-    if (!w.config.dataLabels.enabled || type !== "line" && type !== "area" && !circle || !root || !Environment.isBrowser()) {
+    if (!w2.config.dataLabels.enabled || type !== "line" && type !== "area" && !circle || !root || !Environment.isBrowser()) {
       return null;
     }
     const out = /* @__PURE__ */ new Map();
@@ -24510,14 +24544,14 @@ class HighlightFilter {
     }
     root.querySelectorAll(".apexcharts-datalabels[data\\:realIndex]").forEach((wrap) => {
       const ri = Number(wrap.getAttribute("data:realIndex"));
-      const near = nearestIn(w.globals.seriesXvalues[ri] || []);
+      const near = nearestIn(w2.globals.seriesXvalues[ri] || []);
       const m2 = /* @__PURE__ */ new Map();
       wrap.querySelectorAll(`text.apexcharts-datalabel, text.${LABEL_EXIT}`).forEach((t2) => {
         var _a;
-        const k2 = near(parseFloat(t2.getAttribute("cx")));
-        if (k2 < 0) return;
+        const k = near(parseFloat(t2.getAttribute("cx")));
+        if (k < 0) return;
         const [x2, y2] = drawnAt(t2);
-        m2.set(k2, {
+        m2.set(k, {
           x: x2,
           y: y2,
           o: parseFloat((_a = t2.getAttribute("opacity")) != null ? _a : "1"),
@@ -24542,43 +24576,43 @@ class HighlightFilter {
    * @param {any[]} from the old points' x and y pixels
    */
   _rideLabels(root, xs, ys, src, from) {
-    const w = this.w;
-    if (w.globals.isDestroyed || !root.isConnected) return;
+    const w2 = this.w;
+    if (w2.globals.isDestroyed || !root.isConnected) return;
     const [fx, fy] = from;
     const items = [];
     const used = /* @__PURE__ */ new Set();
-    const ok = (v) => typeof v === "number" && isFinite(v);
+    const ok = (v2) => typeof v2 === "number" && isFinite(v2);
     const near = nearestIn(xs);
     root.querySelectorAll("text.apexcharts-datalabel").forEach((t2) => {
-      const k2 = near(parseFloat(t2.getAttribute("cx")));
-      if (k2 < 0) return;
+      const k = near(parseFloat(t2.getAttribute("cx")));
+      if (k < 0) return;
       const [x2, y2] = drawnAt(t2);
-      const s2 = src == null ? void 0 : src.get(k2);
+      const s2 = src == null ? void 0 : src.get(k);
       let dx = 0;
       let dy = 0;
       let o2 = 0;
       if (s2) {
-        used.add(k2);
+        used.add(k);
         dx = s2.x - x2;
         dy = s2.y - y2;
         o2 = s2.o;
-      } else if (!(src == null ? void 0 : src.size) && [fx == null ? void 0 : fx[k2], fy == null ? void 0 : fy[k2], xs[k2], ys[k2]].every(ok)) {
-        dx = fx[k2] - xs[k2];
-        dy = fy[k2] - ys[k2];
+      } else if (!(src == null ? void 0 : src.size) && [fx == null ? void 0 : fx[k], fy == null ? void 0 : fy[k], xs[k], ys[k]].every(ok)) {
+        dx = fx[k] - xs[k];
+        dy = fy[k] - ys[k];
       }
       if (o2 < 1 || Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
         items.push({ els: withPill(t2), dx, dy, o: o2, to: 1 });
       }
     });
-    src == null ? void 0 : src.forEach((s2, k2) => {
-      if (used.has(k2)) return;
+    src == null ? void 0 : src.forEach((s2, k) => {
+      if (used.has(k)) return;
       const els = s2.els.map((e2) => {
-        const c2 = e2.cloneNode(true);
-        c2.setAttribute("class", LABEL_EXIT);
-        c2.setAttribute("pointer-events", "none");
-        c2.removeAttribute("transform");
-        root.appendChild(c2);
-        return c2;
+        const c = e2.cloneNode(true);
+        c.setAttribute("class", LABEL_EXIT);
+        c.setAttribute("pointer-events", "none");
+        c.removeAttribute("transform");
+        root.appendChild(c);
+        return c;
       });
       const [x2, y2] = drawnAt(els[els.length - 1]);
       items.push({ els, dx: s2.x - x2, dy: s2.y - y2, o: s2.o, to: 0, out: true });
@@ -24595,17 +24629,17 @@ class HighlightFilter {
     });
     const place = (e2) => items.forEach(
       ({ els, dx, dy, o: o2, to, out, bases, ops }) => els.forEach((el, q) => {
-        const b = (
+        const b2 = (
           /** @type {string[]} */
           bases[q]
         );
-        const k2 = out ? 1 : 1 - e2;
-        if (k2) {
+        const k = out ? 1 : 1 - e2;
+        if (k) {
           el.setAttribute(
             "transform",
-            `translate(${dx * k2} ${dy * k2}) ${b}`.trim()
+            `translate(${dx * k} ${dy * k}) ${b2}`.trim()
           );
-        } else if (b) el.setAttribute("transform", b);
+        } else if (b2) el.setAttribute("transform", b2);
         else el.removeAttribute("transform");
         const op = mix(o2, to, e2);
         const own = (
@@ -24618,7 +24652,7 @@ class HighlightFilter {
     );
     this._tween(
       0,
-      w.config.chart.animations.dynamicAnimation.speed,
+      w2.config.chart.animations.dynamicAnimation.speed,
       place,
       () => items.forEach((it) => it.out && it.els.forEach((el) => el.remove()))
     );
@@ -24634,7 +24668,7 @@ class HighlightFilter {
    */
   _paintBar(o2, el, r2, s2) {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
-    const w = this.w;
+    const w2 = this.w;
     const cfg = this.cfg;
     const animate = this._animates();
     const { key, prev, geo, fadeTo, active, bar } = s2;
@@ -24669,7 +24703,7 @@ class HighlightFilter {
         this._settleHeld(bar);
       }
     }
-    const color = typeof r2.fill === "string" && r2.fill !== "none" && r2.fill.indexOf("url") < 0 ? r2.fill : w.globals.colors[w.config.plotOptions.bar.distributed ? o2.j : o2.realIndex];
+    const color = typeof r2.fill === "string" && r2.fill !== "none" && r2.fill.indexOf("url") < 0 ? r2.fill : w2.globals.colors[w2.config.plotOptions.bar.distributed ? o2.j : o2.realIndex];
     const [paint2, alpha] = solid(r2.fill && r2.fill !== "none" ? r2.fill : color);
     const shadow = o2.j > 0 && r2.elBarShadows ? r2.elBarShadows.node.lastElementChild : null;
     const sf0 = prev ? prev.f : 1;
@@ -24686,28 +24720,28 @@ class HighlightFilter {
       speed: r2.speed,
       cls,
       chartType: "bar",
-      clip: `url(#gridRectBarMask${w.globals.cuid})`
+      clip: `url(#gridRectBarMask${w2.globals.cuid})`
     }) : null;
     const own = ownOpacity(el.node);
     const a0 = (start == null ? void 0 : start.cover) && animate ? alpha : (prev == null ? void 0 : prev.d) ? (_a = prev.al) != null ? _a : 1 : 1;
     const a1 = lands ? alpha : 1;
     const width = (_c = (_b = cfg.outline) == null ? void 0 : _b.width) != null ? _c : 1;
     const ow = s2.whole || (prev == null ? void 0 : prev.o) ? width : 0;
-    const wn2 = el.node;
-    const sc = wn2.getAttribute("stroke");
+    const wn = el.node;
+    const sc = wn.getAttribute("stroke");
     const k0 = (start == null ? void 0 : start.cover) && animate ? 1 : (prev == null ? void 0 : prev.d) ? (_d = prev.k) != null ? _d : 0 : 0;
     const k1 = lands ? 1 : 0;
-    const carry = !!part && (ow > 0 || !(width > 0) && !!s2.whole) && (k0 > 0 || k1 > 0) && parseFloat(wn2.getAttribute("stroke-width")) > 0 && !!sc && sc !== "none" && sc !== "transparent";
-    const so = ownOpacity(wn2, "stroke-opacity");
+    const carry = !!part && (ow > 0 || !(width > 0) && !!s2.whole) && (k0 > 0 || k1 > 0) && parseFloat(wn.getAttribute("stroke-width")) > 0 && !!sc && sc !== "none" && sc !== "transparent";
+    const so = ownOpacity(wn, "stroke-opacity");
     const SK = ["stroke", "stroke-width", "stroke-opacity", "stroke-dasharray"];
     const bare = {};
     if (carry) {
       SK.forEach((n2) => {
         var _a2;
         bare[n2] = part.node.getAttribute(n2);
-        part.node.setAttribute(n2, (_a2 = wn2.getAttribute(n2)) != null ? _a2 : "");
+        part.node.setAttribute(n2, (_a2 = wn.getAttribute(n2)) != null ? _a2 : "");
       });
-      if (!wn2.hasAttribute("stroke-dasharray")) {
+      if (!wn.hasAttribute("stroke-dasharray")) {
         part.node.removeAttribute("stroke-dasharray");
       }
     }
@@ -24730,12 +24764,12 @@ class HighlightFilter {
         part.node.setAttribute("fill-opacity", String(own * a2));
       }
       if (!carry) return;
-      const k2 = mix(k0, k1, t2);
-      rec.lk = k2;
-      if (k2 > 0 || t2 < 1) {
-        part.node.setAttribute("stroke-opacity", String(so * k2));
-        if (ow > 0 && !(rec.lo > 0) && k2 > 0) {
-          wn2.setAttribute("stroke-opacity", "0");
+      const k = mix(k0, k1, t2);
+      rec.lk = k;
+      if (k > 0 || t2 < 1) {
+        part.node.setAttribute("stroke-opacity", String(so * k));
+        if (ow > 0 && !(rec.lo > 0) && k > 0) {
+          wn.setAttribute("stroke-opacity", "0");
         }
       } else {
         part.attr(bare);
@@ -24769,7 +24803,7 @@ class HighlightFilter {
       part.node.classList.add("apexcharts-highlight-overflow");
     }
     if ((geo == null ? void 0 : geo.overflow) && !bar) {
-      const edge = new Graphics(w, this.ctx).drawPath({
+      const edge = new Graphics(w2, this.ctx).drawPath({
         d: r2.pathTo,
         stroke: "#fff",
         strokeWidth: 1,
@@ -24777,7 +24811,7 @@ class HighlightFilter {
         strokeDashArray: 3,
         classes: `${PART} apexcharts-highlight-edge`
       });
-      edge.attr("clip-path", `url(#gridRectBarMask${w.globals.cuid})`);
+      edge.attr("clip-path", `url(#gridRectBarMask${w2.globals.cuid})`);
       edge.node.setAttribute("pointer-events", "none");
       g2.add(edge);
       const show = (t2) => edge.node.setAttribute("stroke-opacity", String(0.75 * t2));
@@ -24785,8 +24819,8 @@ class HighlightFilter {
       else show(1);
     }
     const rk = (_j = this.ctx.renderer) == null ? void 0 : _j.kind;
-    if ((!rk || rk === "svg") && !w.config.plotOptions.bar.isFunnel) {
-      this._hitProxy(g2, to, r2.pathTo, el.node, !!w.globals.isBarHorizontal);
+    if ((!rk || rk === "svg") && !w2.config.plotOptions.bar.isFunnel) {
+      this._hitProxy(g2, to, r2.pathTo, el.node, !!w2.globals.isBarHorizontal);
     }
     if (r2.labels) this._contrastLabels(r2.labels, to);
     Object.assign(rec, {
@@ -24812,21 +24846,21 @@ class HighlightFilter {
    */
   _hitProxy(g2, partD, wholeD, whole, horizontal) {
     const ax = horizontal ? 0 : 1;
-    const [a2, b] = pathSpan(partD, ax);
-    const [c2, d2] = pathSpan(wholeD, ax);
+    const [a2, b2] = pathSpan(partD, ax);
+    const [c, d2] = pathSpan(wholeD, ax);
     const [lo, hi] = pathSpan(partD, ax ? 0 : 1);
-    if (!(b - a2 > 0.5) || !(hi - lo > 0.5)) return;
+    if (!(b2 - a2 > 0.5) || !(hi - lo > 0.5)) return;
     const pieces = [];
-    if (!(d2 - c2 > 0.5)) pieces.push([a2, b]);
+    if (!(d2 - c > 0.5)) pieces.push([a2, b2]);
     else {
-      if (a2 < c2) pieces.push([a2, Math.min(b, c2)]);
-      if (b > d2) pieces.push([Math.max(a2, d2), b]);
+      if (a2 < c) pieces.push([a2, Math.min(b2, c)]);
+      if (b2 > d2) pieces.push([Math.max(a2, d2), b2]);
     }
     const graphics = new Graphics(this.w, this.ctx);
-    for (const [u2, v] of pieces) {
-      if (v - u2 < 0.5) continue;
+    for (const [u2, v2] of pieces) {
+      if (v2 - u2 < 0.5) continue;
       const n2 = graphics.drawPath({
-        d: horizontal ? `M ${u2} ${lo} L ${v} ${lo} L ${v} ${hi} L ${u2} ${hi} Z` : `M ${lo} ${u2} L ${hi} ${u2} L ${hi} ${v} L ${lo} ${v} Z`,
+        d: horizontal ? `M ${u2} ${lo} L ${v2} ${lo} L ${v2} ${hi} L ${u2} ${hi} Z` : `M ${lo} ${u2} L ${hi} ${u2} L ${hi} ${v2} L ${lo} ${v2} Z`,
         stroke: "none",
         strokeWidth: 0,
         fill: "none",
@@ -24847,10 +24881,10 @@ class HighlightFilter {
   _settleHeld(bar) {
     if (this._held) return;
     this._held = true;
-    const w = this.w;
+    const w2 = this.w;
     Promise.resolve().then(() => {
       var _a;
-      if (!w.globals.isDestroyed && !((_a = w.dom.baseEl) == null ? void 0 : _a.querySelector(`.apexcharts-series > .${HELD}`))) {
+      if (!w2.globals.isDestroyed && !((_a = w2.dom.baseEl) == null ? void 0 : _a.querySelector(`.apexcharts-series > .${HELD}`))) {
         bar.settleHeldMirrors();
       }
     });
@@ -24920,8 +24954,8 @@ class HighlightFilter {
    * @param {{i: number, j: any, realIndex: number, from: string, to: string, interp?: string | null, paint: any, stroke?: any, width?: number, num?: any, scroll?: boolean, delay: number, speed: number, cls: string, chartType: string, clip: string}} p
    */
   _emitPart(g2, p2) {
-    const w = this.w;
-    const emit = seriesEmitter(this.ctx, new Graphics(w, this.ctx));
+    const w2 = this.w;
+    const emit = seriesEmitter(this.ctx, new Graphics(w2, this.ctx));
     const part = (
       /** @type {any} */
       emit.renderPaths({
@@ -24937,7 +24971,7 @@ class HighlightFilter {
         strokeWidth: p2.width || 0,
         fill: p2.paint,
         animationDelay: p2.delay,
-        initialSpeed: w.config.chart.animations.speed,
+        initialSpeed: w2.config.chart.animations.speed,
         dataChangeSpeed: p2.speed,
         className: `${PART} ${p2.cls}`,
         chartType: p2.chartType,
@@ -24974,10 +25008,10 @@ class HighlightFilter {
    * back as drawn (the attribute it had, or none).
    * @param {{outline?: {color: string, width?: number, opacity: number} | null, attr?: string, anim?: boolean, force?: boolean, stroke?: boolean, curve?: (t: number) => number, also?: (t: number) => void, land?: Look, done?: () => void, rec?: any}} opt
    */
-  _fade(node, a2, b, r2, opt) {
+  _fade(node, a2, b2, r2, opt) {
     var _a;
     const attr = opt.attr || "fill-opacity";
-    const k2 = ownOpacity(node, attr);
+    const k = ownOpacity(node, attr);
     const ol = opt.outline;
     const rec = opt.rec || {};
     const fs = !ol && !!opt.stroke && attr !== "stroke-opacity";
@@ -24988,7 +25022,7 @@ class HighlightFilter {
     const set = (f2, o2) => {
       rec.lf = f2;
       rec.lo = ol ? o2 : 0;
-      node.setAttribute(attr, String(k2 * f2));
+      node.setAttribute(attr, String(k * f2));
       if (!ol) {
         if (!fs) return;
         if (f2 < 1) node.setAttribute("stroke-opacity", String(ks * f2));
@@ -25009,7 +25043,7 @@ class HighlightFilter {
       }
     };
     const frame = (t2) => {
-      set(mix(a2.f, b.f, t2), mix(a2.o, b.o, t2));
+      set(mix(a2.f, b2.f, t2), mix(a2.o, b2.o, t2));
       opt.also && opt.also(t2);
     };
     const land = () => {
@@ -25017,7 +25051,7 @@ class HighlightFilter {
       if (opt.land) set(opt.land.f, opt.land.o);
       opt.done && opt.done();
     };
-    if (((_a = opt.anim) != null ? _a : this._animates()) && (a2.f !== b.f || a2.o !== b.o || opt.done || opt.force)) {
+    if (((_a = opt.anim) != null ? _a : this._animates()) && (a2.f !== b2.f || a2.o !== b2.o || opt.done || opt.force)) {
       rec.run = true;
       this._tween(r2.delayMs, r2.speed, frame, land, opt.curve, r2.el);
     } else {
@@ -25043,12 +25077,12 @@ class HighlightFilter {
     const sums = /* @__PURE__ */ new Map();
     const diverges = (i2) => typeof split2 === "function" ? !!split2(i2) : !!split2;
     return parts.map(
-      (row, i2) => row.map((p2, j) => {
+      (row, i2) => row.map((p2, j2) => {
         if (p2 == null) return null;
-        const key = keyOf2(i2, j) + (diverges(i2) && p2 < 0 ? "-" : "+");
-        const v = (sums.get(key) || 0) + p2;
-        sums.set(key, v);
-        return v;
+        const key = keyOf2(i2, j2) + (diverges(i2) && p2 < 0 ? "-" : "+");
+        const v2 = (sums.get(key) || 0) + p2;
+        sums.set(key, v2);
+        return v2;
       })
     );
   }
@@ -25060,13 +25094,13 @@ class HighlightFilter {
    * @param {string} partPath
    */
   _contrastLabels(labels, partPath) {
-    const w = this.w;
+    const w2 = this.w;
     const node = labels.node;
     if (!node || /rotate\((?!0\))/.test(node.getAttribute("transform") || ""))
       return;
     const [x0, x1] = pathSpan(partPath, 0);
     const [y0, y1] = pathSpan(partPath, 1);
-    const graphics = new Graphics(w);
+    const graphics = new Graphics(w2);
     node.querySelectorAll("text").forEach((t2) => {
       const fill = (t2.getAttribute("fill") || "").toLowerCase();
       if (fill !== "#fff" && fill !== "#ffffff" && fill !== "white") return;
@@ -25083,7 +25117,7 @@ class HighlightFilter {
       const anchor = t2.getAttribute("text-anchor");
       const left = anchor === "middle" ? x2 - rect.width / 2 : anchor === "end" ? x2 - rect.width : x2;
       const fits2 = left >= x0 - 1 && left + rect.width <= x1 + 1 && y2 - rect.height * 0.75 >= y0 - 1 && y2 + rect.height * 0.25 <= y1 + 1;
-      if (!fits2) t2.setAttribute("fill", w.config.chart.foreColor);
+      if (!fits2) t2.setAttribute("fill", w2.config.chart.foreColor);
     });
   }
   /**
@@ -25096,32 +25130,32 @@ class HighlightFilter {
    * @param {any} j
    * @param {any} f the row's formatters
    */
-  tooltipRow(refs, s2, j, f2) {
+  tooltipRow(refs, s2, j2, f2) {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
-    const w = this.w;
+    const w2 = this.w;
     const cfg = this.cfg;
     const tt = cfg.tooltip || {};
-    const ax = w.globals.axisCharts;
-    const on = this.isActive() && tt.show !== false && (j != null || !ax) && !!refs.yValue;
-    const lane = !ax && this._ind === "lanes" && w.config.chart.type === "radialBar" ? ((_a = this._lane) == null ? void 0 : _a[0]) === s2 ? this._lane[1] : "part" : void 0;
+    const ax = w2.globals.axisCharts;
+    const on = this.isActive() && tt.show !== false && (j2 != null || !ax) && !!refs.yValue;
+    const lane = !ax && this._ind === "lanes" && w2.config.chart.type === "radialBar" ? ((_a = this._lane) == null ? void 0 : _a[0]) === s2 ? this._lane[1] : "part" : void 0;
     if (refs.marker) {
       swatch(
         refs.marker,
-        on && !w.config.tooltip.fillSeriesColor ? ((_c = (_b = this._tiles) == null ? void 0 : _b.get(s2 + "|" + j)) == null ? void 0 : _c.base) || w.globals.colors[s2] : null,
+        on && !w2.config.tooltip.fillSeriesColor ? ((_c = (_b = this._tiles) == null ? void 0 : _b.get(s2 + "|" + j2)) == null ? void 0 : _c.base) || w2.globals.colors[s2] : null,
         lane ? (_f = (_e = (_d = cfg.radialBar) == null ? void 0 : _d.lanes) == null ? void 0 : _e.opacity) != null ? _f : LANE : cfg.fadeOpacity,
         lane,
-        Theme.radius(w, 3)
+        Theme.radius(w2, 3)
       );
     }
     if (!on) return;
-    const p2 = this.valueAt(s2, j);
+    const p2 = this.valueAt(s2, j2);
     const series = (
       /** @type {any[]} */
-      w.seriesData.series
+      w2.seriesData.series
     );
-    const whole = ax ? (_g = series[s2]) == null ? void 0 : _g[j] : series[s2];
-    const opts = ax ? { series, seriesIndex: s2, dataPointIndex: j, w } : __spreadProps(__spreadValues({}, w), {
-      w,
+    const whole = ax ? (_g = series[s2]) == null ? void 0 : _g[j2] : series[s2];
+    const opts = ax ? { series, seriesIndex: s2, dataPointIndex: j2, w: w2 } : __spreadProps(__spreadValues({}, w2), {
+      w: w2,
       series,
       seriesIndex: s2,
       dataPointIndex: s2,
@@ -25135,7 +25169,7 @@ class HighlightFilter {
     const muted = '<span class="apexcharts-highlight-total" style="font-weight: 400; opacity: 0.6">';
     if (lane === "whole") {
       if (p2 != null) {
-        const word = (_k = (_j = (_i = w.globals.locale) == null ? void 0 : _i.highlightFilter) == null ? void 0 : _j.part) != null ? _k : "part";
+        const word = (_k = (_j = (_i = w2.globals.locale) == null ? void 0 : _i.highlightFilter) == null ? void 0 : _j.part) != null ? _k : "part";
         refs.yValue.innerHTML += ` ${muted}(${word} ${f2.yLbFormatter(p2, opts)})</span>`;
       }
       return;
@@ -25228,35 +25262,35 @@ class HighlightFilter {
    */
   set(parts, opts = {}) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const gl = (
       /** @type {any} */
-      w.globals
+      w2.globals
     );
     if (!gl.axisCharts) return this._setCircle(parts, opts);
     const base = opts.series || this._rawSeries();
-    if (w.config.chart.type === "treemap" && gl.treemapRoots) {
+    if (w2.config.chart.type === "treemap" && gl.treemapRoots) {
       return this._apply(treeSeries(this, base, parts), opts);
     }
-    const perPoint = !opts.series && !!gl.dataReducerRawSeries && !!((_a = w.config.chart.dataReducer) == null ? void 0 : _a.enabled);
+    const perPoint = !opts.series && !!gl.dataReducerRawSeries && !!((_a = w2.config.chart.dataReducer) == null ? void 0 : _a.enabled);
     const series = base.map((s2, i2) => {
       const data = Array.isArray(s2.data) ? s2.data : [];
       const row = typeof parts === "function" ? data.map(
-        (d2, j) => {
+        (d2, j2) => {
           var _a2;
           return parts({
             seriesIndex: i2,
-            dataPointIndex: j,
+            dataPointIndex: j2,
             seriesName: s2.name,
-            x: isPoint(d2) ? d2.x : Array.isArray(d2) ? d2[0] : w.labelData.labels[j],
+            x: isPoint(d2) ? d2.x : Array.isArray(d2) ? d2[0] : w2.labelData.labels[j2],
             // From the datum itself, so it matches x and datum whatever
             // the chart has parsed (new series, a reduced or hidden row).
             value: valueOf(
               d2,
-              opts.series || perPoint ? null : (_a2 = w.seriesData.series[i2]) == null ? void 0 : _a2[j]
+              opts.series || perPoint ? null : (_a2 = w2.seriesData.series[i2]) == null ? void 0 : _a2[j2]
             ),
             datum: d2,
-            w
+            w: w2
           });
         }
       ) : Array.isArray(parts == null ? void 0 : parts[i2]) ? parts[i2] : null;
@@ -25264,7 +25298,7 @@ class HighlightFilter {
       if (row) {
         if (perPoint && out.data.every((d2) => typeof d2 !== "number")) {
           out.data = out.data.map(
-            (d2, j) => d2 == null ? d2 : Array.isArray(d2) ? { x: d2[0], y: d2[1], highlight: row[j] } : __spreadProps(__spreadValues({}, d2), { highlight: row[j] })
+            (d2, j2) => d2 == null ? d2 : Array.isArray(d2) ? { x: d2[0], y: d2[1], highlight: row[j2] } : __spreadProps(__spreadValues({}, d2), { highlight: row[j2] })
           );
         } else {
           out.highlightData = row;
@@ -25288,7 +25322,7 @@ class HighlightFilter {
    * @param {{animate?: boolean, series?: any[]}} opts
    */
   _setCircle(parts, opts) {
-    const w = this.w;
+    const w2 = this.w;
     const raw = opts.series || this._rawSeries();
     const upd = {};
     if (opts.series || raw.some(carries)) {
@@ -25296,8 +25330,8 @@ class HighlightFilter {
     }
     if (typeof parts === "function") {
       const pts = slicePoints(raw);
-      const vals = opts.series ? [] : w.seriesData.series;
-      const names = w.seriesData.seriesNames;
+      const vals = opts.series ? [] : w2.seriesData.series;
+      const names = w2.seriesData.seriesNames;
       const n2 = pts.length || raw.length;
       const row = [];
       for (let i2 = 0; i2 < n2; i2++) {
@@ -25310,7 +25344,7 @@ class HighlightFilter {
             x: pts.length ? d2.x : names[i2],
             value: valueOf(d2, vals[i2]),
             datum: d2,
-            w
+            w: w2
           })
         );
       }
@@ -25384,19 +25418,19 @@ function pathSpan(d2, axis) {
   return [lo, hi];
 }
 function nearest(xs, x2) {
-  let k2 = -1;
+  let k = -1;
   let best = Infinity;
-  xs.forEach((v, q) => {
-    if (v != null && Math.abs(v - x2) < best) {
-      best = Math.abs(v - x2);
-      k2 = q;
+  xs.forEach((v2, q) => {
+    if (v2 != null && Math.abs(v2 - x2) < best) {
+      best = Math.abs(v2 - x2);
+      k = q;
     }
   });
-  return k2;
+  return k;
 }
 function nearestIn(xs) {
   const at = /* @__PURE__ */ new Map();
-  xs.forEach((v, q) => isFinite(v != null ? v : NaN) && !at.has(+v) && at.set(+v, q));
+  xs.forEach((v2, q) => isFinite(v2 != null ? v2 : NaN) && !at.has(+v2) && at.set(+v2, q));
   return (x2) => {
     var _a;
     return (_a = at.get(x2)) != null ? _a : nearest(xs, x2);
@@ -25409,10 +25443,10 @@ function withPill(t2) {
 function overflows(p2, whole) {
   return whole != null && whole !== 0 && p2 / whole > 1;
 }
-function swatch(m2, c2, fade = 0.2, lane, radius = 3) {
+function swatch(m2, c, fade = 0.2, lane, radius = 3) {
   const st = m2.style;
   const shape = m2.firstElementChild;
-  if (!c2) {
+  if (!c) {
     if (!m2._apxHl) return;
     m2._apxHl = false;
     st.background = st.boxShadow = st.borderRadius = "";
@@ -25420,15 +25454,15 @@ function swatch(m2, c2, fade = 0.2, lane, radius = 3) {
     return;
   }
   m2._apxHl = true;
-  const tint = c2.charAt(0) === "#" ? Utils.hexToRgba(c2, fade) : `color-mix(in srgb, ${c2} ${fade * 100}%, transparent)`;
-  st.background = lane === "part" ? c2 : lane ? tint : `linear-gradient(90deg, ${c2} 50%, ${tint} 50%)`;
-  st.boxShadow = `inset 0 0 0 1px ${c2}`;
+  const tint = c.charAt(0) === "#" ? Utils.hexToRgba(c, fade) : `color-mix(in srgb, ${c} ${fade * 100}%, transparent)`;
+  st.background = lane === "part" ? c : lane ? tint : `linear-gradient(90deg, ${c} 50%, ${tint} 50%)`;
+  st.boxShadow = `inset 0 0 0 1px ${c}`;
   st.borderRadius = `${radius}px`;
   if (shape) shape.style.display = "none";
 }
 function valueOf(d2, parsed) {
-  const v = isPoint(d2) ? d2.y : Array.isArray(d2) ? d2[1] : d2;
-  return typeof v === "number" ? v : parsed != null ? parsed : null;
+  const v2 = isPoint(d2) ? d2.y : Array.isArray(d2) ? d2[1] : d2;
+  return typeof v2 === "number" ? v2 : parsed != null ? parsed : null;
 }
 function scalePath(d2, fx, fy) {
   if (!d2) return d2;
@@ -25446,8 +25480,8 @@ class RadialTargets {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.angles = /* @__PURE__ */ new Map();
   }
@@ -25472,10 +25506,10 @@ class RadialTargets {
    */
   draw(radial, opts) {
     var _a;
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     const graphics = new Graphics(this.w);
-    const rb = w.config.plotOptions.radialBar;
+    const rb = w2.config.plotOptions.radialBar;
     if (!Array.isArray(rb.targets) || !rb.targets.length) {
       this.stop();
       this.angles = /* @__PURE__ */ new Map();
@@ -25489,8 +25523,8 @@ class RadialTargets {
     const isCollapsed = (i2) => [
       ...gl.collapsedSeries || [],
       ...gl.ancillaryCollapsedSeries || []
-    ].some((c2) => c2.index === i2);
-    const anim = w.config.chart.animations;
+    ].some((c) => c.index === i2);
+    const anim = w2.config.chart.animations;
     const isInitialMount = radial.initialAnim && !gl.dataChanged && !gl.resized;
     const moving = Environment.isBrowser() && gl.shouldAnimate;
     const ease = resolveEasing(anim.easing);
@@ -25498,7 +25532,7 @@ class RadialTargets {
     const nextAngles = /* @__PURE__ */ new Map();
     const runs = [];
     rb.targets.forEach(
-      (t2, k2) => {
+      (t2, k) => {
         var _a2, _b, _c, _d, _e, _f;
         if (!t2) return;
         const seriesIndex = (_a2 = t2.seriesIndex) != null ? _a2 : 0;
@@ -25519,14 +25553,14 @@ class RadialTargets {
         );
         const r2 = ring2.radius;
         const [near, far] = position === "outside" ? [r2 + half, r2 + half + length] : position === "inside" ? [r2 - half, r2 - half - length] : [r2 - length / 2, r2 + length / 2];
-        const color = t2.color || w.config.chart.foreColor;
+        const color = t2.color || w2.config.chart.foreColor;
         const strokeColor = t2.strokeColor || "none";
         const strokeWidth = (_d = t2.strokeWidth) != null ? _d : 0;
         const cls = ["apexcharts-radial-target"];
         if (t2.cssClass) cls.push(t2.cssClass);
         const tg = graphics.group({ class: cls.join(" ") });
         tg.node.setAttribute("rel", String(seriesIndex + 1));
-        tg.node.setAttribute("data-target-index", String(k2));
+        tg.node.setAttribute("data-target-index", String(k));
         if (t2.id != null) tg.node.setAttribute("data-target-id", String(t2.id));
         g2.add(tg);
         let el;
@@ -25596,7 +25630,7 @@ class RadialTargets {
           tg.add(elLabel);
         }
         const to = geo.angle(value);
-        const key = t2.id != null ? `id:${t2.id}` : `i:${k2}`;
+        const key = t2.id != null ? `id:${t2.id}` : `i:${k}`;
         nextAngles.set(key, to);
         const prev = prevAngles.get(key);
         let from = to;
@@ -25663,7 +25697,7 @@ function flattenPath(d2, tolerance = 0.6, keepLines = false) {
   let px = 0;
   let py = 0;
   let prev = "";
-  const isWs = (c2) => c2 === " " || c2 === "," || c2 === "	" || c2 === "\n" || c2 === "\r";
+  const isWs = (c) => c === " " || c === "," || c === "	" || c === "\n" || c === "\r";
   function skip() {
     while (i2 < n2 && isWs(d2[i2])) i2++;
   }
@@ -25682,15 +25716,15 @@ function flattenPath(d2, tolerance = 0.6, keepLines = false) {
       while (i2 < n2 && d2[i2] >= "0" && d2[i2] <= "9") i2++;
     }
     if (i2 === start) return null;
-    const v = parseFloat(d2.slice(start, i2));
-    return isFinite(v) ? v : null;
+    const v2 = parseFloat(d2.slice(start, i2));
+    return isFinite(v2) ? v2 : null;
   }
   function flag() {
     skip();
-    const c2 = d2[i2];
-    if (c2 === "0" || c2 === "1") {
+    const c = d2[i2];
+    if (c === "0" || c === "1") {
       i2++;
-      return c2 === "1";
+      return c === "1";
     }
     return null;
   }
@@ -25714,16 +25748,16 @@ function flattenPath(d2, tolerance = 0.6, keepLines = false) {
     const steps = Math.max(2, Math.min(160, Math.ceil(hull / tol)));
     const x0 = cx;
     const y0 = cy;
-    for (let k2 = 1; k2 <= steps; k2++) {
-      const t2 = k2 / steps;
+    for (let k = 1; k <= steps; k++) {
+      const t2 = k / steps;
       const u2 = 1 - t2;
       const a2 = u2 * u2 * u2;
-      const b = 3 * u2 * u2 * t2;
-      const c2 = 3 * u2 * t2 * t2;
+      const b2 = 3 * u2 * u2 * t2;
+      const c = 3 * u2 * t2 * t2;
       const e2 = t2 * t2 * t2;
       poly.push({
-        x: a2 * x0 + b * x1 + c2 * x2 + e2 * x3,
-        y: a2 * y0 + b * y1 + c2 * y2 + e2 * y3
+        x: a2 * x0 + b2 * x1 + c * x2 + e2 * x3,
+        y: a2 * y0 + b2 * y1 + c * y2 + e2 * y3
       });
     }
     px = x2;
@@ -25786,8 +25820,8 @@ function flattenPath(d2, tolerance = 0.6, keepLines = false) {
       2,
       Math.min(320, Math.ceil(Math.abs(delta) * Math.max(rx, ry) / tol))
     );
-    for (let k2 = 1; k2 <= steps; k2++) {
-      const t2 = theta + delta * k2 / steps;
+    for (let k = 1; k <= steps; k++) {
+      const t2 = theta + delta * k / steps;
       const ct = Math.cos(t2);
       const st = Math.sin(t2);
       poly.push({
@@ -25821,20 +25855,20 @@ function flattenPath(d2, tolerance = 0.6, keepLines = false) {
       prev = cmd;
       continue;
     }
-    const need = (v) => v == null ? NaN : v;
+    const need = (v2) => v2 == null ? NaN : v2;
     const a2 = need(num());
     if (isNaN(a2)) break;
     switch (up) {
       case "M": {
-        const b = need(num());
-        if (isNaN(b)) return polys;
-        move(rel ? cx + a2 : a2, rel ? cy + b : b);
+        const b2 = need(num());
+        if (isNaN(b2)) return polys;
+        move(rel ? cx + a2 : a2, rel ? cy + b2 : b2);
         break;
       }
       case "L": {
-        const b = need(num());
-        if (isNaN(b)) return polys;
-        line(rel ? cx + a2 : a2, rel ? cy + b : b);
+        const b2 = need(num());
+        if (isNaN(b2)) return polys;
+        line(rel ? cx + a2 : a2, rel ? cy + b2 : b2);
         break;
       }
       case "H":
@@ -25845,25 +25879,25 @@ function flattenPath(d2, tolerance = 0.6, keepLines = false) {
         break;
       case "C": {
         const args = [a2, num(), num(), num(), num(), num()];
-        if (args.some((v2) => v2 == null)) return polys;
-        const v = (
+        if (args.some((v3) => v3 == null)) return polys;
+        const v2 = (
           /** @type {number[]} */
           args
         );
         cubic(
-          rel ? cx + v[0] : v[0],
-          rel ? cy + v[1] : v[1],
-          rel ? cx + v[2] : v[2],
-          rel ? cy + v[3] : v[3],
-          rel ? cx + v[4] : v[4],
-          rel ? cy + v[5] : v[5]
+          rel ? cx + v2[0] : v2[0],
+          rel ? cy + v2[1] : v2[1],
+          rel ? cx + v2[2] : v2[2],
+          rel ? cy + v2[3] : v2[3],
+          rel ? cx + v2[4] : v2[4],
+          rel ? cy + v2[5] : v2[5]
         );
         break;
       }
       case "S": {
         const args = [a2, num(), num(), num()];
-        if (args.some((v2) => v2 == null)) return polys;
-        const v = (
+        if (args.some((v3) => v3 == null)) return polys;
+        const v2 = (
           /** @type {number[]} */
           args
         );
@@ -25871,37 +25905,37 @@ function flattenPath(d2, tolerance = 0.6, keepLines = false) {
         cubic(
           smooth ? 2 * cx - px : cx,
           smooth ? 2 * cy - py : cy,
-          rel ? cx + v[0] : v[0],
-          rel ? cy + v[1] : v[1],
-          rel ? cx + v[2] : v[2],
-          rel ? cy + v[3] : v[3]
+          rel ? cx + v2[0] : v2[0],
+          rel ? cy + v2[1] : v2[1],
+          rel ? cx + v2[2] : v2[2],
+          rel ? cy + v2[3] : v2[3]
         );
         break;
       }
       case "Q": {
         const args = [a2, num(), num(), num()];
-        if (args.some((v2) => v2 == null)) return polys;
-        const v = (
+        if (args.some((v3) => v3 == null)) return polys;
+        const v2 = (
           /** @type {number[]} */
           args
         );
         quad(
-          rel ? cx + v[0] : v[0],
-          rel ? cy + v[1] : v[1],
-          rel ? cx + v[2] : v[2],
-          rel ? cy + v[3] : v[3]
+          rel ? cx + v2[0] : v2[0],
+          rel ? cy + v2[1] : v2[1],
+          rel ? cx + v2[2] : v2[2],
+          rel ? cy + v2[3] : v2[3]
         );
         break;
       }
       case "T": {
-        const b = need(num());
-        if (isNaN(b)) return polys;
+        const b2 = need(num());
+        if (isNaN(b2)) return polys;
         const smooth = prev && "QqTt".indexOf(prev) >= 0;
         quad(
           smooth ? 2 * cx - px : cx,
           smooth ? 2 * cy - py : cy,
           rel ? cx + a2 : a2,
-          rel ? cy + b : b
+          rel ? cy + b2 : b2
         );
         break;
       }
@@ -25932,16 +25966,16 @@ function flattenPath(d2, tolerance = 0.6, keepLines = false) {
   return polys;
 }
 function boundsOf(polys) {
-  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  const b2 = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   polys.forEach((pts) => {
     pts.forEach((p2) => {
-      if (p2.x < b.x0) b.x0 = p2.x;
-      if (p2.y < b.y0) b.y0 = p2.y;
-      if (p2.x > b.x1) b.x1 = p2.x;
-      if (p2.y > b.y1) b.y1 = p2.y;
+      if (p2.x < b2.x0) b2.x0 = p2.x;
+      if (p2.y < b2.y0) b2.y0 = p2.y;
+      if (p2.x > b2.x1) b2.x1 = p2.x;
+      if (p2.y > b2.y1) b2.y1 = p2.y;
     });
   });
-  return b;
+  return b2;
 }
 const BANDS = 128;
 function polygonRegion(polys, tf, opts = {}) {
@@ -25954,11 +25988,11 @@ function polygonRegion(polys, tf, opts = {}) {
   polys.forEach((pts) => {
     for (let i2 = 0; i2 < pts.length; i2++) {
       const a2 = pts[i2];
-      const b = pts[(i2 + 1) % pts.length];
+      const b2 = pts[(i2 + 1) % pts.length];
       const ax = tf.offX + a2.x * tf.scale;
       const ay = tf.offY + a2.y * tf.scale;
-      const bx = tf.offX + b.x * tf.scale;
-      const by = tf.offY + b.y * tf.scale;
+      const bx = tf.offX + b2.x * tf.scale;
+      const by = tf.offY + b2.y * tf.scale;
       if (ax < minX) minX = ax;
       if (bx < minX) minX = bx;
       if (ax > maxX) maxX = ax;
@@ -25976,7 +26010,7 @@ function polygonRegion(polys, tf, opts = {}) {
   }
   const height = Math.max(1e-6, maxY - minY);
   const bands = [];
-  for (let k2 = 0; k2 < BANDS; k2++) bands.push([]);
+  for (let k = 0; k < BANDS; k++) bands.push([]);
   edges.forEach((e2) => {
     const lo = Math.min(e2.y0, e2.y1);
     const hi = Math.max(e2.y0, e2.y1);
@@ -26003,21 +26037,21 @@ function polygonRegion(polys, tf, opts = {}) {
       });
     }
     if (xs.length < 2) return [];
-    xs.sort((a2, b) => a2.x - b.x);
+    xs.sort((a2, b2) => a2.x - b2.x);
     const spans2 = [];
     if (evenOdd) {
-      for (let j = 0; j + 1 < xs.length; j += 2) {
-        spans2.push({ x0: xs[j].x, x1: xs[j + 1].x });
+      for (let j2 = 0; j2 + 1 < xs.length; j2 += 2) {
+        spans2.push({ x0: xs[j2].x, x1: xs[j2 + 1].x });
       }
       return spans2;
     }
     let wind = 0;
     let start = 0;
-    for (let k2 = 0; k2 < xs.length; k2++) {
+    for (let k = 0; k < xs.length; k++) {
       const was = wind;
-      wind += xs[k2].dir;
-      if (was === 0 && wind !== 0) start = xs[k2].x;
-      else if (was !== 0 && wind === 0) spans2.push({ x0: start, x1: xs[k2].x });
+      wind += xs[k].dir;
+      if (was === 0 && wind !== 0) start = xs[k].x;
+      else if (was !== 0 && wind === 0) spans2.push({ x0: start, x1: xs[k].x });
     }
     return spans2;
   };
@@ -26051,15 +26085,15 @@ function strokeRegion(polys, tf, halfWidth) {
   }
   const height = Math.max(1e-6, maxY - minY);
   const bands = [];
-  for (let k2 = 0; k2 < BANDS; k2++) bands.push([]);
-  caps.forEach((c2) => {
-    const lo = Math.min(c2.ay, c2.by) - r2;
-    const hi = Math.max(c2.ay, c2.by) + r2;
+  for (let k = 0; k < BANDS; k++) bands.push([]);
+  caps.forEach((c) => {
+    const lo = Math.min(c.ay, c.by) - r2;
+    const hi = Math.max(c.ay, c.by) + r2;
     let i0 = Math.floor((lo - minY) / height * BANDS);
     let i1 = Math.floor((hi - minY) / height * BANDS);
     i0 = Math.max(0, Math.min(BANDS - 1, i0));
     i1 = Math.max(0, Math.min(BANDS - 1, i1));
-    for (let i2 = i0; i2 <= i1; i2++) bands[i2].push(c2);
+    for (let i2 = i0; i2 <= i1; i2++) bands[i2].push(c);
   });
   const disc = (cx, cy, y2) => {
     const dy = y2 - cy;
@@ -26073,31 +26107,31 @@ function strokeRegion(polys, tf, halfWidth) {
     const list = bands[bi];
     const parts = [];
     for (let i2 = 0; i2 < list.length; i2++) {
-      const c2 = list[i2];
-      const qx = [c2.ax + c2.nx, c2.bx + c2.nx, c2.bx - c2.nx, c2.ax - c2.nx];
-      const qy = [c2.ay + c2.ny, c2.by + c2.ny, c2.by - c2.ny, c2.ay - c2.ny];
+      const c = list[i2];
+      const qx = [c.ax + c.nx, c.bx + c.nx, c.bx - c.nx, c.ax - c.nx];
+      const qy = [c.ay + c.ny, c.by + c.ny, c.by - c.ny, c.ay - c.ny];
       let lo = Infinity;
       let hi = -Infinity;
-      for (let k2 = 0; k2 < 4; k2++) {
-        const j = (k2 + 1) % 4;
-        const y0 = qy[k2];
-        const y1 = qy[j];
+      for (let k = 0; k < 4; k++) {
+        const j2 = (k + 1) % 4;
+        const y0 = qy[k];
+        const y1 = qy[j2];
         if (y0 === y1) continue;
         const top = Math.min(y0, y1);
         const bot = Math.max(y0, y1);
         if (y2 < top || y2 >= bot) continue;
-        const x2 = qx[k2] + (y2 - y0) / (y1 - y0) * (qx[j] - qx[k2]);
+        const x2 = qx[k] + (y2 - y0) / (y1 - y0) * (qx[j2] - qx[k]);
         if (x2 < lo) lo = x2;
         if (x2 > hi) hi = x2;
       }
       if (hi > lo) parts.push({ x0: lo, x1: hi });
-      const da = disc(c2.ax, c2.ay, y2);
+      const da = disc(c.ax, c.ay, y2);
       if (da) parts.push(da);
-      const db = disc(c2.bx, c2.by, y2);
+      const db = disc(c.bx, c.by, y2);
       if (db) parts.push(db);
     }
     if (!parts.length) return [];
-    parts.sort((a2, b) => a2.x0 - b.x0);
+    parts.sort((a2, b2) => a2.x0 - b2.x0);
     const spans2 = [parts[0]];
     for (let i2 = 1; i2 < parts.length; i2++) {
       const last = spans2[spans2.length - 1];
@@ -26160,8 +26194,8 @@ function allocate(weights, total) {
     used += out[i2];
     rest.push({ i: i2, frac: q - out[i2] });
   }
-  rest.sort((a2, b) => b.frac - a2.frac);
-  for (let k2 = 0; used < total; k2++, used++) out[rest[k2 % rest.length].i]++;
+  rest.sort((a2, b2) => b2.frac - a2.frac);
+  for (let k = 0; used < total; k++, used++) out[rest[k % rest.length].i]++;
   return out;
 }
 function fitSpacing(region, count, rowRatio) {
@@ -26179,11 +26213,11 @@ function fitRadius(r2, dx) {
 }
 const ORDERS = {
   rows: null,
-  rowsUp: (a2, b) => b.y - a2.y || a2.x - b.x,
-  cols: (a2, b) => (a2.qx || 0) - (b.qx || 0) || a2.y - b.y,
-  colsRev: (a2, b) => (b.qx || 0) - (a2.qx || 0) || a2.y - b.y,
-  centerOut: (a2, b) => (a2.qd || 0) - (b.qd || 0) || a2.y - b.y,
-  centerIn: (a2, b) => (b.qd || 0) - (a2.qd || 0) || a2.y - b.y
+  rowsUp: (a2, b2) => b2.y - a2.y || a2.x - b2.x,
+  cols: (a2, b2) => (a2.qx || 0) - (b2.qx || 0) || a2.y - b2.y,
+  colsRev: (a2, b2) => (b2.qx || 0) - (a2.qx || 0) || a2.y - b2.y,
+  centerOut: (a2, b2) => (a2.qd || 0) - (b2.qd || 0) || a2.y - b2.y,
+  centerIn: (a2, b2) => (b2.qd || 0) - (a2.qd || 0) || a2.y - b2.y
 };
 function assign(objects, slots, order, pitch) {
   const cmp = ORDERS[order] !== void 0 ? ORDERS[order] : null;
@@ -26225,15 +26259,15 @@ function placeRow(cell, n2, dx, inset, r2, into) {
     return;
   }
   let a2 = cell.x0 + inset;
-  const b = cell.x1 - inset;
-  let gap = (b - a2) / (n2 - 1);
+  const b2 = cell.x1 - inset;
+  let gap = (b2 - a2) / (n2 - 1);
   const cap = n2 <= NARROW ? dx * MAX_SPREAD : gap > dx * WIDE_SPREAD ? dx : gap;
   if (gap > cap) {
     gap = cap;
     a2 = (cell.x0 + cell.x1) / 2 - gap * (n2 - 1) / 2;
   }
-  for (let j = 0; j < n2; j++) {
-    into.push({ x: a2 + j * gap, y: cell.y, r: r2, row: cell.row });
+  for (let j2 = 0; j2 < n2; j2++) {
+    into.push({ x: a2 + j2 * gap, y: cell.y, r: r2, row: cell.row });
   }
 }
 const warned = /* @__PURE__ */ new Set();
@@ -26285,7 +26319,7 @@ function build$1(meta) {
     const packed = rowSlots(region, dx, dx * rowRatio);
     if (!packed.cells.length) return [];
     const counts = allocate(
-      packed.cells.map((c2) => c2.cap),
+      packed.cells.map((c) => c.cap),
       objects.length
     );
     const r2 = fitRadius(objects[0].r > 0 ? objects[0].r : 3, dx);
@@ -26357,7 +26391,7 @@ const rocket = /* @__PURE__ */ silhouette({
   source: "original",
   path: "M 50 2 C 59 13 65 28 66 45 L 66 76 L 58 88 L 42 88 L 34 76 L 34 45 C 35 28 41 13 50 2 Z M 65 56 L 85 86 L 85 95 L 65 82 Z M 35 56 L 15 86 L 15 95 L 35 82 Z M 43.5 34 A 6.5 6.5 0 0 0 56.5 34 A 6.5 6.5 0 0 0 43.5 34 Z"
 });
-const sum = (w) => w.reduce((a2, b) => a2 + b, 0);
+const sum = (w2) => w2.reduce((a2, b2) => a2 + b2, 0);
 function buildRings(meta) {
   const padding = meta.padding == null ? 0.94 : meta.padding;
   const inward = meta.order === "centerIn";
@@ -26368,12 +26402,12 @@ function buildRings(meta) {
     const radius = Math.min(rect.width, rect.height) / 2 * padding;
     const cx = rect.x + rect.width / 2;
     const cy = rect.y + rect.height / 2;
-    const weightsFor = (k2) => {
-      const w = [];
-      for (let i2 = 0; i2 < k2; i2++) {
-        w.push(Math.max(1, Math.round(2 * Math.PI * (i2 + 0.5))));
+    const weightsFor = (k) => {
+      const w2 = [];
+      for (let i2 = 0; i2 < k; i2++) {
+        w2.push(Math.max(1, Math.round(2 * Math.PI * (i2 + 0.5))));
       }
-      return w;
+      return w2;
     };
     let count = 1;
     while (count < 400 && sum(weightsFor(count)) < n2) count++;
@@ -26382,8 +26416,8 @@ function buildRings(meta) {
     const per = allocate(weights, n2);
     const r2 = fitRadius(objects[0].r > 0 ? objects[0].r : 3, gap);
     const slots = [];
-    for (let k2 = 0; k2 < count; k2++) {
-      const ring2 = inward ? count - 1 - k2 : k2;
+    for (let k = 0; k < count; k++) {
+      const ring2 = inward ? count - 1 - k : k;
       const rr = (ring2 + 0.5) * gap;
       const m2 = per[ring2];
       const phase = twist * ring2;
@@ -26393,7 +26427,7 @@ function buildRings(meta) {
           x: cx + rr * Math.cos(t2),
           y: cy + rr * Math.sin(t2),
           r: r2,
-          row: k2
+          row: k
         });
       }
     }
@@ -26433,8 +26467,8 @@ function buildGlobe(meta) {
         const gx = Math.floor(p2.x / cell);
         const gy = Math.floor(p2.y / cell);
         for (let a2 = -1; a2 <= 1; a2++) {
-          for (let b = -1; b <= 1; b++) {
-            const bucket = grid.get(`${gx + a2},${gy + b}`);
+          for (let b2 = -1; b2 <= 1; b2++) {
+            const bucket = grid.get(`${gx + a2},${gy + b2}`);
             if (!bucket) continue;
             for (let i2 = 0; i2 < bucket.length; i2++) {
               if (Math.hypot(bucket[i2].x - p2.x, bucket[i2].y - p2.y) < near) {
@@ -26449,8 +26483,8 @@ function buildGlobe(meta) {
         else grid.set(key, [p2]);
         return true;
       };
-      for (let b = 0; b < count; b++) {
-        const phi = -Math.PI / 2 + (b + 0.5) * dLat;
+      for (let b2 = 0; b2 < count; b2++) {
+        const phi = -Math.PI / 2 + (b2 + 0.5) * dLat;
         const cosPhi = Math.cos(phi);
         const sinPhi = Math.sin(phi);
         const cut = sinPhi * sinT / (cosPhi * cosT || 1e-9);
@@ -26459,13 +26493,13 @@ function buildGlobe(meta) {
         const closed = lonMax >= Math.PI - 1e-9;
         const pts = [];
         const cum = [0];
-        for (let k2 = 0; k2 <= SAMPLES; k2++) {
-          const lon = -lonMax + 2 * lonMax * k2 / SAMPLES;
+        for (let k = 0; k <= SAMPLES; k++) {
+          const lon = -lonMax + 2 * lonMax * k / SAMPLES;
           const p2 = project(sinPhi, cosPhi, lon);
           pts.push(p2);
-          if (k2 > 0) {
-            const q = pts[k2 - 1];
-            cum.push(cum[k2 - 1] + Math.hypot(p2.x - q.x, p2.y - q.y));
+          if (k > 0) {
+            const q = pts[k - 1];
+            cum.push(cum[k - 1] + Math.hypot(p2.x - q.x, p2.y - q.y));
           }
         }
         const len = cum[cum.length - 1];
@@ -26479,8 +26513,8 @@ function buildGlobe(meta) {
         const step = closed ? len / m2 : m2 > 1 ? span / (m2 - 1) : 0;
         const row = [];
         let seg = 0;
-        for (let j = 0; j < m2; j++) {
-          const s2 = closed ? j * step : m2 > 1 ? inset + j * step : len / 2;
+        for (let j2 = 0; j2 < m2; j2++) {
+          const s2 = closed ? j2 * step : m2 > 1 ? inset + j2 * step : len / 2;
           while (seg < cum.length - 2 && cum[seg + 1] < s2) seg++;
           const c0 = cum[seg];
           const c1 = cum[seg + 1];
@@ -26518,8 +26552,8 @@ function buildGlobe(meta) {
     rows.forEach((row, i2) => {
       const take = per[i2];
       if (!take) return;
-      for (let j = 0; j < take; j++) {
-        const p2 = row[Math.min(row.length - 1, Math.floor(j * row.length / take))];
+      for (let j2 = 0; j2 < take; j2++) {
+        const p2 = row[Math.min(row.length - 1, Math.floor(j2 * row.length / take))];
         slots.push({
           x: p2.x,
           y: p2.y,
@@ -26530,7 +26564,7 @@ function buildGlobe(meta) {
         });
       }
     });
-    slots.sort((a2, b) => a2.y - b.y || a2.x - b.x);
+    slots.sort((a2, b2) => a2.y - b2.y || a2.x - b2.x);
     return assign(objects, slots, order, pitch);
   };
 }
@@ -26556,9 +26590,9 @@ function buildTiers(meta) {
     const r2 = fitRadius(objects[0].r > 0 ? objects[0].r : 3, dx);
     const slots = [];
     for (let i2 = 0; i2 < tiers2; i2++) {
-      for (let j = 0; j < per[i2]; j++) {
+      for (let j2 = 0; j2 < per[i2]; j2++) {
         slots.push({
-          x: cx + (j - (per[i2] - 1) / 2) * dx,
+          x: cx + (j2 - (per[i2] - 1) / 2) * dx,
           y: top + (i2 + 0.5) * dy,
           r: r2,
           row: i2
@@ -26786,7 +26820,7 @@ function build(meta) {
     const packed = rowSlots(region, dx, dx * rowRatio);
     if (!packed.cells.length) return [];
     const counts = allocate(
-      packed.cells.map((c2) => c2.cap),
+      packed.cells.map((c) => c.cap),
       objects.length
     );
     const r2 = fitRadius(objects[0].r > 0 ? objects[0].r : 3, dx);

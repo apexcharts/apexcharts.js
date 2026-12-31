@@ -1,19 +1,19 @@
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-class ye {
+class Ie {
   constructor(t = {}) {
     var _a;
     this.dark = null, this.contrast = null, this.handler = null;
     const e = (_a = t.host) != null ? _a : "undefined" == typeof window ? {} : window;
-    if (this.dark = ve(e, "(prefers-color-scheme: dark)"), this.contrast = ve(e, "(prefers-contrast: more)"), !this.dark && !this.contrast) return;
+    if (this.dark = Ke(e, "(prefers-color-scheme: dark)"), this.contrast = Ke(e, "(prefers-contrast: more)"), !this.dark && !this.contrast) return;
     const n = t.onChange;
-    n && (this.handler = () => n(this.state), we(this.dark, this.handler), we(this.contrast, this.handler));
+    n && (this.handler = () => n(this.state), _e(this.dark, this.handler), _e(this.contrast, this.handler));
   }
   get state() {
     var _a;
@@ -21,13 +21,13 @@ class ye {
     return { highContrast: (_a = null == (t = this.contrast) ? void 0 : t.matches) != null ? _a : false, mode: (null == (e = this.dark) ? void 0 : e.matches) ? "dark" : "light" };
   }
   get supports() {
-    return { contrast: be(this.contrast), scheme: be(this.dark) };
+    return { contrast: Oe(this.contrast), scheme: Oe(this.dark) };
   }
   dispose() {
-    this.handler && (Me(this.dark, this.handler), Me(this.contrast, this.handler), this.handler = null), this.dark = null, this.contrast = null;
+    this.handler && (Pe(this.dark, this.handler), Pe(this.contrast, this.handler), this.handler = null), this.dark = null, this.contrast = null;
   }
 }
-function ve(t, e) {
+function Ke(t, e) {
   var _a;
   var n;
   try {
@@ -36,13 +36,13 @@ function ve(t, e) {
     return null;
   }
 }
-function be(t) {
+function Oe(t) {
   return !!t && "not all" !== t.media;
 }
-function we(t, e) {
+function _e(t, e) {
   t && ("function" == typeof t.addEventListener ? t.addEventListener("change", e) : "function" == typeof t.addListener && t.addListener(e));
 }
-function Me(t, e) {
+function Pe(t, e) {
   t && ("function" == typeof t.removeEventListener ? t.removeEventListener("change", e) : "function" == typeof t.removeListener && t.removeListener(e));
 }
 const Environment = _core.__apex_Environment_Environment;
@@ -57,7 +57,7 @@ class OSThemeWatcher {
     if (w.config.theme.follow !== "os" || !Environment.isBrowser()) return;
     let watcher = ctx._osTheme;
     if (!watcher) {
-      watcher = new ye({
+      watcher = new Ie({
         host: (
           /** @type {any} */
           BrowserAPIs

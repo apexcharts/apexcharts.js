@@ -46,12 +46,12 @@ var __async = (__this, __arguments, generator) => {
         reject(e);
       }
     };
-    var step = (x2) => x2.done ? resolve2(x2.value) : Promise.resolve(x2.value).then(fulfilled, rejected);
+    var step = (x) => x.done ? resolve2(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
     step((generator = generator.apply(__this, __arguments)).next());
   });
 };
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
@@ -138,8 +138,8 @@ class SvgRenderer {
    * @param {number} y
    * @param {any} opts
    */
-  drawMarker(x2, y, opts = {}) {
-    return this.ctx.graphics.drawMarker(x2, y, opts);
+  drawMarker(x, y, opts = {}) {
+    return this.ctx.graphics.drawMarker(x, y, opts);
   }
   // ── capabilities: SVG supports everything the interface enumerates ──
   /** @param {string} _feature */
@@ -187,7 +187,7 @@ function hasCanvasUnsupportedFeature(w) {
   const fc = cfg.forecastDataPoints;
   const lc = po.line && po.line.colors;
   const states = cfg.states || {};
-  const badFill = (t) => [].concat(t).some((x2) => x2 === "pattern" || x2 === "image" || x2 === "gradient");
+  const badFill = (t) => [].concat(t).some((x) => x === "pattern" || x === "image" || x === "gradient");
   const badFilter = (st) => {
     const t = st && st.filter && st.filter.type;
     return t && !OK_FILTER_TYPES.includes(t);
@@ -391,8 +391,8 @@ function pivotRows(rows, spec = {}) {
       return;
     }
     const facet = row[by];
-    const x2 = row[xKey2];
-    if (facet === void 0 || facet === null || x2 === void 0 || x2 === null) {
+    const x = row[xKey2];
+    if (facet === void 0 || facet === null || x === void 0 || x === null) {
       skipped++;
       return;
     }
@@ -407,7 +407,7 @@ function pivotRows(rows, spec = {}) {
       data = /* @__PURE__ */ new Map();
       byName.set(name, data);
     }
-    const xk = x2 instanceof Date ? x2.getTime() : x2;
+    const xk = x instanceof Date ? x.getTime() : x;
     if (data.has(xk)) dupes++;
     const y = row[yKey];
     data.set(xk, y === void 0 ? null : y);
@@ -425,7 +425,7 @@ function pivotRows(rows, spec = {}) {
   const series = [];
   acc.forEach((byName, facet) => {
     byName.forEach((data, name) => {
-      const s = { name, data: Array.from(data, ([x2, y]) => ({ x: x2, y })) };
+      const s = { name, data: Array.from(data, ([x, y]) => ({ x, y })) };
       if (SERIES_FIELDS.indexOf(by) === -1) s[by] = facet;
       Object.defineProperty(s, PIVOT_FACET, { value: facet });
       series.push(s);
@@ -434,13 +434,13 @@ function pivotRows(rows, spec = {}) {
   return { series, warnings };
 }
 const DateTime = _core.__apex_DateTime;
-function xKey(x2, datetime) {
-  if (x2 instanceof Date) return x2.getTime();
-  if (datetime && typeof x2 === "string") {
-    const t = DateTime.prototype.parseDate(x2);
+function xKey(x, datetime) {
+  if (x instanceof Date) return x.getTime();
+  if (datetime && typeof x === "string") {
+    const t = DateTime.prototype.parseDate(x);
     if (!isNaN(t)) return t;
   }
-  return x2;
+  return x;
 }
 function detectForm(data) {
   if (!Array.isArray(data) || data.length === 0) return "empty";
@@ -459,9 +459,9 @@ function xKeyOf(d, form, datetime) {
   if (form === "object") return xKey(d.x, !!datetime);
   return void 0;
 }
-function placeholderFor(x2, form) {
-  if (form === "paired") return [x2, null];
-  if (form === "object") return { x: x2, y: null };
+function placeholderFor(x, form) {
+  if (form === "paired") return [x, null];
+  if (form === "object") return { x, y: null };
   return null;
 }
 function keyOf(s, i, by) {
@@ -481,8 +481,8 @@ function orderKeys(keys, order) {
     return order === "desc" ? sorted.reverse() : sorted;
   }
   if (Array.isArray(order)) {
-    const explicit = order.map(String).filter((k2) => keys.indexOf(k2) !== -1);
-    const rest = keys.filter((k2) => explicit.indexOf(k2) === -1);
+    const explicit = order.map(String).filter((k) => keys.indexOf(k) !== -1);
+    const rest = keys.filter((k) => explicit.indexOf(k) === -1);
     return explicit.concat(rest);
   }
   if (typeof order === "function") return keys.slice().sort(order);
@@ -506,12 +506,12 @@ function collectUnion(contributing, warnings, datetime) {
     sawKeyed = true;
     xForm = form;
     s.data.forEach((d) => {
-      const x2 = xKeyOf(d, form, datetime);
-      if (x2 === void 0) return;
-      const id = typeof x2 + ":" + String(x2);
+      const x = xKeyOf(d, form, datetime);
+      if (x === void 0) return;
+      const id = typeof x + ":" + String(x);
       if (!seen.has(id)) {
         seen.add(id);
-        unionX.push(x2);
+        unionX.push(x);
       }
     });
   });
@@ -520,7 +520,7 @@ function collectUnion(contributing, warnings, datetime) {
       "trellis: mixing x-keyed data ([x,y] / {x,y}) with plain value arrays; plain series are padded by position, not by x"
     );
   }
-  const xIsNumeric = sawKeyed && unionX.every((x2) => typeof x2 === "number" && isFinite(x2));
+  const xIsNumeric = sawKeyed && unionX.every((x) => typeof x === "number" && isFinite(x));
   if (xIsNumeric) unionX.sort((a, b) => Number(a) - Number(b));
   return { unionX, sawKeyed, plainMaxLen, xForm, xIsNumeric, datetime };
 }
@@ -562,12 +562,12 @@ function makeAligner(u, warnings, alignToUnion, list) {
     const hd = Array.isArray(s.highlightData) ? s.highlightData : null;
     let dup = 0;
     s.data.forEach((d, idx) => {
-      const x2 = xKeyOf(d, form, u.datetime);
-      if (x2 === void 0) return;
-      if (map.has(x2)) dup++;
+      const x = xKeyOf(d, form, u.datetime);
+      if (x === void 0) return;
+      if (map.has(x)) dup++;
       else {
-        map.set(x2, d);
-        if (hd) parts.set(x2, hd[idx]);
+        map.set(x, d);
+        if (hd) parts.set(x, hd[idx]);
       }
     });
     if (dup && !counted.has(s)) {
@@ -575,11 +575,11 @@ function makeAligner(u, warnings, alignToUnion, list) {
       dupes.set(name, (dupes.get(name) || 0) + dup);
     }
     out.data = u.unionX.map(
-      (x2) => map.has(x2) ? map.get(x2) : placeholderFor(x2, form)
+      (x) => map.has(x) ? map.get(x) : placeholderFor(x, form)
     );
     if (hd) {
       out.highlightData = u.unionX.map(
-        (x2) => parts.has(x2) ? parts.get(x2) : null
+        (x) => parts.has(x) ? parts.get(x) : null
       );
     }
     return out;
@@ -601,10 +601,10 @@ function placeholderSeries(splitResult, opts = {}) {
     boxPlot: [0, 0, 0, 0, 0]
   };
   const fill = opts.chartType && opts.chartType in zeroByType ? zeroByType[opts.chartType] : null;
-  const datum = (x2) => {
-    if (fill === null) return placeholderFor(x2, form);
+  const datum = (x) => {
+    if (fill === null) return placeholderFor(x, form);
     const y = Array.isArray(fill) ? fill.slice() : fill;
-    return form === "object" ? { x: x2, y } : [x2, y];
+    return form === "object" ? { x, y } : [x, y];
   };
   const data = form === "plain" ? splitResult.unionX.map(() => fill) : splitResult.unionX.map(datum);
   return { name: opts.name || splitResult.seriesNames[0] || "series-1", data };
@@ -625,11 +625,11 @@ function split(series, cfg = {}, host = {}) {
   const byKey = /* @__PURE__ */ new Map();
   const repeated = [];
   list.forEach((s, i) => {
-    const k2 = keyOf(s, i, s && s[PIVOT_FACET] !== void 0 ? PIVOT_FACET : by);
-    if (k2 === null) repeated.push(s);
+    const k = keyOf(s, i, s && s[PIVOT_FACET] !== void 0 ? PIVOT_FACET : by);
+    if (k === null) repeated.push(s);
     else {
-      if (!byKey.has(k2)) byKey.set(k2, []);
-      const arr = byKey.get(k2);
+      if (!byKey.has(k)) byKey.set(k, []);
+      const arr = byKey.get(k);
       if (arr) arr.push(s);
     }
   });
@@ -644,7 +644,7 @@ function split(series, cfg = {}, host = {}) {
     dropped = keys.length - cfg.limit;
     keys = keys.slice(0, cfg.limit);
   }
-  const contributing = keys.reduce((acc, k2) => acc.concat(byKey.get(k2) || []), []).concat(repeated);
+  const contributing = keys.reduce((acc, k) => acc.concat(byKey.get(k) || []), []).concat(repeated);
   const u = collectUnion(contributing, warnings, host.datetime);
   const { align, seriesNames, flush } = makeAligner(
     u,
@@ -705,8 +705,8 @@ function split2d(list, cfg, warnings, alignToUnion = true, datetime) {
   const repeated = [];
   const rowSeen = [];
   const colSeen = [];
-  const note = (arr, k2) => {
-    if (arr.indexOf(k2) === -1) arr.push(k2);
+  const note = (arr, k) => {
+    if (arr.indexOf(k) === -1) arr.push(k);
   };
   list.forEach((s, i) => {
     var _a, _b;
@@ -782,7 +782,7 @@ function split2d(list, cfg, warnings, alignToUnion = true, datetime) {
       const own = ((_a = cells.get(rk)) == null ? void 0 : _a.get(ck)) || [];
       const slice = own.concat(rowRepeats.get(rk) || []).concat(colRepeats.get(ck) || []).concat(repeated).map(align);
       panels.push({
-        key: [rk, ck].filter((k2) => k2 !== "").join(" / ") || "all",
+        key: [rk, ck].filter((k) => k !== "").join(" / ") || "all",
         rowKey: rk,
         colKey: ck,
         series: slice,
@@ -808,15 +808,15 @@ function split2d(list, cfg, warnings, alignToUnion = true, datetime) {
     warnings
   };
 }
-const S = 1e3;
-function x(t, e) {
+const L = 1e3;
+function T(t, e) {
   const n = t.length;
   if (0 === n) return NaN;
   if (1 === n) return t[0];
   const r = (n - 1) * e, s = Math.floor(r), i = Math.ceil(r);
   return s === i ? t[s] : t[s] + (t[i] - t[s]) * (r - s);
 }
-function A(t, e, n) {
+function j(t, e, n) {
   const r = t.length, s = (t2) => e / Math.max(1, Math.ceil(t2)), i = () => s(Math.log2(r) + 1);
   switch (n) {
     case "sqrt":
@@ -840,11 +840,11 @@ function A(t, e, n) {
       return e2 > 0 ? { width: 3.49 * e2 * Math.pow(r, -1 / 3), rule: "scott" } : { width: i(), rule: "sturges" };
     }
     case "fd": {
-      const e2 = x(t, 0.75) - x(t, 0.25);
+      const e2 = T(t, 0.75) - T(t, 0.25);
       return e2 > 0 ? { width: 2 * e2 * Math.pow(r, -1 / 3), rule: "fd" } : { width: i(), rule: "sturges" };
     }
     case "auto": {
-      const e2 = i(), n2 = x(t, 0.75) - x(t, 0.25);
+      const e2 = i(), n2 = T(t, 0.75) - T(t, 0.25);
       if (n2 <= 0) return { width: e2, rule: "sturges" };
       const s2 = 2 * n2 * Math.pow(r, -1 / 3);
       return s2 < e2 ? { width: s2, rule: "fd" } : { width: e2, rule: "sturges" };
@@ -853,7 +853,7 @@ function A(t, e, n) {
       return { width: i(), rule: "sturges" };
   }
 }
-function k(t, e = {}) {
+function D(t, e = {}) {
   if (!Array.isArray(t) || 0 === t.length) return null;
   const n = t.slice().sort(((t2, e2) => t2 - e2));
   let r = n[0], s = n[n.length - 1];
@@ -871,19 +871,19 @@ function k(t, e = {}) {
   if ("number" == typeof e.binWidth && e.binWidth > 0) l = e.binWidth, a = "binWidth";
   else if ("number" == typeof e.bins && e.bins >= 1) l = o / Math.floor(e.bins), a = "count";
   else {
-    const t2 = A(n, o, "string" == typeof e.bins ? e.bins : "auto");
+    const t2 = j(n, o, "string" == typeof e.bins ? e.bins : "auto");
     l = t2.width, a = t2.rule;
   }
   (!Number.isFinite(l) || l <= 0) && (l = o);
   let c = Math.ceil(o / l);
   (!Number.isFinite(c) || c < 1) && (c = 1);
   let u = false;
-  c > S && (c = S, u = true), l = o / c;
+  c > L && (c = L, u = true), l = o / c;
   const d = new Array(c + 1);
   for (let t2 = 0; t2 <= c; t2++) d[t2] = r + t2 * l;
   return d[c] = Math.max(d[c], s), { edges: d, binWidth: l, rule: a, capped: u };
 }
-function N(t, e) {
+function R(t, e) {
   const n = e.length - 1;
   if (!(t >= e[0]) || t > e[n]) return -1;
   if (t === e[n]) return n - 1;
@@ -903,10 +903,10 @@ function N(t, e) {
   }
   return -1;
 }
-function C(t, e) {
+function F(t, e) {
   const n = new Array(Math.max(0, e.length - 1)).fill(0);
   for (let r = 0; r < t.length; r++) {
-    const s = N(t[r], e);
+    const s = R(t[r], e);
     s >= 0 && n[s]++;
   }
   return n;
@@ -931,7 +931,7 @@ function kernelDensity(values, opts = {}) {
   let h = opts.bandwidth;
   if (!(typeof h === "number" && h > 0)) {
     const sd = stdDev(sorted);
-    const iqr = x(sorted, 0.75) - x(sorted, 0.25);
+    const iqr = T(sorted, 0.75) - T(sorted, 0.25);
     const spread = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
     h = 0.9 * spread * Math.pow(n, -1 / 5);
   }
@@ -954,13 +954,13 @@ function kernelDensity(values, opts = {}) {
   const norm = 1 / (n * h * Math.sqrt(2 * Math.PI));
   const density = [];
   for (let g = 0; g < steps; g++) {
-    const x2 = lo + g * step;
+    const x = lo + g * step;
     let sum = 0;
     for (let i = 0; i < n; i++) {
-      const z = (x2 - sorted[i]) / h;
+      const z = (x - sorted[i]) / h;
       sum += Math.exp(-0.5 * z * z);
     }
-    density.push([x2, sum * norm]);
+    density.push([x, sum * norm]);
   }
   return { density, bandwidth: h };
 }
@@ -1038,7 +1038,7 @@ function buildTypeFrames(splitResult, cfg, hostConfig, chartType) {
       (p) => p.series.map((s) => observationValues(s.data))
     );
     const union = panelSeriesVals.flat(2);
-    const binning = k(union, {
+    const binning = D(union, {
       bins: hcfg.bins,
       binWidth: hcfg.binWidth,
       range: hcfg.range
@@ -1055,7 +1055,7 @@ function buildTypeFrames(splitResult, cfg, hostConfig, chartType) {
       panelSeriesVals.forEach(
         (seriesVals) => seriesVals.forEach((vals) => {
           if (!vals.length) return;
-          const ys = normalizeCounts(C(vals, edges), {
+          const ys = normalizeCounts(F(vals, edges), {
             normalize: hcfg.normalize,
             cumulative: hcfg.cumulative,
             binWidth: binning.binWidth
@@ -1206,8 +1206,8 @@ function extendByDatum(d, ext, pos) {
     }
   });
 }
-function partOf(s, d, j) {
-  const p = d && typeof d === "object" && !Array.isArray(d) && "highlight" in d ? d.highlight : Array.isArray(s.highlightData) ? s.highlightData[j] : null;
+function partOf(s, d, j2) {
+  const p = d && typeof d === "object" && !Array.isArray(d) && "highlight" in d ? d.highlight : Array.isArray(s.highlightData) ? s.highlightData[j2] : null;
   return typeof p === "number" && isFinite(p) ? p : null;
 }
 function decimalCount(v) {
@@ -1239,9 +1239,9 @@ function yExtent(panels, parts = false, pos = false) {
   panels.forEach(
     (p) => p.series.forEach((s) => {
       if (!Array.isArray(s.data)) return;
-      s.data.forEach((d, j) => {
+      s.data.forEach((d, j2) => {
         extendByDatum(d, ext, pos);
-        const v = parts ? partOf(s, d, j) : null;
+        const v = parts ? partOf(s, d, j2) : null;
         if (v !== null) extendByDatum(v, ext, pos);
       });
     })
@@ -1277,24 +1277,24 @@ function stackedYExtent(panels, opts = {}) {
         return;
       }
       const key = String((_a = s.group) != null ? _a : "");
-      const pile = (k2) => {
-        const acc2 = groups.get(k2) || { pos: [], neg: [] };
-        groups.set(k2, acc2);
+      const pile = (k) => {
+        const acc2 = groups.get(k) || { pos: [], neg: [] };
+        groups.set(k, acc2);
         return acc2;
       };
       const acc = pile(key);
       const parts = opts.parts ? pile("~" + key) : null;
-      s.data.forEach((d, j) => {
-        [acc, parts].forEach((a, k2) => {
+      s.data.forEach((d, j2) => {
+        [acc, parts].forEach((a, k) => {
           if (!a) return;
-          if (a.pos[j] === void 0) {
-            a.pos[j] = 0;
-            a.neg[j] = 0;
+          if (a.pos[j2] === void 0) {
+            a.pos[j2] = 0;
+            a.neg[j2] = 0;
           }
-          const v = k2 ? partOf(s, d, j) : scalarY(d);
+          const v = k ? partOf(s, d, j2) : scalarY(d);
           if (v === null) return;
-          if (v > 0) a.pos[j] += v;
-          else a.neg[j] += v;
+          if (v > 0) a.pos[j2] += v;
+          else a.neg[j2] += v;
         });
       });
     });
@@ -1311,12 +1311,12 @@ function yExtentInWindow(panels, _xForm, xMin, xMax, parts = false) {
   panels.forEach(
     (p) => p.series.forEach((s) => {
       if (!Array.isArray(s.data)) return;
-      s.data.forEach((d, j) => {
+      s.data.forEach((d, j2) => {
         if (d === null || typeof d !== "object") return;
-        const x2 = Number(xKey(Array.isArray(d) ? d[0] : d.x, true));
-        if (!isFinite(x2) || x2 < xMin || x2 > xMax) return;
+        const x = Number(xKey(Array.isArray(d) ? d[0] : d.x, true));
+        if (!isFinite(x) || x < xMin || x > xMax) return;
         extendByDatum(d, ext);
-        const v = parts ? partOf(s, d, j) : null;
+        const v = parts ? partOf(s, d, j2) : null;
         if (v !== null) extendByDatum(v, ext);
       });
     })
@@ -1328,13 +1328,13 @@ function resolve(splitResult, cfg = {}, host = {}) {
   const scales = cfg.scales || {};
   const xMode = scales.x || "shared";
   const yMode = scales.y || "shared";
-  let x2 = null;
+  let x = null;
   if (xMode === "shared" && splitResult.xIsNumeric && splitResult.unionX.length) {
     const xs = (
       /** @type {number[]} */
       splitResult.unionX
     );
-    x2 = { min: xs[0], max: xs[xs.length - 1] };
+    x = { min: xs[0], max: xs[xs.length - 1] };
   }
   const barFamily = ["bar", "column", "histogram"].includes(host.chartType || "");
   const yaxes = host.yaxis || [];
@@ -1351,9 +1351,9 @@ function resolve(splitResult, cfg = {}, host = {}) {
     const ya = yaxes[ai] || {};
     if (ya.logarithmic && ext.min > 0) {
       const b = ya.logBase || 10;
-      const L = (v) => +(Math.log(v) / Math.log(b)).toFixed(9);
-      const lo = Math.floor(L(ext.min));
-      const hi = Math.max(lo + 1, Math.ceil(L(ext.max)));
+      const L2 = (v) => +(Math.log(v) / Math.log(b)).toFixed(9);
+      const lo = Math.floor(L2(ext.min));
+      const hi = Math.max(lo + 1, Math.ceil(L2(ext.max)));
       return {
         min: __pow(b, lo),
         max: __pow(b, hi),
@@ -1388,13 +1388,13 @@ function resolve(splitResult, cfg = {}, host = {}) {
     const groups = /* @__PURE__ */ new Map();
     splitResult.panels.forEach((p) => {
       var _a;
-      const k2 = (_a = p[dim]) != null ? _a : "";
-      groups.set(k2, (groups.get(k2) || []).concat(p));
+      const k = (_a = p[dim]) != null ? _a : "";
+      groups.set(k, (groups.get(k) || []).concat(p));
     });
     const out = /* @__PURE__ */ new Map();
-    groups.forEach((panels, k2) => {
+    groups.forEach((panels, k) => {
       const b = boundsOf(panels);
-      if (b) out.set(k2, b);
+      if (b) out.set(k, b);
     });
     return out;
   };
@@ -1407,7 +1407,7 @@ function resolve(splitResult, cfg = {}, host = {}) {
   const palette = Array.isArray(host.userColors) && host.userColors.length ? host.userColors : palettes[host.palette || ""] || palettes.palette1;
   const names = splitResult.seriesNames;
   const colorOf = (name) => palette[Math.max(0, names.indexOf(name)) % palette.length];
-  return { x: x2, y, rowY, colY, colorOf, palette };
+  return { x, y, rowY, colY, colorOf, palette };
 }
 const DEFAULT_MIN_PANEL_HEIGHT = 80;
 function lastRowFor(c, panelCount, cols, rows) {
@@ -1486,7 +1486,7 @@ function mixColors(c1, c2, t) {
   const a = Utils.parseColor(normalizeHex(c1));
   const b = Utils.parseColor(normalizeHex(c2));
   if (!a || !b) return c1;
-  return toHex(a.map((v, k2) => lerp(v, b[k2], t)));
+  return toHex(a.map((v, k) => lerp(v, b[k], t)));
 }
 function toHex(c) {
   return "#" + c.slice(0, 3).map(toHexPair).join("") + (c[3] < 1 ? toHexPair(c[3] * 255) : "");
@@ -1495,21 +1495,21 @@ function normalizeHex(c) {
   const rgba = typeof c === "string" ? Utils.parseColor(c.trim()) : null;
   return rgba ? toHex(rgba) : "#000000";
 }
-function colorValueOf(w, i, j) {
+function colorValueOf(w, i, j2) {
   const series = (
     /** @type {any} */
     w.config.series[i]
   );
-  const datum = series && Array.isArray(series.data) ? series.data[j] : null;
-  return colorValueOfDatum(w, datum, i, j);
+  const datum = series && Array.isArray(series.data) ? series.data[j2] : null;
+  return colorValueOfDatum(w, datum, i, j2);
 }
-function colorValueOfDatum(w, datum, i, j) {
+function colorValueOfDatum(w, datum, i, j2) {
   var _a, _b, _c;
   if (!datum || typeof datum !== "object") return null;
   const accessor = (_c = (_b = (_a = w.config.plotOptions) == null ? void 0 : _a.treemap) == null ? void 0 : _b.colorScale) == null ? void 0 : _c.colorValue;
   let raw;
   if (typeof accessor === "function") {
-    raw = accessor(datum, { seriesIndex: i, dataPointIndex: j, w });
+    raw = accessor(datum, { seriesIndex: i, dataPointIndex: j2, w });
   } else if (typeof accessor === "string") {
     raw = datum[accessor];
   } else {
@@ -1532,19 +1532,19 @@ function resolveStops(cfg, min, max, midpoint, explicit, el) {
   if (midpoint != null && n >= 3) {
     const mid = Math.floor((n - 1) / 2);
     const out = [];
-    for (let k2 = 0; k2 <= mid; k2++) {
-      out.push({ value: lerp(min, midpoint, k2 / mid), color: colors[k2] });
+    for (let k = 0; k <= mid; k++) {
+      out.push({ value: lerp(min, midpoint, k / mid), color: colors[k] });
     }
-    for (let k2 = mid + 1; k2 < n; k2++) {
+    for (let k = mid + 1; k < n; k++) {
       out.push({
-        value: lerp(midpoint, max, (k2 - mid) / (n - 1 - mid)),
-        color: colors[k2]
+        value: lerp(midpoint, max, (k - mid) / (n - 1 - mid)),
+        color: colors[k]
       });
     }
     return out;
   }
-  return colors.map((c, k2) => ({
-    value: lerp(min, max, k2 / (n - 1)),
+  return colors.map((c, k) => ({
+    value: lerp(min, max, k / (n - 1)),
     color: c
   }));
 }
@@ -1564,8 +1564,8 @@ function buildContinuousScale(w) {
   for (let i = 0; i < series.length; i++) {
     const data = series[i] && series[i].data;
     if (!Array.isArray(data)) continue;
-    for (let j = 0; j < data.length; j++) {
-      const v = colorValueOfDatum(w, data[j], i, j);
+    for (let j2 = 0; j2 < data.length; j2++) {
+      const v = colorValueOfDatum(w, data[j2], i, j2);
       if (v == null) continue;
       found = true;
       if (v < dataMin) dataMin = v;
@@ -1611,10 +1611,10 @@ function buildContinuousScale(w) {
     if (v <= stops[0].value) return stops[0].color;
     const last = stops[stops.length - 1];
     if (v >= last.value) return last.color;
-    for (let k2 = 1; k2 < stops.length; k2++) {
-      const hi = stops[k2];
+    for (let k = 1; k < stops.length; k++) {
+      const hi = stops[k];
       if (v <= hi.value) {
-        const lo = stops[k2 - 1];
+        const lo = stops[k - 1];
         const span2 = hi.value - lo.value;
         const t = span2 === 0 ? 0 : (v - lo.value) / span2;
         return mixColors(lo.color, hi.color, t);
@@ -1635,11 +1635,11 @@ function buildContinuousScale(w) {
 function shadePercent(w, chartType, p, negRange) {
   const opts = w.config.plotOptions[chartType];
   const shadeIntensity = opts.shadeIntensity;
-  const k2 = shadeIntensity * 1.25;
+  const k = shadeIntensity * 1.25;
   if (w.globals.hasNegs || negRange) {
-    return opts.reverseNegativeShade ? (p < 0 ? p : 1 - p) * k2 : p <= 0 ? 1 - (1 + p) * shadeIntensity : (1 - p) * shadeIntensity;
+    return opts.reverseNegativeShade ? (p < 0 ? p : 1 - p) * k : p <= 0 ? 1 - (1 + p) * shadeIntensity : (1 - p) * shadeIntensity;
   }
-  return chartType === "treemap" ? (1 - p) * k2 : 1 - p;
+  return chartType === "treemap" ? (1 - p) * k : 1 - p;
 }
 const TooltipUtils = _core.__apex_tooltip_Utils;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -1793,9 +1793,9 @@ class HeatmapGradientLegend {
       const labelFontSize = ((_d = cfg.labelStyle) == null ? void 0 : _d.fontSize) || "11px";
       const labelFontFamily = ((_e = cfg.labelStyle) == null ? void 0 : _e.fontFamily) || w.config.chart.fontFamily;
       const fmt = this._getFormatter();
-      const makeLabel = (text, x2, y, anchor) => {
+      const makeLabel = (text, x, y, anchor) => {
         const t = BrowserAPIs.createElementNS(SVG_NS, "text");
-        t.setAttribute("x", String(x2));
+        t.setAttribute("x", String(x));
         t.setAttribute("y", String(y));
         t.setAttribute("text-anchor", anchor);
         t.setAttribute("dominant-baseline", "middle");
@@ -1957,11 +1957,11 @@ class HeatmapGradientLegend {
       }
     } else {
       const availableWidth = chartWidth - svgWidth - edgePad * 2;
-      let x2;
-      if (align === "start") x2 = edgePad;
-      else if (align === "end") x2 = edgePad + Math.max(0, availableWidth);
-      else x2 = edgePad + Math.max(0, availableWidth) / 2;
-      elLegendWrap.style.left = x2 + userOffsetX + "px";
+      let x;
+      if (align === "start") x = edgePad;
+      else if (align === "end") x = edgePad + Math.max(0, availableWidth);
+      else x = edgePad + Math.max(0, availableWidth) / 2;
+      elLegendWrap.style.left = x + userOffsetX + "px";
       if (position === "top") {
         elLegendWrap.style.top = edgePad + userOffsetY + "px";
       } else {
@@ -2165,14 +2165,14 @@ class HeatmapGradientLegend {
     if (!opts || typeof opts !== "object") return;
     const w = opts.w || this.w;
     const i = opts.seriesIndex;
-    const j = opts.dataPointIndex;
-    if (typeof i !== "number" || typeof j !== "number") return;
+    const j2 = opts.dataPointIndex;
+    if (typeof i !== "number" || typeof j2 !== "number") return;
     if (!HeatmapGradientLegend.supports(w)) return;
     let val;
     if (this._continuous) {
-      val = colorValueOf(w, i, j);
+      val = colorValueOf(w, i, j2);
     } else {
-      val = (_c = (_b = (_a = w.seriesData) == null ? void 0 : _a.series) == null ? void 0 : _b[i]) == null ? void 0 : _c[j];
+      val = (_c = (_b = (_a = w.seriesData) == null ? void 0 : _a.series) == null ? void 0 : _b[i]) == null ? void 0 : _c[j2];
     }
     if (val == null || Number.isNaN(val)) return;
     this._positionArrow(val);
@@ -2318,8 +2318,8 @@ class HeatmapGradientLegend {
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
       if (!row) continue;
-      for (let j = 0; j < row.length; j++) {
-        const v = row[j];
+      for (let j2 = 0; j2 < row.length; j2++) {
+        const v = row[j2];
         if (v == null || Number.isNaN(v)) continue;
         if (v < dataMin) dataMin = v;
         if (v > dataMax) dataMax = v;
@@ -2539,23 +2539,23 @@ class TrellisChrome {
    */
   buildTitle(host) {
     const config = this.trellis.w.config;
-    const make = (k2) => {
+    const make = (k) => {
       var _a, _b, _c;
-      const cfg = config[k2];
+      const cfg = config[k];
       if (!cfg || !cfg.text) return null;
       const el = BrowserAPIs.createElement("div");
-      el.className = "apexcharts-trellis-" + k2;
+      el.className = "apexcharts-trellis-" + k;
       el.textContent = cfg.text;
       const { fontSize, fontWeight, fontFamily, color } = cfg.style || {};
       const s = el.style;
       if (fontSize) s.fontSize = fontSize;
-      const fw = k2 === "title" ? (_c = (_b = (_a = this.trellis.ctx.opts) == null ? void 0 : _a.title) == null ? void 0 : _b.style) == null ? void 0 : _c.fontWeight : fontWeight;
+      const fw = k === "title" ? (_c = (_b = (_a = this.trellis.ctx.opts) == null ? void 0 : _a.title) == null ? void 0 : _b.style) == null ? void 0 : _c.fontWeight : fontWeight;
       if (fw) s.fontWeight = String(fw);
       if (fontFamily) s.fontFamily = fontFamily;
-      if (color || k2 !== "title") {
+      if (color || k !== "title") {
         s.color = color || "var(--apx-fore, var(--apx-trellis-fore, #373d3f))";
       }
-      if (k2 !== "title") s.padding = "0 0 6px";
+      if (k !== "title") s.padding = "0 0 6px";
       if (cfg.align && cfg.align !== "left") s.textAlign = cfg.align;
       host.appendChild(el);
       return el;
@@ -3037,11 +3037,11 @@ class TrellisSync {
     let hoverTarget = null;
     const cache = /* @__PURE__ */ new WeakMap();
     const crosshair = (cell) => {
-      let x2 = cache.get(cell);
-      if (!x2 || !cell.contains(x2)) {
-        cache.set(cell, x2 = cell.querySelector(".apexcharts-xcrosshairs"));
+      let x = cache.get(cell);
+      if (!x || !cell.contains(x)) {
+        cache.set(cell, x = cell.querySelector(".apexcharts-xcrosshairs"));
       }
-      return x2;
+      return x;
     };
     const ATTRS = ["x", "x1", "x2"];
     const apply = () => {
@@ -3050,14 +3050,14 @@ class TrellisSync {
       const vals = source && source.classList.contains("apexcharts-active") && ATTRS.map((a) => source.getAttribute(a) || "0");
       this.trellis.panels.forEach((p) => {
         if (!p.cellEl || p.cellEl === cell) return;
-        const x2 = crosshair(p.cellEl);
-        if (!x2) return;
+        const x = crosshair(p.cellEl);
+        if (!x) return;
         if (vals) {
           ATTRS.forEach((a, i) => {
-            if (x2.getAttribute(a) !== vals[i]) x2.setAttribute(a, vals[i]);
+            if (x.getAttribute(a) !== vals[i]) x.setAttribute(a, vals[i]);
           });
         }
-        x2.classList.toggle("apexcharts-active", !!vals);
+        x.classList.toggle("apexcharts-active", !!vals);
       });
     };
     const loop = () => {
@@ -3076,8 +3076,8 @@ class TrellisSync {
         raf2 = 0;
       }
       this.trellis.panels.forEach((p) => {
-        const x2 = p.cellEl && crosshair(p.cellEl);
-        if (x2) x2.classList.remove("apexcharts-active");
+        const x = p.cellEl && crosshair(p.cellEl);
+        if (x) x.classList.remove("apexcharts-active");
       });
     };
     elGrid.addEventListener("mousemove", move, { passive: true });
@@ -3284,11 +3284,11 @@ class TrellisVirtual {
     const sibling = this.trellis.panels.find((p) => p !== skip && p.chart);
     if (!sibling || !sibling.chart) return null;
     const w = sibling.chart.w;
-    const x2 = w.config.xaxis || {};
+    const x = w.config.xaxis || {};
     const y0 = Array.isArray(w.config.yaxis) ? w.config.yaxis[0] : w.config.yaxis;
     return {
       zoomed: !!w.interact.zoomed,
-      x: x2.min != null || x2.max != null ? { min: x2.min, max: x2.max } : null,
+      x: x.min != null || x.max != null ? { min: x.min, max: x.max } : null,
       y: y0 && (y0.min != null || y0.max != null) ? { min: y0.min, max: y0.max, tickAmount: y0.tickAmount } : null
     };
   }
@@ -3302,11 +3302,11 @@ class TrellisVirtual {
   _patchYaxis(opts, patch) {
     const arr = Array.isArray(opts.yaxis) ? opts.yaxis : opts.yaxis ? [opts.yaxis] : [{}];
     arr.forEach((entry) => {
-      Object.keys(patch).forEach((k2) => {
-        if (k2 === "labels") {
+      Object.keys(patch).forEach((k) => {
+        if (k === "labels") {
           entry.labels = __spreadValues(__spreadValues({}, entry.labels || {}), patch.labels);
         } else {
-          entry[k2] = patch[k2];
+          entry[k] = patch[k];
         }
       });
     });
@@ -3623,22 +3623,22 @@ class TrellisTooltip {
     if (baseEl && baseEl.querySelector(".apexcharts-svg") && plot.height && (clientY < plot.top || clientY > plot.top + plot.height)) {
       return -1;
     }
-    let j;
+    let j2;
     if (gl.isBarHorizontal) {
-      j = Math.floor(
+      j2 = Math.floor(
         (clientY - plot.top) / plot.zoom / (w.layout.gridHeight / n)
       );
     } else if (w.axisFlags && w.axisFlags.isXNumeric) {
       const xs = gl.seriesX.find((a) => a.length) || [];
-      const x2 = AxisMapping.pxToDataX(w, hoverX);
-      j = 0;
+      const x = AxisMapping.pxToDataX(w, hoverX);
+      j2 = 0;
       for (let i = 1; i < xs.length; i++) {
-        if (Math.abs(xs[i] - x2) < Math.abs(xs[j] - x2)) j = i;
+        if (Math.abs(xs[i] - x) < Math.abs(xs[j2] - x)) j2 = i;
       }
     } else {
-      j = (BAR_PATHWAY_TYPES.includes(w.config.chart.type) || w.config.xaxis.tickPlacement === "between") && !w.config.xaxis.convertedCatToNumeric ? Math.ceil(hoverX / (gridWidth / n)) - 1 : Math.round(hoverX / (gridWidth / Math.max(1, n - 1)));
+      j2 = (BAR_PATHWAY_TYPES.includes(w.config.chart.type) || w.config.xaxis.tickPlacement === "between") && !w.config.xaxis.convertedCatToNumeric ? Math.ceil(hoverX / (gridWidth / n)) - 1 : Math.round(hoverX / (gridWidth / Math.max(1, n - 1)));
     }
-    return Math.max(0, Math.min(n - 1, j));
+    return Math.max(0, Math.min(n - 1, j2));
   }
   /**
    * One series' formatted value in one panel at index j, or null when there
@@ -3649,11 +3649,11 @@ class TrellisTooltip {
    * @param {number} nameIdx trellis-wide series index (formatter arg)
    * @param {number} j
    */
-  _valueAt(slice, name, nameIdx, j) {
+  _valueAt(slice, name, nameIdx, j2) {
     var _a, _b;
     const s = slice.series.find((sr) => sr.name === name);
     if (!s || !Array.isArray(s.data)) return null;
-    const d = s.data[j];
+    const d = s.data[j2];
     if (d === null || d === void 0) return null;
     let y = d;
     if (Array.isArray(d)) y = d[1];
@@ -3667,7 +3667,7 @@ class TrellisTooltip {
       if (formatter) {
         try {
           return String(
-            formatter(v, { seriesIndex: nameIdx, dataPointIndex: j, w: null })
+            formatter(v, { seriesIndex: nameIdx, dataPointIndex: j2, w: null })
           );
         } catch (e) {
           return String(v);
@@ -3696,8 +3696,8 @@ class TrellisTooltip {
     this._e = e;
     const cell = e.target && e.target.closest ? e.target.closest(".apexcharts-trellis-cell") : null;
     const hovered = cell ? t.panels.find((p) => p.cellEl === cell) : void 0;
-    const j = hovered && hovered.chart ? this._hoverIndex(hovered.chart, e.clientX, e.clientY) : -1;
-    if (!hovered || j === -1) {
+    const j2 = hovered && hovered.chart ? this._hoverIndex(hovered.chart, e.clientX, e.clientY) : -1;
+    if (!hovered || j2 === -1) {
       card.classList.remove("apexcharts-trellis-tooltip-active");
       this._key = null;
       return;
@@ -3707,7 +3707,7 @@ class TrellisTooltip {
       titleEl = this._titleEl = cell.querySelector(".apexcharts-tooltip-title");
     }
     const title = titleEl && titleEl.textContent || "";
-    const key = hovered.key + "\n" + j + "\n" + title;
+    const key = hovered.key + "\n" + j2 + "\n" + title;
     if (key !== this._key || split2 !== this._split || t.scales !== this._scales) {
       this._key = key;
       this._split = split2;
@@ -3716,7 +3716,7 @@ class TrellisTooltip {
       split2.panels.forEach((slice) => {
         let vals = "";
         split2.seriesNames.forEach((name, ni) => {
-          const v = this._valueAt(slice, name, ni, j);
+          const v = this._valueAt(slice, name, ni, j2);
           if (v === null) return;
           const color = t.scales ? t.scales.colorOf(name) : "#008FFB";
           vals += `<span class="apexcharts-trellis-tooltip-val"><span class="apexcharts-trellis-tooltip-marker" style="background:${escapeAttr$1(
@@ -3732,15 +3732,15 @@ class TrellisTooltip {
     } else if (!moved) return;
     const wrapRect = elWrap.getBoundingClientRect();
     const zoom = this._zoom || 1;
-    let x2 = (e.clientX - wrapRect.left) / zoom + CURSOR_PAD;
+    let x = (e.clientX - wrapRect.left) / zoom + CURSOR_PAD;
     let y = (e.clientY - wrapRect.top) / zoom + CURSOR_PAD;
     const cw = card.offsetWidth;
     const ch = card.offsetHeight;
     const wrapWidth = wrapRect.width / zoom;
     const wrapHeight = wrapRect.height / zoom;
-    if (x2 + cw > wrapWidth - 4) x2 = Math.max(4, x2 - cw - CURSOR_PAD * 2);
+    if (x + cw > wrapWidth - 4) x = Math.max(4, x - cw - CURSOR_PAD * 2);
     if (y + ch > wrapHeight - 4) y = Math.max(4, y - ch - CURSOR_PAD * 2);
-    card.style.left = `${Math.round(x2)}px`;
+    card.style.left = `${Math.round(x)}px`;
     card.style.top = `${Math.round(y)}px`;
   }
   destroy() {
@@ -4002,19 +4002,19 @@ class TrellisExports {
       return /[",;\t\r\n]/.test(s) || s.indexOf(delimiter) !== -1 || s.indexOf(lineDelimiter) !== -1 ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const cats = split2.xForm === "plain" && (((_d = w.config.xaxis.categories) == null ? void 0 : _d.length) ? w.config.xaxis.categories : w.config.labels || []);
-    const xOut = (x2) => {
+    const xOut = (x) => {
       var _a2;
-      if (cats) x2 = (_a2 = cats[x2]) != null ? _a2 : x2 + 1;
-      if (Array.isArray(x2)) x2 = x2.join(" ");
-      return isDatetime && typeof x2 === "number" ? new Date(x2).toISOString() : x2;
+      if (cats) x = (_a2 = cats[x]) != null ? _a2 : x + 1;
+      if (Array.isArray(x)) x = x.join(" ");
+      return isDatetime && typeof x === "number" ? new Date(x).toISOString() : x;
     };
     const names = split2.seriesNames;
     const lines = [
       ["x", "facet", ...names].map((v) => cell(v)).join(delimiter)
     ];
     split2.panels.forEach((slice) => {
-      split2.unionX.forEach((x2, i) => {
-        const row = [xOut(x2), slice.key];
+      split2.unionX.forEach((x, i) => {
+        const row = [xOut(x), slice.key];
         names.forEach((name) => {
           const s = slice.series.find((sr) => sr.name === name);
           if (!s || !Array.isArray(s.data)) {
@@ -5409,7 +5409,7 @@ class Trellis {
     if (!options || typeof options !== "object") return false;
     const keys = Object.keys(options);
     if (!keys.length) return false;
-    return keys.every((k2) => PANEL_ONLY_OPTIONS.includes(k2));
+    return keys.every((k) => PANEL_ONLY_OPTIONS.includes(k));
   }
   /**
    * Re-derive each live panel's options from the host's (already merged)

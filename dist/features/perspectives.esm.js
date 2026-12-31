@@ -5,18 +5,18 @@ var __getOwnPropSymbols = Object.getOwnPropertySymbols;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __propIsEnum = Object.prototype.propertyIsEnumerable;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __spreadValues = (a2, b) => {
-  for (var prop in b || (b = {}))
-    if (__hasOwnProp.call(b, prop))
-      __defNormalProp(a2, prop, b[prop]);
+var __spreadValues = (a2, b2) => {
+  for (var prop in b2 || (b2 = {}))
+    if (__hasOwnProp.call(b2, prop))
+      __defNormalProp(a2, prop, b2[prop]);
   if (__getOwnPropSymbols)
-    for (var prop of __getOwnPropSymbols(b)) {
-      if (__propIsEnum.call(b, prop))
-        __defNormalProp(a2, prop, b[prop]);
+    for (var prop of __getOwnPropSymbols(b2)) {
+      if (__propIsEnum.call(b2, prop))
+        __defNormalProp(a2, prop, b2[prop]);
     }
   return a2;
 };
-var __spreadProps = (a2, b) => __defProps(a2, __getOwnPropDescs(b));
+var __spreadProps = (a2, b2) => __defProps(a2, __getOwnPropDescs(b2));
 var __async = (__this, __arguments, generator) => {
   return new Promise((resolve, reject) => {
     var fulfilled = (value) => {
@@ -33,12 +33,12 @@ var __async = (__this, __arguments, generator) => {
         reject(e2);
       }
     };
-    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    var step = (x2) => x2.done ? resolve(x2.value) : Promise.resolve(x2.value).then(fulfilled, rejected);
     step((generator = generator.apply(__this, __arguments)).next());
   });
 };
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
@@ -77,10 +77,10 @@ function addMethodName(kind) {
       return null;
   }
 }
-function captureAnnotations(w, ctx) {
-  const staticAnno = w.config.annotations ? Utils.clone(w.config.annotations) : null;
+function captureAnnotations(w2, ctx) {
+  const staticAnno = w2.config.annotations ? Utils.clone(w2.config.annotations) : null;
   const dynamic = [];
-  const mem = w.globals.memory && w.globals.memory.methodsToExec || [];
+  const mem = w2.globals.memory && w2.globals.memory.methodsToExec || [];
   for (const entry of mem) {
     if (!entry || entry.label !== "addAnnotation") continue;
     const kind = annotationKind(entry.method, ctx);
@@ -95,15 +95,15 @@ function captureMeasure(ctx) {
   const pins = m2.getPins();
   return Array.isArray(pins) && pins.length ? { pins } : null;
 }
-function captureViewState(w, ctx) {
+function captureViewState(w2, ctx) {
   var _a, _b;
-  const cfgX = w.config.xaxis || {};
-  const cfgYArr = Array.isArray(w.config.yaxis) ? w.config.yaxis : w.config.yaxis ? [w.config.yaxis] : [];
+  const cfgX = w2.config.xaxis || {};
+  const cfgYArr = Array.isArray(w2.config.yaxis) ? w2.config.yaxis : w2.config.yaxis ? [w2.config.yaxis] : [];
   const yWindows = cfgYArr.map(
     (y2) => axisWindow(y2 && y2.min, y2 && y2.max)
   );
   const anyY = yWindows.some((yw) => yw !== null);
-  const theme = w.config.theme;
+  const theme = w2.config.theme;
   const drilldown = ctx && ctx.drilldown;
   return {
     v: VIEWSTATE_VERSION,
@@ -111,34 +111,34 @@ function captureViewState(w, ctx) {
       xaxis: axisWindow(cfgX.min, cfgX.max),
       yaxis: anyY ? yWindows : null
     },
-    zoomed: !!w.interact.zoomed,
-    collapsed: (w.globals.collapsedSeriesIndices || []).slice(),
-    ancillaryCollapsed: (w.globals.ancillaryCollapsedSeriesIndices || []).slice(),
-    selectedDataPoints: cloneSelection(w.interact.selectedDataPoints),
+    zoomed: !!w2.interact.zoomed,
+    collapsed: (w2.globals.collapsedSeriesIndices || []).slice(),
+    ancillaryCollapsed: (w2.globals.ancillaryCollapsedSeriesIndices || []).slice(),
+    selectedDataPoints: cloneSelection(w2.interact.selectedDataPoints),
     theme: theme ? {
       mode: (_a = theme.mode) != null ? _a : null,
       palette: (_b = theme.palette) != null ? _b : null,
       // A palette the chart only defaulted to keeps following the mode
       // once restored; without this the restore would name it.
-      paletteExplicit: !!w.globals.themePaletteExplicit
+      paletteExplicit: !!w2.globals.themePaletteExplicit
     } : null,
-    locale: w.config.chart && w.config.chart.defaultLocale || null,
-    annotations: captureAnnotations(w, ctx),
+    locale: w2.config.chart && w2.config.chart.defaultLocale || null,
+    annotations: captureAnnotations(w2, ctx),
     drill: drilldown && drilldown.depth > 0 ? { path: drilldown.path.slice() } : null,
     measure: captureMeasure(ctx)
   };
 }
 function applyCollapsedSet(ctx, targetCollapsed, targetAncillary) {
-  const w = ctx.w;
+  const w2 = ctx.w;
   if (targetCollapsed == null && targetAncillary == null) return;
-  const names = w.globals.seriesNames || [];
+  const names = w2.globals.seriesNames || [];
   const target = /* @__PURE__ */ new Set([
     ...targetCollapsed || [],
     ...targetAncillary || []
   ]);
   const current = /* @__PURE__ */ new Set([
-    ...w.globals.collapsedSeriesIndices || [],
-    ...w.globals.ancillaryCollapsedSeriesIndices || []
+    ...w2.globals.collapsedSeriesIndices || [],
+    ...w2.globals.ancillaryCollapsedSeriesIndices || []
   ]);
   for (let realIndex = 0; realIndex < names.length; realIndex++) {
     const name = names[realIndex];
@@ -202,14 +202,14 @@ function applyViewState(ctx, view, { animate = true, mergeOptions } = {}) {
   restorePaletteChoice(ctx.w, view.theme);
   applyViewInteraction(ctx, view);
 }
-function restorePaletteChoice(w, theme) {
-  if (!w || !theme || theme.palette == null) return;
-  w.globals.themePaletteExplicit = typeof theme.paletteExplicit === "boolean" ? theme.paletteExplicit : theme.palette !== (w.config.theme.mode === "dark" ? "palette4" : "palette1");
+function restorePaletteChoice(w2, theme) {
+  if (!w2 || !theme || theme.palette == null) return;
+  w2.globals.themePaletteExplicit = typeof theme.paletteExplicit === "boolean" ? theme.paletteExplicit : theme.palette !== (w2.config.theme.mode === "dark" ? "palette4" : "palette1");
 }
 function applyViewInteraction(ctx, view) {
   if (!ctx || !view) return;
-  const w = ctx.w;
-  w.interact.zoomed = !!view.zoomed;
+  const w2 = ctx.w;
+  w2.interact.zoomed = !!view.zoomed;
   applyCollapsedSet(ctx, view.collapsed, view.ancillaryCollapsed);
   if (view.annotations && Array.isArray(view.annotations.dynamic)) {
     view.annotations.dynamic.forEach((a2) => {
@@ -220,7 +220,7 @@ function applyViewInteraction(ctx, view) {
     });
   }
   restoreSelection(ctx, view.selectedDataPoints);
-  if (view.locale && view.locale !== w.config.chart.defaultLocale) {
+  if (view.locale && view.locale !== w2.config.chart.defaultLocale) {
     ctx.setLocale(view.locale);
   }
   if (ctx.measure && typeof ctx.measure.setPins === "function") {
@@ -244,33 +244,38 @@ function a(t2) {
   const e2 = l(t2);
   return e2 ? i[e2] : null;
 }
-const c = "APEX-", u = /* @__PURE__ */ new Date("2027-07-31T00:00:00Z"), d = "__apex_license_v1__";
-function f() {
-  const t2 = globalThis;
-  let e2 = t2[d];
-  return e2 || (e2 = { key: null, listeners: /* @__PURE__ */ new Set(), result: null }, t2[d] = e2), e2;
+const u = /^\d{4}-\d{2}-\d{2}$/;
+function d(t2) {
+  if ("string" != typeof t2 || !u.test(t2)) return null;
+  const e2 = Date.parse(t2);
+  return Number.isNaN(e2) ? null : new Date(e2).toISOString().slice(0, 10) === t2 ? t2 : null;
 }
-const h = class {
+const f = "APEX-", h = "APEX2-", p = "community", m = ["plan", "issueDate", "expiryDate", "sig"], g = /^[A-Za-z0-9_-]+$/, y = /* @__PURE__ */ new Date("2027-07-31T00:00:00Z"), v = "__apex_license_v1__";
+function b() {
+  const t2 = globalThis;
+  let e2 = t2[v];
+  return e2 || (e2 = { key: null, listeners: /* @__PURE__ */ new Set(), result: null }, t2[v] = e2), e2;
+}
+const w = class {
   static get licenseKey() {
-    return f().key;
+    return b().key;
   }
   static set licenseKey(t2) {
-    f().key = t2;
+    b().key = t2;
   }
   static get listeners() {
-    return f().listeners;
-  }
-  static get validationResult() {
-    return f().result;
+    return b().listeners;
   }
   static set validationResult(t2) {
-    f().result = t2;
+    b().result = t2;
   }
   static getKey() {
     return this.licenseKey;
   }
   static getLicenseStatus() {
-    return this.licenseKey ? (this.validationResult = this.validateKey(this.licenseKey), this.validationResult) : { expired: false, signatureVerified: false, valid: false };
+    if (!this.licenseKey) return { expired: false, signatureVerified: false, valid: false };
+    const t2 = this.validateKey(this.licenseKey);
+    return this.validationResult = t2, t2;
   }
   static isKeyValid(t2) {
     return !!t2 && this.validateKey(t2).valid;
@@ -285,21 +290,21 @@ const h = class {
   }
   static setLicense(t2) {
     var _a;
-    var r2, s2, i2, o2, c2;
+    var r2, s2, i2, o2;
     if (!t2) return this.licenseKey = null, void this.publish({ expired: false, signatureVerified: false, valid: false });
-    const u2 = this.validateKey(t2);
-    if (u2.valid || t2 === this.licenseKey || !(null == (r2 = this.validationResult) ? void 0 : r2.valid)) {
-      if (u2.valid && t2 !== this.licenseKey && this.licenseKey) {
-        const t3 = this.getLicenseStatus(), e2 = t3.valid ? a(null == (s2 = t3.data) ? void 0 : s2.plan) : null, r3 = a(null == (i2 = u2.data) ? void 0 : i2.plan);
-        if (null !== e2 && null !== r3 && r3 < e2) return void n(`[Apex] Ignoring license key: its plan (${l(null == (o2 = u2.data) ? void 0 : o2.plan)}) is lower than ${l(null == (c2 = t3.data) ? void 0 : c2.plan)}, the plan of the license already active on this page. Call setLicense("") first to replace it with a lower plan.`);
+    const c = this.validateKey(t2);
+    if (c.valid || t2 === this.licenseKey || !this.getLicenseStatus().valid) {
+      if (c.valid && t2 !== this.licenseKey && this.licenseKey) {
+        const t3 = this.getLicenseStatus(), e2 = t3.valid ? a(null == (r2 = t3.data) ? void 0 : r2.plan) : null, u2 = a(null == (s2 = c.data) ? void 0 : s2.plan);
+        if (null !== e2 && null !== u2 && u2 < e2) return void n(`[Apex] Ignoring license key: its plan (${l(null == (i2 = c.data) ? void 0 : i2.plan)}) is lower than ${l(null == (o2 = t3.data) ? void 0 : o2.plan)}, the plan of the license already active on this page. Call setLicense("") first to replace it with a lower plan.`);
       }
-      this.licenseKey = t2, this.publish(u2), u2.valid || e(`[Apex] ${u2.message}`);
-    } else n(`[Apex] Ignoring license key: ${(_a = u2.message) != null ? _a : "it is not valid"} A valid license is already active on this page.`);
+      this.licenseKey = t2, this.publish(c), c.valid || e(`[Apex] ${c.message}`);
+    } else n(`[Apex] Ignoring license key: ${(_a = c.message) != null ? _a : "it is not valid"} A valid license is already active on this page.`);
   }
   static validateKey(t2) {
     const e2 = this.parseKey(t2), n2 = this.validateStructure(t2, e2);
     if (!n2.valid || !(null == e2 ? void 0 : e2.signature)) return n2;
-    const r2 = this.verdicts.get(t2);
+    const r2 = this.verdicts.get(this.verdictKey(e2, t2));
     return false === r2 ? { data: e2.data, expired: false, message: "Invalid license key. The license signature does not verify.", signatureVerified: true, valid: false } : (void 0 === r2 && this.verifySignature(t2, e2, n2), __spreadProps(__spreadValues({}, n2), { signatureVerified: true === r2 }));
   }
   static _resetSignatureState() {
@@ -316,6 +321,11 @@ const h = class {
     const e2 = t2.domains && t2.domains.length > 0 ? t2.domains.join(",") : "";
     return `v1|${t2.issueDate}|${t2.expiryDate}|${t2.plan}|${e2}`;
   }
+  static canonicalPayloadV2(t2) {
+    var _a;
+    const e2 = t2.domains && t2.domains.length > 0 ? t2.domains.join(",") : "";
+    return `v2|${t2.issueDate}|${t2.expiryDate}|${t2.plan}|${e2}|${(_a = t2.project) != null ? _a : ""}`;
+  }
   static notify(t2) {
     for (const e2 of this.listeners) try {
       e2(t2);
@@ -323,25 +333,47 @@ const h = class {
     }
   }
   static parseKey(t2) {
-    if ("string" != typeof t2 || !t2.startsWith(c)) return null;
+    if ("string" != typeof t2) return null;
+    if (t2.startsWith(h)) return this.parseKeyV2(t2.slice(6));
+    if (!t2.startsWith(f)) return null;
     const e2 = t2.slice(5);
     if (!e2) return null;
     try {
       const t3 = new TextDecoder().decode(this.base64ToBytes(e2)), n2 = JSON.parse(t3);
-      return n2.issueDate && n2.expiryDate && n2.plan ? { data: { domains: Array.isArray(n2.domains) ? n2.domains : void 0, expiryDate: n2.expiryDate, issueDate: n2.issueDate, plan: n2.plan, valid: true }, signature: "string" == typeof n2.sig && n2.sig ? n2.sig : null } : null;
+      return n2.issueDate && n2.expiryDate && n2.plan ? { data: { domains: Array.isArray(n2.domains) ? n2.domains : void 0, expiryDate: n2.expiryDate, issueDate: n2.issueDate, plan: n2.plan, valid: true }, format: "v1", signature: "string" == typeof n2.sig && n2.sig ? n2.sig : null } : null;
     } catch (e3) {
       return null;
     }
+  }
+  static parseKeyV2(t2) {
+    const e2 = t2.split(".");
+    if (2 !== e2.length || !e2.every(((t3) => g.test(t3)))) return null;
+    const [n2, r2] = e2;
+    try {
+      const t3 = JSON.parse(new TextDecoder().decode(this.base64ToBytes(n2)));
+      if (!t3 || "object" != typeof t3 || Array.isArray(t3)) return null;
+      const e3 = t3;
+      if (m.some(((t4) => Object.prototype.hasOwnProperty.call(e3, t4)))) return null;
+      const { domains: s2, exp: i2, iat: o2, project: l2, tier: a2, v: c } = e3, u2 = (t4) => null !== d(t4), f2 = (t4) => "string" == typeof t4 && "" !== t4 && !t4.includes("|") && !t4.includes(",");
+      return 2 === c && a2 === p && u2(o2) && u2(i2) && ((void 0 === l2 || f2(l2)) && (void 0 === s2 || Array.isArray(s2) && s2.every(f2))) ? { data: __spreadProps(__spreadValues({ domains: s2, expiryDate: i2, issueDate: o2, plan: p }, void 0 === l2 ? {} : { project: l2 }), { valid: true }), format: "v2", signature: r2 } : null;
+    } catch (e3) {
+      return null;
+    }
+  }
+  static verdictKey(t2, e2) {
+    return `${t2.format}:${e2}`;
   }
   static publish(t2) {
     this.validationResult = t2, this.notify(t2);
   }
   static validateStructure(t2, e2) {
     const n2 = (t3) => ({ expired: false, message: t3, signatureVerified: false, valid: false });
-    if ("string" != typeof t2 || !t2.startsWith(c)) return n2('Invalid license key format. License key must start with "APEX-".');
+    if ("string" != typeof t2 || !t2.startsWith(f) && !t2.startsWith(h)) return n2('Invalid license key format. License key must start with "APEX-" or "APEX2-".');
     if (!e2) return n2("Invalid license key. Unable to decode license data.");
-    const { data: r2, signature: s2 } = e2;
-    if (!s2 && /* @__PURE__ */ new Date() >= u) return n2("This license key is in the old unsigned format, which is no longer accepted. Please request a replacement key.");
+    const { data: r2, format: s2, signature: i2 } = e2;
+    if ("v1" === s2 && l(r2.plan) === p) return n2("Invalid license key. Community keys use the APEX2 format.");
+    if ("v2" === s2 && !i2) return n2("Invalid license key. Unable to decode license data.");
+    if (!i2 && /* @__PURE__ */ new Date() >= y) return n2("This license key is in the old unsigned format, which is no longer accepted. Please request a replacement key.");
     if (new Date(r2.expiryDate) < /* @__PURE__ */ new Date()) return { data: r2, expired: true, message: `License expired on ${r2.expiryDate}. Please renew your license.`, signatureVerified: false, valid: false };
     if (r2.domains && r2.domains.length > 0) {
       const t3 = "undefined" == typeof location ? "" : location.hostname;
@@ -352,53 +384,54 @@ const h = class {
   static verifySignature(t2, r2, s2) {
     return __async(this, null, function* () {
       var i2;
-      if (this.verifying.has(t2) || this.verdicts.has(t2)) return;
-      this.verifying.add(t2);
-      const o2 = this.epoch, l2 = null == (i2 = globalThis.crypto) ? void 0 : i2.subtle;
-      if (!l2 || 0 === this.publicKeysSpki.length) return this.verifying.delete(t2), void (this.warnedUnverifiable || (this.warnedUnverifiable = true, n(l2 ? "[Apex] No license signing key is configured in this build, so license signatures cannot be verified." : "[Apex] Web Crypto is unavailable (a secure context is required), so the license signature cannot be verified.")));
-      const a2 = new TextEncoder().encode(this.canonicalPayload(r2.data));
-      let c2 = false;
-      for (const t3 of this.publicKeysSpki) {
+      const o2 = this.verdictKey(r2, t2);
+      if (this.verifying.has(o2) || this.verdicts.has(o2)) return;
+      this.verifying.add(o2);
+      const l2 = this.epoch, a2 = null == (i2 = globalThis.crypto) ? void 0 : i2.subtle, c = "v2" === r2.format ? this.publicKeysSpkiV2 : this.publicKeysSpki, u2 = "v2" === r2.format ? this.canonicalPayloadV2(r2.data) : this.canonicalPayload(r2.data);
+      if (!a2 || 0 === c.length) return this.verifying.delete(o2), void (this.warnedUnverifiable || (this.warnedUnverifiable = true, n(a2 ? "[Apex] No license signing key is configured in this build, so license signatures cannot be verified." : "[Apex] Web Crypto is unavailable (a secure context is required), so the license signature cannot be verified.")));
+      const d2 = new TextEncoder().encode(u2);
+      let f2 = false;
+      for (const t3 of c) {
         try {
-          const e2 = yield l2.importKey("spki", this.base64ToBytes(t3), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-          c2 = yield l2.verify({ hash: "SHA-256", name: "ECDSA" }, e2, this.base64ToBytes(r2.signature), a2);
+          const e2 = yield a2.importKey("spki", this.base64ToBytes(t3), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+          f2 = yield a2.verify({ hash: "SHA-256", name: "ECDSA" }, e2, this.base64ToBytes(r2.signature), d2);
         } catch (e2) {
-          c2 = false;
+          f2 = false;
         }
-        if (c2) break;
+        if (f2) break;
       }
-      if (this.verifying.delete(t2), this.epoch !== o2) return;
-      if (this.verdicts.set(t2, c2), c2) {
+      if (this.verifying.delete(o2), this.epoch !== l2) return;
+      if (this.verdicts.set(o2, f2), f2) {
         const e2 = __spreadProps(__spreadValues({}, s2), { signatureVerified: true });
         return void (this.licenseKey === t2 ? this.publish(e2) : this.notify(e2));
       }
-      const u2 = "Invalid license key. The license signature does not verify.", d2 = { data: r2.data, expired: false, message: u2, signatureVerified: true, valid: false };
-      this.licenseKey === t2 ? this.publish(d2) : this.notify(d2), e(`[Apex] ${u2}`);
+      const h2 = "Invalid license key. The license signature does not verify.", p2 = { data: r2.data, expired: false, message: h2, signatureVerified: true, valid: false };
+      this.licenseKey === t2 ? this.publish(p2) : this.notify(p2), e(`[Apex] ${h2}`);
     });
   }
 };
-h.publicKeysSpki = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQIaK9UMD6n0oR/FIy8QdL0uSzKMQlf1BB+tOrji4/WuHsyRNxeDhVykoSsNURozMi1xhmqWvBH1L//xIfugTPA=="], h.verdicts = /* @__PURE__ */ new Map(), h.verifying = /* @__PURE__ */ new Set(), h.warnedUnverifiable = false, h.epoch = 0;
-let m = h;
-const p = /* @__PURE__ */ new Set();
-function g() {
+w.publicKeysSpki = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQIaK9UMD6n0oR/FIy8QdL0uSzKMQlf1BB+tOrji4/WuHsyRNxeDhVykoSsNURozMi1xhmqWvBH1L//xIfugTPA=="], w.publicKeysSpkiV2 = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEpwDNdz3w4I6jQrorDPkW0LgWIfCaESxKjuVBkXyEHudbaUyTl0bctdy8MRzuzjG6O6ASom8jlL9GmoZflCzi/w=="], w.verdicts = /* @__PURE__ */ new Map(), w.verifying = /* @__PURE__ */ new Set(), w.warnedUnverifiable = false, w.epoch = 0;
+let M = w;
+const x = /* @__PURE__ */ new Set();
+function S() {
   var t2;
-  const e2 = m.getLicenseStatus();
+  const e2 = M.getLicenseStatus();
   return e2.valid ? l(null == (t2 = e2.data) ? void 0 : t2.plan) : null;
 }
-function y(t2) {
+function A(t2) {
   var e2;
   try {
-    const s2 = m.getLicenseStatus();
+    const s2 = M.getLicenseStatus();
     if (!s2.valid) return false;
     const o2 = null == (e2 = s2.data) ? void 0 : e2.plan, a2 = l(o2);
     if (a2) return i[a2] >= i[t2];
-    const c2 = "string" == typeof o2 && o2.trim() ? o2.trim() : "(missing)";
-    return p.has(c2) || (p.add(c2), n(`[apex] licence plan ${JSON.stringify(c2)} is not a known plan, so plan-gated features are being allowed. Expected one of: ${r.join(", ")}.`)), true;
+    const c = "string" == typeof o2 && o2.trim() ? o2.trim() : "(missing)";
+    return x.has(c) || (x.add(c), n(`[apex] licence plan ${JSON.stringify(c)} is not a known plan, so plan-gated features are being allowed. Expected one of: ${r.join(", ")}.`)), true;
   } catch (e3) {
     return false;
   }
 }
-const $ = class {
+const K = class {
   static applyStyles(t2) {
     Object.assign(t2.style, this.CRITICAL_STYLES, { backgroundImage: this.createWatermarkPattern(), backgroundRepeat: "repeat" });
   }
@@ -408,7 +441,8 @@ const $ = class {
     return null;
   }
   static add(t2, e2) {
-    return t2 && "undefined" != typeof document ? (this.setManaged(t2, e2), (null == e2 ? void 0 : e2.requires) && this.explainPlan(e2.requires), this.paint(t2)) : null;
+    var _a;
+    return t2 && "undefined" != typeof document ? (this.setManaged(t2, e2), this.explainPlan((_a = null == e2 ? void 0 : e2.requires) != null ? _a : this.DEFAULT_REQUIRES), this.paint(t2)) : null;
   }
   static exists(t2) {
     return !!this.node(t2);
@@ -438,8 +472,8 @@ const $ = class {
     `.trim())}")`;
   }
   static explainPlan(t2) {
-    const e2 = g();
-    if (!e2 || y(t2)) return;
+    const e2 = S();
+    if (!e2 || A(t2)) return;
     const r2 = `${e2}>${t2}`;
     this.explainedPlans.has(r2) || (this.explainedPlans.add(r2), n(`[Apex] The license key is valid, but its plan (${e2}) does not include a product on this page that needs ${t2} or higher, so that product keeps the trial watermark.`));
   }
@@ -452,20 +486,20 @@ const $ = class {
     return e2 || (e2 = document.createElement("div"), e2.setAttribute(this.WATERMARK_ATTR, ""), t2.appendChild(e2)), this.applyStyles(e2), "function" == typeof getComputedStyle && "static" === getComputedStyle(t2).position && (t2.style.position = "relative"), e2;
   }
   static reconcile() {
-    const t2 = m.isLicenseValid();
-    for (const [e2, n2] of this.managed) e2.isConnected ? (n2 ? y(n2) : t2) ? this.erase(e2) : (n2 && this.explainPlan(n2), this.paint(e2)) : this.managed.delete(e2);
+    for (const [t2, e2] of this.managed) t2.isConnected ? A(e2) ? this.erase(t2) : (this.explainPlan(e2), this.paint(t2)) : this.managed.delete(t2);
   }
   static setManaged(t2, e2) {
-    false !== (null == e2 ? void 0 : e2.manage) ? this.track(t2, null == e2 ? void 0 : e2.requires) : this.managed.delete(t2);
+    var _a;
+    false !== (null == e2 ? void 0 : e2.manage) ? this.track(t2, (_a = null == e2 ? void 0 : e2.requires) != null ? _a : this.DEFAULT_REQUIRES) : this.managed.delete(t2);
   }
   static track(t2, e2) {
-    this.managed.set(t2, e2), this.subscribed || (this.subscribed = true, m.onChange((() => {
+    this.managed.set(t2, e2), this.subscribed || (this.subscribed = true, M.onChange((() => {
       this.reconcile();
     })));
   }
 };
-$.WATERMARK_ATTR = "data-apexcharts-watermark", $.WATERMARK_TEXT = "APEXCHARTS", $.ATTR = "data-apexcharts-watermark", $.CRITICAL_STYLES = { bottom: "0", display: "block", left: "0", msUserSelect: "none", opacity: "1", pointerEvents: "none", position: "absolute", right: "0", top: "0", userSelect: "none", visibility: "visible", webkitUserSelect: "none", zIndex: "10000" }, $.managed = /* @__PURE__ */ new Map(), $.subscribed = false, $.explainedPlans = /* @__PURE__ */ new Set();
-let T = $;
+K.WATERMARK_ATTR = "data-apexcharts-watermark", K.WATERMARK_TEXT = "APEXCHARTS", K.ATTR = "data-apexcharts-watermark", K.DEFAULT_REQUIRES = "pro", K.CRITICAL_STYLES = { bottom: "0", display: "block", left: "0", msUserSelect: "none", opacity: "1", pointerEvents: "none", position: "absolute", right: "0", top: "0", userSelect: "none", visibility: "visible", webkitUserSelect: "none", zIndex: "10000" }, K.managed = /* @__PURE__ */ new Map(), K.subscribed = false, K.explainedPlans = /* @__PURE__ */ new Set();
+let O = K;
 const PRICING_URL = "https://apexcharts.com/pricing";
 const STATE_KEY = "__apexcharts_license_enforcer_v1__";
 if (!/** @type {any} */
@@ -484,9 +518,9 @@ function markPerspectivesTokenDecoded() {
   state.perspectivesTokenDecoded = true;
   reevaluateLicenseAcrossCharts();
 }
-function premiumFeaturesInUse(w, ctx) {
+function premiumFeaturesInUse(w2, ctx) {
   var _a;
-  const chart = w && w.config && w.config.chart || {};
+  const chart = w2 && w2.config && w2.config.chart || {};
   const used = [];
   if (chart.type === "unit") used.push("unit");
   if (chart.requestedType === "raincloud") used.push("raincloud");
@@ -514,10 +548,10 @@ function premiumFeaturesInUse(w, ctx) {
   if ((_a = ctx._highlightFilter) == null ? void 0 : _a.isActive()) used.push("highlight-filter");
   return used;
 }
-function resolveKey(w) {
-  const perChart = w && w.config && w.config.chart && w.config.chart.license;
+function resolveKey(w2) {
+  const perChart = w2 && w2.config && w2.config.chart && w2.config.chart.license;
   if (perChart) return perChart;
-  const singleton = m.getKey();
+  const singleton = M.getKey();
   if (singleton) return singleton;
   const apex = Environment.getApex();
   if (apex && apex.license) return apex.license;
@@ -526,22 +560,22 @@ function resolveKey(w) {
 const PREMIUM_PLANS = /* @__PURE__ */ new Set(["premium", "embedded", "oem"]);
 function licensedForPremium(key) {
   if (!key) return false;
-  const result = m.validateKey(key);
+  const result = M.validateKey(key);
   if (!result.valid) return false;
   const plan = l(result.data && result.data.plan);
   return plan !== null && PREMIUM_PLANS.has(plan);
 }
 function reinstateWatermark(ctx, elWrap) {
-  const node = T.add(elWrap, { manage: false });
+  const node = O.add(elWrap, { manage: false });
   ctx._wmPainted = true;
   if (!node || typeof MutationObserver === "undefined") return;
   if (ctx._wmNodeObserver && ctx._wmObservedNode === node) return;
   if (ctx._wmNodeObserver) ctx._wmNodeObserver.disconnect();
   const nodeObs = new MutationObserver(() => {
-    const n2 = T.node(elWrap);
+    const n2 = O.node(elWrap);
     if (!n2) return;
     nodeObs.disconnect();
-    T.applyStyles(n2);
+    O.applyStyles(n2);
     nodeObs.takeRecords();
     nodeObs.observe(n2, { attributes: true, attributeFilter: ["style"] });
   });
@@ -555,7 +589,7 @@ function addWatermark(ctx, elWrap) {
   if (ctx._wmWrapObserver && ctx._wmObservedWrap === elWrap) return;
   if (ctx._wmWrapObserver) ctx._wmWrapObserver.disconnect();
   const wrapObs = new MutationObserver(() => {
-    if (!T.node(elWrap)) reinstateWatermark(ctx, elWrap);
+    if (!O.node(elWrap)) reinstateWatermark(ctx, elWrap);
   });
   wrapObs.observe(elWrap, { childList: true });
   ctx._wmWrapObserver = wrapObs;
@@ -575,7 +609,7 @@ function teardownWatermark(ctx, elWrap) {
   ctx._wmObservedNode = null;
   ctx._wmObservedWrap = null;
   const wrap = elWrap || ctx.w && ctx.w.dom && ctx.w.dom.elWrap;
-  if (wrap) T.remove(wrap, { manage: false });
+  if (wrap) O.remove(wrap, { manage: false });
 }
 function notifyTrial(ctx, key, features) {
   if (ctx._premiumLicenseNotified) return;
@@ -587,7 +621,7 @@ function notifyTrial(ctx, key, features) {
     );
     return;
   }
-  const result = m.validateKey(key);
+  const result = M.validateKey(key);
   if (result.valid) {
     const plan = result.data && result.data.plan || "current";
     console.warn(
@@ -595,27 +629,27 @@ function notifyTrial(ctx, key, features) {
     );
     return;
   }
-  if (key !== m.getKey()) {
+  if (key !== M.getKey()) {
     console.error(`[Apex] ${result.message}`);
   }
 }
-function enforceLicense(w, ctx) {
+function enforceLicense(w2, ctx) {
   try {
     if (!Environment.isBrowser()) return;
-    if (w && w.globals && w.globals.isDestroyed) {
+    if (w2 && w2.globals && w2.globals.isDestroyed) {
       enforced.delete(ctx);
       return;
     }
-    const elWrap = w && w.dom && w.dom.elWrap;
+    const elWrap = w2 && w2.dom && w2.dom.elWrap;
     if (!elWrap) return;
-    const features = premiumFeaturesInUse(w, ctx);
+    const features = premiumFeaturesInUse(w2, ctx);
     if (features.length === 0) {
       enforced.delete(ctx);
       teardownWatermark(ctx, elWrap);
       return;
     }
     enforced.add(ctx);
-    const key = resolveKey(w);
+    const key = resolveKey(w2);
     if (licensedForPremium(key)) {
       teardownWatermark(ctx, elWrap);
       return;
@@ -640,17 +674,17 @@ function reevaluateLicenseAcrossCharts() {
     });
   }
   Array.from(enforced).forEach((ctx) => {
-    const w = ctx && ctx.w;
-    const elWrap = w && w.dom && w.dom.elWrap;
-    if (!w || w.globals.isDestroyed || !elWrap || elWrap.isConnected === false) {
+    const w2 = ctx && ctx.w;
+    const elWrap = w2 && w2.dom && w2.dom.elWrap;
+    if (!w2 || w2.globals.isDestroyed || !elWrap || elWrap.isConnected === false) {
       enforced.delete(ctx);
       return;
     }
     if (visited.has(ctx)) return;
-    enforceLicense(w, ctx);
+    enforceLicense(w2, ctx);
   });
 }
-m.onChange(reevaluateLicenseAcrossCharts);
+M.onChange(reevaluateLicenseAcrossCharts);
 function textAsHtml(value) {
   return String(value != null ? value : "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -713,8 +747,8 @@ function copySafe(value, seen = /* @__PURE__ */ new WeakMap()) {
   if (Array.isArray(value)) {
     const arr = [];
     seen.set(value, arr);
-    value.forEach((v, i2) => {
-      arr[i2] = copySafe(v, seen);
+    value.forEach((v2, i2) => {
+      arr[i2] = copySafe(v2, seen);
     });
     return arr;
   }
@@ -726,8 +760,8 @@ function copySafe(value, seen = /* @__PURE__ */ new WeakMap()) {
   });
   return out;
 }
-function addMarkup(v, set) {
-  const items = Array.isArray(v) ? v : [v];
+function addMarkup(v2, set) {
+  const items = Array.isArray(v2) ? v2 : [v2];
   items.forEach((s2) => {
     if (typeof s2 === "string") set.add(s2);
   });
@@ -751,17 +785,17 @@ function collectAnnotationsMarkup(annotations, set) {
     );
   }
 }
-function isTrustedMarkup(v, trusted) {
+function isTrustedMarkup(v2, trusted) {
   const one = (s2) => typeof s2 === "string" && trusted.has(s2);
-  return Array.isArray(v) ? v.every(one) : one(v);
+  return Array.isArray(v2) ? v2.every(one) : one(v2);
 }
-function markupOrText(v, trusted) {
+function markupOrText(v2, trusted) {
   const one = (s2) => {
     if (typeof s2 === "string" && trusted.has(s2)) return s2;
     const text = String(s2 != null ? s2 : "");
     return text.includes("<") ? textAsHtml(text) : text;
   };
-  return Array.isArray(v) ? v.map(one) : one(v);
+  return Array.isArray(v2) ? v2.map(one) : one(v2);
 }
 function sanitizePoint(p2, trusted) {
   if (!p2 || typeof p2 !== "object") return;
@@ -810,8 +844,8 @@ class Perspectives {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this._saved = [];
     this._counter = 0;
@@ -866,14 +900,14 @@ class Perspectives {
    * @private
    */
   _trustedMarkup() {
-    const w = this.w;
+    const w2 = this.w;
     const set = new Set(this._seenMarkup);
-    collectAnnotationsMarkup(w.config.annotations, set);
-    collectOptionsMarkup(w.config, set);
-    const initial = w.globals.initialConfig;
+    collectAnnotationsMarkup(w2.config.annotations, set);
+    collectOptionsMarkup(w2.config, set);
+    const initial = w2.globals.initialConfig;
     collectAnnotationsMarkup(initial && initial.annotations, set);
     collectOptionsMarkup(initial, set);
-    const mem = w.globals.memory && w.globals.memory.methodsToExec || [];
+    const mem = w2.globals.memory && w2.globals.memory.methodsToExec || [];
     mem.forEach((e2) => {
       if (e2 && e2.label === "addAnnotation") collectPointMarkup(e2.params, set);
     });
@@ -1065,7 +1099,7 @@ class Perspectives {
     try {
       const token = JSON.parse(
         base64urlDecode(str),
-        (k, v) => UNSAFE_KEYS.includes(k) ? void 0 : v
+        (k, v2) => UNSAFE_KEYS.includes(k) ? void 0 : v2
       );
       if (!token || typeof token !== "object") return null;
       if (token.v !== PERSPECTIVE_VERSION) {

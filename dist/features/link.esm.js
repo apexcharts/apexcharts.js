@@ -18,7 +18,7 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
@@ -28,16 +28,16 @@ const t = globalThis.console;
 function e(e2, ...n) {
   t.error(e2, ...n);
 }
-const wn = "__apexcharts_crossfilters__";
-function Mn(t2) {
+const _n = "__apexcharts_crossfilters__";
+function Pn(t2) {
   if (!Number.isFinite(t2)) return t2;
   const e2 = Number(t2.toPrecision(12));
   return Object.is(e2, -0) ? 0 : e2;
 }
-function Sn(t2) {
+function Wn(t2) {
   return "number" == typeof t2 && Number.isFinite(t2);
 }
-function xn(t2) {
+function qn(t2) {
   if ("function" == typeof t2) return t2;
   if (t2 && "object" == typeof t2) {
     if ("string" == typeof t2.sum) {
@@ -59,46 +59,46 @@ function xn(t2) {
   }
   return (t3) => t3.length;
 }
-function An(t2, e2) {
+function Vn(t2, e2) {
   return "function" == typeof e2 ? t2.slice().sort(e2) : "asc" === e2 ? t2.slice().sort(((t3, e3) => t3 > e3 ? 1 : t3 < e3 ? -1 : 0)) : "desc" === e2 ? t2.slice().sort(((t3, e3) => t3 < e3 ? 1 : t3 > e3 ? -1 : 0)) : t2;
 }
-function kn(t2, e2) {
-  if (!Sn(t2)) return -1;
+function zn(t2, e2) {
+  if (!Wn(t2)) return -1;
   const n = e2.length - 1;
   if (t2 < e2[0] || t2 > e2[n]) return -1;
   if (t2 === e2[n]) return n - 1;
   for (let r = 0; r < n; r++) if (t2 >= e2[r] && t2 < e2[r + 1]) return r;
   return -1;
 }
-function Nn(t2) {
+function Un(t2) {
   const e2 = [];
-  for (let n = 0; n < t2.length - 1; n++) e2.push(Mn((t2[n] + t2[n + 1]) / 2));
+  for (let n = 0; n < t2.length - 1; n++) e2.push(Pn((t2[n] + t2[n + 1]) / 2));
   return e2;
 }
-class Cn {
+class Hn {
   constructor(t2, e2) {
     this.dims = /* @__PURE__ */ new Map(), this.listeners = /* @__PURE__ */ new Map(), this.id = t2, this.records = Array.isArray(e2) ? e2 : [];
   }
   static store() {
     const t2 = globalThis;
-    return t2[wn] || (t2[wn] = /* @__PURE__ */ new Map()), t2[wn];
+    return t2[_n] || (t2[_n] = /* @__PURE__ */ new Map()), t2[_n];
   }
   static getOrCreate(t2) {
     if (!t2 || "string" != typeof t2.id) throw new Error("Crossfilter.getOrCreate requires an { id } string.");
-    const e2 = Cn.store(), n = e2.get(t2.id);
+    const e2 = Hn.store(), n = e2.get(t2.id);
     if (n) return t2.records && n.setRecords(t2.records), n;
-    const r = new Cn(t2.id, t2.records);
+    const r = new Hn(t2.id, t2.records);
     return e2.set(t2.id, r), r;
   }
   static get(t2) {
-    return Cn.store().get(t2) || null;
+    return Hn.store().get(t2) || null;
   }
   setRecords(t2) {
     return this.records = Array.isArray(t2) ? t2 : [], this.dims.forEach(((t3) => this.recomputeDomain(t3))), this.emit("records", this.state()), this.emit("change", this.state()), this;
   }
   registerDimension(t2, e2) {
     if (!e2 || "function" != typeof e2.dimension) throw new Error(`crossfilter.registerDimension("${t2}") needs a dimension function.`);
-    const n = e2.type || (e2.bins ? "range" : "category"), r = { accessor: e2.dimension, reducer: xn(e2.reduce), type: n, bins: e2.bins, order: e2.order, filter: null, labels: [], edges: null, xLabels: [], yLabels: [] };
+    const n = e2.type || (e2.bins ? "range" : "category"), r = { accessor: e2.dimension, reducer: qn(e2.reduce), type: n, bins: e2.bins, order: e2.order, filter: null, labels: [], edges: null, xLabels: [], yLabels: [] };
     return this.dims.set(t2, r), this.recomputeDomain(r), null != e2.filter && this.setFilterOn(r, e2.filter), this;
   }
   hasDimension(t2) {
@@ -118,44 +118,44 @@ class Cn {
           const a = l[0], c = l[1];
           null == a || r.has(a) || (r.add(a), i.push(a)), null == c || s.has(c) || (s.add(c), o.push(c));
         }
-        return { xLabels: An(i, n), yLabels: An(o, n) };
+        return { xLabels: Vn(i, n), yLabels: Vn(o, n) };
       })(this.records, t2.accessor, t2.order);
       return t2.xLabels = e2.xLabels, t2.yLabels = e2.yLabels, void (t2.edges = null);
     }
     if ("range" === t2.type) return t2.edges = (function(t3, e2, n) {
       if (n && Array.isArray(n.thresholds) && n.thresholds.length >= 2) {
-        const t4 = Array.from(new Set(n.thresholds.filter(Sn))).sort(((t5, e3) => t5 - e3));
-        return t4.length >= 2 ? t4.map(Mn) : [0, 1];
+        const t4 = Array.from(new Set(n.thresholds.filter(Wn))).sort(((t5, e3) => t5 - e3));
+        return t4.length >= 2 ? t4.map(Pn) : [0, 1];
       }
       let r = 1 / 0, s = -1 / 0;
       for (let n2 = 0; n2 < t3.length; n2++) {
         const i2 = e2(t3[n2]);
-        Sn(i2) && (i2 < r && (r = i2), i2 > s && (s = i2));
+        Wn(i2) && (i2 < r && (r = i2), i2 > s && (s = i2));
       }
       if (r === 1 / 0) return [0, 1];
       if (r === s) {
         const t4 = Math.abs(r) > 0 ? Math.abs(r) : 1;
-        return [Mn(r), Mn(r + t4)];
+        return [Pn(r), Pn(r + t4)];
       }
-      if (n && Sn(n.width) && n.width > 0) {
+      if (n && Wn(n.width) && n.width > 0) {
         const t4 = n.width, e3 = Math.floor(r / t4) * t4;
         let i2 = Math.ceil(s / t4) * t4;
         i2 <= e3 && (i2 = e3 + t4);
         const o2 = Math.max(1, Math.round((i2 - e3) / t4)), l2 = new Array(o2 + 1);
-        for (let n2 = 0; n2 <= o2; n2++) l2[n2] = Mn(e3 + n2 * t4);
+        for (let n2 = 0; n2 <= o2; n2++) l2[n2] = Pn(e3 + n2 * t4);
         return l2;
       }
-      const i = n && Sn(n.count) && n.count >= 1 ? Math.floor(n.count) : 30, o = (s - r) / i, l = new Array(i + 1);
-      for (let t4 = 0; t4 <= i; t4++) l[t4] = Mn(r + t4 * o);
-      return l[i] = Mn(s), l;
-    })(this.records, t2.accessor, t2.bins), void (t2.labels = Nn(t2.edges));
+      const i = n && Wn(n.count) && n.count >= 1 ? Math.floor(n.count) : 30, o = (s - r) / i, l = new Array(i + 1);
+      for (let t4 = 0; t4 <= i; t4++) l[t4] = Pn(r + t4 * o);
+      return l[i] = Pn(s), l;
+    })(this.records, t2.accessor, t2.bins), void (t2.labels = Un(t2.edges));
     if (t2.labels = (function(t3, e2, n) {
       const r = /* @__PURE__ */ new Set(), s = [];
       for (let n2 = 0; n2 < t3.length; n2++) {
         const i = e2(t3[n2]);
         null != i && (r.has(i) || (r.add(i), s.push(i)));
       }
-      return An(s, n);
+      return Vn(s, n);
     })(this.records, t2.accessor, t2.order), t2.edges = null, t2.filter instanceof Set) {
       const e2 = new Set(t2.labels);
       Array.from(t2.filter).forEach(((n) => {
@@ -177,7 +177,7 @@ class Cn {
   setFilterOn(t2, e2) {
     if (null == e2) return void (t2.filter = null);
     if ("range" === t2.type) {
-      if (Array.isArray(e2) && 2 === e2.length && e2.every(Sn)) {
+      if (Array.isArray(e2) && 2 === e2.length && e2.every(Wn)) {
         const [n2, r] = e2;
         t2.filter = [Math.min(n2, r), Math.max(n2, r)];
       } else t2.filter = null;
@@ -202,7 +202,7 @@ class Cn {
     if (!this.hasFilter(t2)) return true;
     const n = t2.accessor(e2);
     if (t2.filter instanceof Set) return t2.filter.has(n);
-    if (!Sn(n)) return false;
+    if (!Wn(n)) return false;
     const [r, s] = t2.filter;
     return n >= r && n <= s;
   }
@@ -232,10 +232,10 @@ class Cn {
     if ("range" === e2.type) {
       const t3 = e2.edges || [0, 1], r2 = t3.length - 1, s = Array.from({ length: r2 }, (() => []));
       for (let r3 = 0; r3 < n.length; r3++) {
-        const i = kn(e2.accessor(n[r3]), t3);
+        const i = zn(e2.accessor(n[r3]), t3);
         i >= 0 && s[i].push(n[r3]);
       }
-      return { type: "range", labels: Nn(t3), values: s.map(((t4) => e2.reducer(t4))), keys: s.map(((e3, n2) => [t3[n2], t3[n2 + 1]])), edges: t3 };
+      return { type: "range", labels: Un(t3), values: s.map(((t4) => e2.reducer(t4))), keys: s.map(((e3, n2) => [t3[n2], t3[n2 + 1]])), edges: t3 };
     }
     const r = /* @__PURE__ */ new Map();
     e2.labels.forEach(((t3) => r.set(t3, [])));
@@ -288,9 +288,9 @@ class Cn {
     return (e2 ? Object.keys(e2) : []).map(((t3) => ({ field: t3, label: t3 })));
   }
   tableHTML(t2, e2, n) {
-    const r = "<thead><tr>" + t2.map(((t3) => `<th>${Cn.esc(t3.label)}</th>`)).join("") + "</tr></thead>", s = "<tbody>" + e2.map(((e3) => "<tr>" + t2.map(((t3) => {
+    const r = "<thead><tr>" + t2.map(((t3) => `<th>${Hn.esc(t3.label)}</th>`)).join("") + "</tr></thead>", s = "<tbody>" + e2.map(((e3) => "<tr>" + t2.map(((t3) => {
       const n2 = e3[t3.field], r2 = t3.format ? t3.format(n2, e3) : n2;
-      return `<td>${Cn.esc(r2)}</td>`;
+      return `<td>${Hn.esc(r2)}</td>`;
     })).join("") + "</tr>")).join("") + "</tbody>";
     return `<table class="apexcharts-cf-table">${`<caption>${e2.length} of ${n} rows</caption>`}${r}${s}</table>`;
   }
@@ -309,7 +309,7 @@ class Cn {
     } };
   }
   destroy() {
-    Cn.store().delete(this.id), this.dims.clear(), this.listeners.clear(), this.records = [];
+    Hn.store().delete(this.id), this.dims.clear(), this.listeners.clear(), this.records = [];
   }
 }
 const MARK_SELECTOR = [
@@ -462,7 +462,7 @@ class LinkedViews {
   _cf() {
     const link = this.w.config.chart.link;
     const id = link && (link.id || this.w.config.chart.group);
-    return id ? Cn.get(id) : null;
+    return id ? Hn.get(id) : null;
   }
   _isPie() {
     return PIE_TYPES.indexOf(this.w.config.chart.type) !== -1;
@@ -720,7 +720,7 @@ ApexCharts.registerFeatures({
   linkedViews: LinkedViews,
   crossfilter: (
     /** @type {any} */
-    Cn
+    Hn
   )
 });
 export {

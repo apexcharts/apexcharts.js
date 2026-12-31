@@ -18,7 +18,7 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
@@ -46,7 +46,7 @@ function registerSeriesTransform(name, fn) {
   getTransforms()[name] = fn;
 }
 const Utils = _core.__apex_Utils;
-function x(t, e) {
+function T(t, e) {
   const n = t.length;
   if (0 === n) return NaN;
   if (1 === n) return t[0];
@@ -69,9 +69,9 @@ function stdDev(values) {
 function fiveNumberSummary(values, opts = {}) {
   if (!Array.isArray(values) || values.length === 0) return null;
   const sorted = values.slice().sort((a, b) => a - b);
-  const q1 = x(sorted, 0.25);
-  const median = x(sorted, 0.5);
-  const q3 = x(sorted, 0.75);
+  const q1 = T(sorted, 0.25);
+  const median = T(sorted, 0.5);
+  const q3 = T(sorted, 0.75);
   const iqr = q3 - q1;
   let lo = sorted[0];
   let hi = sorted[sorted.length - 1];
@@ -98,7 +98,7 @@ function kernelDensity(values, opts = {}) {
   let h = opts.bandwidth;
   if (!(typeof h === "number" && h > 0)) {
     const sd = stdDev(sorted);
-    const iqr = x(sorted, 0.75) - x(sorted, 0.25);
+    const iqr = T(sorted, 0.75) - T(sorted, 0.25);
     const spread = iqr > 0 ? Math.min(sd, iqr / 1.349) : sd;
     h = 0.9 * spread * Math.pow(n, -1 / 5);
   }
@@ -121,13 +121,13 @@ function kernelDensity(values, opts = {}) {
   const norm = 1 / (n * h * Math.sqrt(2 * Math.PI));
   const density = [];
   for (let g = 0; g < steps; g++) {
-    const x2 = lo + g * step;
+    const x = lo + g * step;
     let sum = 0;
     for (let i = 0; i < n; i++) {
-      const z = (x2 - sorted[i]) / h;
+      const z = (x - sorted[i]) / h;
       sum += Math.exp(-0.5 * z * z);
     }
-    density.push([x2, sum * norm]);
+    density.push([x, sum * norm]);
   }
   return { density, bandwidth: h };
 }
@@ -492,9 +492,9 @@ function darkenColor(color, amount, el) {
 function rampColorAt(colors, t) {
   if (!colors.length) return "#000";
   if (colors.length === 1) return colors[0];
-  const x2 = Math.max(0, Math.min(1, t)) * (colors.length - 1);
-  const i = Math.floor(x2);
-  const frac = x2 - i;
+  const x = Math.max(0, Math.min(1, t)) * (colors.length - 1);
+  const i = Math.floor(x);
+  const frac = x - i;
   const c0 = Utils.parseHex(colors[i]) || [0, 0, 0];
   const c1 = Utils.parseHex(colors[Math.min(i + 1, colors.length - 1)]) || c0;
   const mix = (a, b) => Math.round(a + (b - a) * frac);
@@ -561,7 +561,7 @@ class Violin extends BarBase {
       class: "apexcharts-violin-series apexcharts-plot-series"
     });
     for (let i = 0; i < series.length; i++) {
-      let x2;
+      let x;
       let y;
       const yArrj = [];
       const xArrj = [];
@@ -593,8 +593,8 @@ class Violin extends BarBase {
         zeroH
       } = initPositions;
       y = initY;
-      x2 = initX;
-      xArrj.push(x2 + (barWidth != null ? barWidth : 0) / 2);
+      x = initX;
+      xArrj.push(x + (barWidth != null ? barWidth : 0) / 2);
       const elDataLabelsWrap = graphics.group({
         class: "apexcharts-datalabels",
         "data:realIndex": realIndex
@@ -619,12 +619,12 @@ class Violin extends BarBase {
           zeroW
         }) : this.drawVerticalViolin({
           indexes: { i, j, realIndex, translationsIndex },
-          x: x2,
+          x,
           xDivision,
           barWidth,
           zeroH
         });
-        x2 = paths.x;
+        x = paths.x;
         y = paths.y;
         if (j > 0) {
           xArrj.push(paths.center);
@@ -661,7 +661,7 @@ class Violin extends BarBase {
           pathTo: paths.pathTo,
           strokeWidth,
           elSeries,
-          x: x2,
+          x,
           y,
           series,
           columnGroupIndex,
@@ -694,7 +694,7 @@ class Violin extends BarBase {
               pathTo: bp.pathTo,
               strokeWidth: boxStrokeWidth,
               elSeries,
-              x: x2,
+              x,
               y,
               series,
               columnGroupIndex,
@@ -737,19 +737,19 @@ class Violin extends BarBase {
     return ret;
   }
   /** @param {{indexes: any, x: any, xDivision: any, barWidth: any, zeroH: any}} opts */
-  drawVerticalViolin({ indexes, x: x2, xDivision, barWidth, zeroH }) {
+  drawVerticalViolin({ indexes, x, xDivision, barWidth, zeroH }) {
     const { realIndex, j, translationsIndex } = indexes;
     const yRatio = this.yRatio[translationsIndex] * (this.isReversed ? -1 : 1);
-    let barXPosition = x2 + barWidth * this.visibleI;
+    let barXPosition = x + barWidth * this.visibleI;
     if (this.w.axisFlags.isXNumeric) {
-      ({ x: x2, barXPosition } = this.getBarXForNumericXAxis({
-        x: x2,
+      ({ x, barXPosition } = this.getBarXForNumericXAxis({
+        x,
         barWidth,
         realIndex,
         j
       }));
     } else {
-      x2 = x2 + xDivision;
+      x = x + xDivision;
     }
     return __spreadProps(__spreadValues({}, this.buildViolin({
       realIndex,
@@ -759,7 +759,7 @@ class Violin extends BarBase {
       alongFn: (v) => zeroH - this.logVal(v, realIndex) / yRatio,
       vertical: true
     })), {
-      x: x2,
+      x,
       y: zeroH
     });
   }

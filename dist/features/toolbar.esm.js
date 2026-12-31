@@ -18,26 +18,26 @@ var __spreadValues = (a, b) => {
 };
 var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
 import * as _core from "apexcharts/core";
 import _core__default from "apexcharts/core";
 import { default as default2 } from "apexcharts/core";
-function pt(t) {
+function Rt(t) {
   const e = t.getRootNode ? t.getRootNode() : null;
   return e && (9 === e.nodeType || 11 === e.nodeType && "host" in e) ? e : t.ownerDocument || document;
 }
-function gt(t) {
+function Ft(t) {
   const e = "function" == typeof t.composedPath ? t.composedPath() : null;
   return (null == e ? void 0 : e.length) ? e[0] : t.target;
 }
-function St(t) {
+function Wt(t) {
   const e = [];
   let n = t;
   for (; n; ) {
-    const t2 = pt(n);
+    const t2 = Rt(n);
     e.unshift(t2), n = 11 === t2.nodeType ? t2.host : null;
   }
   const r = [];
@@ -48,7 +48,7 @@ function St(t) {
   }
   return r;
 }
-function ge({ background: t, dark: e, designSystemPaper: n, fromVariant: r, light: s, mode: i }) {
+function Fe({ background: t, dark: e, designSystemPaper: n, fromVariant: r, light: s, mode: i }) {
   return t && "transparent" !== t ? t : "dark" === i ? r && n || e : s || "#fff";
 }
 const Graphics = _core.__apex_Graphics;
@@ -372,7 +372,7 @@ class Exports {
   resolveExportBackground() {
     var _a, _b, _c;
     const w = this.w;
-    return ge({
+    return Fe({
       background: w.config.chart.background,
       mode: w.config.theme.mode,
       fromVariant: !!w.globals.variantModeApplied,
@@ -473,7 +473,7 @@ class Exports {
       }
     };
     const el = this.w.dom.elWrap;
-    (el ? St(el) : Array.from(document.styleSheets || [])).forEach(
+    (el ? Wt(el) : Array.from(document.styleSheets || [])).forEach(
       walkSheet
     );
     return Promise.all(remote).then(() => found);
@@ -1761,7 +1761,7 @@ class Toolbar {
       var _a2, _b;
       const origin = (
         /** @type {Node} */
-        gt(e)
+        Ft(e)
       );
       if (((_a2 = this.elMenu) == null ? void 0 : _a2.contains(origin)) || ((_b = this.elMenuIcon) == null ? void 0 : _b.contains(origin))) {
         return;

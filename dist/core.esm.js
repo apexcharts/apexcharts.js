@@ -6,18 +6,18 @@ var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __propIsEnum = Object.prototype.propertyIsEnumerable;
 var __pow = Math.pow;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-var __spreadValues = (a2, b) => {
-  for (var prop in b || (b = {}))
-    if (__hasOwnProp.call(b, prop))
-      __defNormalProp(a2, prop, b[prop]);
+var __spreadValues = (a2, b2) => {
+  for (var prop in b2 || (b2 = {}))
+    if (__hasOwnProp.call(b2, prop))
+      __defNormalProp(a2, prop, b2[prop]);
   if (__getOwnPropSymbols)
-    for (var prop of __getOwnPropSymbols(b)) {
-      if (__propIsEnum.call(b, prop))
-        __defNormalProp(a2, prop, b[prop]);
+    for (var prop of __getOwnPropSymbols(b2)) {
+      if (__propIsEnum.call(b2, prop))
+        __defNormalProp(a2, prop, b2[prop]);
     }
   return a2;
 };
-var __spreadProps = (a2, b) => __defProps(a2, __getOwnPropDescs(b));
+var __spreadProps = (a2, b2) => __defProps(a2, __getOwnPropDescs(b2));
 var __objRest = (source, exclude) => {
   var target = {};
   for (var prop in source)
@@ -47,12 +47,12 @@ var __async = (__this, __arguments, generator) => {
         reject(e2);
       }
     };
-    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    var step = (x2) => x2.done ? resolve(x2.value) : Promise.resolve(x2.value).then(fulfilled, rejected);
     step((generator = generator.apply(__this, __arguments)).next());
   });
 };
 /*!
- * ApexCharts v8.10.2
+ * ApexCharts v8.11.0
  * (c) 2018-2026 ApexCharts
  * License: https://apexcharts.com/license/ (MIT notices: NOTICE.md)
  */
@@ -247,10 +247,10 @@ class SSRElement {
     const width = longest * fontSize * CHAR_WIDTH_EM;
     const height = fontSize * (ASCENT_EM + DESCENT_EM) + (lines.length - 1) * fontSize * LINE_HEIGHT_EM;
     const anchor = this.attributes.get("text-anchor");
-    const x = parseFloat(this.attributes.get("x")) || 0;
+    const x2 = parseFloat(this.attributes.get("x")) || 0;
     const y2 = parseFloat(this.attributes.get("y")) || 0;
     return {
-      x: anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x,
+      x: anchor === "middle" ? x2 - width / 2 : anchor === "end" ? x2 - width : x2,
       y: y2 - fontSize * ASCENT_EM,
       width,
       height
@@ -980,9 +980,9 @@ let Utils$1 = class Utils {
    * @param {any[]} arr
    */
   static getLargestStringFromArr(arr) {
-    const pick = (a2, b) => {
-      if (Array.isArray(b)) b = b.reduce(pick, "");
-      return String(a2).length > String(b).length ? a2 : b;
+    const pick = (a2, b2) => {
+      if (Array.isArray(b2)) b2 = b2.reduce(pick, "");
+      return String(a2).length > String(b2).length ? a2 : b2;
     };
     return arr.length ? arr.reduce(pick, "") : 0;
   }
@@ -1019,11 +1019,11 @@ let Utils$1 = class Utils {
     const n2 = r2 ? r2[1].trim().split(/\s*[,/]\s*|\s+/) : [];
     if (n2.length < 3 || n2.length > 4) return null;
     const num = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?%?$/i;
-    if (!n2.every((v2) => num.test(v2))) return null;
-    const v = n2.map(
+    if (!n2.every((v3) => num.test(v3))) return null;
+    const v2 = n2.map(
       (s2, i2) => s2.slice(-1) === "%" ? parseFloat(s2) * (i2 < 3 ? 255 : 1) / 100 : +s2
     );
-    return [v[0], v[1], v[2], n2[3] ? v[3] : 1];
+    return [v2[0], v2[1], v2[2], n2[3] ? v2[3] : 1];
   }
   /**
    * [r, g, b, a] of `color(srgb r g b / a)`, the form a browser computes
@@ -1036,12 +1036,12 @@ let Utils$1 = class Utils {
     const r2 = /^\s*color\(\s*srgb\s+([^()]*)\)\s*$/i.exec(String(color));
     const n2 = r2 ? r2[1].trim().split(/\s*\/\s*|\s+/) : [];
     if (n2.length < 3 || n2.length > 4) return null;
-    const v = n2.map(
+    const v2 = n2.map(
       (s2) => s2.slice(-1) === "%" ? parseFloat(s2) / 100 : s2 === "none" ? 0 : +s2
     );
-    if (!v.every(Number.isFinite)) return null;
-    const ch = (x) => Math.round(Math.min(1, Math.max(0, x)) * 255);
-    return [ch(v[0]), ch(v[1]), ch(v[2]), n2[3] ? Math.min(1, v[3]) : 1];
+    if (!v2.every(Number.isFinite)) return null;
+    const ch = (x2) => Math.round(Math.min(1, Math.max(0, x2)) * 255);
+    return [ch(v2[0]), ch(v2[1]), ch(v2[2]), n2[3] ? Math.min(1, v2[3]) : 1];
   }
   /**
    * The alpha of an rgba() colour, clamped to 0..1:
@@ -1105,12 +1105,12 @@ let Utils$1 = class Utils {
    * @param {[number, number, number]} rgb 0–255 sRGB triplet
    * @returns {number} 0.0–1.0
    */
-  static relativeLuminance([r2, g2, b]) {
+  static relativeLuminance([r2, g2, b2]) {
     const channel = (c2) => {
-      const v = c2 / 255;
-      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      const v2 = c2 / 255;
+      return v2 <= 0.03928 ? v2 / 12.92 : Math.pow((v2 + 0.055) / 1.055, 2.4);
     };
-    return 0.2126 * channel(r2) + 0.7152 * channel(g2) + 0.0722 * channel(b);
+    return 0.2126 * channel(r2) + 0.7152 * channel(g2) + 0.0722 * channel(b2);
   }
   /**
    * WCAG contrast ratio between two hex colours. Returns 0 for invalid input.
@@ -1138,7 +1138,7 @@ let Utils$1 = class Utils {
   static rgb2hex(rgb) {
     const c2 = /^\s*rgba?\(/i.test(rgb) ? Utils.parseColor(rgb) : null;
     return c2 ? "#" + c2.slice(0, 3).map(
-      (v) => (Math.round(Math.min(255, Math.max(0, v))) | 256).toString(16).slice(1)
+      (v2) => (Math.round(Math.min(255, Math.max(0, v2))) | 256).toString(16).slice(1)
     ).join("") : "";
   }
   /**
@@ -1210,7 +1210,7 @@ let Utils$1 = class Utils {
       /** @type {number} */
       c2.pop()
     );
-    return color[0] === "#" ? "#" + c2.concat(a2 < 1 ? Math.round(a2 * 255) : []).map((v) => (v | 256).toString(16).slice(1)).join("") : (a2 < 1 ? "rgba(" : "rgb(") + c2.concat(a2 < 1 ? a2 : []).join(",") + ")";
+    return color[0] === "#" ? "#" + c2.concat(a2 < 1 ? Math.round(a2 * 255) : []).map((v2) => (v2 | 256).toString(16).slice(1)).join("") : (a2 < 1 ? "rgba(" : "rgb(") + c2.concat(a2 < 1 ? a2 : []).join(",") + ")";
   }
   /**
    * The computed colour of any CSS colour, read from a probe placed inside
@@ -1349,11 +1349,11 @@ let Utils$1 = class Utils {
    * @param {number} a
    * @param {number} b
    */
-  static preciseAddition(a2, b) {
+  static preciseAddition(a2, b2) {
     const aDecimals = Utils.decimalPlaces(a2);
-    const bDecimals = Utils.decimalPlaces(b);
+    const bDecimals = Utils.decimalPlaces(b2);
     const factor = Math.pow(10, Math.max(aDecimals, bDecimals));
-    return (Math.round(a2 * factor) + Math.round(b * factor)) / factor;
+    return (Math.round(a2 * factor) + Math.round(b2 * factor)) / factor;
   }
   /**
    * @param {any} value
@@ -1378,24 +1378,24 @@ let Utils$1 = class Utils {
    * @param {number} max
    * @returns {number} the distance, or `max + 1` once it is known to exceed it
    */
-  static editDistance(a2, b, max) {
-    if (Math.abs(a2.length - b.length) > max) return max + 1;
-    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  static editDistance(a2, b2, max) {
+    if (Math.abs(a2.length - b2.length) > max) return max + 1;
+    let prev = Array.from({ length: b2.length + 1 }, (_2, j) => j);
     for (let i2 = 1; i2 <= a2.length; i2++) {
       const row = [i2];
       let best = i2;
-      for (let j = 1; j <= b.length; j++) {
+      for (let j = 1; j <= b2.length; j++) {
         row[j] = Math.min(
           prev[j] + 1,
           row[j - 1] + 1,
-          prev[j - 1] + (a2[i2 - 1] === b[j - 1] ? 0 : 1)
+          prev[j - 1] + (a2[i2 - 1] === b2[j - 1] ? 0 : 1)
         );
         if (row[j] < best) best = row[j];
       }
       if (best > max) return max + 1;
       prev = row;
     }
-    return prev[b.length];
+    return prev[b2.length];
   }
   /**
    * The name in `candidates` closest to `name`, or '' when nothing is close
@@ -1431,17 +1431,17 @@ let Utils$1 = class Utils {
    * @param {number} a
    * @param {number} b
    */
-  static getGCD(a2, b, p2 = 7) {
-    let factor = Math.pow(10, p2 - Math.floor(Math.log10(Math.max(a2, b))));
+  static getGCD(a2, b2, p2 = 7) {
+    let factor = Math.pow(10, p2 - Math.floor(Math.log10(Math.max(a2, b2))));
     if (factor > 1) {
       a2 = Math.round(Math.abs(a2) * factor);
-      b = Math.round(Math.abs(b) * factor);
+      b2 = Math.round(Math.abs(b2) * factor);
     } else {
       factor = 1;
     }
-    while (b) {
-      const t2 = b;
-      b = a2 % b;
+    while (b2) {
+      const t2 = b2;
+      b2 = a2 % b2;
       a2 = t2;
     }
     return a2 / factor;
@@ -1466,19 +1466,19 @@ let Utils$1 = class Utils {
    * @param {number} a
    * @param {number} b
    */
-  static mod(a2, b, p2 = 7) {
-    const big = Math.pow(10, p2 - Math.floor(Math.log10(Math.max(a2, b))));
+  static mod(a2, b2, p2 = 7) {
+    const big = Math.pow(10, p2 - Math.floor(Math.log10(Math.max(a2, b2))));
     a2 = Math.round(Math.abs(a2) * big);
-    b = Math.round(Math.abs(b) * big);
-    return a2 % b / big;
+    b2 = Math.round(Math.abs(b2) * big);
+    return a2 % b2 / big;
   }
 };
 class DateTime {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
   }
   /**
    * @param {any} date
@@ -1529,20 +1529,20 @@ class DateTime {
     format = format.replace(/(^|[^\\])yyyy+/g, "$1" + y2);
     format = format.replace(/(^|[^\\])yy/g, "$1" + y2.toString().substr(2, 2));
     format = format.replace(/(^|[^\\])y/g, "$1" + y2);
-    const M = (utc ? date.getUTCMonth() : date.getMonth()) + 1;
+    const M2 = (utc ? date.getUTCMonth() : date.getMonth()) + 1;
     format = format.replace(/(^|[^\\])MMMM+/g, "$1" + MMMM[0]);
     format = format.replace(/(^|[^\\])MMM/g, "$1" + MMM[0]);
-    format = format.replace(/(^|[^\\])MM/g, "$1" + ii(M));
-    format = format.replace(/(^|[^\\])M/g, "$1" + M);
+    format = format.replace(/(^|[^\\])MM/g, "$1" + ii(M2));
+    format = format.replace(/(^|[^\\])M/g, "$1" + M2);
     const d2 = utc ? date.getUTCDate() : date.getDate();
     format = format.replace(/(^|[^\\])dddd+/g, "$1" + dddd[0]);
     format = format.replace(/(^|[^\\])ddd/g, "$1" + ddd[0]);
     format = format.replace(/(^|[^\\])dd/g, "$1" + ii(d2));
     format = format.replace(/(^|[^\\])d/g, "$1" + d2);
-    const H = utc ? date.getUTCHours() : date.getHours();
-    format = format.replace(/(^|[^\\])HH+/g, "$1" + ii(H));
-    format = format.replace(/(^|[^\\])H/g, "$1" + H);
-    const h2 = H > 12 ? H - 12 : H === 0 ? 12 : H;
+    const H2 = utc ? date.getUTCHours() : date.getHours();
+    format = format.replace(/(^|[^\\])HH+/g, "$1" + ii(H2));
+    format = format.replace(/(^|[^\\])H/g, "$1" + H2);
+    const h2 = H2 > 12 ? H2 - 12 : H2 === 0 ? 12 : H2;
     format = format.replace(/(^|[^\\])hh+/g, "$1" + ii(h2));
     format = format.replace(/(^|[^\\])h/g, "$1" + h2);
     const m2 = utc ? date.getUTCMinutes() : date.getMinutes();
@@ -1555,26 +1555,26 @@ class DateTime {
     format = format.replace(/(^|[^\\])fff+/g, "$1" + ii(f2, 3));
     format = format.replace(/(^|[^\\])ff/g, "$1" + ii(Math.floor(f2 / 10)));
     format = format.replace(/(^|[^\\])f/g, "$1" + Math.floor(f2 / 100));
-    const T2 = H < 12 ? "AM" : "PM";
-    format = format.replace(/(^|[^\\])TT+/g, "$1" + T2);
-    format = format.replace(/(^|[^\\])T/g, "$1" + T2.charAt(0));
-    const t2 = T2.toLowerCase();
+    const T = H2 < 12 ? "AM" : "PM";
+    format = format.replace(/(^|[^\\])TT+/g, "$1" + T);
+    format = format.replace(/(^|[^\\])T/g, "$1" + T.charAt(0));
+    const t2 = T.toLowerCase();
     format = format.replace(/(^|[^\\])tt+/g, "$1" + t2);
     format = format.replace(/(^|[^\\])t/g, "$1" + t2.charAt(0));
     let tz = -date.getTimezoneOffset();
-    let K = utc || !tz ? "Z" : tz > 0 ? "+" : "-";
+    let K2 = utc || !tz ? "Z" : tz > 0 ? "+" : "-";
     if (!utc) {
       tz = Math.abs(tz);
       const tzHrs = Math.floor(tz / 60);
       const tzMin = tz % 60;
-      K += ii(tzHrs) + ":" + ii(tzMin);
+      K2 += ii(tzHrs) + ":" + ii(tzMin);
     }
-    format = format.replace(/(^|[^\\])K/g, "$1" + K);
+    format = format.replace(/(^|[^\\])K/g, "$1" + K2);
     const day = (utc ? date.getUTCDay() : date.getDay()) + 1;
     format = format.replace(new RegExp(dddd[0], "g"), dddd[day]);
     format = format.replace(new RegExp(ddd[0], "g"), ddd[day]);
-    format = format.replace(new RegExp(MMMM[0], "g"), MMMM[M]);
-    format = format.replace(new RegExp(MMM[0], "g"), MMM[M]);
+    format = format.replace(new RegExp(MMMM[0], "g"), MMMM[M2]);
+    format = format.replace(new RegExp(MMM[0], "g"), MMM[M2]);
     format = format.replace(/\\(.)/g, "$1");
     return format;
   }
@@ -1855,8 +1855,8 @@ class Formatters {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
     this.tooltipKeyFormat = "dd MMM";
   }
   /**
@@ -1866,14 +1866,14 @@ class Formatters {
    * @param {any} _opts
    */
   xLabelFormat(fn, val, timestamp, _opts) {
-    const w = this.w;
-    if (w.config.xaxis.type === "datetime") {
-      if (w.config.xaxis.labels.formatter === void 0) {
-        if (w.config.tooltip.x.formatter === void 0) {
+    const w2 = this.w;
+    if (w2.config.xaxis.type === "datetime") {
+      if (w2.config.xaxis.labels.formatter === void 0) {
+        if (w2.config.tooltip.x.formatter === void 0) {
           const datetimeObj = new DateTime(this.w);
           return datetimeObj.formatDate(
             datetimeObj.getDate(val),
-            w.config.tooltip.x.format
+            w2.config.tooltip.x.format
           );
         }
       }
@@ -1885,8 +1885,8 @@ class Formatters {
    */
   defaultGeneralFormatter(val) {
     if (Array.isArray(val)) {
-      return val.map((v) => {
-        return v;
+      return val.map((v2) => {
+        return v2;
       });
     } else {
       return val;
@@ -1896,24 +1896,24 @@ class Formatters {
    * @param {any} v
    * @param {ApexYAxis} yaxe
    */
-  defaultYFormatter(v, yaxe) {
-    const w = this.w;
-    if (Utils$1.isNumber(v)) {
-      if (w.globals.yValueDecimal !== 0) {
-        v = v.toFixed(
-          yaxe.decimalsInFloat !== void 0 ? yaxe.decimalsInFloat : w.globals.yValueDecimal
+  defaultYFormatter(v2, yaxe) {
+    const w2 = this.w;
+    if (Utils$1.isNumber(v2)) {
+      if (w2.globals.yValueDecimal !== 0) {
+        v2 = v2.toFixed(
+          yaxe.decimalsInFloat !== void 0 ? yaxe.decimalsInFloat : w2.globals.yValueDecimal
         );
       } else {
-        const f2 = v.toFixed(0);
-        v = Number(f2) === v ? f2 : v.toFixed(1);
+        const f2 = v2.toFixed(0);
+        v2 = Number(f2) === v2 ? f2 : v2.toFixed(1);
       }
     }
-    return v;
+    return v2;
   }
   setLabelFormatters() {
-    const w = this.w;
-    const fmt = w.formatters;
-    const inferredNumericX = w.axisFlags.isXNumeric && w.axisFlags.dataFormatXNumeric && w.config.xaxis.type !== "datetime" && !w.config.xaxis.convertedCatToNumeric && !w.globals.isBarHorizontal;
+    const w2 = this.w;
+    const fmt = w2.formatters;
+    const inferredNumericX = w2.axisFlags.isXNumeric && w2.axisFlags.dataFormatXNumeric && w2.config.xaxis.type !== "datetime" && !w2.config.xaxis.convertedCatToNumeric && !w2.globals.isBarHorizontal;
     fmt.xaxisTooltipFormatter = (val) => {
       return this.defaultGeneralFormatter(val);
     };
@@ -1927,21 +1927,21 @@ class Formatters {
       return this.defaultGeneralFormatter(val);
     };
     fmt.ttVal = void 0;
-    if (w.config.xaxis.labels.formatter !== void 0) {
-      fmt.xLabelFormatter = w.config.xaxis.labels.formatter;
+    if (w2.config.xaxis.labels.formatter !== void 0) {
+      fmt.xLabelFormatter = w2.config.xaxis.labels.formatter;
     } else {
       fmt.xLabelFormatter = (val) => {
         var _a;
         if (Utils$1.isNumber(val)) {
-          if (!w.config.xaxis.convertedCatToNumeric && !w.globals.isBarHorizontal && (w.config.xaxis.type === "numeric" || inferredNumericX)) {
-            const ticks = (_a = w.globals.xAxisScale) == null ? void 0 : _a.result;
+          if (!w2.config.xaxis.convertedCatToNumeric && !w2.globals.isBarHorizontal && (w2.config.xaxis.type === "numeric" || inferredNumericX)) {
+            const ticks = (_a = w2.globals.xAxisScale) == null ? void 0 : _a.result;
             if (inferredNumericX && Array.isArray(ticks) && ticks.every(Number.isInteger)) {
               return val.toFixed(0);
             }
-            if (Utils$1.isNumber(w.config.xaxis.decimalsInFloat)) {
-              return val.toFixed(w.config.xaxis.decimalsInFloat);
+            if (Utils$1.isNumber(w2.config.xaxis.decimalsInFloat)) {
+              return val.toFixed(w2.config.xaxis.decimalsInFloat);
             } else {
-              const diff = w.globals.maxX - w.globals.minX;
+              const diff = w2.globals.maxX - w2.globals.minX;
               if (diff > 0) {
                 const step = diff / 10;
                 const decimals = Math.max(0, -Math.floor(Math.log10(step)));
@@ -1950,8 +1950,8 @@ class Formatters {
               return val.toFixed(0);
             }
           }
-          if (w.globals.isBarHorizontal) {
-            const range = w.globals.maxY - w.globals.minY;
+          if (w2.globals.isBarHorizontal) {
+            const range = w2.globals.maxY - w2.globals.minY;
             if (range < 4) {
               return val.toFixed(1);
             }
@@ -1961,9 +1961,9 @@ class Formatters {
         return val;
       };
     }
-    if (typeof w.config.tooltip.x.formatter === "function") {
-      fmt.ttKeyFormatter = w.config.tooltip.x.formatter;
-    } else if (w.config.xaxis.labels.formatter === void 0 && inferredNumericX) {
+    if (typeof w2.config.tooltip.x.formatter === "function") {
+      fmt.ttKeyFormatter = w2.config.tooltip.x.formatter;
+    } else if (w2.config.xaxis.labels.formatter === void 0 && inferredNumericX) {
       const xLabelFormatter = (
         /** @type {(val: any) => any} */
         fmt.xLabelFormatter
@@ -1972,38 +1972,38 @@ class Formatters {
     } else {
       fmt.ttKeyFormatter = fmt.xLabelFormatter;
     }
-    if (typeof w.config.xaxis.tooltip.formatter === "function") {
-      fmt.xaxisTooltipFormatter = w.config.xaxis.tooltip.formatter;
+    if (typeof w2.config.xaxis.tooltip.formatter === "function") {
+      fmt.xaxisTooltipFormatter = w2.config.xaxis.tooltip.formatter;
     }
-    if (Array.isArray(w.config.tooltip.y)) {
-      fmt.ttVal = w.config.tooltip.y;
+    if (Array.isArray(w2.config.tooltip.y)) {
+      fmt.ttVal = w2.config.tooltip.y;
     } else {
-      if (w.config.tooltip.y.formatter !== void 0) {
-        fmt.ttVal = w.config.tooltip.y;
+      if (w2.config.tooltip.y.formatter !== void 0) {
+        fmt.ttVal = w2.config.tooltip.y;
       }
     }
-    if (w.config.tooltip.z.formatter !== void 0) {
-      fmt.ttZFormatter = w.config.tooltip.z.formatter;
+    if (w2.config.tooltip.z.formatter !== void 0) {
+      fmt.ttZFormatter = w2.config.tooltip.z.formatter;
     }
-    if (w.config.legend.formatter !== void 0) {
-      fmt.legendFormatter = w.config.legend.formatter;
+    if (w2.config.legend.formatter !== void 0) {
+      fmt.legendFormatter = w2.config.legend.formatter;
     }
     fmt.yLabelFormatters = [];
-    w.config.yaxis.forEach((yaxe, i2) => {
+    w2.config.yaxis.forEach((yaxe, i2) => {
       if (yaxe.labels.formatter !== void 0) {
         fmt.yLabelFormatters[i2] = yaxe.labels.formatter;
-      } else if (w.config.chart.type === "violin") {
-        const round = (v) => typeof v === "number" && isFinite(v) ? `${Math.round(v * 100) / 100}` : v;
+      } else if (w2.config.chart.type === "violin") {
+        const round = (v2) => typeof v2 === "number" && isFinite(v2) ? `${Math.round(v2 * 100) / 100}` : v2;
         fmt.yLabelFormatters[i2] = (val) => {
-          if (!w.globals.xyCharts) return val;
+          if (!w2.globals.xyCharts) return val;
           return Array.isArray(val) ? val.map(round) : round(val);
         };
       } else {
         fmt.yLabelFormatters[i2] = (val) => {
-          if (!w.globals.xyCharts) return val;
+          if (!w2.globals.xyCharts) return val;
           if (Array.isArray(val)) {
-            return val.map((v) => {
-              return this.defaultYFormatter(v, yaxe);
+            return val.map((v2) => {
+              return this.defaultYFormatter(v2, yaxe);
             });
           } else {
             return this.defaultYFormatter(val, yaxe);
@@ -2011,28 +2011,28 @@ class Formatters {
         };
       }
     });
-    return w.globals;
+    return w2.globals;
   }
   heatmapLabelFormatters() {
-    const w = this.w;
-    if (w.config.chart.type === "heatmap") {
-      const names = w.seriesData.seriesNames.slice();
-      if (w.config.yaxis[0].reversed) {
+    const w2 = this.w;
+    if (w2.config.chart.type === "heatmap") {
+      const names = w2.seriesData.seriesNames.slice();
+      if (w2.config.yaxis[0].reversed) {
         names.unshift("");
       } else {
         names.push("");
       }
-      w.globals.yAxisScale[0].result = /** @type {any} */
+      w2.globals.yAxisScale[0].result = /** @type {any} */
       names;
       const longest = (
         /** @type {any} */
-        w.seriesData.seriesNames.reduce(
-          (a2, b) => a2.length > b.length ? a2 : b,
+        w2.seriesData.seriesNames.reduce(
+          (a2, b2) => a2.length > b2.length ? a2 : b2,
           0
         )
       );
-      w.globals.yAxisScale[0].niceMax = longest;
-      w.globals.yAxisScale[0].niceMin = longest;
+      w2.globals.yAxisScale[0].niceMax = longest;
+      w2.globals.yAxisScale[0].niceMin = longest;
     }
   }
 }
@@ -2042,9 +2042,9 @@ const en = {
   name,
   options
 };
-const radialSuffix = (w) => {
+const radialSuffix = (w2) => {
   var _a;
-  const rb = w == null ? void 0 : w.config.plotOptions.radialBar;
+  const rb = w2 == null ? void 0 : w2.config.plotOptions.radialBar;
   return !rb || !rb.min && ((_a = rb.max) != null ? _a : 100) === 100 ? "%" : "";
 };
 class Options {
@@ -3894,8 +3894,8 @@ class Options {
               fontWeight: 400,
               color: "#666",
               /** @param {number} v */
-              formatter(v) {
-                return String(v);
+              formatter(v2) {
+                return String(v2);
               }
             }
           },
@@ -3999,8 +3999,8 @@ class Options {
                * @param {any} val
                * @param {any} w
                */
-              formatter(val, w) {
-                return val + radialSuffix(w);
+              formatter(val, w2) {
+                return val + radialSuffix(w2);
               }
             },
             total: {
@@ -4013,13 +4013,13 @@ class Options {
               /**
                * @param {import('../../types/internal').ChartStateW} w
                */
-              formatter(w) {
+              formatter(w2) {
                 return (
                   /**
                    * @param {number} a
                    * @param {number} b
                    */
-                  w.globals.seriesTotals.reduce((a2, b) => a2 + b, 0) / w.seriesData.series.length + radialSuffix(w)
+                  w2.globals.seriesTotals.reduce((a2, b2) => a2 + b2, 0) / w2.seriesData.series.length + radialSuffix(w2)
                 );
               }
             }
@@ -4179,8 +4179,8 @@ class Options {
                 /**
                  * @param {import('../../types/internal').ChartStateW} w
                  */
-                formatter(w) {
-                  return w.globals.seriesTotals.reduce((a2, b) => a2 + b, 0);
+                formatter(w2) {
+                  return w2.globals.seriesTotals.reduce((a2, b2) => a2 + b2, 0);
                 }
               }
             }
@@ -5038,8 +5038,8 @@ class CoreUtils {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
   }
   /**
    * @param {any[]} series
@@ -5078,14 +5078,14 @@ class CoreUtils {
    * @param {number[]} excludedSeriesIndices
    **/
   getStackedSeriesTotals(excludedSeriesIndices = []) {
-    const w = this.w;
+    const w2 = this.w;
     const total = [];
-    if (w.seriesData.series.length === 0) return total;
-    for (let i2 = 0; i2 < w.seriesData.series[w.globals.maxValsInArrayIndex].length; i2++) {
+    if (w2.seriesData.series.length === 0) return total;
+    for (let i2 = 0; i2 < w2.seriesData.series[w2.globals.maxValsInArrayIndex].length; i2++) {
       let t2 = 0;
-      for (let j = 0; j < w.seriesData.series.length; j++) {
-        if (typeof w.seriesData.series[j][i2] !== "undefined" && excludedSeriesIndices.indexOf(j) === -1) {
-          t2 += w.seriesData.series[j][i2];
+      for (let j = 0; j < w2.seriesData.series.length; j++) {
+        if (typeof w2.seriesData.series[j][i2] !== "undefined" && excludedSeriesIndices.indexOf(j) === -1) {
+          t2 += w2.seriesData.series[j][i2];
         }
       }
       total.push(t2);
@@ -5114,12 +5114,12 @@ class CoreUtils {
    *  @return [[34, 36, 48, 12], [43, 23, 34, 22]]
    **/
   getStackedSeriesTotalsByGroups() {
-    const w = this.w;
+    const w2 = this.w;
     const total = [];
-    w.labelData.seriesGroups.forEach((_, gi) => {
+    w2.labelData.seriesGroups.forEach((_2, gi) => {
       total.push(
         this.getStackedSeriesTotals(
-          w.seriesData.series.map((_2, i2) => i2).filter((i2) => w.labelData.seriesGroupIndex[i2] !== gi)
+          w2.seriesData.series.map((_3, i2) => i2).filter((i2) => w2.labelData.seriesGroupIndex[i2] !== gi)
         )
       );
     });
@@ -5212,8 +5212,8 @@ class CoreUtils {
       axisSeriesMap[lastUnassignedYAxis].push(i2);
       seriesYAxisReverseMap[i2] = lastUnassignedYAxis;
     });
-    gl.seriesYAxisMap = axisSeriesMap.map((x) => x);
-    gl.seriesYAxisReverseMap = seriesYAxisReverseMap.map((x) => x);
+    gl.seriesYAxisMap = axisSeriesMap.map((x2) => x2);
+    gl.seriesYAxisReverseMap = seriesYAxisReverseMap.map((x2) => x2);
   }
   /**
    * Does the series hold no value at all? True for an index that names none.
@@ -5239,47 +5239,47 @@ class CoreUtils {
    * @param {any[]} labels
    */
   getCategoryLabels(labels) {
-    const w = this.w;
+    const w2 = this.w;
     let catLabels = labels.slice();
-    if (w.config.xaxis.convertedCatToNumeric) {
+    if (w2.config.xaxis.convertedCatToNumeric) {
       catLabels = labels.map((i2) => {
-        return w.config.xaxis.labels.formatter(i2 - w.globals.minX + 1);
+        return w2.config.xaxis.labels.formatter(i2 - w2.globals.minX + 1);
       });
     }
     return catLabels;
   }
   // maxValsInArrayIndex is the index of series[] which has the largest number of items
   getLargestSeries() {
-    const w = this.w;
-    w.globals.maxValsInArrayIndex = w.seriesData.series.map((a2) => a2.length).indexOf(
+    const w2 = this.w;
+    w2.globals.maxValsInArrayIndex = w2.seriesData.series.map((a2) => a2.length).indexOf(
       Math.max.apply(
         Math,
         /**
          * @param {number[]} a
          */
-        w.seriesData.series.map((a2) => a2.length)
+        w2.seriesData.series.map((a2) => a2.length)
       )
     );
   }
   getLargestMarkerSize() {
-    const w = this.w;
+    const w2 = this.w;
     let size = 0;
-    w.globals.markers.size.forEach((m2) => {
+    w2.globals.markers.size.forEach((m2) => {
       size = Math.max(size, m2);
     });
-    if (w.config.markers.discrete && w.config.markers.discrete.length) {
-      w.config.markers.discrete.forEach((m2) => {
+    if (w2.config.markers.discrete && w2.config.markers.discrete.length) {
+      w2.config.markers.discrete.forEach((m2) => {
         size = Math.max(size, m2.size || 0);
       });
     }
     if (size > 0) {
-      if (w.config.markers.hover.size > 0) {
-        size = w.config.markers.hover.size;
+      if (w2.config.markers.hover.size > 0) {
+        size = w2.config.markers.hover.size;
       } else {
-        size += w.config.markers.hover.sizeOffset;
+        size += w2.config.markers.hover.sizeOffset;
       }
     }
-    w.globals.markers.largestSize = size;
+    w2.globals.markers.largestSize = size;
     return size;
   }
   /**
@@ -5289,8 +5289,8 @@ class CoreUtils {
    *  @return [120, 11]
    **/
   getSeriesTotals() {
-    const w = this.w;
-    w.globals.seriesTotals = w.seriesData.series.map((ser) => {
+    const w2 = this.w;
+    w2.globals.seriesTotals = w2.seriesData.series.map((ser) => {
       let total = 0;
       if (Array.isArray(ser)) {
         for (let j = 0; j < ser.length; j++) {
@@ -5307,11 +5307,11 @@ class CoreUtils {
    * @param {number} maxX
    */
   getSeriesTotalsXRange(minX, maxX) {
-    const w = this.w;
-    const seriesTotalsXRange = w.seriesData.series.map((ser, index) => {
+    const w2 = this.w;
+    const seriesTotalsXRange = w2.seriesData.series.map((ser, index) => {
       let total = 0;
       for (let j = 0; j < ser.length; j++) {
-        if (w.seriesData.seriesX[index][j] > minX && w.seriesData.seriesX[index][j] < maxX) {
+        if (w2.seriesData.seriesX[index][j] > minX && w2.seriesData.seriesX[index][j] < maxX) {
           total += ser[j];
         }
       }
@@ -5327,9 +5327,9 @@ class CoreUtils {
    * @param {any} w @param {number} realIndex @param {number} j
    * @returns {any}
    */
-  static stackKey(w, realIndex, j) {
+  static stackKey(w2, realIndex, j) {
     var _a;
-    return w.axisFlags.isXNumeric ? (_a = w.seriesData.seriesX[realIndex]) == null ? void 0 : _a[j] : j;
+    return w2.axisFlags.isXNumeric ? (_a = w2.seriesData.seriesX[realIndex]) == null ? void 0 : _a[j] : j;
   }
   /**
    * Which 100% stack each series is a slice of, from config alone so it is
@@ -5361,21 +5361,21 @@ class CoreUtils {
    *  @return [[94.11, 91.66, 89.58, 92.30], [5.88, 8.33, 10.41, 7.7]]
    **/
   getPercentSeries() {
-    const w = this.w;
-    const kinds = CoreUtils.percentStackKinds(w.config);
-    const gi = w.labelData.seriesGroupIndex;
+    const w2 = this.w;
+    const kinds = CoreUtils.percentStackKinds(w2.config);
+    const gi = w2.labelData.seriesGroupIndex;
     const stackOf = (i2) => (kinds[i2] || "none") + " " + gi[i2];
-    const key = (i2, j) => stackOf(i2) + " " + CoreUtils.stackKey(w, i2, j);
+    const key = (i2, j) => stackOf(i2) + " " + CoreUtils.stackKey(w2, i2, j);
     const totals = /* @__PURE__ */ new Map();
-    w.seriesData.series.forEach((s2, i2) => {
+    w2.seriesData.series.forEach((s2, i2) => {
       if (Array.isArray(s2)) {
-        s2.forEach((v, j) => {
+        s2.forEach((v2, j) => {
           const k = key(i2, j);
-          totals.set(k, (totals.get(k) || 0) + (v || 0));
+          totals.set(k, (totals.get(k) || 0) + (v2 || 0));
         });
       }
     });
-    w.globals.seriesPercent = w.seriesData.series.map((ser, i2) => {
+    w2.globals.seriesPercent = w2.seriesData.series.map((ser, i2) => {
       const seriesPercent = [];
       if (Array.isArray(ser)) {
         for (let j = 0; j < ser.length; j++) {
@@ -5387,7 +5387,7 @@ class CoreUtils {
           seriesPercent.push(percent);
         }
       } else {
-        const total = w.globals.seriesTotals.reduce((acc, val) => acc + val, 0);
+        const total = w2.globals.seriesTotals.reduce((acc, val) => acc + val, 0);
         const percent = 100 * ser / total;
         seriesPercent.push(percent);
       }
@@ -5395,8 +5395,8 @@ class CoreUtils {
     });
   }
   getCalculatedRatios() {
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     const yRatio = [];
     let invertedYRatio = 0;
     let xRatio = 0;
@@ -5431,9 +5431,9 @@ class CoreUtils {
       gl
     );
     _hasNegsGl.hasNegs = gl.minY !== Number.MIN_VALUE && Math.abs(gl.minY) !== 0;
-    if (w.globals.seriesYAxisReverseMap.length > 0) {
+    if (w2.globals.seriesYAxisReverseMap.length > 0) {
       const scaleBaseLineYScale = (y2, i2) => {
-        const yAxis = w.config.yaxis[w.globals.seriesYAxisReverseMap[i2]];
+        const yAxis = w2.config.yaxis[w2.globals.seriesYAxisReverseMap[i2]];
         if (!yAxis) return 0;
         if (yAxis.logarithmic) return 0;
         const sign = y2 < 0 ? -1 : 1;
@@ -5475,20 +5475,20 @@ class CoreUtils {
    * @param {number[]} [realIndices] a combo subset's global series indices
    */
   getLogSeries(series, realIndices) {
-    const w = this.w;
-    w.globals.seriesLog = series.map((s2, i2) => {
+    const w2 = this.w;
+    w2.globals.seriesLog = series.map((s2, i2) => {
       if (realIndices) i2 = realIndices[i2];
-      const yAxisIndex = w.globals.seriesYAxisReverseMap[i2];
-      if (w.config.yaxis[yAxisIndex] && w.config.yaxis[yAxisIndex].logarithmic) {
+      const yAxisIndex = w2.globals.seriesYAxisReverseMap[i2];
+      if (w2.config.yaxis[yAxisIndex] && w2.config.yaxis[yAxisIndex].logarithmic) {
         return s2.map((d2) => {
           if (d2 === null) return null;
-          return this.getLogVal(w.config.yaxis[yAxisIndex].logBase, d2, i2);
+          return this.getLogVal(w2.config.yaxis[yAxisIndex].logBase, d2, i2);
         });
       } else {
         return s2;
       }
     });
-    return w.globals.invalidLogScale ? series : w.globals.seriesLog;
+    return w2.globals.invalidLogScale ? series : w2.globals.seriesLog;
   }
   /**
    * @param {number} val
@@ -5500,11 +5500,11 @@ class CoreUtils {
       /** @type {any} */
       null
     );
-    const w = this.w;
-    const yAxisIndex = w.globals.seriesYAxisReverseMap[seriesIndex];
-    if (w.config.yaxis[yAxisIndex] && w.config.yaxis[yAxisIndex].logarithmic) {
+    const w2 = this.w;
+    const yAxisIndex = w2.globals.seriesYAxisReverseMap[seriesIndex];
+    if (w2.config.yaxis[yAxisIndex] && w2.config.yaxis[yAxisIndex].logarithmic) {
       return this.getLogVal(
-        w.config.yaxis[yAxisIndex].logBase,
+        w2.config.yaxis[yAxisIndex].logBase,
         val,
         seriesIndex
       );
@@ -5523,23 +5523,23 @@ class CoreUtils {
    * @param {number} d
    * @param {number} seriesIndex
    */
-  getLogVal(b, d2, seriesIndex) {
+  getLogVal(b2, d2, seriesIndex) {
     if (d2 <= 0) {
       return 0;
     }
-    const w = this.w;
-    const boundsIndex = w.globals.isMultipleYAxis ? seriesIndex : 0;
-    const min_log_val = w.globals.minYArr[boundsIndex] === 0 ? -1 : this.getBaseLog(b, w.globals.minYArr[boundsIndex]);
-    const max_log_val = w.globals.maxYArr[boundsIndex] === 0 ? 0 : this.getBaseLog(b, w.globals.maxYArr[boundsIndex]);
+    const w2 = this.w;
+    const boundsIndex = w2.globals.isMultipleYAxis ? seriesIndex : 0;
+    const min_log_val = w2.globals.minYArr[boundsIndex] === 0 ? -1 : this.getBaseLog(b2, w2.globals.minYArr[boundsIndex]);
+    const max_log_val = w2.globals.maxYArr[boundsIndex] === 0 ? 0 : this.getBaseLog(b2, w2.globals.maxYArr[boundsIndex]);
     const number_of_height_levels = max_log_val - min_log_val;
-    const log_height_value = this.getBaseLog(b, d2) - min_log_val;
+    const log_height_value = this.getBaseLog(b2, d2) - min_log_val;
     return log_height_value / number_of_height_levels;
   }
   /**
    * @param {number[]} yRatio
    */
   getLogYRatios(yRatio) {
-    const w = this.w;
+    const w2 = this.w;
     const gl = this.w.globals;
     const _gl = (
       /** @type {any} */
@@ -5548,9 +5548,9 @@ class CoreUtils {
     _gl.yLogRatio = yRatio.slice();
     _gl.logYRange = /** @type {any[]} */
     gl.yRange.map(
-      (_, i2) => {
-        const yAxisIndex = w.globals.seriesYAxisReverseMap[i2];
-        if (w.config.yaxis[yAxisIndex] && this.w.config.yaxis[yAxisIndex].logarithmic) {
+      (_2, i2) => {
+        const yAxisIndex = w2.globals.seriesYAxisReverseMap[i2];
+        if (w2.config.yaxis[yAxisIndex] && this.w.config.yaxis[yAxisIndex].logarithmic) {
           const range = 1;
           _gl.yLogRatio[i2] = range / this.w.layout.gridHeight;
           return range;
@@ -5566,10 +5566,10 @@ class CoreUtils {
    * @param {Record<string, any>} options
    * @param {import('../types/internal').ChartStateW} w
    */
-  static extendArrayProps(configInstance, options2, w) {
+  static extendArrayProps(configInstance, options2, w2) {
     var _a, _b;
     if (options2 == null ? void 0 : options2.yaxis) {
-      options2 = configInstance.extendYAxis(options2, w);
+      options2 = configInstance.extendYAxis(options2, w2);
     }
     if (options2 == null ? void 0 : options2.annotations) {
       if (options2.annotations.yaxis) {
@@ -5593,14 +5593,14 @@ class CoreUtils {
    * @param {string} chartClass
    */
   drawSeriesByGroup(typeSeries, typeGroups, type, chartClass) {
-    const w = this.w;
+    const w2 = this.w;
     const graph = [];
     if (typeSeries.series.length > 0) {
       typeGroups.forEach((gn) => {
         const gs = [];
         const gi = [];
         typeSeries.i.forEach((i2, ii) => {
-          if (w.labelData.seriesGroupIndex[i2] === gn) {
+          if (w2.labelData.seriesGroupIndex[i2] === gn) {
             gs.push(typeSeries.series[ii]);
             gi.push(i2);
           }
@@ -5719,9 +5719,9 @@ function canWriteMarkup(s2) {
   if (typeof s2 !== "string") return false;
   const f2 = fold(s2);
   if (/<[\p{L}!/?]/u.test(f2)) return true;
-  const q = f2.search(/["']/);
-  if (q < 0) return false;
-  for (const m2 of f2.slice(q + 1).matchAll(ATTR_EQ)) {
+  const q2 = f2.search(/["']/);
+  if (q2 < 0) return false;
+  for (const m2 of f2.slice(q2 + 1).matchAll(ATTR_EQ)) {
     const n2 = m2[1].toUpperCase().toLowerCase().replace(/[^a-z]/g, "");
     if (n2.startsWith("on") || HARMFUL_ATTRS.has(n2)) return true;
   }
@@ -5730,26 +5730,26 @@ function canWriteMarkup(s2) {
 function inputCanWriteMarkup(input) {
   const strings = [];
   const seen = /* @__PURE__ */ new WeakSet();
-  const walk = (v) => {
-    if (typeof v === "string") {
-      strings.push(v);
+  const walk = (v2) => {
+    if (typeof v2 === "string") {
+      strings.push(v2);
       return;
     }
-    if (!isPlain(v) || seen.has(v)) return;
-    seen.add(v);
-    for (const k of Object.keys(v)) {
+    if (!isPlain(v2) || seen.has(v2)) return;
+    seen.add(v2);
+    for (const k of Object.keys(v2)) {
       if (k === "_parent") continue;
-      if (!Array.isArray(v)) strings.push(k);
-      walk(v[k]);
+      if (!Array.isArray(v2)) strings.push(k);
+      walk(v2[k]);
     }
   };
   walk(input);
   return canWriteMarkup(strings.join(""));
 }
-const isPlain = (v) => {
-  if (!v || typeof v !== "object") return false;
-  if (Array.isArray(v)) return true;
-  const p2 = Object.getPrototypeOf(v);
+const isPlain = (v2) => {
+  if (!v2 || typeof v2 !== "object") return false;
+  if (Array.isArray(v2)) return true;
+  const p2 = Object.getPrototypeOf(v2);
   return p2 === Object.prototype || p2 === null;
 };
 const HOLD = 64976;
@@ -5772,15 +5772,15 @@ function heldInput(input) {
     (ch) => ch < "" || /[﷐-﷯]/.test(ch) || /[<>"'&]/.test(fold(ch)) ? sub(ch) : ch
   );
   const seen = /* @__PURE__ */ new WeakMap();
-  const copy = (v) => {
-    if (typeof v === "string") return str(v);
-    if (!isPlain(v)) return v;
-    if (seen.has(v)) return seen.get(v);
-    const arr = Array.isArray(v);
-    const c2 = arr ? [] : Object.create(Object.getPrototypeOf(v));
-    seen.set(v, c2);
-    for (const k of Object.keys(v)) {
-      const val = k === "_parent" ? v[k] : copy(v[k]);
+  const copy = (v2) => {
+    if (typeof v2 === "string") return str(v2);
+    if (!isPlain(v2)) return v2;
+    if (seen.has(v2)) return seen.get(v2);
+    const arr = Array.isArray(v2);
+    const c2 = arr ? [] : Object.create(Object.getPrototypeOf(v2));
+    seen.set(v2, c2);
+    for (const k of Object.keys(v2)) {
+      const val = k === "_parent" ? v2[k] : copy(v2[k]);
       if (arr) c2[k] = val;
       else {
         Object.defineProperty(c2, str(k), {
@@ -5822,8 +5822,8 @@ function markupShape(html) {
       else if (s2.startsWith("->", j)) i2 = j + 2;
       else {
         const a2 = s2.indexOf("-->", j);
-        const b = s2.indexOf("--!>", j);
-        i2 = a2 < 0 && b < 0 ? n2 : a2 < 0 || b >= 0 && b < a2 ? b + 4 : a2 + 3;
+        const b2 = s2.indexOf("--!>", j);
+        i2 = a2 < 0 && b2 < 0 ? n2 : a2 < 0 || b2 >= 0 && b2 < a2 ? b2 + 4 : a2 + 3;
       }
       continue;
     }
@@ -5864,9 +5864,9 @@ function markupShape(html) {
       if (s2[k] !== "=") continue;
       k++;
       while (k < n2 && SPACE.test(s2[k])) k++;
-      const q = s2[k];
-      if (q === '"' || q === "'") {
-        const end = s2.indexOf(q, k + 1);
+      const q2 = s2[k];
+      if (q2 === '"' || q2 === "'") {
+        const end = s2.indexOf(q2, k + 1);
         k = end < 0 ? n2 : end + 1;
       } else {
         while (k < n2 && !SPACE.test(s2[k]) && s2[k] !== ">") k++;
@@ -6043,11 +6043,11 @@ const isUntouched = (current, fromDefault) => {
     return false;
   }
 };
-const plainLabel = (v) => Array.isArray(v) ? v.join(" ") : v;
-const markupFree = (v) => v == null || typeof v === "number" || typeof v === "boolean" || typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v));
-const hasUserYFormatter = (w, i2) => {
+const plainLabel = (v2) => Array.isArray(v2) ? v2.join(" ") : v2;
+const markupFree = (v2) => v2 == null || typeof v2 === "number" || typeof v2 === "boolean" || typeof v2 === "string" && v2.trim() !== "" && Number.isFinite(Number(v2));
+const hasUserYFormatter = (w2, i2) => {
   var _a;
-  const tt = w.formatters.ttVal;
+  const tt = w2.formatters.ttVal;
   const f2 = Array.isArray(tt) ? (_a = tt[i2]) == null ? void 0 : _a.formatter : tt == null ? void 0 : tt.formatter;
   return typeof f2 === "function";
 };
@@ -6062,17 +6062,17 @@ const getRangeValues = ({
   dataPointIndex,
   y1,
   y2,
-  w
+  w: w2
 }) => {
   var _a, _b, _c;
-  let start = w.rangeData.seriesRangeStart[seriesIndex][dataPointIndex];
-  let end = w.rangeData.seriesRangeEnd[seriesIndex][dataPointIndex];
-  let ylabel = w.labelData.labels[dataPointIndex];
-  let seriesName = w.config.series[seriesIndex].name ? w.config.series[seriesIndex].name : "";
-  const yLbFormatter = w.formatters.ttKeyFormatter;
-  const yLbTitleFormatter = w.config.tooltip.y.title.formatter;
+  let start = w2.rangeData.seriesRangeStart[seriesIndex][dataPointIndex];
+  let end = w2.rangeData.seriesRangeEnd[seriesIndex][dataPointIndex];
+  let ylabel = w2.labelData.labels[dataPointIndex];
+  let seriesName = w2.config.series[seriesIndex].name ? w2.config.series[seriesIndex].name : "";
+  const yLbFormatter = w2.formatters.ttKeyFormatter;
+  const yLbTitleFormatter = w2.config.tooltip.y.title.formatter;
   const opts = {
-    w,
+    w: w2,
     seriesIndex,
     dataPointIndex,
     start,
@@ -6092,24 +6092,24 @@ const getRangeValues = ({
   } else {
     seriesName = nameAsHtml(seriesName);
   }
-  if ((_a = w.config.series[seriesIndex].data[dataPointIndex]) == null ? void 0 : _a.x) {
-    ylabel = w.config.series[seriesIndex].data[dataPointIndex].x;
+  if ((_a = w2.config.series[seriesIndex].data[dataPointIndex]) == null ? void 0 : _a.x) {
+    ylabel = w2.config.series[seriesIndex].data[dataPointIndex].x;
   }
   const xf = (
     /** @type {any} */
-    (_b = w.config.xaxis.labels) == null ? void 0 : _b.formatter
+    (_b = w2.config.xaxis.labels) == null ? void 0 : _b.formatter
   );
   const category = typeof ylabel === "number" ? (_c = xf == null ? void 0 : xf.categoryNames) == null ? void 0 : _c[Math.floor(ylabel) - 1] : void 0;
   const rawLabel = category != null ? category : ylabel;
-  const userX = typeof w.config.tooltip.x.formatter === "function";
-  const formatX = (v) => {
-    let label = v;
-    if (!isTimeline && w.config.xaxis.type === "datetime") {
-      const xFormat = new Formatters(w);
-      label = xFormat.xLabelFormat(w.formatters.ttKeyFormatter, label, label, {
+  const userX = typeof w2.config.tooltip.x.formatter === "function";
+  const formatX = (v2) => {
+    let label = v2;
+    if (!isTimeline && w2.config.xaxis.type === "datetime") {
+      const xFormat = new Formatters(w2);
+      label = xFormat.xLabelFormat(w2.formatters.ttKeyFormatter, label, label, {
         i: void 0,
-        dateFormatter: new DateTime(w).formatDate,
-        w
+        dateFormatter: new DateTime(w2).formatDate,
+        w: w2
       });
     }
     return typeof yLbFormatter === "function" ? yLbFormatter(label, opts) : label;
@@ -6123,34 +6123,34 @@ const getRangeValues = ({
   }
   let startVal = "";
   let endVal = "";
-  const color = w.globals.colors[seriesIndex];
-  if (w.config.tooltip.x.formatter === void 0) {
-    if (w.config.xaxis.type === "datetime") {
-      const datetimeObj = new DateTime(w);
+  const color = w2.globals.colors[seriesIndex];
+  if (w2.config.tooltip.x.formatter === void 0) {
+    if (w2.config.xaxis.type === "datetime") {
+      const datetimeObj = new DateTime(w2);
       startVal = datetimeObj.formatDate(
         datetimeObj.getDate(start),
-        w.config.tooltip.x.format
+        w2.config.tooltip.x.format
       );
       endVal = datetimeObj.formatDate(
         datetimeObj.getDate(end),
-        w.config.tooltip.x.format
+        w2.config.tooltip.x.format
       );
     } else {
       startVal = start;
       endVal = end;
     }
   } else {
-    const xIn = (v) => markupFree(v) ? v : textAsHtml(v);
-    startVal = w.config.tooltip.x.formatter(xIn(start));
-    endVal = w.config.tooltip.x.formatter(xIn(end));
+    const xIn = (v2) => markupFree(v2) ? v2 : textAsHtml(v2);
+    startVal = w2.config.tooltip.x.formatter(xIn(start));
+    endVal = w2.config.tooltip.x.formatter(xIn(end));
   }
   return { start, end, startVal, endVal, ylabel, color, seriesName };
 };
-const yFormatterCtx = (series, seriesIndex, dataPointIndex, w) => ({
+const yFormatterCtx = (series, seriesIndex, dataPointIndex, w2) => ({
   series,
   seriesIndex,
   dataPointIndex,
-  w
+  w: w2
 });
 const buildRangeTooltipHTML = (opts) => {
   let { color, seriesName, ylabel, start, end, seriesIndex, dataPointIndex } = opts;
@@ -6159,7 +6159,7 @@ const buildRangeTooltipHTML = (opts) => {
   const timeline = "rawStart" in opts;
   const xUser = timeline && typeof opts.w.config.tooltip.x.formatter === "function";
   const user = xUser || hasUserYFormatter(opts.w, seriesIndex);
-  const y2 = (series) => (v) => formatter.yLbFormatter(v, ctx(series));
+  const y2 = (series) => (v2) => formatter.yLbFormatter(v2, ctx(series));
   start = valueAsHtml(
     timeline ? opts.rawStart : start,
     start,
@@ -6960,7 +6960,7 @@ class Defaults {
             const lo = edges[k];
             const hi = edges[k + 1];
             if (lo === void 0 || hi === void 0) return String(val);
-            const fmt = (v) => Number.isInteger(v) ? String(v) : v.toFixed(2);
+            const fmt = (v2) => Number.isInteger(v2) ? String(v2) : v2.toFixed(2);
             return `${fmt(lo)} to ${fmt(hi)}`;
           }
         }
@@ -6981,9 +6981,9 @@ class Defaults {
       tooltip: {
         shared: true,
         custom: typeOwned(
-          ({ seriesIndex, dataPointIndex, w }) => {
+          ({ seriesIndex, dataPointIndex, w: w2 }) => {
             return this._getBoxTooltip(
-              w,
+              w2,
               seriesIndex,
               dataPointIndex,
               ["Open", "High", "", "Low", "Close"],
@@ -7022,9 +7022,9 @@ class Defaults {
       tooltip: {
         shared: true,
         custom: typeOwned(
-          ({ seriesIndex, dataPointIndex, w }) => {
+          ({ seriesIndex, dataPointIndex, w: w2 }) => {
             return this._getBoxTooltip(
-              w,
+              w2,
               seriesIndex,
               dataPointIndex,
               ["Minimum", "Q1", "Median", "Q3", "Maximum"],
@@ -7072,8 +7072,8 @@ class Defaults {
       tooltip: {
         shared: true,
         custom: typeOwned(
-          ({ seriesIndex, dataPointIndex, w }) => {
-            return this._getViolinTooltip(w, seriesIndex, dataPointIndex);
+          ({ seriesIndex, dataPointIndex, w: w2 }) => {
+            return this._getViolinTooltip(w2, seriesIndex, dataPointIndex);
           }
         )
       },
@@ -7116,8 +7116,8 @@ class Defaults {
       },
       tooltip: __spreadProps(__spreadValues({}, base.tooltip), {
         custom: typeOwned(
-          ({ seriesIndex, dataPointIndex, w }) => {
-            return this._getRaincloudTooltip(w, seriesIndex, dataPointIndex);
+          ({ seriesIndex, dataPointIndex, w: w2 }) => {
+            return this._getRaincloudTooltip(w2, seriesIndex, dataPointIndex);
           }
         )
       })
@@ -7173,14 +7173,14 @@ class Defaults {
         /**
          * @param {any} val
          */
-        formatter(val, { seriesIndex, dataPointIndex, w }) {
+        formatter(val, { seriesIndex, dataPointIndex, w: w2 }) {
           const getVal = () => {
-            const start = w.rangeData.seriesRangeStart[seriesIndex][dataPointIndex];
-            const end = w.rangeData.seriesRangeEnd[seriesIndex][dataPointIndex];
+            const start = w2.rangeData.seriesRangeStart[seriesIndex][dataPointIndex];
+            const end = w2.rangeData.seriesRangeEnd[seriesIndex][dataPointIndex];
             return end - start;
           };
-          if (w.globals.comboCharts) {
-            if (w.config.series[seriesIndex].type === "rangeBar" || w.config.series[seriesIndex].type === "rangeArea") {
+          if (w2.globals.comboCharts) {
+            if (w2.config.series[seriesIndex].type === "rangeBar" || w2.config.series[seriesIndex].type === "rangeArea") {
               return getVal();
             } else {
               return val;
@@ -7231,8 +7231,8 @@ class Defaults {
     const endpointRow = (name2, color, value) => '<div class="apexcharts-tooltip-dumbbell-endpoint"><span class="series-name" style="color: ' + cssColor(color) + '">' + textAsHtml(name2) + '</span> <span class="value">' + value + "</span></div>";
     const handleDumbbellTooltip = (opts) => {
       var _a;
-      const { w, dataPointIndex, seriesIndex } = opts;
-      const dumbbell = w.dumbbellData;
+      const { w: w2, dataPointIndex, seriesIndex } = opts;
+      const dumbbell = w2.dumbbellData;
       if (!dumbbell || dumbbell.form !== "series") {
         const { color, seriesName, ylabel: ylabel2, start, end } = getRangeValues(opts);
         return buildRangeTooltipHTML(__spreadProps(__spreadValues({}, opts), {
@@ -7244,9 +7244,9 @@ class Defaults {
         }));
       }
       const values = dumbbell.values[dataPointIndex] || [];
-      const formatter = w.globals.tooltip.tooltipLabels.getFormatters(seriesIndex);
+      const formatter = w2.globals.tooltip.tooltipLabels.getFormatters(seriesIndex);
       const ylabel = textAsHtml(
-        plainLabel((_a = w.labelData.labels[dataPointIndex]) != null ? _a : "")
+        plainLabel((_a = w2.labelData.labels[dataPointIndex]) != null ? _a : "")
       );
       let rows = "";
       const shown = [];
@@ -7255,21 +7255,21 @@ class Defaults {
         shown.push(values[k]);
         rows += endpointRow(
           dumbbell.names[k],
-          w.globals.colors[k],
+          w2.globals.colors[k],
           valueAsHtml(
             values[k],
             values[k],
-            (v) => formatter.yLbFormatter(
-              v,
-              yFormatterCtx(w.seriesData.series, k, dataPointIndex, w)
+            (v2) => formatter.yLbFormatter(
+              v2,
+              yFormatterCtx(w2.seriesData.series, k, dataPointIndex, w2)
             ),
-            hasUserYFormatter(w, seriesIndex)
+            hasUserYFormatter(w2, seriesIndex)
           )
         );
       }
-      const gap = shown.length === 2 ? '<div class="apexcharts-tooltip-dumbbell-gap"><span class="category">' + w.config.plotOptions.bar.dumbbell.tooltip.differenceLabel + ': </span><span class="value">' + formatter.yLbFormatter(
+      const gap = shown.length === 2 ? '<div class="apexcharts-tooltip-dumbbell-gap"><span class="category">' + w2.config.plotOptions.bar.dumbbell.tooltip.differenceLabel + ': </span><span class="value">' + formatter.yLbFormatter(
         Math.abs(shown[1] - shown[0]),
-        yFormatterCtx(w.seriesData.series, seriesIndex, dataPointIndex, w)
+        yFormatterCtx(w2.seriesData.series, seriesIndex, dataPointIndex, w2)
       ) + "</span></div>" : "";
       return '<div class="apexcharts-tooltip-rangebar apexcharts-tooltip-dumbbell"><div><span class="category">' + ylabel + "</span></div>" + rows + gap + "</div>";
     };
@@ -7439,8 +7439,8 @@ class Defaults {
   streamgraph() {
     const range = this.rangeArea();
     const handleStreamTooltip = (opts) => {
-      const { w, dataPointIndex, seriesIndex } = opts;
-      const data = w.streamgraphData;
+      const { w: w2, dataPointIndex, seriesIndex } = opts;
+      const data = w2.streamgraphData;
       if (!data || !Array.isArray(data.order)) {
         const { color, seriesName, ylabel: ylabel2, start, end } = getRangeValues(opts);
         return buildRangeTooltipHTML(__spreadProps(__spreadValues({}, opts), {
@@ -7453,30 +7453,30 @@ class Defaults {
       }
       const { ylabel } = getRangeValues(opts);
       const layer = opts.ctx && opts.ctx.streamgraph;
-      const clientY = w.interact && w.interact.clientY;
+      const clientY = w2.interact && w2.interact.clientY;
       const hit = layer && clientY != null ? layer.bandAtClientY(clientY, dataPointIndex) : -1;
       const active = hit < 0 ? seriesIndex : hit;
-      const configured = w.formatters.ttVal !== void 0;
-      const bandValue = (k, v) => {
+      const configured = w2.formatters.ttVal !== void 0;
+      const bandValue = (k, v2) => {
         if (configured) {
-          const f2 = w.globals.tooltip.tooltipLabels.getFormatters(k);
+          const f2 = w2.globals.tooltip.tooltipLabels.getFormatters(k);
           if (typeof f2.yLbFormatter === "function") {
             return f2.yLbFormatter(
-              v,
-              yFormatterCtx(data.values, k, dataPointIndex, w)
+              v2,
+              yFormatterCtx(data.values, k, dataPointIndex, w2)
             );
           }
         }
-        if (Number.isInteger(v)) return String(v);
-        return String(Number(v.toFixed(6)));
+        if (Number.isInteger(v2)) return String(v2);
+        return String(Number(v2.toFixed(6)));
       };
       let rows = "";
       const row = (k) => {
         var _a;
-        const v = (_a = data.values[k]) == null ? void 0 : _a[dataPointIndex];
-        if (v == null || !isFinite(v)) return 0;
-        rows += '<div class="apexcharts-tooltip-stream-band' + (k === active ? " apexcharts-active" : "") + '"><span class="apexcharts-tooltip-marker" style="background-color: ' + cssColor(w.globals.colors[k]) + '"></span><span class="series-name">' + textAsHtml(data.names[k]) + '</span> <span class="value">' + bandValue(k, v) + "</span></div>";
-        return v;
+        const v2 = (_a = data.values[k]) == null ? void 0 : _a[dataPointIndex];
+        if (v2 == null || !isFinite(v2)) return 0;
+        rows += '<div class="apexcharts-tooltip-stream-band' + (k === active ? " apexcharts-active" : "") + '"><span class="apexcharts-tooltip-marker" style="background-color: ' + cssColor(w2.globals.colors[k]) + '"></span><span class="series-name">' + textAsHtml(data.names[k]) + '</span> <span class="value">' + bandValue(k, v2) + "</span></div>";
+        return v2;
       };
       let total = 0;
       for (let i2 = data.order.length - 1; i2 >= 0; i2--) {
@@ -7671,32 +7671,32 @@ class Defaults {
    */
   static syncCatToNumeric(config, options2) {
     var _a, _b, _c, _d;
-    const x = config.xaxis;
+    const x2 = config.xaxis;
     const payload = options2 == null ? void 0 : options2.xaxis;
     if ((payload == null ? void 0 : payload.tickAmount) !== void 0 && payload.autoDataPointsTicks === void 0) {
-      x.autoDataPointsTicks = false;
+      x2.autoDataPointsTicks = false;
     }
-    const was = !!x.convertedCatToNumeric;
+    const was = !!x2.convertedCatToNumeric;
     let asked = (_a = options2 == null ? void 0 : options2.xaxis) == null ? void 0 : _a.type;
     if (was && asked === "numeric") asked = void 0;
     const cd = Defaults.forType(config);
     const now = Defaults.catToNumeric(
       config.chart.type,
-      __spreadProps(__spreadValues({}, config), { xaxis: __spreadProps(__spreadValues({}, x), { type: was ? asked : x.type }) }),
+      __spreadProps(__spreadValues({}, config), { xaxis: __spreadProps(__spreadValues({}, x2), { type: was ? asked : x2.type }) }),
       cd
     );
     if (now === was) return;
-    x.convertedCatToNumeric = now;
+    x2.convertedCatToNumeric = now;
     if (now) return;
-    const f2 = x.labels.formatter;
+    const f2 = x2.labels.formatter;
     const base = (f2 == null ? void 0 : f2.baseFormatter) || f2;
-    x.labels.formatter = base === floorLabel ? void 0 : base;
-    if ((f2 == null ? void 0 : f2.categoryNames) && !((_b = x.categories) == null ? void 0 : _b.length)) x.categories = f2.categoryNames;
-    x.type = asked || ((_c = cd.xaxis) == null ? void 0 : _c.type) || "category";
-    if (x.tickAmount === "dataPoints" && !((_d = options2 == null ? void 0 : options2.xaxis) == null ? void 0 : _d.tickAmount)) {
-      x.tickAmount = void 0;
+    x2.labels.formatter = base === floorLabel ? void 0 : base;
+    if ((f2 == null ? void 0 : f2.categoryNames) && !((_b = x2.categories) == null ? void 0 : _b.length)) x2.categories = f2.categoryNames;
+    x2.type = asked || ((_c = cd.xaxis) == null ? void 0 : _c.type) || "category";
+    if (x2.tickAmount === "dataPoints" && !((_d = options2 == null ? void 0 : options2.xaxis) == null ? void 0 : _d.tickAmount)) {
+      x2.tickAmount = void 0;
     }
-    x.autoDataPointsTicks = false;
+    x2.autoDataPointsTicks = false;
   }
   /**
    * @param {Record<string, any>} opts
@@ -7730,12 +7730,12 @@ class Defaults {
     }
     opts.xaxis.categories = [];
     opts.labels = [];
-    const x = opts.xaxis;
-    if (!x.tickAmount) {
-      x.tickAmount = "dataPoints";
-      x.autoDataPointsTicks = true;
+    const x2 = opts.xaxis;
+    if (!x2.tickAmount) {
+      x2.tickAmount = "dataPoints";
+      x2.autoDataPointsTicks = true;
     } else {
-      x.autoDataPointsTicks = x.tickAmount === "dataPoints" && x.autoDataPointsTicks === true;
+      x2.autoDataPointsTicks = x2.tickAmount === "dataPoints" && x2.autoDataPointsTicks === true;
     }
     return opts;
   }
@@ -8252,22 +8252,22 @@ class Defaults {
    * @param {any[]} labels
    * @param {string} chartType
    */
-  _getBoxTooltip(w, seriesIndex, dataPointIndex, labels, chartType) {
-    const o2 = w.candleData.seriesCandleO[seriesIndex][dataPointIndex];
-    const h2 = w.candleData.seriesCandleH[seriesIndex][dataPointIndex];
-    const m2 = w.candleData.seriesCandleM[seriesIndex][dataPointIndex];
-    const l2 = w.candleData.seriesCandleL[seriesIndex][dataPointIndex];
-    const c2 = w.candleData.seriesCandleC[seriesIndex][dataPointIndex];
+  _getBoxTooltip(w2, seriesIndex, dataPointIndex, labels, chartType) {
+    const o2 = w2.candleData.seriesCandleO[seriesIndex][dataPointIndex];
+    const h2 = w2.candleData.seriesCandleH[seriesIndex][dataPointIndex];
+    const m2 = w2.candleData.seriesCandleM[seriesIndex][dataPointIndex];
+    const l2 = w2.candleData.seriesCandleL[seriesIndex][dataPointIndex];
+    const c2 = w2.candleData.seriesCandleC[seriesIndex][dataPointIndex];
     const _si = (
       /** @type {Record<string,any>} */
-      w.config.series[seriesIndex]
+      w2.config.series[seriesIndex]
     );
     if (_si.type && _si.type !== chartType) {
       return `<div class="apexcharts-custom-tooltip">
-          ${_si.name ? textAsHtml(_si.name) : "series-" + (seriesIndex + 1)}: <strong>${textAsHtml(w.seriesData.series[seriesIndex][dataPointIndex])}</strong>
+          ${_si.name ? textAsHtml(_si.name) : "series-" + (seriesIndex + 1)}: <strong>${textAsHtml(w2.seriesData.series[seriesIndex][dataPointIndex])}</strong>
         </div>`;
     } else {
-      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div>${labels[0]}: <span class="value">` + textAsHtml(o2) + `</span></div><div>${labels[1]}: <span class="value">` + textAsHtml(h2) + "</span></div>" + // A median of 0 is a median: zero-centred data (residuals, deltas)
+      return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w2.config.chart.type}"><div>${labels[0]}: <span class="value">` + textAsHtml(o2) + `</span></div><div>${labels[1]}: <span class="value">` + textAsHtml(h2) + "</span></div>" + // A median of 0 is a median: zero-centred data (residuals, deltas)
       // lost the row to a truthiness test. Candlesticks name no third row.
       (labels[2] && m2 != null && !Number.isNaN(m2) ? `<div>${labels[2]}:<span class="value">` + textAsHtml(m2) + "</span></div>" : "") + `<div>${labels[3]}: <span class="value">` + textAsHtml(l2) + `</span></div><div>${labels[4]}: <span class="value">` + textAsHtml(c2) + "</span></div></div>";
     }
@@ -8281,16 +8281,16 @@ class Defaults {
    * @param {number} seriesIndex
    * @param {number} dataPointIndex
    */
-  _getViolinTooltip(w, seriesIndex, dataPointIndex) {
+  _getViolinTooltip(w2, seriesIndex, dataPointIndex) {
     var _a, _b, _c;
-    const minV = (_a = w.violinData.seriesViolinMin[seriesIndex]) == null ? void 0 : _a[dataPointIndex];
-    const maxV = (_b = w.violinData.seriesViolinMax[seriesIndex]) == null ? void 0 : _b[dataPointIndex];
-    const pts = ((_c = w.violinData.seriesViolinPoints[seriesIndex]) == null ? void 0 : _c[dataPointIndex]) || [];
+    const minV = (_a = w2.violinData.seriesViolinMin[seriesIndex]) == null ? void 0 : _a[dataPointIndex];
+    const maxV = (_b = w2.violinData.seriesViolinMax[seriesIndex]) == null ? void 0 : _b[dataPointIndex];
+    const pts = ((_c = w2.violinData.seriesViolinPoints[seriesIndex]) == null ? void 0 : _c[dataPointIndex]) || [];
     const name2 = (
       /** @type {Record<string,any>} */
-      w.config.series[seriesIndex].name || "series-" + (seriesIndex + 1)
+      w2.config.series[seriesIndex].name || "series-" + (seriesIndex + 1)
     );
-    return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${textAsHtml(name2)}</div><div>Min: <span class="value">${minV}</span></div><div>Max: <span class="value">${maxV}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
+    return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w2.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${textAsHtml(name2)}</div><div>Min: <span class="value">${minV}</span></div><div>Max: <span class="value">${maxV}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
   }
   /**
    * Shared tooltip for a raincloud: the five-number summary its box draws,
@@ -8301,24 +8301,24 @@ class Defaults {
    * @param {number} seriesIndex
    * @param {number} dataPointIndex
    */
-  _getRaincloudTooltip(w, seriesIndex, dataPointIndex) {
+  _getRaincloudTooltip(w2, seriesIndex, dataPointIndex) {
     var _a, _b;
-    const summary = (_a = w.violinData.seriesViolinSummary[seriesIndex]) == null ? void 0 : _a[dataPointIndex];
+    const summary = (_a = w2.violinData.seriesViolinSummary[seriesIndex]) == null ? void 0 : _a[dataPointIndex];
     if (!summary) {
-      return this._getViolinTooltip(w, seriesIndex, dataPointIndex);
+      return this._getViolinTooltip(w2, seriesIndex, dataPointIndex);
     }
-    const pts = ((_b = w.violinData.seriesViolinPoints[seriesIndex]) == null ? void 0 : _b[dataPointIndex]) || [];
+    const pts = ((_b = w2.violinData.seriesViolinPoints[seriesIndex]) == null ? void 0 : _b[dataPointIndex]) || [];
     const name2 = (
       /** @type {Record<string,any>} */
-      w.config.series[seriesIndex].name || "series-" + (seriesIndex + 1)
+      w2.config.series[seriesIndex].name || "series-" + (seriesIndex + 1)
     );
-    const fmt = (v) => {
-      if (!isFinite(v)) return String(v);
-      const r2 = Math.round(v);
-      return Math.abs(v - r2) < 1e-6 ? String(r2) : String(Number(v.toFixed(2)));
+    const fmt = (v2) => {
+      if (!isFinite(v2)) return String(v2);
+      const r2 = Math.round(v2);
+      return Math.abs(v2 - r2) < 1e-6 ? String(r2) : String(Number(v2.toFixed(2)));
     };
     const [lo, q1, med, q3, hi] = summary;
-    return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${textAsHtml(name2)}</div><div>Whisker high: <span class="value">${fmt(hi)}</span></div><div>Q3: <span class="value">${fmt(q3)}</span></div><div>Median: <span class="value">${fmt(med)}</span></div><div>Q1: <span class="value">${fmt(q1)}</span></div><div>Whisker low: <span class="value">${fmt(lo)}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
+    return `<div class="apexcharts-tooltip-box apexcharts-tooltip-${w2.config.chart.type}"><div class="apexcharts-tooltip-violin-name">${textAsHtml(name2)}</div><div>Whisker high: <span class="value">${fmt(hi)}</span></div><div>Q3: <span class="value">${fmt(q3)}</span></div><div>Median: <span class="value">${fmt(med)}</span></div><div>Q1: <span class="value">${fmt(q1)}</span></div><div>Whisker low: <span class="value">${fmt(lo)}</span></div><div>Observations: <span class="value">${pts.length}</span></div></div>`;
   }
 }
 const REGISTRY_KEY$1 = "__apexcharts_registry__";
@@ -8547,10 +8547,10 @@ const _Config = class _Config {
    * @param {Record<string, any>} opts
    * @param {import('../../types/internal').ChartStateW} [w]
    */
-  extendYAxis(opts, w) {
+  extendYAxis(opts, w2) {
     var _a;
     const options2 = new Options();
-    const c2 = ((_a = opts.chart) == null ? void 0 : _a.type) ? opts.chart : w == null ? void 0 : w.config.chart;
+    const c2 = ((_a = opts.chart) == null ? void 0 : _a.type) ? opts.chart : w2 == null ? void 0 : w2.config.chart;
     options2.yAxis = Utils$1.extend(
       options2.yAxis,
       Defaults.typeYAxisDefaults((c2 == null ? void 0 : c2.requestedType) || (c2 == null ? void 0 : c2.type))
@@ -8573,7 +8573,7 @@ const _Config = class _Config {
         isLogY = true;
       }
     });
-    const series = opts.series || (w == null ? void 0 : w.config.series) || [];
+    const series = opts.series || (w2 == null ? void 0 : w2.config.series) || [];
     if (isLogY && series.length !== opts.yaxis.length && series.length) {
       opts.yaxis = series.map((s2, i2) => {
         if (!s2.name) {
@@ -8849,22 +8849,22 @@ const _Config = class _Config {
     };
     for (const key of Object.keys(opts)) {
       if (UNSAFE_KEYS$1.has(key)) continue;
-      const v = opts[key];
+      const v2 = opts[key];
       const d2 = defaults[key];
-      if (v == null) {
+      if (v2 == null) {
         if (Utils$1.isObject(d2)) write(key, void 0);
         else if (Array.isArray(d2)) write(key, []);
         continue;
       }
       const entry = Array.isArray(d2) ? d2[0] : d2;
-      if (Array.isArray(v) && Utils$1.isObject(entry)) {
-        const walked = v.map((item) => _Config.dropEmptyOptions(item, entry));
-        if (walked.some((item, i2) => item !== v[i2])) write(key, walked);
+      if (Array.isArray(v2) && Utils$1.isObject(entry)) {
+        const walked = v2.map((item) => _Config.dropEmptyOptions(item, entry));
+        if (walked.some((item, i2) => item !== v2[i2])) write(key, walked);
         continue;
       }
-      if (Utils$1.isObject(v) && Utils$1.isObject(d2)) {
-        const walked = _Config.dropEmptyOptions(v, d2);
-        if (walked !== v) write(key, walked);
+      if (Utils$1.isObject(v2) && Utils$1.isObject(d2)) {
+        const walked = _Config.dropEmptyOptions(v2, d2);
+        if (walked !== v2) write(key, walked);
       }
     }
     return out;
@@ -9164,8 +9164,8 @@ class Globals {
         get() {
           return gl[key];
         },
-        set(v) {
-          gl[key] = v;
+        set(v2) {
+          gl[key] = v2;
         },
         enumerable: true,
         configurable: true
@@ -9684,7 +9684,7 @@ class Base {
       this.opts,
       Environment.getApex()
     );
-    const w = {
+    const w2 = {
       config,
       globals,
       dom: {},
@@ -9887,10 +9887,10 @@ class Base {
     };
     Object.defineProperty(globals, "dom", {
       get() {
-        return w.dom;
+        return w2.dom;
       },
-      set(v) {
-        w.dom = v;
+      set(v2) {
+        w2.dom = v2;
       },
       enumerable: false,
       configurable: true
@@ -9908,11 +9908,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.formatters[key]
+            w2.formatters[key]
           );
         },
-        set(v) {
-          w.formatters[key] = v;
+        set(v2) {
+          w2.formatters[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -9940,11 +9940,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.interact[key]
+            w2.interact[key]
           );
         },
-        set(v) {
-          w.interact[key] = v;
+        set(v2) {
+          w2.interact[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -9970,11 +9970,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.layout[key]
+            w2.layout[key]
           );
         },
-        set(v) {
-          w.layout[key] = v;
+        set(v2) {
+          w2.layout[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -9994,11 +9994,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.seriesData[key]
+            w2.seriesData[key]
           );
         },
-        set(v) {
-          w.seriesData[key] = v;
+        set(v2) {
+          w2.seriesData[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -10018,11 +10018,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.axisFlags[key]
+            w2.axisFlags[key]
           );
         },
-        set(v) {
-          w.axisFlags[key] = v;
+        set(v2) {
+          w2.axisFlags[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -10040,11 +10040,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.labelData[key]
+            w2.labelData[key]
           );
         },
-        set(v) {
-          w.labelData[key] = v;
+        set(v2) {
+          w2.labelData[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -10055,11 +10055,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.rangeData[key]
+            w2.rangeData[key]
           );
         },
-        set(v) {
-          w.rangeData[key] = v;
+        set(v2) {
+          w2.rangeData[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -10076,11 +10076,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.candleData[key]
+            w2.candleData[key]
           );
         },
-        set(v) {
-          w.candleData[key] = v;
+        set(v2) {
+          w2.candleData[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -10096,11 +10096,11 @@ class Base {
         get() {
           return (
             /** @type {Record<string,any>} */
-            w.violinData[key]
+            w2.violinData[key]
           );
         },
-        set(v) {
-          w.violinData[key] = v;
+        set(v2) {
+          w2.violinData[key] = v2;
         },
         enumerable: false,
         configurable: true
@@ -10109,7 +10109,7 @@ class Base {
     return (
       /** @type {import('../types/internal').ChartStateW} */
       /** @type {unknown} */
-      w
+      w2
     );
   }
 }
@@ -10119,12 +10119,12 @@ class Point {
    * @param {number|{x:number,y:number}} x
    * @param {number} [y]
    */
-  constructor(x, y2) {
-    if (typeof x === "object") {
-      this.x = x.x;
-      this.y = x.y;
+  constructor(x2, y2) {
+    if (typeof x2 === "object") {
+      this.x = x2.x;
+      this.y = x2.y;
     } else {
-      this.x = x || 0;
+      this.x = x2 || 0;
       this.y = y2 || 0;
     }
   }
@@ -10148,9 +10148,9 @@ class Matrix {
    * @param {number} [e]
    * @param {number} [f]
    */
-  constructor(a2, b, c2, d2, e2, f2) {
+  constructor(a2, b2, c2, d2, e2, f2) {
     this.a = a2 != null ? a2 : 1;
-    this.b = b != null ? b : 0;
+    this.b = b2 != null ? b2 : 0;
     this.c = c2 != null ? c2 : 0;
     this.d = d2 != null ? d2 : 1;
     this.e = e2 != null ? e2 : 0;
@@ -10202,14 +10202,14 @@ class Box {
    * @param {number} w
    * @param {number} h
    */
-  constructor(x, y2, w, h2) {
-    this.x = x;
+  constructor(x2, y2, w2, h2) {
+    this.x = x2;
     this.y = y2;
-    this.w = w;
+    this.w = w2;
     this.h = h2;
-    this.width = w;
+    this.width = w2;
     this.height = h2;
-    this.x2 = x + w;
+    this.x2 = x2 + w2;
     this.y2 = y2 + h2;
   }
 }
@@ -10230,12 +10230,12 @@ class Box {
 function parsePath(d2) {
   if (!d2 || typeof d2 !== "string") return [["M", 0, 0]];
   const commands = [];
-  const re2 = /([MmLlHhVvCcSsQqTtAaZz])\s*/g;
+  const re = /([MmLlHhVvCcSsQqTtAaZz])\s*/g;
   const numRe = /[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi;
   let match;
   const letters = [];
   const positions = [];
-  while ((match = re2.exec(d2)) !== null) {
+  while ((match = re.exec(d2)) !== null) {
     letters.push(match[1]);
     positions.push(match.index);
   }
@@ -10305,11 +10305,11 @@ function pathBbox(arr) {
   arr.forEach((cmd) => {
     for (let i2 = 1; i2 < cmd.length; i2 += 2) {
       if (i2 + 1 <= cmd.length) {
-        const x = cmd[i2];
+        const x2 = cmd[i2];
         const y2 = cmd[i2 + 1];
-        if (typeof x === "number" && typeof y2 === "number") {
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
+        if (typeof x2 === "number" && typeof y2 === "number") {
+          if (x2 < minX) minX = x2;
+          if (x2 > maxX) maxX = x2;
           if (y2 < minY) minY = y2;
           if (y2 > maxY) maxY = y2;
         }
@@ -10410,11 +10410,11 @@ function findNextM(arr, offset) {
   return false;
 }
 function arcToBezier(pos, val) {
-  var rx = Math.abs(val[1]), ry = Math.abs(val[2]), xAxisRotation = val[3] % 360, largeArcFlag = val[4], sweepFlag = val[5], x = val[6], y2 = val[7], A = new Point(pos[0], pos[1]), B = new Point(x, y2), primedCoord, lambda, mat, k, c2, cSquare, t2, O, OA, OB, tetaStart, tetaEnd, deltaTeta, nbSectors, f2, arcSegPoints, angle, sinAngle, cosAngle, pt2, i2, il, retVal = [], x1, y1, x2, y22;
-  if (rx === 0 || ry === 0 || A.x === B.x && A.y === B.y) {
-    return [["C", A.x, A.y, B.x, B.y, B.x, B.y]];
+  var rx = Math.abs(val[1]), ry = Math.abs(val[2]), xAxisRotation = val[3] % 360, largeArcFlag = val[4], sweepFlag = val[5], x2 = val[6], y2 = val[7], A2 = new Point(pos[0], pos[1]), B2 = new Point(x2, y2), primedCoord, lambda, mat, k, c2, cSquare, t2, O2, OA, OB, tetaStart, tetaEnd, deltaTeta, nbSectors, f2, arcSegPoints, angle, sinAngle, cosAngle, pt, i2, il, retVal = [], x1, y1, x22, y22;
+  if (rx === 0 || ry === 0 || A2.x === B2.x && A2.y === B2.y) {
+    return [["C", A2.x, A2.y, B2.x, B2.y, B2.x, B2.y]];
   }
-  primedCoord = new Point((A.x - B.x) / 2, (A.y - B.y) / 2).transform(
+  primedCoord = new Point((A2.x - B2.x) / 2, (A2.y - B2.y) / 2).transform(
     // Start with the identity matrix (no args → Matrix defaults a=d=1, others 0).
     // Passing all-zero args here would produce a degenerate zero matrix, since
     // `0 ?? 1` is `0`, not `1` — every subsequent transform then yields (0,0)
@@ -10430,9 +10430,9 @@ function arcToBezier(pos, val) {
   }
   mat = /** @type {any} */
   new Matrix().rotate(xAxisRotation).scale(1 / rx, 1 / ry).rotate(-xAxisRotation);
-  A = A.transform(mat);
-  B = B.transform(mat);
-  k = [B.x - A.x, B.y - A.y];
+  A2 = A2.transform(mat);
+  B2 = B2.transform(mat);
+  k = [B2.x - A2.x, B2.y - A2.y];
   cSquare = k[0] * k[0] + k[1] * k[1];
   c2 = Math.sqrt(cSquare);
   k[0] /= c2;
@@ -10441,9 +10441,9 @@ function arcToBezier(pos, val) {
   if (largeArcFlag === sweepFlag) {
     t2 *= -1;
   }
-  O = new Point((B.x + A.x) / 2 + t2 * -k[1], (B.y + A.y) / 2 + t2 * k[0]);
-  OA = new Point(A.x - O.x, A.y - O.y);
-  OB = new Point(B.x - O.x, B.y - O.y);
+  O2 = new Point((B2.x + A2.x) / 2 + t2 * -k[1], (B2.y + A2.y) / 2 + t2 * k[0]);
+  OA = new Point(A2.x - O2.x, A2.y - O2.y);
+  OB = new Point(B2.x - O2.x, B2.y - O2.y);
   tetaStart = Math.acos(OA.x / Math.sqrt(OA.x * OA.x + OA.y * OA.y));
   if (OA.y < 0) tetaStart *= -1;
   tetaEnd = Math.acos(OB.x / Math.sqrt(OB.x * OB.x + OB.y * OB.y));
@@ -10462,11 +10462,11 @@ function arcToBezier(pos, val) {
   for (i2 = 0; i2 <= nbSectors; i2++) {
     cosAngle = Math.cos(angle);
     sinAngle = Math.sin(angle);
-    pt2 = new Point(O.x + cosAngle, O.y + sinAngle);
+    pt = new Point(O2.x + cosAngle, O2.y + sinAngle);
     arcSegPoints[i2] = [
-      new Point(pt2.x + f2 * sinAngle, pt2.y - f2 * cosAngle),
-      pt2,
-      new Point(pt2.x - f2 * sinAngle, pt2.y + f2 * cosAngle)
+      new Point(pt.x + f2 * sinAngle, pt.y - f2 * cosAngle),
+      pt,
+      new Point(pt.x - f2 * sinAngle, pt.y + f2 * cosAngle)
     ];
     angle += deltaTeta;
   }
@@ -10480,16 +10480,16 @@ function arcToBezier(pos, val) {
     arcSegPoints[i2][2] = arcSegPoints[i2][2].transform(mat);
   }
   for (i2 = 1, il = arcSegPoints.length; i2 < il; i2++) {
-    pt2 = arcSegPoints[i2 - 1][2];
-    x1 = pt2.x;
-    y1 = pt2.y;
-    pt2 = arcSegPoints[i2][0];
-    x2 = pt2.x;
-    y22 = pt2.y;
-    pt2 = arcSegPoints[i2][1];
-    x = pt2.x;
-    y2 = pt2.y;
-    retVal.push(["C", x1, y1, x2, y22, x, y2]);
+    pt = arcSegPoints[i2 - 1][2];
+    x1 = pt.x;
+    y1 = pt.y;
+    pt = arcSegPoints[i2][0];
+    x22 = pt.x;
+    y22 = pt.y;
+    pt = arcSegPoints[i2][1];
+    x2 = pt.x;
+    y2 = pt.y;
+    retVal.push(["C", x1, y1, x22, y22, x2, y2]);
   }
   return retVal;
 }
@@ -10698,9 +10698,9 @@ function morphPolygons(fromD, toD, n2 = 96) {
     let dist = 0;
     for (let i2 = 0; i2 < n2; i2++) {
       const a2 = fromPts[(i2 + off) % n2];
-      const b = toPts[i2];
-      const dx = a2.x - b.x;
-      const dy = a2.y - b.y;
+      const b2 = toPts[i2];
+      const dx = a2.x - b2.x;
+      const dy = a2.y - b2.y;
       dist += dx * dx + dy * dy;
       if (dist >= bestDist) break;
     }
@@ -10717,17 +10717,17 @@ function morphPolygons(fromD, toD, n2 = 96) {
     let out = "";
     for (let i2 = 0; i2 < n2; i2++) {
       const a2 = aligned[i2];
-      const b = toPts[i2];
-      const x = a2.x + (b.x - a2.x) * pos;
-      const y2 = a2.y + (b.y - a2.y) * pos;
-      out += (i2 === 0 ? "M" : "L") + x.toFixed(3) + " " + y2.toFixed(3) + " ";
+      const b2 = toPts[i2];
+      const x2 = a2.x + (b2.x - a2.x) * pos;
+      const y2 = a2.y + (b2.y - a2.y) * pos;
+      out += (i2 === 0 ? "M" : "L") + x2.toFixed(3) + " " + y2.toFixed(3) + " ";
     }
     return out + "Z";
   };
 }
-function lerpRGBA(a2, b, t2) {
-  const c2 = [0, 1, 2].map((k) => Math.round(a2[k] + (b[k] - a2[k]) * t2));
-  const al = a2[3] + (b[3] - a2[3]) * t2;
+function lerpRGBA(a2, b2, t2) {
+  const c2 = [0, 1, 2].map((k) => Math.round(a2[k] + (b2[k] - a2[k]) * t2));
+  const al = a2[3] + (b2[3] - a2[3]) * t2;
   return al >= 1 ? `rgb(${c2})` : `rgba(${c2},${al})`;
 }
 function easeInOut(t2) {
@@ -10974,16 +10974,16 @@ function cubicBezier(x1, y1, x2, y2) {
   const ay = 1 - cy - by;
   const sampleX = (t2) => ((ax * t2 + bx) * t2 + cx) * t2;
   const sampleY = (t2) => ((ay * t2 + by) * t2 + cy) * t2;
-  const solveT = (x) => {
+  const solveT = (x3) => {
     let lo = 0;
     let hi = 1;
-    let t2 = x;
+    let t2 = x3;
     if (t2 < lo) return lo;
     if (t2 > hi) return hi;
     while (lo < hi) {
       const xt = sampleX(t2);
-      if (Math.abs(xt - x) < 1e-4) return t2;
-      if (x > xt) lo = t2;
+      if (Math.abs(xt - x3) < 1e-4) return t2;
+      if (x3 > xt) lo = t2;
       else hi = t2;
       t2 = (lo + hi) / 2;
     }
@@ -11024,8 +11024,8 @@ function registerEasing(name2, fn) {
     REGISTRY.set(name2, fn);
   }
 }
-function isBezierArray(v) {
-  return Array.isArray(v) && v.length === 4 && v.every((n2) => typeof n2 === "number");
+function isBezierArray(v2) {
+  return Array.isArray(v2) && v2.length === 4 && v2.every((n2) => typeof n2 === "number");
 }
 function resolveEasing(value) {
   if (typeof value === "function") return guardEasing(value);
@@ -11055,21 +11055,21 @@ function easeOutBack(t2) {
   return 1 + c3 * Math.pow(t2 - 1, 3) + c1 * Math.pow(t2 - 1, 2);
 }
 const loops = /* @__PURE__ */ new WeakMap();
-function onFrame(w, job) {
-  let s2 = loops.get(w);
-  if (!s2) loops.set(w, s2 = { n: 0, q: [] });
+function onFrame(w2, job) {
+  let s2 = loops.get(w2);
+  if (!s2) loops.set(w2, s2 = { n: 0, q: [] });
   if (s2.q.push(job) < 2) {
     BrowserAPIs.requestAnimationFrame((now) => {
       const jobs = s2.q;
       s2.q = [];
       for (const j of jobs) {
-        if (w.globals.isDestroyed) {
+        if (w2.globals.isDestroyed) {
           s2.n = 0;
           break;
         }
         try {
           const r2 = j(now);
-          if (r2 === true) onFrame(w, j);
+          if (r2 === true) onFrame(w2, j);
           else if (r2) jobs.push(r2);
         } catch (e2) {
           setTimeout(() => {
@@ -11089,38 +11089,38 @@ function prefersReducedMotion() {
       _reducedMotionMql = window.matchMedia("(prefers-reduced-motion: reduce)");
     }
     return !!_reducedMotionMql.matches;
-  } catch (_) {
+  } catch (_2) {
     return false;
   }
 }
-function drawRevealActive(w) {
-  const gl = w.globals;
-  const anim = w.config.chart.animations;
-  const type = w.config.chart.type;
-  return Environment.isBrowser() && !gl.dataChanged && !gl.resized && gl.shouldAnimate && !!anim && anim.enabled !== false && !(anim.speed * 2 < 1) && (type === "line" || type === "area" || type === "rangeArea") && (gl.activeRenderer || {}).kind !== "canvas" && w.layout.gridWidth > 0;
+function drawRevealActive(w2) {
+  const gl = w2.globals;
+  const anim = w2.config.chart.animations;
+  const type = w2.config.chart.type;
+  return Environment.isBrowser() && !gl.dataChanged && !gl.resized && gl.shouldAnimate && !!anim && anim.enabled !== false && !(anim.speed * 2 < 1) && (type === "line" || type === "area" || type === "rangeArea") && (gl.activeRenderer || {}).kind !== "canvas" && w2.layout.gridWidth > 0;
 }
-function applyProgressiveReveal(el, x, w) {
-  if (!drawRevealActive(w)) return false;
-  const animCfg = w.config.chart.animations;
+function applyProgressiveReveal(el, x2, w2) {
+  if (!drawRevealActive(w2)) return false;
+  const animCfg = w2.config.chart.animations;
   const drawSpeed = (animCfg.speed || 800) * 2;
-  const xRatio = Math.max(0, Math.min(1, x / w.layout.gridWidth));
+  const xRatio = Math.max(0, Math.min(1, x2 / w2.layout.gridWidth));
   const easedT = 1 - Math.cbrt(1 - xRatio);
   const revealDelay = easedT * drawSpeed;
   const style = el.node.style;
   style.opacity = "0";
   let startAnchor = -1;
-  onFrame(w, (now) => {
+  onFrame(w2, (now) => {
     if (startAnchor < 0) startAnchor = now;
     if (now - startAnchor < revealDelay) return true;
     style.opacity = "";
   });
   return true;
 }
-function applyAnimationPolicy(w) {
-  const anim = w.config.chart.animations;
+function applyAnimationPolicy(w2) {
+  const anim = w2.config.chart.animations;
   if (!anim) return;
   const dyn = anim.dynamicAnimation;
-  const gl = w.globals;
+  const gl = w2.globals;
   if (anim.respectReducedMotion !== false && prefersReducedMotion()) {
     if (!gl.reducedMotionLatch) {
       gl.reducedMotionLatch = {
@@ -11145,7 +11145,7 @@ function applyAnimationPolicy(w) {
     gl.reducedMotionLatch = null;
   }
   const ease = resolveEasing(anim.easing);
-  easeByState.set(w, ease);
+  easeByState.set(w2, ease);
   setDefaultEasing(ease);
 }
 function computeStagger(opts) {
@@ -11168,13 +11168,13 @@ class Animations {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} [ctx]
    */
-  constructor(w, ctx) {
+  constructor(w2, ctx) {
     var _a, _b;
-    this.w = w;
+    this.w = w2;
     this.ctx = ctx;
-    if (ctx && w && !chartByState.has(w)) chartByState.set(w, ctx);
-    const paper = (_b = (_a = w == null ? void 0 : w.dom) == null ? void 0 : _a.Paper) == null ? void 0 : _b.node;
-    if (paper) paper.__apexEase = easeByState.get(w);
+    if (ctx && w2 && !chartByState.has(w2)) chartByState.set(w2, ctx);
+    const paper = (_b = (_a = w2 == null ? void 0 : w2.dom) == null ? void 0 : _a.Paper) == null ? void 0 : _b.node;
+    if (paper) paper.__apexEase = easeByState.get(w2);
   }
   /**
    * Scale-up "pop" effect for scatter/bubble markers. Animates
@@ -11187,8 +11187,8 @@ class Animations {
    * @param {{ speed: number, delay?: number, onComplete?: () => void }} params
    */
   animatePop(el, { speed, delay = 0, onComplete }) {
-    const w = this.w;
-    if (!Environment.isBrowser() || !w.globals.shouldAnimate || speed < 1) {
+    const w2 = this.w;
+    if (!Environment.isBrowser() || !w2.globals.shouldAnimate || speed < 1) {
       if (onComplete) onComplete();
       return;
     }
@@ -11199,7 +11199,7 @@ class Animations {
     style.transform = "scale(0)";
     style.opacity = "0";
     const startAt = performance.now() + delay;
-    const s2 = onFrame(w, (now) => {
+    const s2 = onFrame(w2, (now) => {
       const t2 = Math.max(0, Math.min(1, (now - startAt) / speed));
       style.transform = `scale(${easeOutBack(t2)})`;
       style.opacity = String(Math.min(1, t2 * 2));
@@ -11241,19 +11241,19 @@ class Animations {
       scrollMorph
     } = params;
     const me2 = this;
-    const w = this.w;
+    const w2 = this.w;
     let delayFactor = 0;
-    if (w.config.chart.animations.animateGradually.enabled) {
-      delayFactor = w.config.chart.animations.animateGradually.delay;
+    if (w2.config.chart.animations.animateGradually.enabled) {
+      delayFactor = w2.config.chart.animations.animateGradually.delay;
     }
-    if (w.config.chart.animations.dynamicAnimation.enabled && w.globals.dataChanged && w.config.chart.type !== "bar") {
+    if (w2.config.chart.animations.dynamicAnimation.enabled && w2.globals.dataChanged && w2.config.chart.type !== "bar") {
       delayFactor = 0;
     }
     me2.morphSVG(
       el,
       realIndex,
       j,
-      w.config.chart.type === "line" && !w.globals.comboCharts ? "stroke" : fill,
+      w2.config.chart.type === "line" && !w2.globals.comboCharts ? "stroke" : fill,
       pathFrom,
       pathTo,
       speed,
@@ -11277,21 +11277,21 @@ class Animations {
    * @param {any} el
    */
   revealBulk(el) {
-    const w = this.w;
+    const w2 = this.w;
     el.node.classList.add("apexcharts-element-hidden");
-    w.globals.delayedElements.push({ el: el.node });
-    w.globals.fadeRevealEls.push(el.node);
-    if (!Environment.isBrowser() || !w.globals.shouldAnimate) {
+    w2.globals.delayedElements.push({ el: el.node });
+    w2.globals.fadeRevealEls.push(el.node);
+    if (!Environment.isBrowser() || !w2.globals.shouldAnimate) {
       this.animationCompleted(el);
       return;
     }
-    if (!w.globals.bulkRevealScheduled) {
-      w.globals.bulkRevealScheduled = true;
-      onFrame(w, () => {
-        w.globals.bulkRevealScheduled = false;
-        const faded = w.globals.fadeRevealEls;
-        w.globals.fadeRevealEls = [];
-        const batch = w.globals.morphBatch;
+    if (!w2.globals.bulkRevealScheduled) {
+      w2.globals.bulkRevealScheduled = true;
+      onFrame(w2, () => {
+        w2.globals.bulkRevealScheduled = false;
+        const faded = w2.globals.fadeRevealEls;
+        w2.globals.fadeRevealEls = [];
+        const batch = w2.globals.morphBatch;
         if (batch && batch.pending > 0) {
           faded.forEach((n2) => {
             n2.classList.remove("apexcharts-element-hidden");
@@ -11316,14 +11316,14 @@ class Animations {
    * @param {any} el
    */
   animationCompleted(el) {
-    const w = this.w;
-    if (w.globals.animationEnded || w.globals.isDestroyed) return;
-    w.globals.animationEnded = true;
+    const w2 = this.w;
+    if (w2.globals.animationEnded || w2.globals.isDestroyed) return;
+    w2.globals.animationEnded = true;
     this.showDelayedElements();
-    if (typeof w.config.chart.events.animationEnd === "function") {
-      w.config.chart.events.animationEnd(this.ctx || chartByState.get(w), {
+    if (typeof w2.config.chart.events.animationEnd === "function") {
+      w2.config.chart.events.animationEnd(this.ctx || chartByState.get(w2), {
         el,
-        w
+        w: w2
       });
     }
   }
@@ -11343,15 +11343,15 @@ class Animations {
    * @param {{realIndex: number, j?: number, isFill: boolean, isLast: boolean, speed: number, delay: number, mask?: {type: 'rect'|'radial', cx?: number, cy?: number, r?: number}}} params
    */
   animateDraw(el, { realIndex, j, isFill, isLast, speed, delay, mask: maskShape }) {
-    const w = this.w;
+    const w2 = this.w;
     const me2 = this;
     const finalize = () => {
-      if (isLast && w.globals.shouldAnimate) {
+      if (isLast && w2.globals.shouldAnimate) {
         me2.animationCompleted(el);
       }
       me2.showDelayedElements();
     };
-    if (!Environment.isBrowser() || !w.globals.shouldAnimate || speed < 1) {
+    if (!Environment.isBrowser() || !w2.globals.shouldAnimate || speed < 1) {
       finalize();
       return;
     }
@@ -11359,11 +11359,11 @@ class Animations {
     const runMaskReveal = () => {
       const pad = 4;
       const isRadial = maskShape && maskShape.type === "radial";
-      const targetWidth = w.layout.gridWidth + pad * 2;
+      const targetWidth = w2.layout.gridWidth + pad * 2;
       const radialCx = maskShape && maskShape.cx || 0;
       const radialCy = maskShape && maskShape.cy || 0;
-      const targetRadius = (maskShape && maskShape.r || w.layout.gridWidth / 2) + pad;
-      const maskId = `apexDrawMask${w.globals.cuid}-${realIndex}-${j != null ? j : 0}-${isFill ? "f" : "s"}`;
+      const targetRadius = (maskShape && maskShape.r || w2.layout.gridWidth / 2) + pad;
+      const maskId = `apexDrawMask${w2.globals.cuid}-${realIndex}-${j != null ? j : 0}-${isFill ? "f" : "s"}`;
       const mask = BrowserAPIs.createElementNS(SVGNS, "mask");
       mask.setAttribute("id", maskId);
       mask.setAttribute("maskUnits", "userSpaceOnUse");
@@ -11383,19 +11383,19 @@ class Animations {
         mask.setAttribute("x", String(-pad));
         mask.setAttribute("y", String(-pad));
         mask.setAttribute("width", String(targetWidth));
-        mask.setAttribute("height", String(w.layout.gridHeight + pad * 2));
+        mask.setAttribute("height", String(w2.layout.gridHeight + pad * 2));
         revealEl = BrowserAPIs.createElementNS(SVGNS, "rect");
         revealEl.setAttribute("x", String(-pad));
         revealEl.setAttribute("y", String(-pad));
         revealEl.setAttribute("width", "0");
-        revealEl.setAttribute("height", String(w.layout.gridHeight + pad * 2));
+        revealEl.setAttribute("height", String(w2.layout.gridHeight + pad * 2));
         revealEl.setAttribute("fill", "#fff");
       }
       mask.appendChild(revealEl);
-      w.dom.elDefs.node.appendChild(mask);
+      w2.dom.elDefs.node.appendChild(mask);
       node.setAttribute("mask", `url(#${maskId})`);
       const startAt = performance.now() + (delay || 0);
-      onFrame(w, (now) => {
+      onFrame(w2, (now) => {
         const t2 = Math.max(0, Math.min(1, (now - startAt) / speed));
         const eased = easeOutCubic(t2);
         if (isRadial) {
@@ -11413,7 +11413,7 @@ class Animations {
       node.setAttribute("stroke-dasharray", String(len));
       node.setAttribute("stroke-dashoffset", String(len));
       const startAt = performance.now() + (delay || 0);
-      onFrame(w, (now) => {
+      onFrame(w2, (now) => {
         const t2 = Math.max(0, Math.min(1, (now - startAt) / speed));
         node.setAttribute("stroke-dashoffset", String(len * (1 - easeOutCubic(t2))));
         if (t2 < 1) return true;
@@ -11422,13 +11422,13 @@ class Animations {
         finalize();
       });
     };
-    onFrame(w, () => {
+    onFrame(w2, () => {
       const existingDash = node.getAttribute("stroke-dasharray");
       if (isFill || existingDash && existingDash !== "0") return runMaskReveal;
       let len = 0;
       try {
         len = node.getTotalLength();
-      } catch (_) {
+      } catch (_2) {
       }
       return len ? () => runStrokeDraw(len) : finalize;
     });
@@ -11451,7 +11451,7 @@ class Animations {
    */
   morphSVG(el, realIndex, j, fill, pathFrom, pathTo, speed, delay, scrollMorph, pathToInterp) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     if (!pathFrom) {
       pathFrom = el.attr("pathFrom");
     }
@@ -11459,10 +11459,10 @@ class Animations {
       pathTo = el.attr("pathTo");
     }
     const disableAnimationForCorrupPath = () => {
-      if (w.config.chart.type === "radar") {
+      if (w2.config.chart.type === "radar") {
         speed = 1;
       }
-      return `M 0 ${w.layout.gridHeight}`;
+      return `M 0 ${w2.layout.gridHeight}`;
     };
     if (!pathFrom || pathFrom.indexOf("undefined") > -1 || pathFrom.indexOf("NaN") > -1) {
       pathFrom = disableAnimationForCorrupPath();
@@ -11474,23 +11474,23 @@ class Animations {
     if (pathToInterp && (!pathToInterp.trim() || pathToInterp.indexOf("undefined") > -1 || pathToInterp.indexOf("NaN") > -1)) {
       pathToInterp = void 0;
     }
-    if (!w.globals.shouldAnimate) {
+    if (!w2.globals.shouldAnimate) {
       speed = 1;
     }
     const crossTypeMorph = ((_b = (_a = this.ctx) == null ? void 0 : _a.morphTypeChange) == null ? void 0 : _b.isActive()) === true;
     const morphAlgo = crossTypeMorph ? "polygons" : "commands";
     let morphEase = null;
-    if (w.globals.dataChanged) {
-      const dynEasing = w.config.chart.animations.dynamicAnimation.easing;
+    if (w2.globals.dataChanged) {
+      const dynEasing = w2.config.chart.animations.dynamicAnimation.easing;
       if (dynEasing != null) {
         morphEase = resolveEasing(dynEasing);
       } else if (scrollMorph) {
         morphEase = resolveEasing("linear");
       }
     }
-    const batch = w.globals.morphBatch;
+    const batch = w2.globals.morphBatch;
     if (batch) batch.pending++;
-    const landed = Animations.trackSeriesTween(w, realIndex);
+    const landed = Animations.trackSeriesTween(w2, realIndex);
     const runner = el.plot(pathFrom).animate(speed, delay);
     if (morphEase) {
       runner.ease(morphEase);
@@ -11501,12 +11501,12 @@ class Animations {
       pathToInterp ? pathTo : void 0
     ).after(() => {
       if (Utils$1.isNumber(j)) {
-        const maxSeries = w.seriesData.series[w.globals.maxValsInArrayIndex];
-        if (maxSeries && j === maxSeries.length - 2 && w.globals.shouldAnimate) {
+        const maxSeries = w2.seriesData.series[w2.globals.maxValsInArrayIndex];
+        if (maxSeries && j === maxSeries.length - 2 && w2.globals.shouldAnimate) {
           this.animationCompleted(el);
         }
-      } else if (fill !== "none" && w.globals.shouldAnimate) {
-        if (!w.globals.comboCharts && realIndex === w.seriesData.series.length - 1 || w.globals.comboCharts) {
+      } else if (fill !== "none" && w2.globals.shouldAnimate) {
+        if (!w2.globals.comboCharts && realIndex === w2.seriesData.series.length - 1 || w2.globals.comboCharts) {
           this.animationCompleted(el);
         }
       }
@@ -11517,7 +11517,7 @@ class Animations {
           batch.onDone = null;
           done();
         }
-        if (batch === w.globals.morphBatch && w.globals.shouldAnimate) {
+        if (batch === w2.globals.morphBatch && w2.globals.shouldAnimate) {
           this.animationCompleted(el);
         }
       }
@@ -11533,9 +11533,9 @@ class Animations {
    * @param {any} realIndex
    * @returns {() => void}
    */
-  static trackSeriesTween(w, realIndex) {
+  static trackSeriesTween(w2, realIndex) {
     var _a;
-    const series = (_a = w.globals.morphBatch) == null ? void 0 : _a.series;
+    const series = (_a = w2.globals.morphBatch) == null ? void 0 : _a.series;
     if (!series || !Utils$1.isNumber(realIndex)) return () => {
     };
     let s2 = series.get(realIndex);
@@ -11574,15 +11574,15 @@ function isPointMarker(node) {
   var _a;
   return !!(((_a = node == null ? void 0 : node.classList) == null ? void 0 : _a.contains("apexcharts-marker")) && node.hasAttribute("rel"));
 }
-const bucketKey = (x, y2) => `${Math.floor(x)},${Math.floor(y2)}`;
-function paintsMarkers(w) {
+const bucketKey = (x2, y2) => `${Math.floor(x2)},${Math.floor(y2)}`;
+function paintsMarkers(w2) {
   var _a;
-  const renderer = (_a = w.globals) == null ? void 0 : _a.activeRenderer;
-  return (renderer == null ? void 0 : renderer.kind) === "canvas" && typeof renderer.hitTestMarker === "function" && !!w.globals.xyCharts;
+  const renderer = (_a = w2.globals) == null ? void 0 : _a.activeRenderer;
+  return (renderer == null ? void 0 : renderer.kind) === "canvas" && typeof renderer.hitTestMarker === "function" && !!w2.globals.xyCharts;
 }
-function renderToken(w) {
+function renderToken(w2) {
   var _a, _b, _c, _d, _e;
-  return (_e = (_d = (_b = (_a = w.dom) == null ? void 0 : _a.elGraphical) == null ? void 0 : _b.node) != null ? _d : (_c = w.dom) == null ? void 0 : _c.baseEl) != null ? _e : null;
+  return (_e = (_d = (_b = (_a = w2.dom) == null ? void 0 : _a.elGraphical) == null ? void 0 : _b.node) != null ? _d : (_c = w2.dom) == null ? void 0 : _c.baseEl) != null ? _e : null;
 }
 function addEntry(index, entry) {
   if (!(entry.x === entry.x && entry.y === entry.y)) return;
@@ -11593,11 +11593,11 @@ function addEntry(index, entry) {
   if (bucket) bucket.push(entry);
   else index.buckets.set(key, [entry]);
 }
-function buildIndex(w) {
+function buildIndex(w2) {
   var _a, _b, _c, _d;
-  const token = renderToken(w);
+  const token = renderToken(w2);
   if (!token) return null;
-  const points = (_a = w.globals) == null ? void 0 : _a.pointsArray;
+  const points = (_a = w2.globals) == null ? void 0 : _a.pointsArray;
   const index = {
     token,
     points,
@@ -11606,7 +11606,7 @@ function buildIndex(w) {
     buckets: /* @__PURE__ */ new Map(),
     misses: /* @__PURE__ */ new Set()
   };
-  if (paintsMarkers(w)) {
+  if (paintsMarkers(w2)) {
     if (Array.isArray(points)) {
       for (let i2 = 0; i2 < points.length; i2++) {
         const row = points[i2];
@@ -11635,16 +11635,16 @@ function buildIndex(w) {
       addEntry(index, entry);
     }
   }
-  indexes.set(w, index);
+  indexes.set(w2, index);
   return index;
 }
-function getIndex(w, rebuild = false) {
+function getIndex(w2, rebuild = false) {
   var _a;
-  const index = indexes.get(w);
-  if (!rebuild && index && index.token === renderToken(w) && index.points === ((_a = w.globals) == null ? void 0 : _a.pointsArray)) {
+  const index = indexes.get(w2);
+  if (!rebuild && index && index.token === renderToken(w2) && index.points === ((_a = w2.globals) == null ? void 0 : _a.pointsArray)) {
     return index;
   }
-  return buildIndex(w);
+  return buildIndex(w2);
 }
 function liveCentre(entry) {
   var _a, _b;
@@ -11660,31 +11660,31 @@ function isStale(entry) {
   const c2 = liveCentre(entry);
   return c2.x !== entry.x || c2.y !== entry.y;
 }
-function locate(w, at2, rebuild) {
-  const index = getIndex(w, rebuild);
+function locate(w2, at2, rebuild) {
+  const index = getIndex(w2, rebuild);
   if (!index) return null;
   const entry = at2.node ? index.byNode.get(at2.node) : index.byPoint.get(`${at2.i}:${at2.j}`);
   return entry ? { index, entry } : null;
 }
-function coincidentPoints(w, at2) {
+function coincidentPoints(w2, at2) {
   var _a, _b, _c;
-  if (!(w == null ? void 0 : w.globals) || !w.dom) return null;
+  if (!(w2 == null ? void 0 : w2.globals) || !w2.dom) return null;
   if (at2.node && !isPointMarker(at2.node)) return null;
-  let found = locate(w, at2, false);
+  let found = locate(w2, at2, false);
   if (!found || isStale(found.entry)) {
     const missKey = (_a = at2.node) != null ? _a : `${at2.i}:${at2.j}`;
-    if (!found && ((_b = indexes.get(w)) == null ? void 0 : _b.misses.has(missKey))) return null;
-    found = locate(w, at2, true);
+    if (!found && ((_b = indexes.get(w2)) == null ? void 0 : _b.misses.has(missKey))) return null;
+    found = locate(w2, at2, true);
     if (!found) {
-      (_c = indexes.get(w)) == null ? void 0 : _c.misses.add(missKey);
+      (_c = indexes.get(w2)) == null ? void 0 : _c.misses.add(missKey);
       return null;
     }
   }
   const { index, entry } = found;
   const centre = liveCentre(entry);
   const hidden = /* @__PURE__ */ new Set([
-    ...w.globals.collapsedSeriesIndices || [],
-    ...w.globals.ancillaryCollapsedSeriesIndices || []
+    ...w2.globals.collapsedSeriesIndices || [],
+    ...w2.globals.ancillaryCollapsedSeriesIndices || []
   ]);
   const tol = COINCIDENT_TOLERANCE;
   const out = /* @__PURE__ */ new Map();
@@ -11711,7 +11711,7 @@ function coincidentPoints(w, at2) {
     }
   }
   return [...out.values()].sort(
-    (a2, b) => a2.seriesIndex - b.seriesIndex || a2.dataPointIndex - b.dataPointIndex
+    (a2, b2) => a2.seriesIndex - b2.seriesIndex || a2.dataPointIndex - b2.dataPointIndex
   );
 }
 class Events {
@@ -11719,8 +11719,8 @@ class Events {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.documentEvent = this.documentEvent.bind(this);
   }
@@ -11729,11 +11729,11 @@ class Events {
    * @param {Function} handler
    */
   addEventListener(name2, handler) {
-    const w = this.w;
-    if (Object.prototype.hasOwnProperty.call(w.globals.events, name2)) {
-      w.globals.events[name2].push(handler);
+    const w2 = this.w;
+    if (Object.prototype.hasOwnProperty.call(w2.globals.events, name2)) {
+      w2.globals.events[name2].push(handler);
     } else {
-      w.globals.events[name2] = [handler];
+      w2.globals.events[name2] = [handler];
     }
   }
   /**
@@ -11741,16 +11741,16 @@ class Events {
    * @param {Function} handler
    */
   removeEventListener(name2, handler) {
-    const w = this.w;
-    if (!Object.prototype.hasOwnProperty.call(w.globals.events, name2)) {
+    const w2 = this.w;
+    if (!Object.prototype.hasOwnProperty.call(w2.globals.events, name2)) {
       return;
     }
     const index = (
       /** @type {Record<string,any>} */
-      w.globals.events[name2].indexOf(handler)
+      w2.globals.events[name2].indexOf(handler)
     );
     if (index !== -1) {
-      w.globals.events[name2].splice(
+      w2.globals.events[name2].splice(
         index,
         1
       );
@@ -11761,8 +11761,8 @@ class Events {
    * @param {any[]} args
    */
   fireEvent(name2, args) {
-    const w = this.w;
-    if (!Object.prototype.hasOwnProperty.call(w.globals.events, name2)) {
+    const w2 = this.w;
+    if (!Object.prototype.hasOwnProperty.call(w2.globals.events, name2)) {
       return;
     }
     if (!args || !args.length) {
@@ -11770,7 +11770,7 @@ class Events {
     }
     const evs = (
       /** @type {Record<string,any>} */
-      w.globals.events[name2]
+      w2.globals.events[name2]
     );
     const l2 = evs.length;
     for (let i2 = 0; i2 < l2; i2++) {
@@ -11778,49 +11778,49 @@ class Events {
     }
   }
   setupEventHandlers() {
-    const w = this.w;
+    const w2 = this.w;
     const me2 = this.ctx;
-    const clickableArea = w.dom.baseEl.querySelector(w.globals.chartClass);
+    const clickableArea = w2.dom.baseEl.querySelector(w2.globals.chartClass);
     this.ctx.eventList.forEach((event) => {
       clickableArea == null ? void 0 : clickableArea.addEventListener(
         event,
         (e2) => {
-          const capturedSeriesIndex = e2.target.getAttribute("i") === null && w.interact.capturedSeriesIndex !== -1 ? w.interact.capturedSeriesIndex : e2.target.getAttribute("i");
-          const capturedDataPointIndex = e2.target.getAttribute("j") === null && w.interact.capturedDataPointIndex !== -1 ? w.interact.capturedDataPointIndex : e2.target.getAttribute("j");
-          const opts = Object.assign({}, w, {
-            seriesIndex: w.globals.axisCharts ? capturedSeriesIndex : 0,
+          const capturedSeriesIndex = e2.target.getAttribute("i") === null && w2.interact.capturedSeriesIndex !== -1 ? w2.interact.capturedSeriesIndex : e2.target.getAttribute("i");
+          const capturedDataPointIndex = e2.target.getAttribute("j") === null && w2.interact.capturedDataPointIndex !== -1 ? w2.interact.capturedDataPointIndex : e2.target.getAttribute("j");
+          const opts = Object.assign({}, w2, {
+            seriesIndex: w2.globals.axisCharts ? capturedSeriesIndex : 0,
             dataPointIndex: capturedDataPointIndex
           });
           if (e2.type === "keydown") {
-            if (w.config.chart.accessibility.enabled && w.config.chart.accessibility.keyboard.enabled) {
-              if (typeof w.config.chart.events.keyDown === "function") {
-                w.config.chart.events.keyDown(e2, me2, opts);
+            if (w2.config.chart.accessibility.enabled && w2.config.chart.accessibility.keyboard.enabled) {
+              if (typeof w2.config.chart.events.keyDown === "function") {
+                w2.config.chart.events.keyDown(e2, me2, opts);
               }
               me2.ctx.events.fireEvent("keydown", [e2, me2, opts]);
             }
           } else if (e2.type === "keyup") {
-            if (w.config.chart.accessibility.enabled && w.config.chart.accessibility.keyboard.enabled) {
-              if (typeof w.config.chart.events.keyUp === "function") {
-                w.config.chart.events.keyUp(e2, me2, opts);
+            if (w2.config.chart.accessibility.enabled && w2.config.chart.accessibility.keyboard.enabled) {
+              if (typeof w2.config.chart.events.keyUp === "function") {
+                w2.config.chart.events.keyUp(e2, me2, opts);
               }
               me2.ctx.events.fireEvent("keyup", [e2, me2, opts]);
             }
           } else if (e2.type === "mousemove" || e2.type === "touchmove") {
-            if (typeof w.config.chart.events.mouseMove === "function") {
-              w.config.chart.events.mouseMove(e2, me2, opts);
+            if (typeof w2.config.chart.events.mouseMove === "function") {
+              w2.config.chart.events.mouseMove(e2, me2, opts);
             }
           } else if (e2.type === "mouseleave" || e2.type === "touchleave") {
-            if (typeof w.config.chart.events.mouseLeave === "function") {
-              w.config.chart.events.mouseLeave(e2, me2, opts);
+            if (typeof w2.config.chart.events.mouseLeave === "function") {
+              w2.config.chart.events.mouseLeave(e2, me2, opts);
             }
           } else if (e2.type === "mouseup" && e2.which === 1 || e2.type === "touchend") {
-            if (w.interact.wasDragged) {
-              w.interact.wasDragged = false;
+            if (w2.interact.wasDragged) {
+              w2.interact.wasDragged = false;
             } else {
-              const coincident = coincidentPoints(w, { node: e2.target });
+              const coincident = coincidentPoints(w2, { node: e2.target });
               if (coincident) opts.coincident = coincident;
-              if (typeof w.config.chart.events.click === "function") {
-                w.config.chart.events.click(e2, me2, opts);
+              if (typeof w2.config.chart.events.click === "function") {
+                w2.config.chart.events.click(e2, me2, opts);
               }
               me2.ctx.events.fireEvent("click", [e2, me2, opts]);
             }
@@ -11830,7 +11830,7 @@ class Events {
       );
     });
     this.ctx.eventList.forEach((event) => {
-      w.dom.baseEl.addEventListener(event, this.documentEvent, {
+      w2.dom.baseEl.addEventListener(event, this.documentEvent, {
         passive: true
       });
     });
@@ -11840,24 +11840,24 @@ class Events {
    * @param {any} e
    */
   documentEvent(e2) {
-    const w = this.w;
+    const w2 = this.w;
     const target = e2.target.className;
     if (e2.type === "click") {
-      const elMenu = w.dom.baseEl.querySelector(".apexcharts-menu");
+      const elMenu = w2.dom.baseEl.querySelector(".apexcharts-menu");
       if (elMenu && elMenu.classList.contains("apexcharts-menu-open") && target !== "apexcharts-menu-icon") {
         elMenu.classList.remove("apexcharts-menu-open");
       }
     }
-    w.interact.clientX = e2.type === "touchmove" ? e2.touches[0].clientX : e2.clientX;
-    w.interact.clientY = e2.type === "touchmove" ? e2.touches[0].clientY : e2.clientY;
+    w2.interact.clientX = e2.type === "touchmove" ? e2.touches[0].clientX : e2.clientX;
+    w2.interact.clientY = e2.type === "touchmove" ? e2.touches[0].clientY : e2.clientY;
   }
 }
 class Localization {
   /**
    * @param {import('../../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
   }
   /**
    * @param {string} localeName
@@ -11910,14 +11910,14 @@ const _AxesUtils = class _AxesUtils {
    * @param {number} width the label's measured width
    * @returns {boolean}
    */
-  static isLeftOfGrid(x, width) {
-    return x + width / 2 < 0;
+  static isLeftOfGrid(x2, width) {
+    return x2 + width / 2 < 0;
   }
   /**
    * @param {import('../../types/internal').ChartStateW} w
    */
-  constructor(w, { theme = null, timeScale = null } = {}) {
-    this.w = w;
+  constructor(w2, { theme = null, timeScale = null } = {}) {
+    this.w = w2;
     this.theme = theme;
     this.timeScale = timeScale;
   }
@@ -11929,15 +11929,15 @@ const _AxesUtils = class _AxesUtils {
    * @param {number} i
    * @param {any[]} drawnLabels
    */
-  getLabel(labels, timescaleLabels, x, i2, drawnLabels = [], fontSize = "12px", isLeafGroup = true) {
-    const w = this.w;
+  getLabel(labels, timescaleLabels, x2, i2, drawnLabels = [], fontSize = "12px", isLeafGroup = true) {
+    const w2 = this.w;
     const rawLabel = typeof labels[i2] === "undefined" ? "" : labels[i2];
     let label = rawLabel;
-    const xlbFormatter = w.formatters.xLabelFormatter;
-    const customFormatter = w.config.xaxis.labels.formatter;
+    const xlbFormatter = w2.formatters.xLabelFormatter;
+    const customFormatter = w2.config.xaxis.labels.formatter;
     const xFormat = new Formatters(this.w);
     const timestamp = rawLabel;
-    const formattedByTimeScale = timescaleLabels.length > 0 && customFormatter !== void 0 && w.config.xaxis.labels.datetimeBoundaries;
+    const formattedByTimeScale = timescaleLabels.length > 0 && customFormatter !== void 0 && w2.config.xaxis.labels.datetimeBoundaries;
     if (isLeafGroup && !formattedByTimeScale) {
       label = /** @type {any} */
       xFormat.xLabelFormat(
@@ -11947,34 +11947,34 @@ const _AxesUtils = class _AxesUtils {
         {
           i: i2,
           dateFormatter: new DateTime(this.w).formatDate,
-          w
+          w: w2
         }
       );
       if (customFormatter !== void 0) {
         label = customFormatter(rawLabel, labels[i2], {
           i: i2,
           dateFormatter: new DateTime(this.w).formatDate,
-          w
+          w: w2
         });
       }
     }
     if (timescaleLabels.length > 0) {
-      x = timescaleLabels[i2].position;
+      x2 = timescaleLabels[i2].position;
       label = timescaleLabels[i2].value;
     } else {
-      if (w.config.xaxis.type === "datetime" && customFormatter === void 0) {
+      if (w2.config.xaxis.type === "datetime" && customFormatter === void 0) {
         label = "";
       }
     }
     if (typeof label === "undefined") label = "";
     label = Array.isArray(label) ? label : label.toString();
     const textRect = this.labelTextRect(label, fontSize, isLeafGroup);
-    const allowDuplicatesInTimeScale = !w.config.xaxis.labels.showDuplicates && this.timeScale;
+    const allowDuplicatesInTimeScale = !w2.config.xaxis.labels.showDuplicates && this.timeScale;
     if (!Array.isArray(label) && (String(label) === "NaN" || drawnLabels.indexOf(label) >= 0 && allowDuplicatesInTimeScale)) {
       label = "";
     }
     return {
-      x,
+      x: x2,
       text: label,
       textRect
     };
@@ -11988,14 +11988,14 @@ const _AxesUtils = class _AxesUtils {
    * @param {boolean} [isLeafGroup]
    */
   labelTextRect(label, fontSize, isLeafGroup = true) {
-    const w = this.w;
-    const graphics = new Graphics(w);
-    if (w.layout.rotateXLabels && isLeafGroup) {
+    const w2 = this.w;
+    const graphics = new Graphics(w2);
+    if (w2.layout.rotateXLabels && isLeafGroup) {
       return graphics.getTextRects(
         label,
         parseInt(fontSize, 10).toString(),
         null,
-        `rotate(${w.config.xaxis.labels.rotate} 0 0)`,
+        `rotate(${w2.config.xaxis.labels.rotate} 0 0)`,
         false
       );
     }
@@ -12007,9 +12007,9 @@ const _AxesUtils = class _AxesUtils {
    * @param {number} labelsLen
    */
   checkLabelBasedOnTickamount(i2, label, labelsLen) {
-    const w = this.w;
-    let ticks = w.config.xaxis.tickAmount;
-    if (ticks === "dataPoints") ticks = Math.round(w.layout.gridWidth / 120);
+    const w2 = this.w;
+    let ticks = w2.config.xaxis.tickAmount;
+    if (ticks === "dataPoints") ticks = Math.round(w2.layout.gridWidth / 120);
     if (ticks > labelsLen) return label;
     const tickMultiple = Math.round(labelsLen / (ticks + 1));
     if (i2 % tickMultiple === 0) {
@@ -12028,21 +12028,21 @@ const _AxesUtils = class _AxesUtils {
    */
   checkForOverflowingLabels(i2, label, labelsLen, drawnLabels, drawnLabelsRects) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     if (i2 === 0) {
-      if (w.globals.skipFirstTimelinelabel) {
+      if (w2.globals.skipFirstTimelinelabel) {
         label.text = "";
       }
     }
     if (i2 === labelsLen - 1) {
-      if (w.globals.skipLastTimelinelabel) {
+      if (w2.globals.skipLastTimelinelabel) {
         label.text = "";
       }
     }
-    if (w.config.xaxis.labels.hideOverlappingLabels && drawnLabels.length > 0) {
+    if (w2.config.xaxis.labels.hideOverlappingLabels && drawnLabels.length > 0) {
       const prev = drawnLabelsRects[drawnLabelsRects.length - 1];
-      const rotated = w.layout.rotateXLabels;
-      if (w.config.xaxis.labels.trim && w.config.xaxis.type !== "datetime" && !rotated) {
+      const rotated = w2.layout.rotateXLabels;
+      if (w2.config.xaxis.labels.trim && w2.config.xaxis.type !== "datetime" && !rotated) {
         return label;
       }
       const lbl = (
@@ -12052,7 +12052,7 @@ const _AxesUtils = class _AxesUtils {
       const tooClose = rotated ? lbl.x < prev.x + prev.textRect.width / // Floor the rotation at 1deg: rotateAlways:true forces
       // rotateXLabels even with rotate:0, and a 0 divisor here makes
       // the spread Infinity, blanking every label after the first.
-      (Math.max(Math.abs(w.config.xaxis.labels.rotate), 1) / 12) : (
+      (Math.max(Math.abs(w2.config.xaxis.labels.rotate), 1) / 12) : (
         // Upright text is centred on its x, so two labels clear each other
         // when their centres are at least half of both widths apart, plus
         // a gap so they do not touch.
@@ -12069,8 +12069,8 @@ const _AxesUtils = class _AxesUtils {
    * @param {any[]} labels
    */
   checkForReversedLabels(i2, labels) {
-    const w = this.w;
-    if (w.config.yaxis[i2] && w.config.yaxis[i2].reversed) {
+    const w2 = this.w;
+    if (w2.config.yaxis[i2] && w2.config.yaxis[i2].reversed) {
       labels.reverse();
     }
     return labels;
@@ -12091,10 +12091,10 @@ const _AxesUtils = class _AxesUtils {
    * @param {number} index
    */
   translateYAxisIndex(index) {
-    const w = this.w;
-    const gl = w.globals;
-    const yaxis = w.config.yaxis;
-    const newStyle = w.seriesData.series.length > yaxis.length || /**
+    const w2 = this.w;
+    const gl = w2.globals;
+    const yaxis = w2.config.yaxis;
+    const newStyle = w2.seriesData.series.length > yaxis.length || /**
      * @param {Record<string, any>} a
      */
     yaxis.some((a2) => Array.isArray(a2.seriesName));
@@ -12108,16 +12108,16 @@ const _AxesUtils = class _AxesUtils {
    * @param {number} index
    */
   isYAxisHidden(index) {
-    const w = this.w;
-    const yaxis = w.config.yaxis[index];
+    const w2 = this.w;
+    const yaxis = w2.config.yaxis[index];
     if (!yaxis.show || this.yAxisAllSeriesCollapsed(index)) {
       return true;
     }
     if (!yaxis.showForNullSeries) {
-      const seriesIndices = w.globals.seriesYAxisMap[index];
+      const seriesIndices = w2.globals.seriesYAxisMap[index];
       const coreUtils = new CoreUtils(this.w);
       return seriesIndices.every(
-        (si) => si === void 0 ? !w.config.series.length : coreUtils.isSeriesNull(si)
+        (si) => si === void 0 ? !w2.config.series.length : coreUtils.isSeriesNull(si)
       );
     }
     return false;
@@ -12146,22 +12146,22 @@ const _AxesUtils = class _AxesUtils {
    * @param {any} labelsDivider
    * @param {any} elYaxis
    */
-  drawYAxisTicks(x, tickAmount, axisBorder, axisTicks, realIndex, labelsDivider, elYaxis) {
-    const w = this.w;
+  drawYAxisTicks(x2, tickAmount, axisBorder, axisTicks, realIndex, labelsDivider, elYaxis) {
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    let tY = w.layout.translateY + w.config.yaxis[realIndex].labels.offsetY;
-    if (w.globals.isBarHorizontal) {
+    let tY = w2.layout.translateY + w2.config.yaxis[realIndex].labels.offsetY;
+    if (w2.globals.isBarHorizontal) {
       tY = 0;
-    } else if (w.config.chart.type === "heatmap") {
+    } else if (w2.config.chart.type === "heatmap") {
       tY += labelsDivider / 2;
     }
     if (axisTicks.show && tickAmount > 0) {
-      if (w.config.yaxis[realIndex].opposite === true) x = x + axisTicks.width;
+      if (w2.config.yaxis[realIndex].opposite === true) x2 = x2 + axisTicks.width;
       for (let i2 = tickAmount; i2 >= 0; i2--) {
         const elTick = graphics.drawLine(
-          x + axisBorder.offsetX - axisTicks.width + axisTicks.offsetX,
+          x2 + axisBorder.offsetX - axisTicks.width + axisTicks.offsetX,
           tY + axisTicks.offsetY,
-          x + axisBorder.offsetX + axisTicks.offsetX,
+          x2 + axisBorder.offsetX + axisTicks.offsetX,
           tY + axisTicks.offsetY,
           axisTicks.color
         );
@@ -12220,55 +12220,55 @@ class XAxis {
    * @param {import('../../types/internal').ChartContext} ctx
    * @param {any} [elgrid]
    */
-  constructor(w, ctx, elgrid) {
-    this.w = w;
+  constructor(w2, ctx, elgrid) {
+    this.w = w2;
     this.ctx = ctx;
     this.elgrid = elgrid;
-    this.axesUtils = new AxesUtils(w, {
+    this.axesUtils = new AxesUtils(w2, {
       theme: ctx.theme,
       timeScale: ctx.timeScale
     });
-    this.xaxisLabels = w.labelData.labels.slice();
-    if (w.labelData.timescaleLabels.length > 0 && !w.globals.isBarHorizontal) {
-      this.xaxisLabels = w.labelData.timescaleLabels.slice();
+    this.xaxisLabels = w2.labelData.labels.slice();
+    if (w2.labelData.timescaleLabels.length > 0 && !w2.globals.isBarHorizontal) {
+      this.xaxisLabels = w2.labelData.timescaleLabels.slice();
     }
-    if (w.config.xaxis.overwriteCategories) {
-      this.xaxisLabels = w.config.xaxis.overwriteCategories;
+    if (w2.config.xaxis.overwriteCategories) {
+      this.xaxisLabels = w2.config.xaxis.overwriteCategories;
     }
     this.drawnLabels = [];
     this.drawnLabelsRects = [];
-    if (w.config.xaxis.position === "top") {
+    if (w2.config.xaxis.position === "top") {
       this.offY = 0;
     } else {
-      this.offY = w.layout.gridHeight;
+      this.offY = w2.layout.gridHeight;
     }
-    this.offY = this.offY + w.config.xaxis.axisBorder.offsetY;
-    this.isCategoryBarHorizontal = w.config.chart.type === "bar" && w.config.plotOptions.bar.horizontal;
-    this.xaxisFontSize = w.config.xaxis.labels.style.fontSize;
-    this.xaxisFontFamily = w.config.xaxis.labels.style.fontFamily;
-    this.xaxisForeColors = w.config.xaxis.labels.style.colors;
-    this.xaxisBorderWidth = w.config.xaxis.axisBorder.width;
+    this.offY = this.offY + w2.config.xaxis.axisBorder.offsetY;
+    this.isCategoryBarHorizontal = w2.config.chart.type === "bar" && w2.config.plotOptions.bar.horizontal;
+    this.xaxisFontSize = w2.config.xaxis.labels.style.fontSize;
+    this.xaxisFontFamily = w2.config.xaxis.labels.style.fontFamily;
+    this.xaxisForeColors = w2.config.xaxis.labels.style.colors;
+    this.xaxisBorderWidth = w2.config.xaxis.axisBorder.width;
     if (this.isCategoryBarHorizontal) {
-      this.xaxisBorderWidth = w.config.yaxis[0].axisBorder.width.toString();
+      this.xaxisBorderWidth = w2.config.yaxis[0].axisBorder.width.toString();
     }
     if (String(this.xaxisBorderWidth).indexOf("%") > -1) {
-      this.xaxisBorderWidth = w.layout.gridWidth * parseInt(this.xaxisBorderWidth, 10) / 100;
+      this.xaxisBorderWidth = w2.layout.gridWidth * parseInt(this.xaxisBorderWidth, 10) / 100;
     } else {
       this.xaxisBorderWidth = parseInt(this.xaxisBorderWidth, 10);
     }
-    this.xaxisBorderHeight = w.config.xaxis.axisBorder.height;
-    this.yaxis = w.config.yaxis[0];
+    this.xaxisBorderHeight = w2.config.xaxis.axisBorder.height;
+    this.yaxis = w2.config.yaxis[0];
   }
   drawXaxis() {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     const elXaxis = graphics.group({
       class: "apexcharts-xaxis",
-      transform: `translate(${w.config.xaxis.offsetX}, ${w.config.xaxis.offsetY})`
+      transform: `translate(${w2.config.xaxis.offsetX}, ${w2.config.xaxis.offsetY})`
     });
     const elXaxisTexts = graphics.group({
       class: "apexcharts-xaxis-texts-g",
-      transform: `translate(${w.layout.translateXAxisX}, ${w.layout.translateXAxisY})`
+      transform: `translate(${w2.layout.translateXAxisX}, ${w2.layout.translateXAxisY})`
     });
     elXaxis.add(elXaxisTexts);
     let labels = [];
@@ -12280,11 +12280,11 @@ class XAxis {
       graphics,
       elXaxisTexts,
       labels,
-      w.axisFlags.isXNumeric,
+      w2.axisFlags.isXNumeric,
       (i2, colWidth) => colWidth
     );
-    if (w.labelData.hasXaxisGroups) {
-      const labelsGroup = w.labelData.groups;
+    if (w2.labelData.hasXaxisGroups) {
+      const labelsGroup = w2.labelData.groups;
       labels = [];
       for (let i2 = 0; i2 < labelsGroup.length; i2++) {
         labels.push(labelsGroup[i2].title);
@@ -12293,12 +12293,12 @@ class XAxis {
         /** @type {any} */
         {}
       );
-      if (w.config.xaxis.group.style) {
-        overwriteStyles.xaxisFontSize = w.config.xaxis.group.style.fontSize;
-        overwriteStyles.xaxisFontFamily = w.config.xaxis.group.style.fontFamily;
-        overwriteStyles.xaxisForeColors = w.config.xaxis.group.style.colors;
-        overwriteStyles.fontWeight = w.config.xaxis.group.style.fontWeight;
-        overwriteStyles.cssClass = w.config.xaxis.group.style.cssClass;
+      if (w2.config.xaxis.group.style) {
+        overwriteStyles.xaxisFontSize = w2.config.xaxis.group.style.fontSize;
+        overwriteStyles.xaxisFontFamily = w2.config.xaxis.group.style.fontFamily;
+        overwriteStyles.xaxisForeColors = w2.config.xaxis.group.style.colors;
+        overwriteStyles.fontWeight = w2.config.xaxis.group.style.fontWeight;
+        overwriteStyles.cssClass = w2.config.xaxis.group.style.cssClass;
       }
       this.drawXAxisLabelAndGroup(
         false,
@@ -12310,36 +12310,36 @@ class XAxis {
         overwriteStyles
       );
     }
-    if (w.config.xaxis.title.text !== void 0) {
+    if (w2.config.xaxis.title.text !== void 0) {
       const elXaxisTitle = graphics.group({
         class: "apexcharts-xaxis-title"
       });
       const elXAxisTitleText = graphics.drawText({
-        x: w.layout.gridWidth / 2 + w.config.xaxis.title.offsetX,
-        y: this.offY + parseFloat(this.xaxisFontSize) + (w.config.xaxis.position === "bottom" ? w.layout.xAxisLabelsHeight : -w.layout.xAxisLabelsHeight - 10) + w.config.xaxis.title.offsetY,
-        text: w.config.xaxis.title.text,
+        x: w2.layout.gridWidth / 2 + w2.config.xaxis.title.offsetX,
+        y: this.offY + parseFloat(this.xaxisFontSize) + (w2.config.xaxis.position === "bottom" ? w2.layout.xAxisLabelsHeight : -w2.layout.xAxisLabelsHeight - 10) + w2.config.xaxis.title.offsetY,
+        text: w2.config.xaxis.title.text,
         textAnchor: "middle",
-        fontSize: w.config.xaxis.title.style.fontSize,
-        fontFamily: w.config.xaxis.title.style.fontFamily,
-        fontWeight: w.config.xaxis.title.style.fontWeight,
-        foreColor: w.config.xaxis.title.style.color,
-        cssClass: "apexcharts-xaxis-title-text " + w.config.xaxis.title.style.cssClass
+        fontSize: w2.config.xaxis.title.style.fontSize,
+        fontFamily: w2.config.xaxis.title.style.fontFamily,
+        fontWeight: w2.config.xaxis.title.style.fontWeight,
+        foreColor: w2.config.xaxis.title.style.color,
+        cssClass: "apexcharts-xaxis-title-text " + w2.config.xaxis.title.style.cssClass
       });
       elXaxisTitle.add(elXAxisTitleText);
       elXaxis.add(elXaxisTitle);
     }
-    if (w.config.xaxis.axisBorder.show) {
-      const offX = w.globals.barPadForNumericAxis;
+    if (w2.config.xaxis.axisBorder.show) {
+      const offX = w2.globals.barPadForNumericAxis;
       const elHorzLine = graphics.drawLine(
-        w.globals.padHorizontal + w.config.xaxis.axisBorder.offsetX - offX,
+        w2.globals.padHorizontal + w2.config.xaxis.axisBorder.offsetX - offX,
         this.offY,
         this.xaxisBorderWidth + offX,
         this.offY,
-        w.config.xaxis.axisBorder.color,
+        w2.config.xaxis.axisBorder.color,
         0,
         this.xaxisBorderHeight
       );
-      if (this.elgrid && this.elgrid.elGridBorders && w.config.grid.show) {
+      if (this.elgrid && this.elgrid.elGridBorders && w2.config.grid.show) {
         this.elgrid.elGridBorders.add(elHorzLine);
       } else {
         elXaxis.add(elHorzLine);
@@ -12360,53 +12360,53 @@ class XAxis {
     var _a, _b, _c;
     const drawnLabels = [];
     const drawnLabelsRects = [];
-    const w = this.w;
+    const w2 = this.w;
     const xaxisFontSize = overwriteStyles.xaxisFontSize || this.xaxisFontSize;
     const xaxisFontFamily = overwriteStyles.xaxisFontFamily || this.xaxisFontFamily;
     const xaxisForeColors = overwriteStyles.xaxisForeColors || this.xaxisForeColors;
-    const fontWeight = overwriteStyles.fontWeight || w.config.xaxis.labels.style.fontWeight;
-    const cssClass = overwriteStyles.cssClass || w.config.xaxis.labels.style.cssClass;
+    const fontWeight = overwriteStyles.fontWeight || w2.config.xaxis.labels.style.fontWeight;
+    const cssClass = overwriteStyles.cssClass || w2.config.xaxis.labels.style.cssClass;
     let colWidth;
-    let xPos = w.globals.padHorizontal;
+    let xPos = w2.globals.padHorizontal;
     const labelsLen = labels.length;
-    let dataPoints = w.config.xaxis.type === "category" ? w.globals.dataPoints : labelsLen;
+    let dataPoints = w2.config.xaxis.type === "category" ? w2.globals.dataPoints : labelsLen;
     if (dataPoints === 0 && labelsLen > dataPoints) dataPoints = labelsLen;
     if (isXNumeric) {
       const len = Math.max(
-        Number(w.config.xaxis.tickAmount) || 1,
+        Number(w2.config.xaxis.tickAmount) || 1,
         dataPoints > 1 ? dataPoints - 1 : dataPoints
       );
-      colWidth = w.layout.gridWidth / Math.min(len, labelsLen - 1);
-      xPos = xPos + colWidthCb(0, colWidth) / 2 + w.config.xaxis.labels.offsetX;
+      colWidth = w2.layout.gridWidth / Math.min(len, labelsLen - 1);
+      xPos = xPos + colWidthCb(0, colWidth) / 2 + w2.config.xaxis.labels.offsetX;
     } else {
-      colWidth = w.layout.gridWidth / dataPoints;
-      xPos = xPos + colWidthCb(0, colWidth) + w.config.xaxis.labels.offsetX;
+      colWidth = w2.layout.gridWidth / dataPoints;
+      xPos = xPos + colWidthCb(0, colWidth) + w2.config.xaxis.labels.offsetX;
     }
     for (let i2 = 0; i2 <= labelsLen - 1; i2++) {
-      let x = xPos - colWidthCb(i2, colWidth) / 2 + w.config.xaxis.labels.offsetX;
+      let x2 = xPos - colWidthCb(i2, colWidth) / 2 + w2.config.xaxis.labels.offsetX;
       if (i2 === 0 && labelsLen === 1 && colWidth / 2 === xPos && dataPoints === 1) {
-        x = w.layout.gridWidth / 2;
+        x2 = w2.layout.gridWidth / 2;
       }
       let label = this.axesUtils.getLabel(
         labels,
-        w.labelData.timescaleLabels,
-        x,
+        w2.labelData.timescaleLabels,
+        x2,
         i2,
         drawnLabels,
         xaxisFontSize,
         isLeafGroup
       );
       let offsetYCorrection = 28;
-      if (w.layout.rotateXLabels && isLeafGroup) {
+      if (w2.layout.rotateXLabels && isLeafGroup) {
         offsetYCorrection = 22;
       }
-      if (w.config.xaxis.title.text && w.config.xaxis.position === "top") {
-        offsetYCorrection += parseFloat(w.config.xaxis.title.style.fontSize) + 2;
+      if (w2.config.xaxis.title.text && w2.config.xaxis.position === "top") {
+        offsetYCorrection += parseFloat(w2.config.xaxis.title.style.fontSize) + 2;
       }
       if (!isLeafGroup) {
-        offsetYCorrection = offsetYCorrection + parseFloat(xaxisFontSize) + (w.layout.xAxisLabelsHeight - w.layout.xAxisGroupLabelsHeight) + (w.layout.rotateXLabels ? 10 : 0);
+        offsetYCorrection = offsetYCorrection + parseFloat(xaxisFontSize) + (w2.layout.xAxisLabelsHeight - w2.layout.xAxisGroupLabelsHeight) + (w2.layout.rotateXLabels ? 10 : 0);
       }
-      const isCategoryTickAmounts = typeof w.config.xaxis.tickAmount !== "undefined" && w.config.xaxis.tickAmount !== "dataPoints" && w.config.xaxis.type !== "datetime";
+      const isCategoryTickAmounts = typeof w2.config.xaxis.tickAmount !== "undefined" && w2.config.xaxis.tickAmount !== "dataPoints" && w2.config.xaxis.type !== "datetime";
       if (isCategoryTickAmounts) {
         label = this.axesUtils.checkLabelBasedOnTickamount(i2, label, labelsLen);
       } else {
@@ -12419,18 +12419,18 @@ class XAxis {
         );
       }
       const getCatForeColor = () => {
-        return isLeafGroup && w.config.xaxis.convertedCatToNumeric ? xaxisForeColors[w.globals.minX + i2 - 1] : xaxisForeColors[i2];
+        return isLeafGroup && w2.config.xaxis.convertedCatToNumeric ? xaxisForeColors[w2.globals.minX + i2 - 1] : xaxisForeColors[i2];
       };
       const labelRectWidth = (
         /** @type {any} */
         (_b = (_a = label.textRect) == null ? void 0 : _a.width) != null ? _b : 0
       );
       const fullyOutsideGrid = AxesUtils.isLeftOfGrid(label.x, labelRectWidth);
-      const boundary = isLeafGroup && label.text !== "" ? (_c = w.labelData.timescaleLabels[i2]) == null ? void 0 : _c.boundary : null;
-      if (w.config.xaxis.labels.show && !fullyOutsideGrid) {
+      const boundary = isLeafGroup && label.text !== "" ? (_c = w2.labelData.timescaleLabels[i2]) == null ? void 0 : _c.boundary : null;
+      if (w2.config.xaxis.labels.show && !fullyOutsideGrid) {
         const elText = graphics.drawText({
           x: label.x,
-          y: this.offY + w.config.xaxis.labels.offsetY + offsetYCorrection - (w.config.xaxis.position === "top" ? w.layout.xAxisHeight + w.config.xaxis.axisTicks.height - 2 : 0),
+          y: this.offY + w2.config.xaxis.labels.offsetY + offsetYCorrection - (w2.config.xaxis.position === "top" ? w2.layout.xAxisHeight + w2.config.xaxis.axisTicks.height - 2 : 0),
           text: label.text,
           textAnchor: "middle",
           fontWeight,
@@ -12443,11 +12443,11 @@ class XAxis {
         if (boundary) elText.attr("data-boundary", boundary);
         elXaxisTexts.add(elText);
         elText.on("click", (e2) => {
-          if (typeof w.config.chart.events.xAxisLabelClick === "function") {
-            const opts = Object.assign({}, w, {
+          if (typeof w2.config.chart.events.xAxisLabelClick === "function") {
+            const opts = Object.assign({}, w2, {
               labelIndex: i2
             });
-            w.config.chart.events.xAxisLabelClick(e2, this.ctx, opts);
+            w2.config.chart.events.xAxisLabelClick(e2, this.ctx, opts);
           }
         });
         if (isLeafGroup) {
@@ -12470,9 +12470,9 @@ class XAxis {
    * @param {number} realIndex
    */
   drawXaxisInversed(realIndex) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    const translateYAxisX = w.config.yaxis[0].opposite ? w.globals.translateYAxisX[realIndex] : 0;
+    const translateYAxisX = w2.config.yaxis[0].opposite ? w2.globals.translateYAxisX[realIndex] : 0;
     const elYaxis = graphics.group({
       class: "apexcharts-yaxis apexcharts-xaxis-inversed",
       rel: realIndex
@@ -12483,22 +12483,22 @@ class XAxis {
     });
     elYaxis.add(elYaxisTexts);
     const labels = [];
-    if (w.config.yaxis[realIndex].show) {
+    if (w2.config.yaxis[realIndex].show) {
       for (let i2 = 0; i2 < this.xaxisLabels.length; i2++) {
         labels.push(this.xaxisLabels[i2]);
       }
     }
-    const colHeight = w.layout.gridHeight / labels.length;
+    const colHeight = w2.layout.gridHeight / labels.length;
     let yPos = -(colHeight / 2.2);
-    const ylabels = w.config.yaxis[0].labels;
-    let lbFormatter = w.formatters.yLabelFormatters[0];
-    if (w.config.xaxis.type === "datetime" && ylabels.formatter === void 0 && !w.axisFlags.isRangeBar) {
-      const dt = new DateTime(w);
-      const format = w.config.xaxis.labels.format || w.config.tooltip.x.format;
+    const ylabels = w2.config.yaxis[0].labels;
+    let lbFormatter = w2.formatters.yLabelFormatters[0];
+    if (w2.config.xaxis.type === "datetime" && ylabels.formatter === void 0 && !w2.axisFlags.isRangeBar) {
+      const dt = new DateTime(w2);
+      const format = w2.config.xaxis.labels.format || w2.config.tooltip.x.format;
       lbFormatter = (val) => typeof val === "number" ? dt.formatDate(dt.getDate(val), format) : val;
     }
     let labelStep = 1;
-    if (ylabels.show && ylabels.formatter === void 0 && w.config.xaxis.labels.hideOverlappingLabels !== false) {
+    if (ylabels.show && ylabels.formatter === void 0 && w2.config.xaxis.labels.hideOverlappingLabels !== false) {
       let lines = 1;
       for (let i2 = 0; i2 < labels.length; i2++) {
         if (Array.isArray(labels[i2]) && labels[i2].length > lines) {
@@ -12506,7 +12506,7 @@ class XAxis {
         }
       }
       labelStep = AxesUtils.categoryLabelStep(
-        w.layout.gridHeight,
+        w2.layout.gridHeight,
         labels.length,
         ylabels.style.fontSize,
         lines
@@ -12521,8 +12521,8 @@ class XAxis {
         let label = typeof labels[i2] === "undefined" ? "" : labels[i2];
         label = labelStep > 1 && i2 % labelStep !== 0 ? "" : lbFormatter(
           label,
-          { seriesIndex: realIndex, dataPointIndex: i2, w },
-          w
+          { seriesIndex: realIndex, dataPointIndex: i2, w: w2 },
+          w2
         );
         const getForeColor = () => {
           return Array.isArray(yColors) ? yColors[i2] : yColors;
@@ -12536,13 +12536,13 @@ class XAxis {
         if (this.yaxis.opposite) {
           textAnchor = "start";
         }
-        if (w.config.yaxis[0].labels.align === "left") {
+        if (w2.config.yaxis[0].labels.align === "left") {
           offsetX = ylabels.offsetX;
           textAnchor = "start";
-        } else if (w.config.yaxis[0].labels.align === "center") {
+        } else if (w2.config.yaxis[0].labels.align === "center") {
           offsetX = ylabels.offsetX;
           textAnchor = "middle";
-        } else if (w.config.yaxis[0].labels.align === "right") {
+        } else if (w2.config.yaxis[0].labels.align === "right") {
           textAnchor = "end";
         }
         const elLabel = graphics.drawText({
@@ -12560,71 +12560,71 @@ class XAxis {
         });
         elYaxisTexts.add(elLabel);
         elLabel.on("click", (e2) => {
-          if (typeof w.config.chart.events.xAxisLabelClick === "function") {
-            const opts = Object.assign({}, w, {
+          if (typeof w2.config.chart.events.xAxisLabelClick === "function") {
+            const opts = Object.assign({}, w2, {
               labelIndex: i2
             });
-            w.config.chart.events.xAxisLabelClick(e2, this.ctx, opts);
+            w2.config.chart.events.xAxisLabelClick(e2, this.ctx, opts);
           }
         });
         const elTooltipTitle = BrowserAPIs.createElementNS(SVGNS$1, "title");
         elTooltipTitle.textContent = Array.isArray(label) ? label.join(" ") : label;
         elLabel.node.appendChild(elTooltipTitle);
-        if (w.config.yaxis[realIndex].labels.rotate !== 0) {
+        if (w2.config.yaxis[realIndex].labels.rotate !== 0) {
           const labelRotatingCenter = graphics.rotateAroundCenter(elLabel.node);
           elLabel.node.setAttribute(
             "transform",
-            `rotate(${w.config.yaxis[realIndex].labels.rotate} 0 ${labelRotatingCenter.y})`
+            `rotate(${w2.config.yaxis[realIndex].labels.rotate} 0 ${labelRotatingCenter.y})`
           );
         }
         yPos = yPos + colHeight;
       }
     }
-    if (w.config.yaxis[0].title.text !== void 0) {
+    if (w2.config.yaxis[0].title.text !== void 0) {
       const elXaxisTitle = graphics.group({
         class: "apexcharts-yaxis-title apexcharts-xaxis-title-inversed",
         transform: "translate(" + translateYAxisX + ", 0)"
       });
       const elXAxisTitleText = graphics.drawText({
-        x: w.config.yaxis[0].title.offsetX,
-        y: w.layout.gridHeight / 2 + w.config.yaxis[0].title.offsetY,
-        text: w.config.yaxis[0].title.text,
+        x: w2.config.yaxis[0].title.offsetX,
+        y: w2.layout.gridHeight / 2 + w2.config.yaxis[0].title.offsetY,
+        text: w2.config.yaxis[0].title.text,
         textAnchor: "middle",
-        foreColor: w.config.yaxis[0].title.style.color,
-        fontSize: w.config.yaxis[0].title.style.fontSize,
-        fontWeight: w.config.yaxis[0].title.style.fontWeight,
-        fontFamily: w.config.yaxis[0].title.style.fontFamily,
-        cssClass: "apexcharts-yaxis-title-text " + w.config.yaxis[0].title.style.cssClass
+        foreColor: w2.config.yaxis[0].title.style.color,
+        fontSize: w2.config.yaxis[0].title.style.fontSize,
+        fontWeight: w2.config.yaxis[0].title.style.fontWeight,
+        fontFamily: w2.config.yaxis[0].title.style.fontFamily,
+        cssClass: "apexcharts-yaxis-title-text " + w2.config.yaxis[0].title.style.cssClass
       });
       elXaxisTitle.add(elXAxisTitleText);
       elYaxis.add(elXaxisTitle);
     }
     let offX = 0;
-    if (this.isCategoryBarHorizontal && w.config.yaxis[0].opposite) {
-      offX = w.layout.gridWidth;
+    if (this.isCategoryBarHorizontal && w2.config.yaxis[0].opposite) {
+      offX = w2.layout.gridWidth;
     }
-    const axisBorder = w.config.xaxis.axisBorder;
+    const axisBorder = w2.config.xaxis.axisBorder;
     if (axisBorder.show) {
       const elVerticalLine = graphics.drawLine(
-        w.globals.padHorizontal + axisBorder.offsetX + offX,
+        w2.globals.padHorizontal + axisBorder.offsetX + offX,
         1 + axisBorder.offsetY,
-        w.globals.padHorizontal + axisBorder.offsetX + offX,
-        w.layout.gridHeight + axisBorder.offsetY,
+        w2.globals.padHorizontal + axisBorder.offsetX + offX,
+        w2.layout.gridHeight + axisBorder.offsetY,
         axisBorder.color,
         0
       );
-      if (this.elgrid && this.elgrid.elGridBorders && w.config.grid.show) {
+      if (this.elgrid && this.elgrid.elGridBorders && w2.config.grid.show) {
         this.elgrid.elGridBorders.add(elVerticalLine);
       } else {
         elYaxis.add(elVerticalLine);
       }
     }
-    if (w.config.yaxis[0].axisTicks.show) {
+    if (w2.config.yaxis[0].axisTicks.show) {
       this.axesUtils.drawYAxisTicks(
         offX,
         labels.length,
-        w.config.yaxis[0].axisBorder,
-        w.config.yaxis[0].axisTicks,
+        w2.config.yaxis[0].axisBorder,
+        w2.config.yaxis[0].axisTicks,
         0,
         colHeight,
         elYaxis
@@ -12638,33 +12638,33 @@ class XAxis {
    * @param {any} appendToElement
    */
   drawXaxisTicks(x1, y2, appendToElement) {
-    const w = this.w;
+    const w2 = this.w;
     const x2 = x1;
-    if (x1 < 0 || x1 - 2 > w.layout.gridWidth) return;
-    const y1 = this.offY + w.config.xaxis.axisTicks.offsetY;
-    y2 = y2 + y1 + w.config.xaxis.axisTicks.height;
-    if (w.config.xaxis.position === "top") {
-      y2 = y1 - w.config.xaxis.axisTicks.height;
+    if (x1 < 0 || x1 - 2 > w2.layout.gridWidth) return;
+    const y1 = this.offY + w2.config.xaxis.axisTicks.offsetY;
+    y2 = y2 + y1 + w2.config.xaxis.axisTicks.height;
+    if (w2.config.xaxis.position === "top") {
+      y2 = y1 - w2.config.xaxis.axisTicks.height;
     }
-    if (w.config.xaxis.axisTicks.show) {
+    if (w2.config.xaxis.axisTicks.show) {
       const graphics = new Graphics(this.w);
       const line = graphics.drawLine(
-        x1 + w.config.xaxis.axisTicks.offsetX,
-        y1 + w.config.xaxis.offsetY,
-        x2 + w.config.xaxis.axisTicks.offsetX,
-        y2 + w.config.xaxis.offsetY,
-        w.config.xaxis.axisTicks.color
+        x1 + w2.config.xaxis.axisTicks.offsetX,
+        y1 + w2.config.xaxis.offsetY,
+        x2 + w2.config.xaxis.axisTicks.offsetX,
+        y2 + w2.config.xaxis.offsetY,
+        w2.config.xaxis.axisTicks.color
       );
       appendToElement.add(line);
       line.node.classList.add("apexcharts-xaxis-tick");
     }
   }
   getXAxisTicksPositions() {
-    const w = this.w;
+    const w2 = this.w;
     const xAxisTicksPositions = [];
     const xCount = this.xaxisLabels.length;
-    let x1 = w.globals.padHorizontal;
-    if (w.labelData.timescaleLabels.length > 0) {
+    let x1 = w2.globals.padHorizontal;
+    if (w2.labelData.timescaleLabels.length > 0) {
       for (let i2 = 0; i2 < xCount; i2++) {
         x1 = this.xaxisLabels[i2].position;
         xAxisTicksPositions.push(x1);
@@ -12673,10 +12673,10 @@ class XAxis {
       const xCountForCategoryCharts = xCount;
       for (let i2 = 0; i2 < xCountForCategoryCharts; i2++) {
         let x1Count = xCountForCategoryCharts;
-        if (w.axisFlags.isXNumeric && w.config.chart.type !== "bar") {
+        if (w2.axisFlags.isXNumeric && w2.config.chart.type !== "bar") {
           x1Count -= 1;
         }
-        x1 = x1 + w.layout.gridWidth / x1Count;
+        x1 = x1 + w2.layout.gridWidth / x1Count;
         xAxisTicksPositions.push(x1);
       }
     }
@@ -12685,45 +12685,45 @@ class XAxis {
   // to rotate x-axis labels or to put ... for longer text in xaxis
   xAxisLabelCorrections() {
     var _a, _b, _c;
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    const xAxis = w.dom.baseEl.querySelector(".apexcharts-xaxis-texts-g");
-    const xAxisTexts = w.dom.baseEl.querySelectorAll(
+    const xAxis = w2.dom.baseEl.querySelector(".apexcharts-xaxis-texts-g");
+    const xAxisTexts = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-xaxis-texts-g text:not(.apexcharts-xaxis-group-label)"
     );
-    const yAxisTextsInversed = w.dom.baseEl.querySelectorAll(
+    const yAxisTextsInversed = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-yaxis-inversed text"
     );
-    const xAxisTextsInversed = w.dom.baseEl.querySelectorAll(
+    const xAxisTextsInversed = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-xaxis-inversed-texts-g text tspan"
     );
-    if (w.layout.rotateXLabels || w.config.xaxis.labels.rotateAlways) {
+    if (w2.layout.rotateXLabels || w2.config.xaxis.labels.rotateAlways) {
       for (let xat = 0; xat < xAxisTexts.length; xat++) {
         const textRotatingCenter = graphics.rotateAroundCenter(xAxisTexts[xat]);
         textRotatingCenter.y = textRotatingCenter.y - 1;
         textRotatingCenter.x = textRotatingCenter.x + 1;
         xAxisTexts[xat].setAttribute(
           "transform",
-          `rotate(${w.config.xaxis.labels.rotate} ${textRotatingCenter.x} ${textRotatingCenter.y})`
+          `rotate(${w2.config.xaxis.labels.rotate} ${textRotatingCenter.x} ${textRotatingCenter.y})`
         );
         xAxisTexts[xat].setAttribute("text-anchor", `end`);
         xAxis == null ? void 0 : xAxis.setAttribute("transform", `translate(0, ${-10})`);
         const tSpan = xAxisTexts[xat].childNodes;
-        if (w.config.xaxis.labels.trim) {
+        if (w2.config.xaxis.labels.trim) {
           Array.prototype.forEach.call(tSpan, (ts) => {
             graphics.placeTextWithEllipsis(
               ts,
               ts.textContent,
-              w.layout.xAxisLabelsHeight - (w.config.legend.position === "bottom" ? 20 : 10)
+              w2.layout.xAxisLabelsHeight - (w2.config.legend.position === "bottom" ? 20 : 10)
             );
           });
         }
       }
     } else {
-      const width = w.layout.gridWidth / (w.labelData.labels.length + 1);
+      const width = w2.layout.gridWidth / (w2.labelData.labels.length + 1);
       for (let xat = 0; xat < xAxisTexts.length; xat++) {
         const tSpan = xAxisTexts[xat].childNodes;
-        if (w.config.xaxis.labels.trim && w.config.xaxis.type !== "datetime") {
+        if (w2.config.xaxis.labels.trim && w2.config.xaxis.type !== "datetime") {
           Array.prototype.forEach.call(tSpan, (ts) => {
             graphics.placeTextWithEllipsis(ts, ts.textContent, width);
           });
@@ -12744,14 +12744,14 @@ class XAxis {
           yAxisTextsInversed[yAxisTextsInversed.length - 1]
         );
       }
-      if (lastLabelPosX.x + lastLabelPosX.width > w.layout.gridWidth && !w.globals.isBarHorizontal) {
+      if (lastLabelPosX.x + lastLabelPosX.width > w2.layout.gridWidth && !w2.globals.isBarHorizontal) {
         (_b = yAxisTextsInversed[0].parentNode) == null ? void 0 : _b.removeChild(yAxisTextsInversed[0]);
       }
       for (let xat = 0; xat < xAxisTextsInversed.length; xat++) {
         graphics.placeTextWithEllipsis(
           xAxisTextsInversed[xat],
           (_c = xAxisTextsInversed[xat].textContent) != null ? _c : "",
-          w.config.yaxis[0].labels.maxWidth - (w.config.yaxis[0].title.text ? parseFloat(w.config.yaxis[0].title.style.fontSize) * 2 : 0) - 15
+          w2.config.yaxis[0].labels.maxWidth - (w2.config.yaxis[0].title.text ? parseFloat(w2.config.yaxis[0].title.style.fontSize) * 2 : 0) - 15
         );
       }
     }
@@ -12767,23 +12767,23 @@ class YAxis {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {any} [elgrid]
    */
-  constructor(w, { theme = null, timeScale = null } = {}, elgrid) {
-    this.w = w;
+  constructor(w2, { theme = null, timeScale = null } = {}, elgrid) {
+    this.w = w2;
     this.elgrid = elgrid;
-    this.xaxisFontSize = w.config.xaxis.labels.style.fontSize;
-    this.axisFontFamily = w.config.xaxis.labels.style.fontFamily;
-    this.xaxisForeColors = w.config.xaxis.labels.style.colors;
-    this.xAxisoffX = w.config.xaxis.position === "bottom" ? w.layout.gridHeight : 0;
+    this.xaxisFontSize = w2.config.xaxis.labels.style.fontSize;
+    this.axisFontFamily = w2.config.xaxis.labels.style.fontFamily;
+    this.xaxisForeColors = w2.config.xaxis.labels.style.colors;
+    this.xAxisoffX = w2.config.xaxis.position === "bottom" ? w2.layout.gridHeight : 0;
     this.drawnLabels = [];
-    this.axesUtils = new AxesUtils(w, { theme, timeScale });
+    this.axesUtils = new AxesUtils(w2, { theme, timeScale });
   }
   /**
    * @param {number} realIndex
    */
   drawYaxis(realIndex) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    const yaxisStyle = w.config.yaxis[realIndex].labels.style;
+    const yaxisStyle = w2.config.yaxis[realIndex].labels.style;
     const {
       fontSize: yaxisFontSize,
       fontFamily: yaxisFontFamily,
@@ -12792,30 +12792,30 @@ class YAxis {
     const elYaxis = graphics.group({
       class: "apexcharts-yaxis",
       rel: realIndex,
-      transform: `translate(${w.globals.translateYAxisX[realIndex]}, 0)`
+      transform: `translate(${w2.globals.translateYAxisX[realIndex]}, 0)`
     });
     if (this.axesUtils.isYAxisHidden(realIndex)) return elYaxis;
     const elYaxisTexts = graphics.group({ class: "apexcharts-yaxis-texts-g" });
     elYaxis.add(elYaxisTexts);
-    const tickAmount = w.globals.yAxisScale[realIndex].result.length - 1;
-    const labelsDivider = w.layout.gridHeight / tickAmount;
-    const lbFormatter = w.formatters.yLabelFormatters[realIndex];
+    const tickAmount = w2.globals.yAxisScale[realIndex].result.length - 1;
+    const labelsDivider = w2.layout.gridHeight / tickAmount;
+    const lbFormatter = w2.formatters.yLabelFormatters[realIndex];
     const labels = this.axesUtils.checkForReversedLabels(
       realIndex,
-      w.globals.yAxisScale[realIndex].result.slice()
+      w2.globals.yAxisScale[realIndex].result.slice()
     );
     let labelStep = 1;
-    if (w.config.chart.type === "heatmap" && !w.config.yaxis[realIndex].labels.formatter) {
+    if (w2.config.chart.type === "heatmap" && !w2.config.yaxis[realIndex].labels.formatter) {
       labelStep = AxesUtils.categoryLabelStep(
-        w.layout.gridHeight,
+        w2.layout.gridHeight,
         tickAmount + 1,
         yaxisFontSize
       );
     }
-    if (w.config.yaxis[realIndex].labels.show) {
-      let lY = w.layout.translateY + w.config.yaxis[realIndex].labels.offsetY;
-      if (w.globals.isBarHorizontal) lY = 0;
-      else if (w.config.chart.type === "heatmap") lY -= labelsDivider / 2;
+    if (w2.config.yaxis[realIndex].labels.show) {
+      let lY = w2.layout.translateY + w2.config.yaxis[realIndex].labels.offsetY;
+      if (w2.globals.isBarHorizontal) lY = 0;
+      else if (w2.config.chart.type === "heatmap") lY -= labelsDivider / 2;
       lY += parseInt(yaxisFontSize, 10) / 3;
       let firstLabel = null;
       const drawn = /* @__PURE__ */ new Set();
@@ -12825,13 +12825,13 @@ class YAxis {
       );
       for (let i2 = tickAmount; i2 >= 0; i2--) {
         const thinned = labelStep > 1 && i2 % labelStep !== 0;
-        const val = thinned ? "" : lbFormatter(labels[i2], i2, w);
-        let xPad = w.config.yaxis[realIndex].labels.padding;
-        if (w.config.yaxis[realIndex].opposite && w.config.yaxis.length !== 0)
+        const val = thinned ? "" : lbFormatter(labels[i2], i2, w2);
+        let xPad = w2.config.yaxis[realIndex].labels.padding;
+        if (w2.config.yaxis[realIndex].opposite && w2.config.yaxis.length !== 0)
           xPad *= -1;
         const textAnchor = this.getTextAnchor(
-          w.config.yaxis[realIndex].labels.align,
-          w.config.yaxis[realIndex].opposite
+          w2.config.yaxis[realIndex].labels.align,
+          w2.config.yaxis[realIndex].opposite
         );
         const foreColor = Array.isArray(yColors) ? yColors[i2] : yColors;
         const seen = drawn.size;
@@ -12839,12 +12839,12 @@ class YAxis {
         const label = graphics.drawText({
           x: xPad,
           y: lY,
-          text: dup && !w.config.yaxis[realIndex].labels.showDuplicates ? "" : val,
+          text: dup && !w2.config.yaxis[realIndex].labels.showDuplicates ? "" : val,
           textAnchor,
           fontSize: yaxisFontSize,
           fontFamily: yaxisFontFamily,
           fontWeight: yaxisFontWeight,
-          maxWidth: w.config.yaxis[realIndex].labels.maxWidth,
+          maxWidth: w2.config.yaxis[realIndex].labels.maxWidth,
           foreColor,
           isPlainText: false,
           cssClass: `apexcharts-yaxis-label ${yaxisStyle.cssClass}`
@@ -12854,12 +12854,12 @@ class YAxis {
         if (firstLabel === null) {
           firstLabel = label;
         }
-        if (w.config.yaxis[realIndex].labels.rotate !== 0) {
+        if (w2.config.yaxis[realIndex].labels.rotate !== 0) {
           this.rotateLabel(
             graphics,
             label,
             firstLabel,
-            w.config.yaxis[realIndex].labels.rotate
+            w2.config.yaxis[realIndex].labels.rotate
           );
         }
         lY += labelsDivider;
@@ -12908,20 +12908,20 @@ class YAxis {
    * @param {number} realIndex
    */
   addYAxisTitle(graphics, elYaxis, realIndex) {
-    const w = this.w;
-    if (w.config.yaxis[realIndex].title.text !== void 0) {
+    const w2 = this.w;
+    if (w2.config.yaxis[realIndex].title.text !== void 0) {
       const elYaxisTitle = graphics.group({ class: "apexcharts-yaxis-title" });
-      const x = w.config.yaxis[realIndex].opposite ? w.globals.translateYAxisX[realIndex] : 0;
+      const x2 = w2.config.yaxis[realIndex].opposite ? w2.globals.translateYAxisX[realIndex] : 0;
       const elYAxisTitleText = graphics.drawText({
-        x,
-        y: w.layout.gridHeight / 2 + w.layout.translateY + w.config.yaxis[realIndex].title.offsetY,
-        text: w.config.yaxis[realIndex].title.text,
+        x: x2,
+        y: w2.layout.gridHeight / 2 + w2.layout.translateY + w2.config.yaxis[realIndex].title.offsetY,
+        text: w2.config.yaxis[realIndex].title.text,
         textAnchor: "end",
-        foreColor: w.config.yaxis[realIndex].title.style.color,
-        fontSize: w.config.yaxis[realIndex].title.style.fontSize,
-        fontWeight: w.config.yaxis[realIndex].title.style.fontWeight,
-        fontFamily: w.config.yaxis[realIndex].title.style.fontFamily,
-        cssClass: `apexcharts-yaxis-title-text ${w.config.yaxis[realIndex].title.style.cssClass}`
+        foreColor: w2.config.yaxis[realIndex].title.style.color,
+        fontSize: w2.config.yaxis[realIndex].title.style.fontSize,
+        fontWeight: w2.config.yaxis[realIndex].title.style.fontWeight,
+        fontFamily: w2.config.yaxis[realIndex].title.style.fontFamily,
+        cssClass: `apexcharts-yaxis-title-text ${w2.config.yaxis[realIndex].title.style.cssClass}`
       });
       elYaxisTitle.add(elYAxisTitleText);
       elYaxis.add(elYaxisTitle);
@@ -12935,28 +12935,28 @@ class YAxis {
    * @param {number} labelsDivider
    */
   addAxisBorder(graphics, elYaxis, realIndex, tickAmount, labelsDivider) {
-    const w = this.w;
-    const axisBorder = w.config.yaxis[realIndex].axisBorder;
-    let x = 31 + axisBorder.offsetX;
-    if (w.config.yaxis[realIndex].opposite) x = -31 - axisBorder.offsetX;
+    const w2 = this.w;
+    const axisBorder = w2.config.yaxis[realIndex].axisBorder;
+    let x2 = 31 + axisBorder.offsetX;
+    if (w2.config.yaxis[realIndex].opposite) x2 = -31 - axisBorder.offsetX;
     if (axisBorder.show) {
       const elVerticalLine = graphics.drawLine(
-        x,
-        w.layout.translateY + axisBorder.offsetY - 2,
-        x,
-        w.layout.gridHeight + w.layout.translateY + axisBorder.offsetY + 2,
+        x2,
+        w2.layout.translateY + axisBorder.offsetY - 2,
+        x2,
+        w2.layout.gridHeight + w2.layout.translateY + axisBorder.offsetY + 2,
         axisBorder.color,
         0,
         axisBorder.width
       );
       elYaxis.add(elVerticalLine);
     }
-    if (w.config.yaxis[realIndex].axisTicks.show) {
+    if (w2.config.yaxis[realIndex].axisTicks.show) {
       this.axesUtils.drawYAxisTicks(
-        x,
+        x2,
         tickAmount,
         axisBorder,
-        w.config.yaxis[realIndex].axisTicks,
+        w2.config.yaxis[realIndex].axisTicks,
         realIndex,
         labelsDivider,
         elYaxis
@@ -12968,61 +12968,61 @@ class YAxis {
    */
   drawYaxisInversed(realIndex) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     const elXaxis = graphics.group({
       class: "apexcharts-xaxis apexcharts-yaxis-inversed"
     });
     const elXaxisTexts = graphics.group({
       class: "apexcharts-xaxis-texts-g",
-      transform: `translate(${w.layout.translateXAxisX}, ${w.layout.translateXAxisY})`
+      transform: `translate(${w2.layout.translateXAxisX}, ${w2.layout.translateXAxisY})`
     });
     elXaxis.add(elXaxisTexts);
-    let tickAmount = w.globals.yAxisScale[realIndex].result.length - 1;
-    const labelsDivider = w.layout.gridWidth / tickAmount + 0.1;
-    let l2 = labelsDivider + w.config.xaxis.labels.offsetX;
-    const lbFormatter = w.formatters.xLabelFormatter;
+    let tickAmount = w2.globals.yAxisScale[realIndex].result.length - 1;
+    const labelsDivider = w2.layout.gridWidth / tickAmount + 0.1;
+    let l2 = labelsDivider + w2.config.xaxis.labels.offsetX;
+    const lbFormatter = w2.formatters.xLabelFormatter;
     let labels = this.axesUtils.checkForReversedLabels(
       realIndex,
-      w.globals.yAxisScale[realIndex].result.slice()
+      w2.globals.yAxisScale[realIndex].result.slice()
     );
-    const timescaleLabels = w.labelData.timescaleLabels;
+    const timescaleLabels = w2.labelData.timescaleLabels;
     if (timescaleLabels.length > 0) {
       labels = timescaleLabels.slice();
       tickAmount = labels.length;
     }
-    if (w.config.xaxis.labels.show) {
+    if (w2.config.xaxis.labels.show) {
       for (let i2 = timescaleLabels.length ? 0 : tickAmount; timescaleLabels.length ? i2 < timescaleLabels.length : i2 >= 0; timescaleLabels.length ? i2++ : i2--) {
-        let val = timescaleLabels.length && w.config.xaxis.labels.datetimeBoundaries ? "" : lbFormatter == null ? void 0 : lbFormatter(labels[i2], i2, w);
-        let x = w.layout.gridWidth + w.globals.padHorizontal - (l2 - labelsDivider + w.config.xaxis.labels.offsetX);
+        let val = timescaleLabels.length && w2.config.xaxis.labels.datetimeBoundaries ? "" : lbFormatter == null ? void 0 : lbFormatter(labels[i2], i2, w2);
+        let x2 = w2.layout.gridWidth + w2.globals.padHorizontal - (l2 - labelsDivider + w2.config.xaxis.labels.offsetX);
         if (timescaleLabels.length) {
           const label = this.axesUtils.getLabel(
             labels,
             timescaleLabels,
-            x,
+            x2,
             i2,
             this.drawnLabels,
             this.xaxisFontSize
           );
-          x = label.x;
+          x2 = label.x;
           val = label.text;
           this.drawnLabels.push(label.text);
-          if (i2 === 0 && w.globals.skipFirstTimelinelabel) val = "";
-          if (i2 === labels.length - 1 && w.globals.skipLastTimelinelabel)
+          if (i2 === 0 && w2.globals.skipFirstTimelinelabel) val = "";
+          if (i2 === labels.length - 1 && w2.globals.skipLastTimelinelabel)
             val = "";
         }
         const boundary = timescaleLabels.length && val !== "" ? (_a = timescaleLabels[i2]) == null ? void 0 : _a.boundary : null;
         const elTick = graphics.drawText({
-          x,
-          y: this.xAxisoffX + w.config.xaxis.labels.offsetY + 30 - (w.config.xaxis.position === "top" ? w.layout.xAxisHeight + w.config.xaxis.axisTicks.height - 2 : 0),
+          x: x2,
+          y: this.xAxisoffX + w2.config.xaxis.labels.offsetY + 30 - (w2.config.xaxis.position === "top" ? w2.layout.xAxisHeight + w2.config.xaxis.axisTicks.height - 2 : 0),
           text: val,
           textAnchor: "middle",
           foreColor: Array.isArray(this.xaxisForeColors) ? this.xaxisForeColors[i2] : this.xaxisForeColors,
           fontSize: this.xaxisFontSize,
           fontFamily: this.axisFontFamily,
-          fontWeight: w.config.xaxis.labels.style.fontWeight,
+          fontWeight: w2.config.xaxis.labels.style.fontWeight,
           isPlainText: false,
-          cssClass: `apexcharts-xaxis-label ${w.config.xaxis.labels.style.cssClass}` + (boundary ? " apexcharts-xaxis-label-boundary" : "")
+          cssClass: `apexcharts-xaxis-label ${w2.config.xaxis.labels.style.cssClass}` + (boundary ? " apexcharts-xaxis-label-boundary" : "")
         });
         if (boundary) elTick.attr("data-boundary", boundary);
         elXaxisTexts.add(elTick);
@@ -13038,23 +13038,23 @@ class YAxis {
    * @param {any} parent
    */
   inversedYAxisBorder(parent) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    const axisBorder = w.config.xaxis.axisBorder;
+    const axisBorder = w2.config.xaxis.axisBorder;
     if (axisBorder.show) {
       let lineCorrection = 0;
-      if (w.config.chart.type === "bar" && w.axisFlags.isXNumeric)
+      if (w2.config.chart.type === "bar" && w2.axisFlags.isXNumeric)
         lineCorrection -= 15;
       const elHorzLine = graphics.drawLine(
-        w.globals.padHorizontal + lineCorrection + axisBorder.offsetX,
+        w2.globals.padHorizontal + lineCorrection + axisBorder.offsetX,
         this.xAxisoffX,
-        w.layout.gridWidth,
+        w2.layout.gridWidth,
         this.xAxisoffX,
         axisBorder.color,
         0,
         axisBorder.height
       );
-      if (this.elgrid && this.elgrid.elGridBorders && w.config.grid.show) {
+      if (this.elgrid && this.elgrid.elGridBorders && w2.config.grid.show) {
         this.elgrid.elGridBorders.add(elHorzLine);
       } else {
         parent.add(elHorzLine);
@@ -13065,22 +13065,22 @@ class YAxis {
    * @param {any} parent
    */
   inversedYAxisTitleText(parent) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    if (w.config.xaxis.title.text !== void 0) {
+    if (w2.config.xaxis.title.text !== void 0) {
       const elYaxisTitle = graphics.group({
         class: "apexcharts-xaxis-title apexcharts-yaxis-title-inversed"
       });
       const elYAxisTitleText = graphics.drawText({
-        x: w.layout.gridWidth / 2 + w.config.xaxis.title.offsetX,
-        y: this.xAxisoffX + parseFloat(this.xaxisFontSize) + parseFloat(w.config.xaxis.title.style.fontSize) + w.config.xaxis.title.offsetY + 20,
-        text: w.config.xaxis.title.text,
+        x: w2.layout.gridWidth / 2 + w2.config.xaxis.title.offsetX,
+        y: this.xAxisoffX + parseFloat(this.xaxisFontSize) + parseFloat(w2.config.xaxis.title.style.fontSize) + w2.config.xaxis.title.offsetY + 20,
+        text: w2.config.xaxis.title.text,
         textAnchor: "middle",
-        fontSize: w.config.xaxis.title.style.fontSize,
-        fontFamily: w.config.xaxis.title.style.fontFamily,
-        fontWeight: w.config.xaxis.title.style.fontWeight,
-        foreColor: w.config.xaxis.title.style.color,
-        cssClass: `apexcharts-xaxis-title-text ${w.config.xaxis.title.style.cssClass}`
+        fontSize: w2.config.xaxis.title.style.fontSize,
+        fontFamily: w2.config.xaxis.title.style.fontFamily,
+        fontWeight: w2.config.xaxis.title.style.fontWeight,
+        foreColor: w2.config.xaxis.title.style.color,
+        cssClass: `apexcharts-xaxis-title-text ${w2.config.xaxis.title.style.cssClass}`
       });
       elYaxisTitle.add(elYAxisTitleText);
       parent.add(elYaxisTitle);
@@ -13091,29 +13091,29 @@ class YAxis {
    * @param {boolean} yAxisOpposite
    */
   yAxisTitleRotate(realIndex, yAxisOpposite) {
-    const w = this.w;
-    if (w.config.yaxis[realIndex].title.text === void 0) return;
+    const w2 = this.w;
+    if (w2.config.yaxis[realIndex].title.text === void 0) return;
     const graphics = new Graphics(this.w);
-    const elYAxisLabelsWrap = w.dom.baseEl.querySelector(
+    const elYAxisLabelsWrap = w2.dom.baseEl.querySelector(
       `.apexcharts-yaxis[rel='${realIndex}'] .apexcharts-yaxis-texts-g`
     );
     const yAxisLabelsCoord = elYAxisLabelsWrap ? elYAxisLabelsWrap.getBoundingClientRect() : { width: 0, height: 0 };
-    const yAxisTitle = w.dom.baseEl.querySelector(
+    const yAxisTitle = w2.dom.baseEl.querySelector(
       `.apexcharts-yaxis[rel='${realIndex}'] .apexcharts-yaxis-title text`
     );
     const yAxisTitleCoord = yAxisTitle ? yAxisTitle.getBoundingClientRect() : { width: 0, height: 0 };
     if (yAxisTitle) {
-      const x = this.xPaddingForYAxisTitle(
+      const x2 = this.xPaddingForYAxisTitle(
         realIndex,
         yAxisLabelsCoord,
         yAxisTitleCoord,
         yAxisOpposite
       );
-      yAxisTitle.setAttribute("x", String(x.xPos - (yAxisOpposite ? 10 : 0)));
+      yAxisTitle.setAttribute("x", String(x2.xPos - (yAxisOpposite ? 10 : 0)));
       const titleRotatingCenter = graphics.rotateAroundCenter(yAxisTitle);
       yAxisTitle.setAttribute(
         "transform",
-        `rotate(${yAxisOpposite ? w.config.yaxis[realIndex].title.rotate * -1 : w.config.yaxis[realIndex].title.rotate} ${titleRotatingCenter.x} ${titleRotatingCenter.y})`
+        `rotate(${yAxisOpposite ? w2.config.yaxis[realIndex].title.rotate * -1 : w2.config.yaxis[realIndex].title.rotate} ${titleRotatingCenter.x} ${titleRotatingCenter.y})`
       );
     }
   }
@@ -13124,62 +13124,62 @@ class YAxis {
    * @param {boolean} yAxisOpposite
    */
   xPaddingForYAxisTitle(realIndex, yAxisLabelsCoord, yAxisTitleCoord, yAxisOpposite) {
-    const w = this.w;
-    let x = 0;
+    const w2 = this.w;
+    let x2 = 0;
     let padd = 10;
-    if (w.config.yaxis[realIndex].title.text === void 0 || realIndex < 0) {
-      return { xPos: x, padd: 0 };
+    if (w2.config.yaxis[realIndex].title.text === void 0 || realIndex < 0) {
+      return { xPos: x2, padd: 0 };
     }
     if (yAxisOpposite) {
-      x = yAxisLabelsCoord.width + w.config.yaxis[realIndex].title.offsetX + yAxisTitleCoord.width / 2 + padd / 2;
+      x2 = yAxisLabelsCoord.width + w2.config.yaxis[realIndex].title.offsetX + yAxisTitleCoord.width / 2 + padd / 2;
     } else {
-      x = yAxisLabelsCoord.width * -1 + w.config.yaxis[realIndex].title.offsetX + padd / 2 + yAxisTitleCoord.width / 2;
-      if (w.globals.isBarHorizontal) {
+      x2 = yAxisLabelsCoord.width * -1 + w2.config.yaxis[realIndex].title.offsetX + padd / 2 + yAxisTitleCoord.width / 2;
+      if (w2.globals.isBarHorizontal) {
         padd = 25;
-        x = yAxisLabelsCoord.width * -1 - w.config.yaxis[realIndex].title.offsetX - padd;
+        x2 = yAxisLabelsCoord.width * -1 - w2.config.yaxis[realIndex].title.offsetX - padd;
       }
     }
-    return { xPos: x, padd };
+    return { xPos: x2, padd };
   }
   /**
    * @param {Array<{width: number, height: number}>} yaxisLabelCoords
    * @param {Array<{width: number, height: number}>} yTitleCoords
    */
   setYAxisXPosition(yaxisLabelCoords, yTitleCoords) {
-    const w = this.w;
+    const w2 = this.w;
     let xLeft = 0;
     let xRight = 0;
     let leftOffsetX = 18;
     let rightOffsetX = 1;
-    w.config.yaxis.forEach((yaxe, index) => {
-      const shouldNotDrawAxis = w.globals.ignoreYAxisIndexes.includes(index) || !yaxe.show || yaxe.floating || yaxisLabelCoords[index].width === 0;
+    w2.config.yaxis.forEach((yaxe, index) => {
+      const shouldNotDrawAxis = w2.globals.ignoreYAxisIndexes.includes(index) || !yaxe.show || yaxe.floating || yaxisLabelCoords[index].width === 0;
       const axisWidth = yaxisLabelCoords[index].width + yTitleCoords[index].width;
       if (!yaxe.opposite) {
-        xLeft = w.layout.translateX - leftOffsetX;
+        xLeft = w2.layout.translateX - leftOffsetX;
         if (!shouldNotDrawAxis) leftOffsetX += axisWidth + 20;
-        w.globals.translateYAxisX[index] = xLeft + yaxe.labels.offsetX;
+        w2.globals.translateYAxisX[index] = xLeft + yaxe.labels.offsetX;
       } else {
-        if (w.globals.isBarHorizontal) {
-          xRight = w.layout.gridWidth + w.layout.translateX - 1;
-          w.globals.translateYAxisX[index] = xRight - yaxe.labels.offsetX;
+        if (w2.globals.isBarHorizontal) {
+          xRight = w2.layout.gridWidth + w2.layout.translateX - 1;
+          w2.globals.translateYAxisX[index] = xRight - yaxe.labels.offsetX;
         } else {
-          xRight = w.layout.gridWidth + w.layout.translateX + rightOffsetX;
+          xRight = w2.layout.gridWidth + w2.layout.translateX + rightOffsetX;
           if (!shouldNotDrawAxis) rightOffsetX += axisWidth + 20;
-          w.globals.translateYAxisX[index] = xRight - yaxe.labels.offsetX + 20;
+          w2.globals.translateYAxisX[index] = xRight - yaxe.labels.offsetX + 20;
         }
       }
     });
   }
   setYAxisTextAlignments() {
-    const w = this.w;
-    w.config.yaxis.forEach((yaxe, index) => {
+    const w2 = this.w;
+    w2.config.yaxis.forEach((yaxe, index) => {
       if (yaxe && !yaxe.floating && yaxe.labels.align !== void 0) {
-        const yAxisInner = w.dom.baseEl.querySelector(
+        const yAxisInner = w2.dom.baseEl.querySelector(
           `.apexcharts-yaxis[rel='${index}'] .apexcharts-yaxis-texts-g`
         );
         if (!yAxisInner) return;
         const yAxisTexts = Array.from(
-          w.dom.baseEl.querySelectorAll(
+          w2.dom.baseEl.querySelectorAll(
             `.apexcharts-yaxis[rel='${index}'] .apexcharts-yaxis-label`
           )
         );
@@ -13206,8 +13206,8 @@ class Axes {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
   }
   /**
@@ -13246,30 +13246,30 @@ class Axes {
     }
   }
 }
-const place = (w, el, old) => {
+const place = (w2, el, old) => {
   var _a;
-  w.dom.elGraphical.add(el);
+  w2.dom.elGraphical.add(el);
   (_a = old[0]) == null ? void 0 : _a.before(el.node);
 };
 class Crosshairs {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
   }
   drawXCrosshairs() {
-    const w = this.w;
+    const w2 = this.w;
     const old = [
-      ...w.dom.elGraphical.node.querySelectorAll(
+      ...w2.dom.elGraphical.node.querySelectorAll(
         ":scope > .apexcharts-xcrosshairs"
       )
     ];
     const graphics = new Graphics(this.w);
     const filters = new Filters(this.w);
-    const crosshairGradient = w.config.xaxis.crosshairs.fill.gradient;
-    const crosshairShadow = w.config.xaxis.crosshairs.dropShadow;
-    const fillType = w.config.xaxis.crosshairs.fill.type;
+    const crosshairGradient = w2.config.xaxis.crosshairs.fill.gradient;
+    const crosshairShadow = w2.config.xaxis.crosshairs.dropShadow;
+    const fillType = w2.config.xaxis.crosshairs.fill.type;
     const gradientFrom = crosshairGradient.colorFrom;
     const gradientTo = crosshairGradient.colorTo;
     const opacityFrom = crosshairGradient.opacityFrom;
@@ -13282,8 +13282,8 @@ class Crosshairs {
     const shadowBlur = crosshairShadow.blur;
     const shadowColor = crosshairShadow.color;
     const shadowOpacity = crosshairShadow.opacity;
-    let xcrosshairsFill = w.config.xaxis.crosshairs.fill.color;
-    if (w.config.xaxis.crosshairs.show) {
+    let xcrosshairsFill = w2.config.xaxis.crosshairs.fill.color;
+    if (w2.config.xaxis.crosshairs.show) {
       if (fillType === "gradient") {
         xcrosshairsFill = graphics.drawGradient(
           "vertical",
@@ -13296,12 +13296,12 @@ class Crosshairs {
           []
         );
       }
-      let xcrosshairs = w.config.xaxis.crosshairs.width === 1 ? graphics.drawLine(0, 0, 0, 0) : graphics.drawRect();
-      let gridHeight = w.layout.gridHeight;
+      let xcrosshairs = w2.config.xaxis.crosshairs.width === 1 ? graphics.drawLine(0, 0, 0, 0) : graphics.drawRect();
+      let gridHeight = w2.layout.gridHeight;
       if (!Utils$1.isNumber(gridHeight) || gridHeight < 0) {
         gridHeight = 0;
       }
-      let crosshairsWidth = w.config.xaxis.crosshairs.width;
+      let crosshairsWidth = w2.config.xaxis.crosshairs.width;
       if (!Utils$1.isNumber(crosshairsWidth) || Number(crosshairsWidth) < 0) {
         crosshairsWidth = 0;
       }
@@ -13314,10 +13314,10 @@ class Crosshairs {
         height: gridHeight,
         fill: xcrosshairsFill,
         filter: shadow,
-        "fill-opacity": w.config.xaxis.crosshairs.opacity,
-        stroke: w.config.xaxis.crosshairs.stroke.color,
-        "stroke-width": w.config.xaxis.crosshairs.stroke.width,
-        "stroke-dasharray": w.config.xaxis.crosshairs.stroke.dashArray
+        "fill-opacity": w2.config.xaxis.crosshairs.opacity,
+        stroke: w2.config.xaxis.crosshairs.stroke.color,
+        "stroke-width": w2.config.xaxis.crosshairs.stroke.width,
+        "stroke-dasharray": w2.config.xaxis.crosshairs.stroke.dashArray
       });
       if (dropShadow) {
         xcrosshairs = filters.dropShadow(xcrosshairs, {
@@ -13328,31 +13328,31 @@ class Crosshairs {
           opacity: shadowOpacity
         });
       }
-      place(w, xcrosshairs, old);
+      place(w2, xcrosshairs, old);
     }
     old.forEach((el) => el.remove());
   }
   drawYCrosshairs() {
-    const w = this.w;
+    const w2 = this.w;
     const old = [
-      ...w.dom.elGraphical.node.querySelectorAll(
+      ...w2.dom.elGraphical.node.querySelectorAll(
         ":scope > .apexcharts-ycrosshairs, :scope > .apexcharts-ycrosshairs-hidden"
       )
     ];
     const graphics = new Graphics(this.w);
     const crosshair = (
       /** @type {any[]} */
-      w.config.yaxis[0].crosshairs
+      w2.config.yaxis[0].crosshairs
     );
-    const offX = w.globals.barPadForNumericAxis;
+    const offX = w2.globals.barPadForNumericAxis;
     if (
       /** @type {any[]} */
-      w.config.yaxis[0].crosshairs.show
+      w2.config.yaxis[0].crosshairs.show
     ) {
       const ycrosshairs = graphics.drawLine(
         -offX,
         0,
-        w.layout.gridWidth + offX,
+        w2.layout.gridWidth + offX,
         0,
         crosshair.stroke.color,
         crosshair.stroke.dashArray,
@@ -13361,12 +13361,12 @@ class Crosshairs {
       ycrosshairs.attr({
         class: "apexcharts-ycrosshairs"
       });
-      place(w, ycrosshairs, old);
+      place(w2, ycrosshairs, old);
     }
     const ycrosshairsHidden = graphics.drawLine(
       -offX,
       0,
-      w.layout.gridWidth + offX,
+      w2.layout.gridWidth + offX,
       0,
       crosshair.stroke.color,
       0,
@@ -13375,7 +13375,7 @@ class Crosshairs {
     ycrosshairsHidden.attr({
       class: "apexcharts-ycrosshairs-hidden"
     });
-    place(w, ycrosshairsHidden, old);
+    place(w2, ycrosshairsHidden, old);
     old.forEach((el) => el.remove());
   }
 }
@@ -13384,40 +13384,40 @@ class Grid {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
-    this.xaxisLabels = w.labelData.labels.slice();
+    this.xaxisLabels = w2.labelData.labels.slice();
     this.axesUtils = new AxesUtils(ctx.w, {
       theme: ctx.theme,
       timeScale: ctx.timeScale
     });
-    this.isRangeBar = w.rangeData.seriesRange.length && w.globals.isBarHorizontal;
-    if (w.labelData.timescaleLabels.length > 0) {
-      this.xaxisLabels = w.labelData.timescaleLabels.slice();
+    this.isRangeBar = w2.rangeData.seriesRange.length && w2.globals.isBarHorizontal;
+    if (w2.labelData.timescaleLabels.length > 0) {
+      this.xaxisLabels = w2.labelData.timescaleLabels.slice();
     }
   }
   /**
    * @param {any} elGrid
    */
   drawGridArea(elGrid = null) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     if (!elGrid) {
       elGrid = graphics.group({ class: "apexcharts-grid" });
     }
     const elVerticalLine = graphics.drawLine(
-      w.globals.padHorizontal,
+      w2.globals.padHorizontal,
       1,
-      w.globals.padHorizontal,
-      w.layout.gridHeight,
+      w2.globals.padHorizontal,
+      w2.layout.gridHeight,
       "transparent"
     );
     const elHorzLine = graphics.drawLine(
-      w.globals.padHorizontal,
-      w.layout.gridHeight,
-      w.layout.gridWidth,
-      w.layout.gridHeight,
+      w2.globals.padHorizontal,
+      w2.layout.gridHeight,
+      w2.layout.gridWidth,
+      w2.layout.gridHeight,
       "transparent"
     );
     elGrid.add(elHorzLine);
@@ -13444,94 +13444,94 @@ class Grid {
    * @param {import('../../types/internal').ChartStateW} w
    * @returns {Record<'grid' | 'bar' | 'marker', { x: number, y: number, width: number, height: number }>}
    */
-  static maskRects(w) {
-    const gl = w.globals;
-    const strokeSize = Array.isArray(w.config.stroke.width) ? Math.max(...w.config.stroke.width) : w.config.stroke.width;
-    const hasBar = BAR_PATHWAY_TYPES.includes(w.config.chart.type) || gl.comboBarCount > 0;
+  static maskRects(w2) {
+    const gl = w2.globals;
+    const strokeSize = Array.isArray(w2.config.stroke.width) ? Math.max(...w2.config.stroke.width) : w2.config.stroke.width;
+    const hasBar = BAR_PATHWAY_TYPES.includes(w2.config.chart.type) || gl.comboBarCount > 0;
     let barWidthLeft = 0;
     let barWidthRight = 0;
-    if (hasBar && w.axisFlags.isXNumeric && !gl.isBarHorizontal) {
-      barWidthLeft = Math.max(w.layout.gridPad.left, gl.barPadForNumericAxis);
-      barWidthRight = Math.max(w.layout.gridPad.right, gl.barPadForNumericAxis);
+    if (hasBar && w2.axisFlags.isXNumeric && !gl.isBarHorizontal) {
+      barWidthLeft = Math.max(w2.layout.gridPad.left, gl.barPadForNumericAxis);
+      barWidthRight = Math.max(w2.layout.gridPad.right, gl.barPadForNumericAxis);
     }
     const markerSize = gl.markers.largestSize;
     return {
       grid: {
         x: -strokeSize / 2 - 2,
         y: -strokeSize / 2 - 2,
-        width: w.layout.gridWidth + strokeSize + 4,
-        height: w.layout.gridHeight + strokeSize + 4
+        width: w2.layout.gridWidth + strokeSize + 4,
+        height: w2.layout.gridHeight + strokeSize + 4
       },
       bar: {
         x: -strokeSize / 2 - barWidthLeft - 2,
         y: -strokeSize / 2 - 2,
-        width: w.layout.gridWidth + strokeSize + barWidthRight + barWidthLeft + 4,
-        height: w.layout.gridHeight + strokeSize + 4
+        width: w2.layout.gridWidth + strokeSize + barWidthRight + barWidthLeft + 4,
+        height: w2.layout.gridHeight + strokeSize + 4
       },
       marker: {
         x: Math.min(-strokeSize / 2 - barWidthLeft - 2, -markerSize),
         y: -markerSize,
-        width: w.layout.gridWidth + Math.max(
+        width: w2.layout.gridWidth + Math.max(
           strokeSize + barWidthRight + barWidthLeft + 4,
           markerSize * 2
         ),
-        height: w.layout.gridHeight + markerSize * 2
+        height: w2.layout.gridHeight + markerSize * 2
       }
     };
   }
   createGridMask() {
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     const graphics = new Graphics(this.w);
     const createClipPath = (id) => {
       const clipPath = BrowserAPIs.createElementNS(SVGNS$1, "clipPath");
       clipPath.setAttribute("id", id);
       return clipPath;
     };
-    w.dom.elGridRectMask = createClipPath(`gridRectMask${gl.cuid}`);
-    w.dom.elGridRectBarMask = createClipPath(`gridRectBarMask${gl.cuid}`);
-    w.dom.elGridRectMarkerMask = createClipPath(`gridRectMarkerMask${gl.cuid}`);
-    w.dom.elForecastMask = createClipPath(`forecastMask${gl.cuid}`);
-    w.dom.elNonForecastMask = createClipPath(`nonForecastMask${gl.cuid}`);
-    const rects = Grid.maskRects(w);
+    w2.dom.elGridRectMask = createClipPath(`gridRectMask${gl.cuid}`);
+    w2.dom.elGridRectBarMask = createClipPath(`gridRectBarMask${gl.cuid}`);
+    w2.dom.elGridRectMarkerMask = createClipPath(`gridRectMarkerMask${gl.cuid}`);
+    w2.dom.elForecastMask = createClipPath(`forecastMask${gl.cuid}`);
+    w2.dom.elNonForecastMask = createClipPath(`nonForecastMask${gl.cuid}`);
+    const rects = Grid.maskRects(w2);
     const drawClipRect = (r2) => graphics.drawRect(r2.x, r2.y, r2.width, r2.height, 0, "#fff");
-    w.dom.elGridRect = drawClipRect(rects.grid);
-    w.dom.elGridRectBar = drawClipRect(rects.bar);
-    w.dom.elGridRectMarker = drawClipRect(rects.marker);
-    w.dom.elGridRectMask.appendChild(w.dom.elGridRect.node);
-    w.dom.elGridRectBarMask.appendChild(w.dom.elGridRectBar.node);
-    w.dom.elGridRectMarkerMask.appendChild(w.dom.elGridRectMarker.node);
-    const defs = w.dom.elDefs.node;
-    defs.appendChild(w.dom.elGridRectMask);
-    defs.appendChild(w.dom.elGridRectBarMask);
-    defs.appendChild(w.dom.elGridRectMarkerMask);
-    defs.appendChild(w.dom.elForecastMask);
-    defs.appendChild(w.dom.elNonForecastMask);
+    w2.dom.elGridRect = drawClipRect(rects.grid);
+    w2.dom.elGridRectBar = drawClipRect(rects.bar);
+    w2.dom.elGridRectMarker = drawClipRect(rects.marker);
+    w2.dom.elGridRectMask.appendChild(w2.dom.elGridRect.node);
+    w2.dom.elGridRectBarMask.appendChild(w2.dom.elGridRectBar.node);
+    w2.dom.elGridRectMarkerMask.appendChild(w2.dom.elGridRectMarker.node);
+    const defs = w2.dom.elDefs.node;
+    defs.appendChild(w2.dom.elGridRectMask);
+    defs.appendChild(w2.dom.elGridRectBarMask);
+    defs.appendChild(w2.dom.elGridRectMarkerMask);
+    defs.appendChild(w2.dom.elForecastMask);
+    defs.appendChild(w2.dom.elNonForecastMask);
   }
   /** @param {{i: any, x1: any, y1: any, x2: any, y2: any, xCount: any, parent: any}} opts */
   _drawGridLines({ i: i2, x1, y1, x2, y2, xCount, parent }) {
-    const w = this.w;
+    const w2 = this.w;
     const shouldDraw = () => {
-      if (i2 === 0 && w.globals.skipFirstTimelinelabel) return false;
-      if (i2 === xCount - 1 && w.globals.skipLastTimelinelabel && (!w.config.xaxis.labels.formatter || w.config.xaxis.labels.datetimeBoundaries && w.labelData.timescaleLabels.length > 0))
+      if (i2 === 0 && w2.globals.skipFirstTimelinelabel) return false;
+      if (i2 === xCount - 1 && w2.globals.skipLastTimelinelabel && (!w2.config.xaxis.labels.formatter || w2.config.xaxis.labels.datetimeBoundaries && w2.labelData.timescaleLabels.length > 0))
         return false;
-      if (w.config.chart.type === "radar") return false;
+      if (w2.config.chart.type === "radar") return false;
       return true;
     };
     if (shouldDraw()) {
-      if (w.config.grid.xaxis.lines.show) {
+      if (w2.config.grid.xaxis.lines.show) {
         this._drawGridLine({ i: i2, x1, y1, x2, y2, xCount, parent });
       }
       let y_2 = 0;
-      if (w.labelData.hasXaxisGroups && w.config.xaxis.tickPlacement === "between") {
-        const groups = w.labelData.groups;
+      if (w2.labelData.hasXaxisGroups && w2.config.xaxis.tickPlacement === "between") {
+        const groups = w2.labelData.groups;
         if (groups) {
           let gacc = 0;
           for (let gi = 0; gacc < i2 && gi < groups.length; gi++) {
             gacc += groups[gi].cols;
           }
           if (gacc === i2) {
-            y_2 = w.layout.xAxisLabelsHeight * 0.6;
+            y_2 = w2.layout.xAxisLabelsHeight * 0.6;
           }
         }
       }
@@ -13554,23 +13554,23 @@ class Grid {
   }
   /** @param {{i: any, x1: any, y1: any, x2: any, y2: any, xCount: any, parent: any}} opts */
   _drawGridLine({ i: i2, x1, y1, x2, y2, xCount, parent }) {
-    const w = this.w;
+    const w2 = this.w;
     const isHorzLine = parent.node.classList.contains(
       "apexcharts-gridlines-horizontal"
     );
-    const offX = w.globals.barPadForNumericAxis;
-    const excludeBorders = y1 === 0 && y2 === 0 || x1 === 0 && x2 === 0 || y1 === w.layout.gridHeight && y2 === w.layout.gridHeight || w.globals.isBarHorizontal && (i2 === 0 || i2 === xCount - 1);
+    const offX = w2.globals.barPadForNumericAxis;
+    const excludeBorders = y1 === 0 && y2 === 0 || x1 === 0 && x2 === 0 || y1 === w2.layout.gridHeight && y2 === w2.layout.gridHeight || w2.globals.isBarHorizontal && (i2 === 0 || i2 === xCount - 1);
     const graphics = new Graphics(this.w);
     const line = graphics.drawLine(
       x1 - (isHorzLine ? offX : 0),
       y1,
       x2 + (isHorzLine ? offX : 0),
       y2,
-      w.config.grid.borderColor,
-      w.config.grid.strokeDashArray
+      w2.config.grid.borderColor,
+      w2.config.grid.strokeDashArray
     );
     line.node.classList.add("apexcharts-gridline");
-    if (excludeBorders && w.config.grid.show) {
+    if (excludeBorders && w2.config.grid.show) {
       this.elGridBorders.add(line);
     } else {
       parent.add(line);
@@ -13578,10 +13578,10 @@ class Grid {
   }
   /** @param {{c: any, x1: any, y1: any, x2: any, y2: any, type: any}} opts */
   _drawGridBandRect({ c: c2, x1, y1, x2, y2, type }) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    const offX = w.globals.barPadForNumericAxis;
-    const color = w.config.grid[type].colors[c2];
+    const offX = w2.globals.barPadForNumericAxis;
+    const color = w2.config.grid[type].colors[c2];
     const rect = graphics.drawRect(
       x1 - (type === "row" ? offX : 0),
       y1,
@@ -13589,23 +13589,23 @@ class Grid {
       y2,
       0,
       color,
-      w.config.grid[type].opacity
+      w2.config.grid[type].opacity
     );
     this.elg.add(rect);
-    rect.attr("clip-path", `url(#gridRectMask${w.globals.cuid})`);
+    rect.attr("clip-path", `url(#gridRectMask${w2.globals.cuid})`);
     rect.node.classList.add(`apexcharts-grid-${type}`);
   }
   /** @param {{xCount: any, tickAmount: any}} opts */
   _drawXYLines({ xCount, tickAmount }) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const datetimeLines = ({ xC, x1, y1, x2, y2 }) => {
       for (let i2 = 0; i2 < xC; i2++) {
         x1 = /** @type {any} */
         this.xaxisLabels[i2].position;
         x2 = /** @type {any} */
         this.xaxisLabels[i2].position;
-        if (x1 < 0 || x1 - 2 > w.layout.gridWidth) continue;
+        if (x1 < 0 || x1 - 2 > w2.layout.gridWidth) continue;
         this._drawGridLines({
           i: i2,
           x1,
@@ -13618,9 +13618,9 @@ class Grid {
       }
     };
     const categoryLines = ({ xC, x1, y1, x2, y2 }) => {
-      for (let i2 = 0; i2 < xC + (w.axisFlags.isXNumeric ? 0 : 1); i2++) {
-        if (i2 === 0 && xC === 1 && w.globals.dataPoints === 1) {
-          x1 = w.layout.gridWidth / 2;
+      for (let i2 = 0; i2 < xC + (w2.axisFlags.isXNumeric ? 0 : 1); i2++) {
+        if (i2 === 0 && xC === 1 && w2.globals.dataPoints === 1) {
+          x1 = w2.layout.gridWidth / 2;
           x2 = x1;
         }
         this._drawGridLines({
@@ -13632,32 +13632,32 @@ class Grid {
           xCount,
           parent: this.elgridLinesV
         });
-        x1 += w.layout.gridWidth / (w.axisFlags.isXNumeric ? xC - 1 : xC);
+        x1 += w2.layout.gridWidth / (w2.axisFlags.isXNumeric ? xC - 1 : xC);
         x2 = x1;
       }
     };
-    if (w.config.grid.xaxis.lines.show || w.config.xaxis.axisTicks.show) {
-      const x1 = w.globals.padHorizontal;
+    if (w2.config.grid.xaxis.lines.show || w2.config.xaxis.axisTicks.show) {
+      const x1 = w2.globals.padHorizontal;
       const y1 = 0;
       let x2;
-      const y2 = w.layout.gridHeight;
-      if (w.labelData.timescaleLabels.length) {
+      const y2 = w2.layout.gridHeight;
+      if (w2.labelData.timescaleLabels.length) {
         datetimeLines({ xC: xCount, x1, y1, x2, y2 });
       } else {
-        if (w.axisFlags.isXNumeric) {
-          xCount = (_a = w.globals.xAxisScale) == null ? void 0 : _a.result.length;
+        if (w2.axisFlags.isXNumeric) {
+          xCount = (_a = w2.globals.xAxisScale) == null ? void 0 : _a.result.length;
         }
         categoryLines({ xC: xCount, x1, y1, x2, y2 });
       }
     }
-    if (w.config.grid.yaxis.lines.show) {
+    if (w2.config.grid.yaxis.lines.show) {
       const x1 = 0;
       let y1 = 0;
       let y2 = 0;
-      const x2 = w.layout.gridWidth;
+      const x2 = w2.layout.gridWidth;
       let tA = tickAmount + 1;
       if (this.isRangeBar) {
-        tA = w.labelData.labels.length;
+        tA = w2.labelData.labels.length;
       }
       for (let i2 = 0; i2 < tA + (this.isRangeBar ? 1 : 0); i2++) {
         this._drawGridLine({
@@ -13669,21 +13669,21 @@ class Grid {
           y2,
           parent: this.elgridLinesH
         });
-        y1 += w.layout.gridHeight / (this.isRangeBar ? tA : tickAmount);
+        y1 += w2.layout.gridHeight / (this.isRangeBar ? tA : tickAmount);
         y2 = y1;
       }
     }
   }
   /** @param {{ xCount?: any, tickAmount?: any }} opts */
   _drawInvertedXYLines({ xCount }) {
-    const w = this.w;
-    if (w.config.grid.xaxis.lines.show || w.config.xaxis.axisTicks.show) {
-      let x1 = w.globals.padHorizontal;
+    const w2 = this.w;
+    if (w2.config.grid.xaxis.lines.show || w2.config.xaxis.axisTicks.show) {
+      let x1 = w2.globals.padHorizontal;
       const y1 = 0;
       let x2;
-      const y2 = w.layout.gridHeight;
+      const y2 = w2.layout.gridHeight;
       for (let i2 = 0; i2 < xCount + 1; i2++) {
-        if (w.config.grid.xaxis.lines.show) {
+        if (w2.config.grid.xaxis.lines.show) {
           this._drawGridLine({
             i: i2,
             xCount: xCount + 1,
@@ -13695,34 +13695,34 @@ class Grid {
           });
         }
         this._drawXTick(x1, 0);
-        x1 += w.layout.gridWidth / xCount;
+        x1 += w2.layout.gridWidth / xCount;
         x2 = x1;
       }
     }
-    if (w.config.grid.yaxis.lines.show) {
+    if (w2.config.grid.yaxis.lines.show) {
       const x1 = 0;
       let y1 = 0;
       let y2 = 0;
-      const x2 = w.layout.gridWidth;
-      for (let i2 = 0; i2 < w.globals.dataPoints + 1; i2++) {
+      const x2 = w2.layout.gridWidth;
+      for (let i2 = 0; i2 < w2.globals.dataPoints + 1; i2++) {
         this._drawGridLine({
           i: i2,
-          xCount: w.globals.dataPoints + 1,
+          xCount: w2.globals.dataPoints + 1,
           x1,
           y1,
           x2,
           y2,
           parent: this.elgridLinesH
         });
-        y1 += w.layout.gridHeight / w.globals.dataPoints;
+        y1 += w2.layout.gridHeight / w2.globals.dataPoints;
         y2 = y1;
       }
     }
   }
   renderGrid() {
     var _a, _b, _c;
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     const graphics = new Graphics(this.w);
     this._xTicks = null;
     this.elg = graphics.group({ class: "apexcharts-grid" });
@@ -13735,7 +13735,7 @@ class Grid {
     this.elGridBorders = graphics.group({ class: "apexcharts-grid-borders" });
     this.elg.add(this.elgridLinesH);
     this.elg.add(this.elgridLinesV);
-    if (!w.config.grid.show) {
+    if (!w2.config.grid.show) {
       this.elgridLinesV.hide();
       this.elgridLinesH.hide();
       this.elGridBorders.hide();
@@ -13752,11 +13752,11 @@ class Grid {
     if (!gl.isBarHorizontal || this.isRangeBar) {
       xCount = this.xaxisLabels.length;
       if (this.isRangeBar) {
-        yTickAmount = w.labelData.labels.length;
-        if (w.config.xaxis.tickAmount && w.config.xaxis.labels.formatter && !(w.config.xaxis.labels.datetimeBoundaries && w.labelData.timescaleLabels.length > 0)) {
-          xCount = w.config.xaxis.tickAmount;
+        yTickAmount = w2.labelData.labels.length;
+        if (w2.config.xaxis.tickAmount && w2.config.xaxis.labels.formatter && !(w2.config.xaxis.labels.datetimeBoundaries && w2.labelData.timescaleLabels.length > 0)) {
+          xCount = w2.config.xaxis.tickAmount;
         }
-        if (((_c = (_b = (_a = gl.yAxisScale) == null ? void 0 : _a[gridAxisIndex]) == null ? void 0 : _b.result) == null ? void 0 : _c.length) > 0 && w.config.xaxis.type !== "datetime") {
+        if (((_c = (_b = (_a = gl.yAxisScale) == null ? void 0 : _a[gridAxisIndex]) == null ? void 0 : _b.result) == null ? void 0 : _c.length) > 0 && w2.config.xaxis.type !== "datetime") {
           xCount = gl.yAxisScale[gridAxisIndex].result.length - 1;
         }
       }
@@ -13770,7 +13770,7 @@ class Grid {
     return {
       el: this.elg,
       elGridBorders: this.elGridBorders,
-      xAxisTickWidth: w.layout.gridWidth / xCount
+      xAxisTickWidth: w2.layout.gridWidth / xCount
     };
   }
   /**
@@ -13779,48 +13779,48 @@ class Grid {
    */
   drawGridBands(xCount, tickAmount) {
     var _a, _b, _c, _d, _e;
-    const w = this.w;
+    const w2 = this.w;
     const drawBands = (type, count, x1, y1, x2, y2) => {
       for (let i2 = 0, c2 = 0; i2 < count; i2++, c2++) {
-        if (c2 >= w.config.grid[type].colors.length) {
+        if (c2 >= w2.config.grid[type].colors.length) {
           c2 = 0;
         }
         this._drawGridBandRect({ c: c2, x1, y1, x2, y2, type });
-        y1 += w.layout.gridHeight / tickAmount;
+        y1 += w2.layout.gridHeight / tickAmount;
       }
     };
-    if (((_a = w.config.grid.row.colors) == null ? void 0 : _a.length) > 0) {
+    if (((_a = w2.config.grid.row.colors) == null ? void 0 : _a.length) > 0) {
       drawBands(
         "row",
         tickAmount,
         0,
         0,
-        w.layout.gridWidth,
-        w.layout.gridHeight / tickAmount
+        w2.layout.gridWidth,
+        w2.layout.gridHeight / tickAmount
       );
     }
-    if (((_b = w.config.grid.column.colors) == null ? void 0 : _b.length) > 0) {
-      let xc = !w.globals.isBarHorizontal && w.config.xaxis.tickPlacement === "on" && (w.config.xaxis.type === "category" || w.config.xaxis.convertedCatToNumeric) ? xCount - 1 : xCount;
-      if (w.axisFlags.isXNumeric) {
-        xc = ((_d = (_c = w.globals.xAxisScale) == null ? void 0 : _c.result.length) != null ? _d : 1) - 1;
+    if (((_b = w2.config.grid.column.colors) == null ? void 0 : _b.length) > 0) {
+      let xc = !w2.globals.isBarHorizontal && w2.config.xaxis.tickPlacement === "on" && (w2.config.xaxis.type === "category" || w2.config.xaxis.convertedCatToNumeric) ? xCount - 1 : xCount;
+      if (w2.axisFlags.isXNumeric) {
+        xc = ((_d = (_c = w2.globals.xAxisScale) == null ? void 0 : _c.result.length) != null ? _d : 1) - 1;
       }
-      let x1 = w.globals.padHorizontal;
+      let x1 = w2.globals.padHorizontal;
       const y1 = 0;
-      let x2 = w.globals.padHorizontal + w.layout.gridWidth / xc;
-      const y2 = w.layout.gridHeight;
+      let x2 = w2.globals.padHorizontal + w2.layout.gridWidth / xc;
+      const y2 = w2.layout.gridHeight;
       for (let i2 = 0, c2 = 0; i2 < xCount; i2++, c2++) {
-        if (c2 >= w.config.grid.column.colors.length) {
+        if (c2 >= w2.config.grid.column.colors.length) {
           c2 = 0;
         }
-        if (w.config.xaxis.type === "datetime") {
+        if (w2.config.xaxis.type === "datetime") {
           x1 = /** @type {any} */
           this.xaxisLabels[i2].position;
           x2 = /** @type {any} */
-          (((_e = this.xaxisLabels[i2 + 1]) == null ? void 0 : _e.position) || w.layout.gridWidth) - /** @type {any} */
+          (((_e = this.xaxisLabels[i2 + 1]) == null ? void 0 : _e.position) || w2.layout.gridWidth) - /** @type {any} */
           this.xaxisLabels[i2].position;
         }
         this._drawGridBandRect({ c: c2, x1, y1, x2, y2, type: "column" });
-        x1 += w.layout.gridWidth / xc;
+        x1 += w2.layout.gridWidth / xc;
       }
     }
   }
@@ -13833,12 +13833,12 @@ function mergeYaxisOverride(base, override) {
   const out = __spreadValues({}, base);
   for (const key of Object.keys(override)) {
     if (UNSAFE_KEYS.has(key)) continue;
-    const v = override[key];
-    if (v === void 0) continue;
-    if (Utils$1.isObject(v) && Utils$1.isObject(base[key])) {
-      out[key] = mergeYaxisOverride(base[key], v);
+    const v2 = override[key];
+    if (v2 === void 0) continue;
+    if (Utils$1.isObject(v2) && Utils$1.isObject(base[key])) {
+      out[key] = mergeYaxisOverride(base[key], v2);
     } else {
-      out[key] = v;
+      out[key] = v2;
     }
   }
   return out;
@@ -13847,10 +13847,10 @@ function collectPaths(layer, base, prefix, out) {
   for (const key of Object.keys(layer)) {
     if (UNSAFE_KEYS.has(key)) continue;
     const path = [...prefix, key];
-    const v = layer[key];
-    const b = Utils$1.isObject(base) ? base[key] : void 0;
-    if (Utils$1.isObject(v) && Utils$1.isObject(b)) {
-      collectPaths(v, b, path, out);
+    const v2 = layer[key];
+    const b2 = Utils$1.isObject(base) ? base[key] : void 0;
+    if (Utils$1.isObject(v2) && Utils$1.isObject(b2)) {
+      collectPaths(v2, b2, path, out);
     } else {
       out.push(path);
     }
@@ -13881,8 +13881,8 @@ class Responsive {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
     this._activeBreakpoint = null;
     this._base = /* @__PURE__ */ new Map();
   }
@@ -13923,22 +13923,22 @@ class Responsive {
    */
   checkResponsiveConfig(opts) {
     var _b;
-    const w = this.w;
-    const cnf = w.config;
+    const w2 = this.w;
+    const cnf = w2.config;
     const res = (cnf.responsive || []).slice();
     if (res.length === 0 && this._activeBreakpoint === null) {
-      w.globals.responsiveTooltipTheme = false;
+      w2.globals.responsiveTooltipTheme = false;
       return;
     }
     res.sort(
-      (a2, b) => a2.breakpoint > b.breakpoint ? 1 : b.breakpoint > a2.breakpoint ? -1 : 0
+      (a2, b2) => a2.breakpoint > b2.breakpoint ? 1 : b2.breakpoint > a2.breakpoint ? -1 : 0
     ).reverse();
     const width = Environment.isBrowser() ? window.innerWidth > 0 ? window.innerWidth : screen.width : 0;
     const matching = res.filter(
       (r2) => width < r2.breakpoint
     );
     if (matching.length === 0 && this._activeBreakpoint === null) {
-      w.globals.responsiveTooltipTheme = false;
+      w2.globals.responsiveTooltipTheme = false;
       return;
     }
     const config = new Config({});
@@ -13949,7 +13949,7 @@ class Responsive {
         /** @type {any} */
         opts
       ), { series: _series } = _a, rest = __objRest(_a, ["series"]);
-      cfg = Utils$1.extend(cfg, CoreUtils.extendArrayProps(config, rest, w));
+      cfg = Utils$1.extend(cfg, CoreUtils.extendArrayProps(config, rest, w2));
     }
     cfg = this.withoutBreakpoints(cfg);
     this._base = /* @__PURE__ */ new Map();
@@ -13971,7 +13971,7 @@ class Responsive {
         const baseYaxis = cfg.yaxis;
         cfg = Utils$1.extend(
           cfg,
-          CoreUtils.extendArrayProps(config, Utils$1.clone(r2.options), w)
+          CoreUtils.extendArrayProps(config, Utils$1.clone(r2.options), w2)
         );
         if (Array.isArray(baseYaxis) && originalUserYaxis) {
           const userYaxis = Array.isArray(originalUserYaxis) ? originalUserYaxis : [originalUserYaxis];
@@ -13984,7 +13984,7 @@ class Responsive {
         this._activeBreakpoint = r2.breakpoint;
       }
     }
-    w.globals.responsiveTooltipTheme = this._base.has("tooltip.theme");
+    w2.globals.responsiveTooltipTheme = this._base.has("tooltip.theme");
     this.overrideResponsiveOptions(cfg);
   }
   /**
@@ -13996,17 +13996,17 @@ class Responsive {
     newConfig;
   }
 }
-function captureStreamFrame(w) {
+function captureStreamFrame(w2) {
   var _a, _b, _c;
-  const gl = w.globals;
+  const gl = w2.globals;
   gl.streamScrolled = false;
-  if (!gl.axisCharts || !w.seriesData || !Array.isArray(w.seriesData.series) || w.seriesData.series.length === 0) {
+  if (!gl.axisCharts || !w2.seriesData || !Array.isArray(w2.seriesData.series) || w2.seriesData.series.length === 0) {
     gl.prevStreamFrame = null;
     return;
   }
   const rPixels = [];
-  if ((_b = (_a = w.dom) == null ? void 0 : _a.baseEl) == null ? void 0 : _b.querySelectorAll) {
-    w.dom.baseEl.querySelectorAll(".apexcharts-marker").forEach((node) => {
+  if ((_b = (_a = w2.dom) == null ? void 0 : _a.baseEl) == null ? void 0 : _b.querySelectorAll) {
+    w2.dom.baseEl.querySelectorAll(".apexcharts-marker").forEach((node) => {
       var _a2, _b2, _c2, _d, _e;
       const ri = parseInt((_a2 = node.getAttribute("index")) != null ? _a2 : "", 10);
       const j = parseInt(
@@ -14022,25 +14022,25 @@ function captureStreamFrame(w) {
     });
   }
   gl.prevStreamFrame = {
-    seriesX: (w.seriesData.seriesX || []).slice(),
-    seriesY: w.seriesData.series.slice(),
+    seriesX: (w2.seriesData.seriesX || []).slice(),
+    seriesY: w2.seriesData.series.slice(),
     xPixels: (gl.seriesXvalues || []).slice(),
     yPixels: (gl.seriesYvalues || []).slice(),
     rPixels,
     labels: (gl.labels || []).slice(),
-    isXNumeric: !!((_c = w.axisFlags) == null ? void 0 : _c.isXNumeric)
+    isXNumeric: !!((_c = w2.axisFlags) == null ? void 0 : _c.isXNumeric)
   };
 }
-function trimStreamingSeries(newSeries, w) {
-  const cfg = w.config.chart.streaming;
+function trimStreamingSeries(newSeries, w2) {
+  const cfg = w2.config.chart.streaming;
   if (!cfg || !cfg.enabled) return;
   const maxPoints = cfg.maxPoints;
-  const range = w.config.xaxis.range;
-  const dt = w.config.xaxis.type === "datetime";
+  const range = w2.config.xaxis.range;
+  const dt = w2.config.xaxis.type === "datetime";
   const xOf = (p2) => {
-    const x = Array.isArray(p2) ? p2[0] : p2 && p2.x;
-    const v = dt && x != null ? new Date(x).getTime() : x;
-    return typeof v === "number" && v === v ? v : null;
+    const x2 = Array.isArray(p2) ? p2[0] : p2 && p2.x;
+    const v2 = dt && x2 != null ? new Date(x2).getTime() : x2;
+    return typeof v2 === "number" && v2 === v2 ? v2 : null;
   };
   newSeries.forEach((s2) => {
     var _a;
@@ -14080,15 +14080,15 @@ function readTranslate(el) {
   if (!t2) return [0, 0];
   const m2 = /^translate\(\s*([-+.\deE]+)(?:[\s,]+([-+.\deE]+))?\s*\)$/.exec(t2);
   if (!m2) return null;
-  const x = parseFloat(m2[1]);
+  const x2 = parseFloat(m2[1]);
   const y2 = m2[2] === void 0 ? 0 : parseFloat(m2[2]);
-  return Number.isFinite(x) && Number.isFinite(y2) ? [x, y2] : null;
+  return Number.isFinite(x2) && Number.isFinite(y2) ? [x2, y2] : null;
 }
-function currentPlotRect(w) {
+function currentPlotRect(w2) {
   var _a, _b, _c;
-  const live = w.globals.layoutTween;
-  if (live && live.graphical === ((_a = w.dom.elGraphical) == null ? void 0 : _a.node)) return __spreadValues({}, live.rect);
-  const l2 = w.layout;
+  const live = w2.globals.layoutTween;
+  if (live && live.graphical === ((_a = w2.dom.elGraphical) == null ? void 0 : _a.node)) return __spreadValues({}, live.rect);
+  const l2 = w2.layout;
   return {
     x: (_b = l2.translateX) != null ? _b : 0,
     y: (_c = l2.translateY) != null ? _c : 0,
@@ -14107,8 +14107,8 @@ function pendingUntilPaint(frame) {
   return held;
 }
 const GESTURES = ["pointerdown", "touchstart", "wheel", "keydown"];
-function landOnGesture(w, finish) {
-  const wrap = w.dom.elWrap;
+function landOnGesture(w2, finish) {
+  const wrap = w2.dom.elWrap;
   const land = (e2) => {
     var _a;
     const t2 = (
@@ -14125,8 +14125,8 @@ function landOnGesture(w, finish) {
 }
 function nums(el, attrs) {
   if (!el) return void 0;
-  const v = attrs.map((a2) => parseFloat(el.getAttribute(a2) || ""));
-  return v.every(Number.isFinite) ? v : void 0;
+  const v2 = attrs.map((a2) => parseFloat(el.getAttribute(a2) || ""));
+  return v2.every(Number.isFinite) ? v2 : void 0;
 }
 function gridLines(g2) {
   const seen = {};
@@ -14146,15 +14146,15 @@ function gridLines(g2) {
     ];
   });
 }
-function captureLayout(w) {
+function captureLayout(w2) {
   var _a;
   const shifts = {};
-  w.dom.baseEl.querySelectorAll(".apexcharts-yaxis[rel]").forEach((g3) => {
+  w2.dom.baseEl.querySelectorAll(".apexcharts-yaxis[rel]").forEach((g3) => {
     const t2 = readTranslate(g3);
     if (t2) shifts[`g${g3.getAttribute("rel")}`] = t2;
   });
   const ends = {};
-  const g2 = (_a = w.dom.elGraphical) == null ? void 0 : _a.node;
+  const g2 = (_a = w2.dom.elGraphical) == null ? void 0 : _a.node;
   if (g2) {
     gridLines(g2).forEach(([ln, k]) => {
       const p2 = nums(ln, ["x1", "y1", "x2", "y2"]);
@@ -14170,24 +14170,24 @@ function captureLayout(w) {
     if (xl) ends.xline = xl;
   }
   const CLIP = ["x", "y", "width", "height"];
-  [w.dom.elGridRect, w.dom.elGridRectBar, w.dom.elGridRectMarker].forEach((r2, k) => {
-    const v = nums(r2 == null ? void 0 : r2.node, CLIP);
-    if (v) ends[`clip${k}`] = v;
+  [w2.dom.elGridRect, w2.dom.elGridRectBar, w2.dom.elGridRectMarker].forEach((r2, k) => {
+    const v2 = nums(r2 == null ? void 0 : r2.node, CLIP);
+    if (v2) ends[`clip${k}`] = v2;
   });
-  return { rect: currentPlotRect(w), shifts, ends };
+  return { rect: currentPlotRect(w2), shifts, ends };
 }
-function transitionLayout(w, from, { driven, duration, ease }) {
+function transitionLayout(w2, from, { driven, duration, ease }) {
   var _a, _b;
-  const gl = w.globals;
+  const gl = w2.globals;
   if (gl.layoutTween) gl.layoutTween.finish();
-  const graphical = (_a = w.dom.elGraphical) == null ? void 0 : _a.node;
+  const graphical = (_a = w2.dom.elGraphical) == null ? void 0 : _a.node;
   if (!from || !from.rect || !graphical) return;
-  if (JSON.stringify(from) === JSON.stringify(captureLayout(w))) return;
-  const to = currentPlotRect(w);
+  if (JSON.stringify(from) === JSON.stringify(captureLayout(w2))) return;
+  const to = currentPlotRect(w2);
   const r0 = from.rect;
   const sane = (r2) => [r2.x, r2.y, r2.w, r2.h].every(Number.isFinite) && r2.w > 0 && r2.h > 0;
   if (!sane(to) || !sane(r0)) return;
-  const root = w.dom.baseEl;
+  const root = w2.dom.baseEl;
   const writers = [];
   const finals = [];
   let travel = Math.max(
@@ -14198,7 +14198,7 @@ function transitionLayout(w, from, { driven, duration, ease }) {
   );
   const drive = (el, attrs, map) => {
     const raw = attrs.map((a2) => el.getAttribute(a2));
-    const fin = raw.map((v) => parseFloat(v != null ? v : ""));
+    const fin = raw.map((v2) => parseFloat(v2 != null ? v2 : ""));
     if (!fin.every(Number.isFinite)) return;
     writers.push(
       (R, e2) => attrs.forEach((a2, k) => el.setAttribute(a2, String(map(fin[k], R, e2, k))))
@@ -14214,10 +14214,10 @@ function transitionLayout(w, from, { driven, duration, ease }) {
   const easeFrom = (el, attrs, was, fallback) => {
     if (!was) return drive(el, attrs, fallback);
     attrs.forEach((a2, k) => {
-      const v = parseFloat(el.getAttribute(a2) || "");
-      if (Number.isFinite(v)) travel = Math.max(travel, Math.abs(v - was[k]));
+      const v2 = parseFloat(el.getAttribute(a2) || "");
+      if (Number.isFinite(v2)) travel = Math.max(travel, Math.abs(v2 - was[k]));
     });
-    drive(el, attrs, (v, _, e2, k) => was[k] + (v - was[k]) * e2);
+    drive(el, attrs, (v2, _2, e2, k) => was[k] + (v2 - was[k]) * e2);
   };
   const ends = from.ends || {};
   const nudge = (el, offset) => {
@@ -14238,18 +14238,18 @@ function transitionLayout(w, from, { driven, duration, ease }) {
     if (d2 < 0.5) return;
     travel = Math.max(travel, d2);
     const base = el.getAttribute("transform");
-    writers.push((_, e2) => {
-      const x = was[0] + (now[0] - was[0]) * e2;
+    writers.push((_2, e2) => {
+      const x2 = was[0] + (now[0] - was[0]) * e2;
       const y2 = was[1] + (now[1] - was[1]) * e2;
-      el.setAttribute("transform", `translate(${x}, ${y2})`);
+      el.setAttribute("transform", `translate(${x2}, ${y2})`);
     });
     finals.push(() => {
       if (base) el.setAttribute("transform", base);
       else el.removeAttribute("transform");
     });
   };
-  const sx = (v, R) => v * R.w / to.w;
-  const sy = (v, R) => v * R.h / to.h;
+  const sx = (v2, R) => v2 * R.w / to.w;
+  const sy = (v2, R) => v2 * R.h / to.h;
   const dW = (R) => R.w - to.w;
   const dH = (R) => R.h - to.h;
   writers.push((R) => graphical.setAttribute("transform", `translate(${R.x}, ${R.y})`));
@@ -14257,14 +14257,14 @@ function transitionLayout(w, from, { driven, duration, ease }) {
   finals.push(() => {
     if (graphicalBase) graphical.setAttribute("transform", graphicalBase);
   });
-  [w.dom.elGridRect, w.dom.elGridRectBar, w.dom.elGridRectMarker].forEach((r2, k) => {
+  [w2.dom.elGridRect, w2.dom.elGridRectBar, w2.dom.elGridRectMarker].forEach((r2, k) => {
     const el = r2 == null ? void 0 : r2.node;
     if (!el) return;
     const was = ends[`clip${k}`];
-    if (was) easeFrom(el, ["x", "y", "width", "height"], was, (v) => v);
+    if (was) easeFrom(el, ["x", "y", "width", "height"], was, (v2) => v2);
     else {
-      drive(el, ["width"], (v, R) => v + dW(R));
-      drive(el, ["height"], (v, R) => v + dH(R));
+      drive(el, ["width"], (v2, R) => v2 + dW(R));
+      drive(el, ["height"], (v2, R) => v2 + dH(R));
     }
   });
   gridLines(graphical).forEach(([line, k]) => {
@@ -14284,10 +14284,10 @@ function transitionLayout(w, from, { driven, duration, ease }) {
     if (col) easeFrom(rect, ["y", "height"], ends.col, sy);
     else drive(rect, ["y", "height"], sy);
   });
-  const bottom = w.config.xaxis.position !== "top";
+  const bottom = w2.config.xaxis.position !== "top";
   graphical.querySelectorAll(".apexcharts-xaxis-tick").forEach((tick) => {
     drive(tick, ["x1", "x2"], sx);
-    if (bottom) drive(tick, ["y1", "y2"], (v, R) => v + dH(R));
+    if (bottom) drive(tick, ["y1", "y2"], (v2, R) => v2 + dH(R));
   });
   graphical.querySelectorAll(".apexcharts-xaxis").forEach((g2) => {
     if (g2.closest(".apexcharts-radar-series")) return;
@@ -14299,7 +14299,7 @@ function transitionLayout(w, from, { driven, duration, ease }) {
       (t2) => nudge(t2, (R) => [dW(R) / 2, 0])
     );
   });
-  if (gl.isBarHorizontal && ((_b = w.config.yaxis[0]) == null ? void 0 : _b.opposite)) {
+  if (gl.isBarHorizontal && ((_b = w2.config.yaxis[0]) == null ? void 0 : _b.opposite)) {
     graphical.querySelectorAll(
       ".apexcharts-xaxis-inversed-texts-g, .apexcharts-xaxis-title-inversed"
     ).forEach((g2) => nudge(g2, (R) => [dW(R), 0]));
@@ -14307,7 +14307,7 @@ function transitionLayout(w, from, { driven, duration, ease }) {
   root.querySelectorAll(".apexcharts-yaxis[rel]").forEach((g2) => {
     slide(g2, from.shifts[`g${g2.getAttribute("rel")}`]);
     const local = !!g2.closest(".apexcharts-graphical");
-    const mapY = local ? sy : (v, R) => R.y + (v - to.y) * R.h / to.h;
+    const mapY = local ? sy : (v2, R) => R.y + (v2 - to.y) * R.h / to.h;
     g2.querySelectorAll(":scope > line").forEach(
       (line) => drive(line, ["y1", "y2"], mapY)
     );
@@ -14316,7 +14316,7 @@ function transitionLayout(w, from, { driven, duration, ease }) {
     );
   });
   if (travel < 0.5) return;
-  const lerp = (a2, b, e2) => a2 + (b - a2) * e2;
+  const lerp = (a2, b2, e2) => a2 + (b2 - a2) * e2;
   let unlisten = () => {
   };
   const token = {
@@ -14342,13 +14342,13 @@ function transitionLayout(w, from, { driven, duration, ease }) {
     writers.forEach((fn) => fn(R, e2));
   };
   gl.layoutTween = token;
-  unlisten = landOnGesture(w, () => token.finish());
+  unlisten = landOnGesture(w2, () => token.finish());
   paint(0);
   const startAt = performance.now();
   const step = (now) => {
     var _a2;
     if (token.done) return;
-    if (gl.isDestroyed || ((_a2 = w.dom.elGraphical) == null ? void 0 : _a2.node) !== graphical) {
+    if (gl.isDestroyed || ((_a2 = w2.dom.elGraphical) == null ? void 0 : _a2.node) !== graphical) {
       token.done = true;
       unlisten();
       if (gl.layoutTween === token) gl.layoutTween = null;
@@ -14364,23 +14364,23 @@ function transitionLayout(w, from, { driven, duration, ease }) {
   };
   BrowserAPIs.requestAnimationFrame(step);
 }
-function lengthTransitionEnabled(w) {
+function lengthTransitionEnabled(w2) {
   var _a;
-  const anim = w.config.chart.animations;
+  const anim = w2.config.chart.animations;
   if (!anim || anim.enabled === false) return false;
   if (!anim.dynamicAnimation || anim.dynamicAnimation.enabled === false) {
     return false;
   }
   const largeThreshold = (_a = anim.largeDatasetThreshold) != null ? _a : 0;
-  if (largeThreshold > 0 && w.globals.dataPoints > largeThreshold) return false;
-  return !!(Environment.isBrowser() && w.globals.dataChanged && w.globals.shouldAnimate);
+  if (largeThreshold > 0 && w2.globals.dataPoints > largeThreshold) return false;
+  return !!(Environment.isBrowser() && w2.globals.dataChanged && w2.globals.shouldAnimate);
 }
-function datumKey(w, realIndex, j) {
+function datumKey(w2, realIndex, j) {
   var _a, _b;
   return keyOf(
-    (_a = w.axisFlags) == null ? void 0 : _a.isXNumeric,
-    (_b = w.seriesData) == null ? void 0 : _b.seriesX,
-    w.globals.labels,
+    (_a = w2.axisFlags) == null ? void 0 : _a.isXNumeric,
+    (_b = w2.seriesData) == null ? void 0 : _b.seriesX,
+    w2.globals.labels,
     realIndex,
     j
   );
@@ -14433,44 +14433,44 @@ function uniquifyKeys(keys) {
     return count === 0 ? k : `${k}#${count}`;
   });
 }
-function seriesKeys(w, realIndex, n2 = ((_a) => (_a = w.seriesData.series[realIndex]) == null ? void 0 : _a.length)() | 0) {
+function seriesKeys(w2, realIndex, n2 = ((_a) => (_a = w2.seriesData.series[realIndex]) == null ? void 0 : _a.length)() | 0) {
   return uniquifyKeys(
-    Array.from({ length: n2 }, (_, j) => datumKey(w, realIndex, j))
+    Array.from({ length: n2 }, (_2, j) => datumKey(w2, realIndex, j))
   );
 }
-function seriesJoin(w, realIndex, includeIdentity = false, allowReorder = false, sj = buildJoin(w, realIndex)) {
+function seriesJoin(w2, realIndex, includeIdentity = false, allowReorder = false, sj = buildJoin(w2, realIndex)) {
   if (!sj) return null;
   if (!sj.join.ordered && !allowReorder) return null;
   if (!sj.join.changed && !includeIdentity) return null;
   return sj;
 }
-function buildJoin(w, realIndex) {
+function buildJoin(w2, realIndex) {
   var _a, _b;
-  if (!lengthTransitionEnabled(w)) return null;
-  const frame = w.globals.prevStreamFrame;
+  if (!lengthTransitionEnabled(w2)) return null;
+  const frame = w2.globals.prevStreamFrame;
   if (!frame) return null;
   const oldY = (_a = frame.seriesY) == null ? void 0 : _a[realIndex];
-  const newY = (_b = w.seriesData.series) == null ? void 0 : _b[realIndex];
+  const newY = (_b = w2.seriesData.series) == null ? void 0 : _b[realIndex];
   if (!Array.isArray(oldY) || !Array.isArray(newY)) return null;
   if (!oldY.length || !newY.length) return null;
   const oldKeys = uniquifyKeys(
-    oldY.map((_, j) => frameDatumKey(frame, realIndex, j))
+    oldY.map((_2, j) => frameDatumKey(frame, realIndex, j))
   );
-  const newKeys = seriesKeys(w, realIndex);
+  const newKeys = seriesKeys(w2, realIndex);
   return { join: joinKeys(oldKeys, newKeys), oldKeys, newKeys };
 }
-function morphEasing(w) {
+function morphEasing(w2) {
   var _a, _b;
-  const anim = w.config.chart.animations;
+  const anim = w2.config.chart.animations;
   return resolveEasing((_b = (_a = anim.dynamicAnimation) == null ? void 0 : _a.easing) != null ? _b : anim.easing);
 }
-function rafTween(w, duration, ease, onFrame2, onDone, alive, startAt = performance.now()) {
+function rafTween(w2, duration, ease, onFrame2, onDone, alive, startAt = performance.now()) {
   var _a;
-  const live = (_a = w.globals).liveTweens || (_a.liveTweens = /* @__PURE__ */ new Set());
+  const live = (_a = w2.globals).liveTweens || (_a.liveTweens = /* @__PURE__ */ new Set());
   const self = {};
   live.add(self);
   const step = (now) => {
-    if (w.globals.isDestroyed || alive && !alive()) {
+    if (w2.globals.isDestroyed || alive && !alive()) {
       live.delete(self);
       return;
     }
@@ -14488,15 +14488,15 @@ function rafTween(w, duration, ease, onFrame2, onDone, alive, startAt = performa
     alive = () => false;
   };
 }
-function startTweenLater(w, delay, start) {
-  const render = w.globals.liveTweens;
+function startTweenLater(w2, delay, start) {
+  const render = w2.globals.liveTweens;
   setTimeout(() => {
-    if (!w.globals.isDestroyed && w.globals.liveTweens === render) start();
+    if (!w2.globals.isDestroyed && w2.globals.liveTweens === render) start();
   }, delay);
 }
-function stillMoving(w) {
+function stillMoving(w2) {
   var _a;
-  return !w.globals.animationEnded || !!((_a = w.globals.liveTweens) == null ? void 0 : _a.size);
+  return !w2.globals.animationEnded || !!((_a = w2.globals.liveTweens) == null ? void 0 : _a.size);
 }
 const GHOST_EASE = (t2) => 1 - Math.pow(1 - t2, 3);
 function tickKeys(els) {
@@ -14531,25 +14531,25 @@ const X_LABELS_SEL = `.apexcharts-xaxis-texts-g text:not(.apexcharts-xaxis-group
 const Y_LABELS_SEL = `.apexcharts-yaxis-texts-g text${NO_GHOST}`;
 const V_GRID_SEL = `.apexcharts-gridlines-vertical line${NO_GHOST}`;
 const H_GRID_SEL = `.apexcharts-gridlines-horizontal line${NO_GHOST}`;
-function currentXScale(w) {
+function currentXScale(w2) {
   var _a, _b;
-  const gl = w.globals;
-  if (!((_a = w.axisFlags) == null ? void 0 : _a.isXNumeric) || gl.isBarHorizontal) return null;
-  if ((_b = w.config.xaxis) == null ? void 0 : _b.reversed) return null;
+  const gl = w2.globals;
+  if (!((_a = w2.axisFlags) == null ? void 0 : _a.isXNumeric) || gl.isBarHorizontal) return null;
+  if ((_b = w2.config.xaxis) == null ? void 0 : _b.reversed) return null;
   const min = gl.minX;
   const max = gl.maxX;
-  const width = w.layout.gridWidth;
+  const width = w2.layout.gridWidth;
   if (!isFinite(min) || !isFinite(max) || !(max > min) || !(width > 0)) {
     return null;
   }
   return { min, max, width };
 }
-function currentYAnchors(w, labels) {
+function currentYAnchors(w2, labels) {
   var _a;
-  const gl = w.globals;
+  const gl = w2.globals;
   if (gl.isBarHorizontal) return null;
-  if (!Array.isArray(w.config.yaxis) || w.config.yaxis.length !== 1) return null;
-  if ((_a = w.config.yaxis[0]) == null ? void 0 : _a.logarithmic) return null;
+  if (!Array.isArray(w2.config.yaxis) || w2.config.yaxis.length !== 1) return null;
+  if ((_a = w2.config.yaxis[0]) == null ? void 0 : _a.logarithmic) return null;
   const min = gl.minY;
   const max = gl.maxY;
   if (!isFinite(min) || !isFinite(max) || !(max > min)) return null;
@@ -14581,13 +14581,13 @@ function composeYMap(o2, n2) {
     toOld: (p2) => o2.pLo + (newVal(p2) - o2.min) / oSpanV * oSpanP
   };
 }
-function captureAxisChrome(w) {
+function captureAxisChrome(w2) {
   var _a;
-  const gl = w.globals;
+  const gl = w2.globals;
   if ((_a = gl.prevChromeFrame) == null ? void 0 : _a.pending) return;
   gl.prevChromeFrame = null;
   if (!gl.axisCharts || !Environment.isBrowser()) return;
-  const root = w.dom.baseEl;
+  const root = w2.dom.baseEl;
   if (!Utils$1.elementExists(root)) return;
   try {
     const yLabels = grabLabels(root, Y_LABELS_SEL, "y");
@@ -14600,20 +14600,20 @@ function captureAxisChrome(w) {
       // counterpart (e.g. a zoom across datetime granularities) can still be
       // re-projected: new ticks slide in from where their value sat, old
       // ticks ghost out to where their value lands.
-      xScale: currentXScale(w),
-      yAnchors: currentYAnchors(w, yLabels),
+      xScale: currentXScale(w2),
+      yAnchors: currentYAnchors(w2, yLabels),
       // Where the plot sat and how big it was, so a layout change (axes
       // needing more or less room) eases instead of jumping. See
       // LayoutTransition.
-      layout: captureLayout(w)
+      layout: captureLayout(w2)
     });
-  } catch (_) {
+  } catch (_2) {
     gl.prevChromeFrame = null;
   }
 }
-function chromeTween(w, duration, ease, onFrame2, onDone) {
-  if (!w.globals.chromeTweens) w.globals.chromeTweens = /* @__PURE__ */ new Set();
-  const live = w.globals.chromeTweens;
+function chromeTween(w2, duration, ease, onFrame2, onDone) {
+  if (!w2.globals.chromeTweens) w2.globals.chromeTweens = /* @__PURE__ */ new Set();
+  const live = w2.globals.chromeTweens;
   let over = false;
   const finish = () => {
     if (over) return;
@@ -14623,7 +14623,7 @@ function chromeTween(w, duration, ease, onFrame2, onDone) {
   };
   live.add(finish);
   rafTween(
-    w,
+    w2,
     duration,
     ease,
     (eased) => {
@@ -14634,24 +14634,24 @@ function chromeTween(w, duration, ease, onFrame2, onDone) {
     () => !over
   );
 }
-function finishChromeTweens(w) {
-  const live = w.globals.chromeTweens;
+function finishChromeTweens(w2) {
+  const live = w2.globals.chromeTweens;
   if (!live || !live.size) return;
   [...live].forEach((finish) => finish());
 }
-function landChromeTweens(w) {
-  const gl = w.globals;
+function landChromeTweens(w2) {
+  const gl = w2.globals;
   if (gl.layoutTween) gl.layoutTween.finish();
-  finishChromeTweens(w);
+  finishChromeTweens(w2);
 }
-function fadeIn$1(w, node, duration, ease) {
+function fadeIn$1(w2, node, duration, ease) {
   const style = (
     /** @type {any} */
     node.style
   );
   style.opacity = "0";
   chromeTween(
-    w,
+    w2,
     duration,
     ease,
     (eased) => {
@@ -14662,22 +14662,22 @@ function fadeIn$1(w, node, duration, ease) {
     }
   );
 }
-function tweenPos(w, node, attrs, from, to, duration, ease) {
+function tweenPos(w2, node, attrs, from, to, duration, ease) {
   attrs.forEach((a2) => node.setAttribute(a2, String(from)));
   chromeTween(
-    w,
+    w2,
     duration,
     ease,
     (eased) => {
-      const v = String(from + (to - from) * eased);
-      attrs.forEach((a2) => node.setAttribute(a2, v));
+      const v2 = String(from + (to - from) * eased);
+      attrs.forEach((a2) => node.setAttribute(a2, v2));
     },
     () => {
       attrs.forEach((a2) => node.setAttribute(a2, String(to)));
     }
   );
 }
-function spawnGhost(w, { template, display, attrs, from, to, duration, ease }) {
+function spawnGhost(w2, { template, display, attrs, from, to, duration, ease }) {
   const parent = template.parentNode;
   if (!parent) return;
   const ghost = (
@@ -14703,12 +14703,12 @@ function spawnGhost(w, { template, display, attrs, from, to, duration, ease }) {
   style.opacity = "1";
   parent.appendChild(ghost);
   chromeTween(
-    w,
+    w2,
     duration,
     ease,
     (eased) => {
-      const v = String(from + (to - from) * eased);
-      attrs.forEach((a2) => ghost.setAttribute(a2, v));
+      const v2 = String(from + (to - from) * eased);
+      attrs.forEach((a2) => ghost.setAttribute(a2, v2));
       style.opacity = String(1 - eased);
     },
     () => {
@@ -14717,7 +14717,7 @@ function spawnGhost(w, { template, display, attrs, from, to, duration, ease }) {
   );
 }
 const MAX_GHOSTS = 20;
-function transitionAxis(w, {
+function transitionAxis(w2, {
   newLabels,
   oldLabels,
   posAttr,
@@ -14736,7 +14736,7 @@ function transitionAxis(w, {
   const matchedOld = /* @__PURE__ */ new Set();
   const newLinesAligned = newLines.length === newLabels.length;
   const oldLinesAligned = oldLines.length === oldLabels.length;
-  const skipBlank = posAttr === "x" && (!((_a = w.axisFlags) == null ? void 0 : _a.isXNumeric) || w.globals.isBarHorizontal);
+  const skipBlank = posAttr === "x" && (!((_a = w2.axisFlags) == null ? void 0 : _a.isXNumeric) || w2.globals.isBarHorizontal);
   const spanPs = oldLabels.map((l2) => l2.pos).concat(
     newLabels.map((l2) => parseFloat(l2.getAttribute(posAttr) || ""))
   ).filter((p2) => isFinite(p2));
@@ -14750,7 +14750,7 @@ function transitionAxis(w, {
     const lineFrom = oldLines[old.i];
     if (isFinite(lineTo) && isFinite(lineFrom)) {
       driven.add(line);
-      tweenPos(w, line, lineAttrs, lineFrom, lineTo, duration, ease);
+      tweenPos(w2, line, lineAttrs, lineFrom, lineTo, duration, ease);
     }
   };
   newLabels.forEach((label, i2) => {
@@ -14765,15 +14765,15 @@ function transitionAxis(w, {
         if (project && isFinite(to) && !labelTransform) {
           const from = isFinite(project.toOld(to)) ? clamp(project.toOld(to)) : NaN;
           if (isFinite(from) && Math.abs(from - to) > 0.5) {
-            tweenPos(w, label, [posAttr], from, to, duration, ease);
+            tweenPos(w2, label, [posAttr], from, to, duration, ease);
             if (line) {
               driven.add(line);
-              tweenPos(w, line, lineAttrs, from, to, duration, ease);
+              tweenPos(w2, line, lineAttrs, from, to, duration, ease);
             }
           }
         }
-        fadeIn$1(w, label, duration, ease);
-        if (line) fadeIn$1(w, line, duration, ease);
+        fadeIn$1(w2, label, duration, ease);
+        if (line) fadeIn$1(w2, line, duration, ease);
       }
       return;
     }
@@ -14783,12 +14783,12 @@ function transitionAxis(w, {
       if (isFinite(delta)) {
         const base = labelTransform || "";
         chromeTween(
-          w,
+          w2,
           duration,
           ease,
           (eased) => {
-            const v = delta * (1 - eased);
-            const t2 = posAttr === "x" ? `translate(${v} 0)` : `translate(0 ${v})`;
+            const v2 = delta * (1 - eased);
+            const t2 = posAttr === "x" ? `translate(${v2} 0)` : `translate(0 ${v2})`;
             label.setAttribute("transform", `${t2} ${base}`.trim());
           },
           () => {
@@ -14800,7 +14800,7 @@ function transitionAxis(w, {
       tweenPairedLine(line, old);
       return;
     }
-    tweenPos(w, label, [posAttr], old.pos, to, duration, ease);
+    tweenPos(w2, label, [posAttr], old.pos, to, duration, ease);
     tweenPairedLine(line, old);
   });
   if (!project || !newLabels.length) return;
@@ -14812,7 +14812,7 @@ function transitionAxis(w, {
     const rawTo = project.toNew(old.pos);
     if (!isFinite(rawTo) || Math.abs(rawTo - old.pos) < 0.5) return;
     ghosts++;
-    spawnGhost(w, {
+    spawnGhost(w2, {
       template: newLabels[0],
       display: old.display,
       attrs: [posAttr],
@@ -14822,7 +14822,7 @@ function transitionAxis(w, {
       ease
     });
     if (oldLinesAligned && newLines.length && isFinite(oldLines[i2])) {
-      spawnGhost(w, {
+      spawnGhost(w2, {
         template: newLines[0],
         attrs: lineAttrs,
         from: oldLines[i2],
@@ -14833,35 +14833,35 @@ function transitionAxis(w, {
     }
   });
 }
-function applyAxisTransition(w, { layout = true } = {}) {
-  const gl = w.globals;
+function applyAxisTransition(w2, { layout = true } = {}) {
+  const gl = w2.globals;
   const chrome = gl.prevChromeFrame;
   gl.prevChromeFrame = null;
-  if (chrome) landChromeTweens(w);
+  if (chrome) landChromeTweens(w2);
   if (!(chrome == null ? void 0 : chrome.pending) || !gl.axisCharts || !Environment.isBrowser()) return;
-  if (!lengthTransitionEnabled(w)) return;
-  const anyMotion = (w.seriesData.series || []).some(
-    (_, i2) => seriesJoin(w, i2, true, true) !== null
+  if (!lengthTransitionEnabled(w2)) return;
+  const anyMotion = (w2.seriesData.series || []).some(
+    (_2, i2) => seriesJoin(w2, i2, true, true) !== null
   );
   if (!anyMotion) return;
-  const root = w.dom.baseEl;
+  const root = w2.dom.baseEl;
   if (!Utils$1.elementExists(root)) return;
-  const duration = Math.max(1, w.config.chart.animations.dynamicAnimation.speed || 1);
-  const ease = morphEasing(w);
+  const duration = Math.max(1, w2.config.chart.animations.dynamicAnimation.speed || 1);
+  const ease = morphEasing(w2);
   const driven = /* @__PURE__ */ new Set();
   try {
     const newYLabels = [...root.querySelectorAll(Y_LABELS_SEL)];
-    const projX = composeXMap(chrome.xScale, currentXScale(w));
+    const projX = composeXMap(chrome.xScale, currentXScale(w2));
     const projY = composeYMap(
       chrome.yAnchors,
       currentYAnchors(
-        w,
+        w2,
         newYLabels.map((el) => ({
           pos: parseFloat(el.getAttribute("y") || "")
         }))
       )
     );
-    transitionAxis(w, {
+    transitionAxis(w2, {
       newLabels: [...root.querySelectorAll(X_LABELS_SEL)],
       oldLabels: chrome.xLabels,
       posAttr: "x",
@@ -14873,7 +14873,7 @@ function applyAxisTransition(w, { layout = true } = {}) {
       project: projX,
       driven
     });
-    transitionAxis(w, {
+    transitionAxis(w2, {
       newLabels: newYLabels,
       oldLabels: chrome.yLabels,
       posAttr: "y",
@@ -14885,12 +14885,12 @@ function applyAxisTransition(w, { layout = true } = {}) {
       project: projY,
       driven
     });
-    if (layout) transitionLayout(w, chrome.layout, { driven, duration, ease });
-  } catch (_) {
+    if (layout) transitionLayout(w2, chrome.layout, { driven, duration, ease });
+  } catch (_2) {
   }
 }
-function currentCircle(w, geom) {
-  const live = w.globals.circleTween;
+function currentCircle(w2, geom) {
+  const live = w2.globals.circleTween;
   if (live && !live.done && live.node === geom.node) return __spreadValues({}, live.circle);
   return { cx: geom.cx, cy: geom.cy, r: geom.r };
 }
@@ -14912,17 +14912,17 @@ function textAt(el, graphical) {
   var _a;
   try {
     const m2 = toPlot(el, graphical);
-    const b = (
+    const b2 = (
       /** @type {SVGGraphicsElement} */
       el.getBBox()
     );
-    if (!m2 || !(b.width > 0 || b.height > 0)) return null;
-    const p2 = new DOMPoint(b.x + b.width / 2, b.y + b.height / 2).matrixTransform(m2);
+    if (!m2 || !(b2.width > 0 || b2.height > 0)) return null;
+    const p2 = new DOMPoint(b2.x + b2.width / 2, b2.y + b2.height / 2).matrixTransform(m2);
     const k = Math.hypot(m2.a, m2.b);
     const own = parseFloat((_a = el.getAttribute("opacity")) != null ? _a : "");
     const o2 = Number.isFinite(own) ? own : 1;
     return [p2.x, p2.y, k].every(Number.isFinite) && k > 0 ? { x: p2.x, y: p2.y, k, o: o2 } : null;
-  } catch (_) {
+  } catch (_2) {
     return null;
   }
 }
@@ -14949,62 +14949,62 @@ function drawnBox(node, graphical) {
   );
   if (!svg) return null;
   const s2 = svg.getBoundingClientRect();
-  const b = node.getBoundingClientRect();
-  if (!(b.width > 0 && b.height > 0 && s2.width > 0 && s2.height > 0)) return null;
+  const b2 = node.getBoundingClientRect();
+  if (!(b2.width > 0 && b2.height > 0 && s2.width > 0 && s2.height > 0)) return null;
   return {
-    l: b.left - s2.left,
-    t: b.top - s2.top,
-    r: b.right - s2.left,
-    b: b.bottom - s2.top,
+    l: b2.left - s2.left,
+    t: b2.top - s2.top,
+    r: b2.right - s2.left,
+    b: b2.bottom - s2.top,
     W: s2.width,
     H: s2.height
   };
 }
-function captureCircle(w) {
+function captureCircle(w2) {
   var _a, _b;
-  const gl = w.globals;
+  const gl = w2.globals;
   if ((_a = gl.prevCircleFrame) == null ? void 0 : _a.pending) return;
   gl.prevCircleFrame = null;
   const geom = gl.circleGeometry;
-  const graphical = (_b = w.dom.elGraphical) == null ? void 0 : _b.node;
+  const graphical = (_b = w2.dom.elGraphical) == null ? void 0 : _b.node;
   if (!geom || !graphical || !Environment.isBrowser()) return;
   if (!graphical.contains(geom.node)) return;
   try {
     gl.prevCircleFrame = pendingUntilPaint({
-      type: w.config.chart.type,
-      circle: currentCircle(w, geom),
+      type: w2.config.chart.type,
+      circle: currentCircle(w2, geom),
       // As rendered, without any tween: what the previous render's own
       // pixels (a radar's polygons) were measured against.
       rendered: { cx: geom.cx, cy: geom.cy, r: geom.r },
       // What the circle drew, against the svg it was drawn in.
       drawn: drawnBox(geom.node, graphical),
       // An axis chart's plot rect is captured with its axis chrome.
-      layout: gl.axisCharts ? null : captureLayout(w),
+      layout: gl.axisCharts ? null : captureLayout(w2),
       texts: readTexts(geom.node, graphical)
     });
-  } catch (_) {
+  } catch (_2) {
     gl.prevCircleFrame = null;
   }
 }
-function applyCircleTransition(w, { layout = true } = {}) {
+function applyCircleTransition(w2, { layout = true } = {}) {
   var _a;
-  const gl = w.globals;
+  const gl = w2.globals;
   const from = gl.prevCircleFrame;
   gl.prevCircleFrame = null;
   const to = gl.circleGeometry;
   if (gl.circleTween && gl.circleTween.node !== (to == null ? void 0 : to.node)) gl.circleTween.finish();
   if (!(from == null ? void 0 : from.pending) || !layout || !Environment.isBrowser()) return;
-  if (!lengthTransitionEnabled(w)) return;
-  const graphical = (_a = w.dom.elGraphical) == null ? void 0 : _a.node;
+  if (!lengthTransitionEnabled(w2)) return;
+  const graphical = (_a = w2.dom.elGraphical) == null ? void 0 : _a.node;
   if (!to || !graphical || !graphical.contains(to.node)) return;
   if (!fitsTheChart(from, graphical)) return;
-  const duration = Math.max(1, w.config.chart.animations.dynamicAnimation.speed || 1);
-  const ease = morphEasing(w);
+  const duration = Math.max(1, w2.config.chart.animations.dynamicAnimation.speed || 1);
+  const ease = morphEasing(w2);
   try {
     if (!gl.axisCharts && from.layout) {
-      transitionLayout(w, from.layout, { driven: /* @__PURE__ */ new Set(), duration, ease });
+      transitionLayout(w2, from.layout, { driven: /* @__PURE__ */ new Set(), duration, ease });
     }
-    tweenCircle(w, {
+    tweenCircle(w2, {
       from: from.circle,
       texts: from.texts,
       to,
@@ -15012,7 +15012,7 @@ function applyCircleTransition(w, { layout = true } = {}) {
       duration,
       ease
     });
-  } catch (_) {
+  } catch (_2) {
     if (gl.circleTween && !gl.circleTween.done) gl.circleTween.finish();
   }
 }
@@ -15029,8 +15029,8 @@ function fitsTheChart(from, graphical) {
   const over = (was, now) => now <= Math.max(0, was) + TOL;
   return over(-d2.l, -d2.l) && over(-d2.t, -d2.t) && over(d2.r - d2.W, d2.r - s2.width) && over(d2.b - d2.H, d2.b - s2.height);
 }
-function tweenCircle(w, { from: c0, texts, to, graphical, duration, ease }) {
-  const gl = w.globals;
+function tweenCircle(w2, { from: c0, texts, to, graphical, duration, ease }) {
+  const gl = w2.globals;
   const node = to.node;
   const c1 = { cx: to.cx, cy: to.cy, r: to.r };
   const sane = (c2) => [c2.cx, c2.cy, c2.r].every(Number.isFinite) && c2.r > 0;
@@ -15041,7 +15041,7 @@ function tweenCircle(w, { from: c0, texts, to, graphical, duration, ease }) {
     Math.abs(c0.r - c1.r)
   );
   if (travel < 0.5) return;
-  const lerp = (a2, b, e2) => a2 + (b - a2) * e2;
+  const lerp = (a2, b2, e2) => a2 + (b2 - a2) * e2;
   const base = node.getAttribute("transform");
   const finals = [];
   const writers = [];
@@ -15055,9 +15055,9 @@ function tweenCircle(w, { from: c0, texts, to, graphical, duration, ease }) {
       /** @type {Element | null} */
       el.parentNode
     );
-    const M = parent ? toPlot(parent, graphical) : null;
+    const M2 = parent ? toPlot(parent, graphical) : null;
     const now = textAt(el, graphical);
-    if (!M || !now) return;
+    if (!M2 || !now) return;
     const at2 = texts.get(key);
     const P0 = at2 != null ? at2 : {
       x: c0.cx + s0 * (now.x - c1.cx),
@@ -15066,28 +15066,28 @@ function tweenCircle(w, { from: c0, texts, to, graphical, duration, ease }) {
     };
     const own = el.getAttribute("transform");
     const opacity = el.getAttribute("opacity");
-    const Minv = M.inverse();
-    const origin = (el.getAttribute("transform-origin") || "").split(/[\s,]+/).map((v) => parseFloat(v));
+    const Minv = M2.inverse();
+    const origin = (el.getAttribute("transform-origin") || "").split(/[\s,]+/).map((v2) => parseFloat(v2));
     const [ox, oy] = origin.length === 2 && origin.every(Number.isFinite) ? origin : [0, 0];
     const fadeFrom = at2 ? at2.o : 0;
     writers.push((c2, s2, e2) => {
-      const P = { x: lerp(P0.x, now.x, e2), y: lerp(P0.y, now.y, e2) };
+      const P2 = { x: lerp(P0.x, now.x, e2), y: lerp(P0.y, now.y, e2) };
       const sigma = lerp(P0.k / now.k, 1, e2);
       const E = new DOMMatrix([
         sigma / s2,
         0,
         0,
         sigma / s2,
-        c1.cx + (P.x - c2.cx - sigma * now.x) / s2,
-        c1.cy + (P.y - c2.cy - sigma * now.y) / s2
+        c1.cx + (P2.x - c2.cx - sigma * now.x) / s2,
+        c1.cy + (P2.y - c2.cy - sigma * now.y) / s2
       ]);
-      let X = Minv.multiply(E).multiply(M);
+      let X2 = Minv.multiply(E).multiply(M2);
       if (ox || oy) {
-        X = new DOMMatrix().translate(-ox, -oy).multiply(X).translate(ox, oy);
+        X2 = new DOMMatrix().translate(-ox, -oy).multiply(X2).translate(ox, oy);
       }
       el.setAttribute(
         "transform",
-        `matrix(${X.a}, ${X.b}, ${X.c}, ${X.d}, ${X.e}, ${X.f}) ${own || ""}`.trim()
+        `matrix(${X2.a}, ${X2.b}, ${X2.c}, ${X2.d}, ${X2.e}, ${X2.f}) ${own || ""}`.trim()
       );
       if (fadeFrom < 0.999) el.setAttribute("opacity", String(lerp(fadeFrom, 1, e2)));
     });
@@ -15107,7 +15107,7 @@ function tweenCircle(w, { from: c0, texts, to, graphical, duration, ease }) {
     const dy = parseFloat(m2[2]);
     let wrote = own;
     let ours = true;
-    writers.push((_, s2) => {
+    writers.push((_2, s2) => {
       if (!ours) return;
       if (el.getAttribute("transform") !== wrote) {
         ours = false;
@@ -15151,13 +15151,13 @@ function tweenCircle(w, { from: c0, texts, to, graphical, duration, ease }) {
     writers.forEach((fn) => fn(c2, s2, e2));
   };
   gl.circleTween = token;
-  unlisten = landOnGesture(w, () => token.finish());
+  unlisten = landOnGesture(w2, () => token.finish());
   paint(0);
   const startAt = performance.now();
   const step = (now) => {
     var _a;
     if (token.done) return;
-    if (gl.isDestroyed || ((_a = w.dom.elGraphical) == null ? void 0 : _a.node) !== graphical || !graphical.contains(node)) {
+    if (gl.isDestroyed || ((_a = w2.dom.elGraphical) == null ? void 0 : _a.node) !== graphical || !graphical.contains(node)) {
       token.done = true;
       unlisten();
       if (gl.circleTween === token) gl.circleTween = null;
@@ -15176,9 +15176,9 @@ function tweenCircle(w, { from: c0, texts, to, graphical, duration, ease }) {
 const DL_GROUP_SEL = ".apexcharts-data-labels[data\\:dlKey]";
 const DL_TEXT_SEL = ".apexcharts-datalabel";
 const DL_TOTAL_SEL = ".apexcharts-datalabel-total[data\\:dlTotalKey]";
-function dataLabelMotionEnabled(w) {
+function dataLabelMotionEnabled(w2) {
   var _a, _b;
-  const dl = w.config.dataLabels;
+  const dl = w2.config.dataLabels;
   return !!(((_a = dl == null ? void 0 : dl.animate) == null ? void 0 : _a.enabled) || ((_b = dl == null ? void 0 : dl.countUp) == null ? void 0 : _b.enabled));
 }
 function decimalsOf(n2) {
@@ -15197,17 +15197,17 @@ function decimalsOf(n2) {
 }
 function writeLabel(textEl, s2) {
   const tspans = textEl.querySelectorAll("tspan");
-  [].concat(s2).forEach((v, i2) => {
+  [].concat(s2).forEach((v2, i2) => {
     const t2 = tspans.length ? tspans[i2] : textEl;
-    if (t2) t2.textContent = v;
+    if (t2) t2.textContent = v2;
   });
 }
-function captureDataLabels(w) {
-  const gl = w.globals;
+function captureDataLabels(w2) {
+  const gl = w2.globals;
   gl.prevDataLabels = null;
   if (!gl.axisCharts || !Environment.isBrowser()) return;
-  if (!dataLabelMotionEnabled(w)) return;
-  const root = w.dom.baseEl;
+  if (!dataLabelMotionEnabled(w2)) return;
+  const root = w2.dom.baseEl;
   if (!Utils$1.elementExists(root)) return;
   try {
     const map = /* @__PURE__ */ new Map();
@@ -15232,20 +15232,20 @@ function captureDataLabels(w) {
       });
     });
     gl.prevDataLabels = map.size ? map : null;
-  } catch (_) {
+  } catch (_2) {
     gl.prevDataLabels = null;
   }
 }
-function captureExitLabels(w) {
-  const gl = w.globals;
+function captureExitLabels(w2) {
+  const gl = w2.globals;
   gl.exitLabels = null;
   gl.riseLabels = null;
   const hiding = gl.collapsingSeriesIndices || [];
   const rising = gl.risingSeries || [];
   if (!hiding.length && !rising.length) return;
   if (!gl.axisCharts || !Environment.isBrowser()) return;
-  if (!lengthTransitionEnabled(w)) return;
-  const root = w.dom.baseEl;
+  if (!lengthTransitionEnabled(w2)) return;
+  const root = w2.dom.baseEl;
   if (!Utils$1.elementExists(root)) return;
   const frame = gl.prevStreamFrame;
   const out = [];
@@ -15280,24 +15280,24 @@ function captureExitLabels(w) {
         });
       });
     });
-  } catch (_) {
+  } catch (_2) {
     gl.exitLabels = null;
     return;
   }
   gl.exitLabels = out.length ? out : null;
 }
-const px = (v) => typeof v === "number" ? v : NaN;
+const px = (v2) => typeof v2 === "number" ? v2 : NaN;
 function withPill(text) {
   const prev = text.previousElementSibling;
   return prev && prev.tagName.toLowerCase() === "rect" ? [prev, text] : [text];
 }
-function nearestIndex(xs, x) {
+function nearestIndex(xs, x2) {
   let best = -1;
   let dist = Infinity;
   for (let k = 0; k < xs.length; k++) {
-    const v = xs[k];
-    if (v == null) continue;
-    const d2 = Math.abs(v - x);
+    const v2 = xs[k];
+    if (v2 == null) continue;
+    const d2 = Math.abs(v2 - x2);
     if (d2 < dist) {
       dist = d2;
       best = k;
@@ -15305,12 +15305,12 @@ function nearestIndex(xs, x) {
   }
   return best;
 }
-function riseLabels(w, rises) {
-  const gl = w.globals;
-  const root = w.dom.baseEl;
+function riseLabels(w2, rises) {
+  const gl = w2.globals;
+  const root = w2.dom.baseEl;
   if (!Utils$1.elementExists(root)) return;
-  const speed = Math.max(1, w.config.chart.animations.dynamicAnimation.speed || 1);
-  const ease = morphEasing(w);
+  const speed = Math.max(1, w2.config.chart.animations.dynamicAnimation.speed || 1);
+  const ease = morphEasing(w2);
   try {
     rises.forEach(({ oldX, oldY }, ri) => {
       var _a, _b;
@@ -15335,7 +15335,7 @@ function riseLabels(w, rises) {
         });
         place2(0);
         rafTween(
-          w,
+          w2,
           speed,
           ease,
           place2,
@@ -15347,29 +15347,29 @@ function riseLabels(w, rises) {
         );
       });
     });
-  } catch (_) {
+  } catch (_2) {
   }
 }
-function playExitLabels(w) {
+function playExitLabels(w2) {
   var _a;
-  const gl = w.globals;
+  const gl = w2.globals;
   const labels = gl.exitLabels;
   const rises = gl.riseLabels;
   gl.exitLabels = null;
   gl.riseLabels = null;
   if (!Environment.isBrowser()) return;
-  if (rises) riseLabels(w, rises);
+  if (rises) riseLabels(w2, rises);
   if (!labels) return;
-  const graphical = (_a = w.dom.elGraphical) == null ? void 0 : _a.node;
+  const graphical = (_a = w2.dom.elGraphical) == null ? void 0 : _a.node;
   if (!graphical) return;
-  const root = w.dom.baseEl;
+  const root = w2.dom.baseEl;
   const wrap = document.createElementNS("http://www.w3.org/2000/svg", "g");
   wrap.setAttribute("class", "apexcharts-label-exit");
   wrap.setAttribute("pointer-events", "none");
   graphical.appendChild(wrap);
-  const speed = Math.max(1, w.config.chart.animations.dynamicAnimation.speed || 1);
-  const morphEase = morphEasing(w);
-  const isHorizontal = !!w.globals.isBarHorizontal;
+  const speed = Math.max(1, w2.config.chart.animations.dynamicAnimation.speed || 1);
+  const morphEase = morphEasing(w2);
+  const isHorizontal = !!w2.globals.isBarHorizontal;
   let pending = 0;
   const done = () => {
     if (--pending <= 0) wrap.remove();
@@ -15417,7 +15417,7 @@ function playExitLabels(w) {
       );
       pending++;
       rafTween(
-        w,
+        w2,
         speed,
         ease,
         (eased) => {
@@ -15438,18 +15438,18 @@ function playExitLabels(w) {
         startAt
       );
     });
-  } catch (_) {
+  } catch (_2) {
   }
   if (!pending) wrap.remove();
 }
-function fadeIn(w, node, duration, ease) {
+function fadeIn(w2, node, duration, ease) {
   const style = (
     /** @type {any} */
     node.style
   );
   style.opacity = "0";
   rafTween(
-    w,
+    w2,
     duration,
     ease,
     (eased) => {
@@ -15460,7 +15460,7 @@ function fadeIn(w, node, duration, ease) {
     }
   );
 }
-function rideTo(w, { el, oldCx, oldCy, duration, ease, delay = 0 }) {
+function rideTo(w2, { el, oldCx, oldCy, duration, ease, delay = 0 }) {
   const anchor = el.hasAttribute("cx") ? el : el.querySelector(DL_TEXT_SEL);
   if (!anchor) return;
   const dx = oldCx - parseFloat(anchor.getAttribute("cx") || "");
@@ -15469,7 +15469,7 @@ function rideTo(w, { el, oldCx, oldCy, duration, ease, delay = 0 }) {
   if (Math.abs(dx) + Math.abs(dy) <= 0.5) return;
   const base = el.getAttribute("transform") || "";
   const start = () => rafTween(
-    w,
+    w2,
     duration,
     ease,
     (eased) => {
@@ -15483,22 +15483,22 @@ function rideTo(w, { el, oldCx, oldCy, duration, ease, delay = 0 }) {
   );
   el.setAttribute("transform", `translate(${dx} ${dy}) ${base}`.trim());
   if (delay > 0) {
-    startTweenLater(w, delay, start);
+    startTweenLater(w2, delay, start);
   } else {
     start();
   }
 }
-function countUpText(w, { el, from, to, formatter, fmtOpts, duration, ease, delay = 0 }) {
+function countUpText(w2, { el, from, to, formatter, fmtOpts, duration, ease, delay = 0 }) {
   if (!isFinite(from) || !isFinite(to)) return;
   if (Math.abs(to - from) <= 1e-9) return;
   const dec = Math.max(decimalsOf(from), decimalsOf(to));
-  const format = (v) => {
-    const rounded = Number(v.toFixed(dec));
+  const format = (v2) => {
+    const rounded = Number(v2.toFixed(dec));
     let out = rounded;
     if (typeof formatter === "function") {
       try {
         out = formatter(rounded, fmtOpts);
-      } catch (_) {
+      } catch (_2) {
         out = rounded;
       }
     }
@@ -15506,7 +15506,7 @@ function countUpText(w, { el, from, to, formatter, fmtOpts, duration, ease, dela
   };
   const final = el.cloneNode(true);
   const start = () => rafTween(
-    w,
+    w2,
     duration,
     ease,
     (eased) => {
@@ -15518,27 +15518,27 @@ function countUpText(w, { el, from, to, formatter, fmtOpts, duration, ease, dela
   );
   writeLabel(el, format(from));
   if (delay > 0) {
-    startTweenLater(w, delay, start);
+    startTweenLater(w2, delay, start);
   } else {
     start();
   }
 }
-function applyDataLabelTransition(w) {
+function applyDataLabelTransition(w2) {
   var _a, _b;
-  const gl = w.globals;
+  const gl = w2.globals;
   const prev = gl.prevDataLabels;
   gl.prevDataLabels = null;
   if (!prev || !gl.axisCharts || !Environment.isBrowser()) return;
-  if (!dataLabelMotionEnabled(w)) return;
-  if (!lengthTransitionEnabled(w)) return;
-  const root = w.dom.baseEl;
+  if (!dataLabelMotionEnabled(w2)) return;
+  if (!lengthTransitionEnabled(w2)) return;
+  const root = w2.dom.baseEl;
   if (!Utils$1.elementExists(root)) return;
-  const dl = w.config.dataLabels;
+  const dl = w2.config.dataLabels;
   const ride = !!((_a = dl.animate) == null ? void 0 : _a.enabled);
   const countUp = !!((_b = dl.countUp) == null ? void 0 : _b.enabled);
   const formatter = dl.formatter;
-  const duration = Math.max(1, w.config.chart.animations.dynamicAnimation.speed || 1);
-  const ease = morphEasing(w);
+  const duration = Math.max(1, w2.config.chart.animations.dynamicAnimation.speed || 1);
+  const ease = morphEasing(w2);
   try {
     root.querySelectorAll(DL_GROUP_SEL).forEach((group) => {
       const key = group.getAttribute("data:dlKey");
@@ -15549,7 +15549,7 @@ function applyDataLabelTransition(w) {
       const delay = parseInt(group.getAttribute("data:dlDelay") || "0", 10) || 0;
       if (ride) {
         if (old && isFinite(old.cx) && isFinite(old.cy)) {
-          rideTo(w, {
+          rideTo(w2, {
             el: group,
             oldCx: old.cx,
             oldCy: old.cy,
@@ -15558,13 +15558,13 @@ function applyDataLabelTransition(w) {
             delay
           });
         } else if (!old) {
-          fadeIn(w, group, duration, ease);
+          fadeIn(w2, group, duration, ease);
         }
       }
       if (countUp && old) {
         const realIndex = parseInt(key, 10);
         const j = parseInt(group.getAttribute("data:dlJ") || "", 10);
-        countUpText(w, {
+        countUpText(w2, {
           el: textEl,
           from: old.val,
           to: parseFloat(group.getAttribute("data:dlVal") || ""),
@@ -15572,10 +15572,10 @@ function applyDataLabelTransition(w) {
           // The formatter opts don't change between tween frames (only the
           // value does), so build them once per label instead of spreading all
           // of `w` on every frame. Same shape the bar formatter gets.
-          fmtOpts: __spreadProps(__spreadValues({}, w), {
+          fmtOpts: __spreadProps(__spreadValues({}, w2), {
             seriesIndex: realIndex,
             dataPointIndex: isFinite(j) ? j : 0,
-            w
+            w: w2
           }),
           duration,
           ease,
@@ -15583,7 +15583,7 @@ function applyDataLabelTransition(w) {
         });
       }
     });
-    const totalFormatter = w.config.plotOptions.bar.dataLabels.total.formatter || formatter;
+    const totalFormatter = w2.config.plotOptions.bar.dataLabels.total.formatter || formatter;
     root.querySelectorAll(DL_TOTAL_SEL).forEach((el) => {
       const key = el.getAttribute("data:dlTotalKey");
       if (!key) return;
@@ -15591,26 +15591,26 @@ function applyDataLabelTransition(w) {
       if (!old) return;
       const delay = parseInt(el.getAttribute("data:dlDelay") || "0", 10) || 0;
       if (ride && isFinite(old.cx) && isFinite(old.cy)) {
-        rideTo(w, { el, oldCx: old.cx, oldCy: old.cy, duration, ease, delay });
+        rideTo(w2, { el, oldCx: old.cx, oldCy: old.cy, duration, ease, delay });
       }
       if (countUp) {
         const realIndex = parseInt(
           el.getAttribute("data:dlTotalSeries") || key,
           10
         );
-        countUpText(w, {
+        countUpText(w2, {
           el,
           from: old.val,
           to: parseFloat(el.getAttribute("data:dlTotalVal") || ""),
           formatter: totalFormatter,
-          fmtOpts: __spreadProps(__spreadValues({}, w), { seriesIndex: realIndex, dataPointIndex: 0, w }),
+          fmtOpts: __spreadProps(__spreadValues({}, w2), { seriesIndex: realIndex, dataPointIndex: 0, w: w2 }),
           duration,
           ease,
           delay
         });
       }
     });
-  } catch (_) {
+  } catch (_2) {
   }
 }
 const _Series = class _Series {
@@ -15618,21 +15618,21 @@ const _Series = class _Series {
    * @param {import('../types/internal').ChartStateW} w
    * @param {{ toggleDataSeries?: Function, revertDefaultAxisMinMax?: Function, updateSeries?: Function }} [callbacks]
    */
-  constructor(w, {
+  constructor(w2, {
     toggleDataSeries = void 0,
     revertDefaultAxisMinMax = void 0,
     updateSeries = void 0
   } = {}) {
-    this.w = w;
+    this.w = w2;
     this._toggleDataSeries = toggleDataSeries || null;
     this._revertDefaultAxisMinMax = revertDefaultAxisMinMax || null;
     this._updateSeries = updateSeries || null;
     this.legendInactiveClass = "legend-mouseover-inactive";
   }
   clearSeriesCache() {
-    const w = this.w;
-    if (w.globals.cachedSelectors) {
-      delete w.globals.cachedSelectors.highlightSeriesEls;
+    const w2 = this.w;
+    if (w2.globals.cachedSelectors) {
+      delete w2.globals.cachedSelectors.highlightSeriesEls;
     }
   }
   /**
@@ -15662,7 +15662,7 @@ const _Series = class _Series {
    * @param {any} elSeries
    * @param {number} index
    */
-  static addCollapsedClassToSeries(w, elSeries, index) {
+  static addCollapsedClassToSeries(w2, elSeries, index) {
     let collapsed = false;
     function iterateOnAllCollapsedSeries(series) {
       for (let cs = 0; cs < series.length; cs++) {
@@ -15672,13 +15672,13 @@ const _Series = class _Series {
         }
       }
     }
-    iterateOnAllCollapsedSeries(w.globals.collapsedSeries);
-    iterateOnAllCollapsedSeries(w.globals.ancillaryCollapsedSeries);
+    iterateOnAllCollapsedSeries(w2.globals.collapsedSeries);
+    iterateOnAllCollapsedSeries(w2.globals.ancillaryCollapsedSeries);
     if (!collapsed) return;
-    if ((w.globals.collapsingSeriesIndices || []).indexOf(index) === -1) return;
+    if ((w2.globals.collapsingSeriesIndices || []).indexOf(index) === -1) return;
     elSeries.node.classList.add("apexcharts-series-collapsing");
     if (!Environment.isBrowser()) return;
-    _Series.afterCollapseHold(w, () => {
+    _Series.afterCollapseHold(w2, () => {
       elSeries.node.classList.remove("apexcharts-series-collapsing");
     });
   }
@@ -15689,10 +15689,10 @@ const _Series = class _Series {
    * @param {import('../types/internal').ChartStateW} w
    * @param {() => void} fn
    */
-  static afterCollapseHold(w, fn) {
-    const anim = w.config.chart.animations;
+  static afterCollapseHold(w2, fn) {
+    const anim = w2.config.chart.animations;
     setTimeout(
-      () => w.globals.isDestroyed || fn(),
+      () => w2.globals.isDestroyed || fn(),
       (anim.dynamicAnimation.speed || 0) + (anim.speed || 0) + 100
     );
   }
@@ -15744,7 +15744,7 @@ const _Series = class _Series {
    * @param {import('../types/internal').ChartStateW} w
    * @param {any} graphs the renderer output: one element or an array
    */
-  static settleCollapsedShapes(w, graphs) {
+  static settleCollapsedShapes(w2, graphs) {
     var _a;
     const roots = (Array.isArray(graphs) ? graphs : [graphs]).map((g2) => g2 && g2.node ? g2.node : g2).filter((n2) => n2 && typeof n2.querySelectorAll === "function");
     const groups = [];
@@ -15759,7 +15759,7 @@ const _Series = class _Series {
     });
     if (!groups.length && !leaving.length) return;
     const clearGroup = (g2) => {
-      if (w.globals.isDestroyed) return;
+      if (w2.globals.isDestroyed) return;
       g2.classList.remove("apexcharts-series-collapsing");
       g2.querySelectorAll(
         ".apexcharts-marker-exit, .apexcharts-bar-ghost"
@@ -15771,14 +15771,14 @@ const _Series = class _Series {
     const clearLeaving = () => {
       leaving.forEach((el) => el.remove());
     };
-    const anim = w.config.chart.animations;
-    const animating = Environment.isBrowser() && anim.enabled && w.globals.shouldAnimate !== false && (!w.globals.dataChanged || anim.dynamicAnimation.enabled);
+    const anim = w2.config.chart.animations;
+    const animating = Environment.isBrowser() && anim.enabled && w2.globals.shouldAnimate !== false && (!w2.globals.dataChanged || anim.dynamicAnimation.enabled);
     if (!animating) {
       clearLeaving();
       groups.forEach(clearGroup);
       return;
     }
-    const tweens = (_a = w.globals.morphBatch) == null ? void 0 : _a.series;
+    const tweens = (_a = w2.globals.morphBatch) == null ? void 0 : _a.series;
     const timed = [];
     groups.forEach((g2) => {
       const ri = g2.getAttribute("data:realIndex");
@@ -15793,7 +15793,7 @@ const _Series = class _Series {
         clearGroup(g2);
       };
     });
-    _Series.afterCollapseHold(w, () => {
+    _Series.afterCollapseHold(w2, () => {
       clearLeaving();
       timed.forEach(clearGroup);
     });
@@ -15862,43 +15862,43 @@ const _Series = class _Series {
    * reconcile, which is a separate piece of work.
    */
   prepareDataUpdate() {
-    const w = this.w;
+    const w2 = this.w;
     this.clearSeriesCache();
-    w.globals.previousPaths = [];
-    if (!w.globals.axisCharts) {
-      w.globals.collapsedSeries = [];
-      w.globals.ancillaryCollapsedSeries = [];
-      w.globals.collapsedSeriesIndices = [];
-      w.globals.ancillaryCollapsedSeriesIndices = [];
+    w2.globals.previousPaths = [];
+    if (!w2.globals.axisCharts) {
+      w2.globals.collapsedSeries = [];
+      w2.globals.ancillaryCollapsedSeries = [];
+      w2.globals.collapsedSeriesIndices = [];
+      w2.globals.ancillaryCollapsedSeriesIndices = [];
     }
   }
   resetSeries(shouldUpdateChart = true, shouldResetZoom = true, shouldResetCollapsed = true) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     this.clearSeriesCache();
-    let series = Utils$1.clone(w.globals._initialSeriesPeek);
+    let series = Utils$1.clone(w2.globals._initialSeriesPeek);
     if (!Array.isArray(series)) {
-      series = Utils$1.clone(w.config.series) || [];
+      series = Utils$1.clone(w2.config.series) || [];
     }
-    w.globals.previousPaths = [];
+    w2.globals.previousPaths = [];
     if (shouldResetCollapsed) {
-      w.globals.collapsedSeries = [];
-      w.globals.ancillaryCollapsedSeries = [];
-      w.globals.collapsedSeriesIndices = [];
-      w.globals.ancillaryCollapsedSeriesIndices = [];
+      w2.globals.collapsedSeries = [];
+      w2.globals.ancillaryCollapsedSeries = [];
+      w2.globals.collapsedSeriesIndices = [];
+      w2.globals.ancillaryCollapsedSeriesIndices = [];
     } else {
       series = this.emptyCollapsedSeries(series);
     }
-    w.config.series = series;
+    w2.config.series = series;
     if (shouldUpdateChart) {
       if (shouldResetZoom) {
-        w.interact.zoomed = false;
+        w2.interact.zoomed = false;
         (_a = this._revertDefaultAxisMinMax) == null ? void 0 : _a.call(this);
       }
       (_b = this._updateSeries) == null ? void 0 : _b.call(
         this,
         series,
-        w.config.chart.animations.dynamicAnimation.enabled
+        w2.config.chart.animations.dynamicAnimation.enabled
       );
     }
   }
@@ -15927,9 +15927,9 @@ const _Series = class _Series {
    * @returns {string[]}
    */
   _deriveSeriesNames(list) {
-    const w = this.w;
-    const series = list || w.config.series || [];
-    const labels = w.config.labels || [];
+    const w2 = this.w;
+    const series = list || w2.config.series || [];
+    const labels = w2.config.labels || [];
     return series.map((s2, i2) => {
       if (s2 && typeof s2 === "object" && s2.name != null) return String(s2.name);
       return labels[i2] != null ? String(labels[i2]) : `series-${i2 + 1}`;
@@ -15954,9 +15954,9 @@ const _Series = class _Series {
    *   emptied in place at the end of this.
    */
   reconcileCollapsedByName(list) {
-    const w = this.w;
-    const gl = w.globals;
-    const target = list || w.config.series;
+    const w2 = this.w;
+    const gl = w2.globals;
+    const target = list || w2.config.series;
     const newNames = this._deriveSeriesNames(target);
     const reconcile = (records) => {
       const nextRecords = [];
@@ -16011,54 +16011,54 @@ const _Series = class _Series {
    */
   highlightSeries(seriesName) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const targetElement = this.getSeriesByName(seriesName);
     const realIndex = parseInt(
       (_a = targetElement == null ? void 0 : targetElement.getAttribute("data:realIndex")) != null ? _a : "",
       10
     );
     const cacheKey = "highlightSeriesEls";
-    let allSeriesEls = w.globals.cachedSelectors[cacheKey];
+    let allSeriesEls = w2.globals.cachedSelectors[cacheKey];
     if (!allSeriesEls) {
-      allSeriesEls = w.dom.baseEl.querySelectorAll(
+      allSeriesEls = w2.dom.baseEl.querySelectorAll(
         `.apexcharts-series, .apexcharts-datalabels, .apexcharts-yaxis`
       );
-      w.globals.cachedSelectors[cacheKey] = allSeriesEls;
+      w2.globals.cachedSelectors[cacheKey] = allSeriesEls;
     }
     let seriesEl = null;
     let dataLabelEl = null;
     let yaxisEl = null;
-    if (w.globals.axisCharts || w.config.chart.type === "radialBar") {
-      if (w.globals.axisCharts) {
-        seriesEl = w.dom.baseEl.querySelector(
+    if (w2.globals.axisCharts || w2.config.chart.type === "radialBar") {
+      if (w2.globals.axisCharts) {
+        seriesEl = w2.dom.baseEl.querySelector(
           `.apexcharts-series[data\\:realIndex='${realIndex}']`
         );
-        dataLabelEl = w.dom.baseEl.querySelector(
+        dataLabelEl = w2.dom.baseEl.querySelector(
           `.apexcharts-datalabels[data\\:realIndex='${realIndex}']`
         );
-        const yaxisIndex = w.globals.seriesYAxisReverseMap[realIndex];
-        yaxisEl = w.dom.baseEl.querySelector(
+        const yaxisIndex = w2.globals.seriesYAxisReverseMap[realIndex];
+        yaxisEl = w2.dom.baseEl.querySelector(
           `.apexcharts-yaxis[rel='${yaxisIndex}']`
         );
       } else {
-        seriesEl = w.dom.baseEl.querySelector(
+        seriesEl = w2.dom.baseEl.querySelector(
           `.apexcharts-series[rel='${realIndex + 1}']`
         );
       }
     } else {
-      seriesEl = w.dom.baseEl.querySelector(
+      seriesEl = w2.dom.baseEl.querySelector(
         `.apexcharts-series[rel='${realIndex + 1}'] path`
       );
     }
-    for (let se2 = 0; se2 < allSeriesEls.length; se2++) {
+    for (let se = 0; se < allSeriesEls.length; se++) {
       const serEl = (
         /** @type {Element} */
-        allSeriesEls[se2]
+        allSeriesEls[se]
       );
       serEl.classList.add(this.legendInactiveClass);
     }
     if (seriesEl) {
-      if (!w.globals.axisCharts) {
+      if (!w2.globals.axisCharts) {
         const parentEl = (
           /** @type {Element} */
           seriesEl.parentNode
@@ -16073,10 +16073,10 @@ const _Series = class _Series {
         yaxisEl.classList.remove(this.legendInactiveClass);
       }
     } else {
-      for (let se2 = 0; se2 < allSeriesEls.length; se2++) {
+      for (let se = 0; se < allSeriesEls.length; se++) {
         const serEl = (
           /** @type {Element} */
-          allSeriesEls[se2]
+          allSeriesEls[se]
         );
         serEl.classList.remove(this.legendInactiveClass);
       }
@@ -16090,17 +16090,17 @@ const _Series = class _Series {
    * @param {any} targetElement
    */
   toggleSeriesOnHover(e2, targetElement) {
-    const w = this.w;
+    const w2 = this.w;
     if (!targetElement) targetElement = e2.target;
     if (e2.type === "mousemove") {
       const realIndex = parseInt(targetElement.getAttribute("rel"), 10) - 1;
-      this.highlightSeries(w.seriesData.seriesNames[realIndex]);
+      this.highlightSeries(w2.seriesData.seriesNames[realIndex]);
     } else if (e2.type === "mouseout") {
-      const allSeriesEls = w.dom.baseEl.querySelectorAll(
+      const allSeriesEls = w2.dom.baseEl.querySelectorAll(
         `.apexcharts-series, .apexcharts-datalabels, .apexcharts-yaxis`
       );
-      for (let se2 = 0; se2 < allSeriesEls.length; se2++) {
-        allSeriesEls[se2].classList.remove(this.legendInactiveClass);
+      for (let se = 0; se < allSeriesEls.length; se++) {
+        allSeriesEls[se].classList.remove(this.legendInactiveClass);
       }
       this.canvasRestyle(null);
     }
@@ -16116,19 +16116,19 @@ const _Series = class _Series {
    * @param {'highlight'|'reset'} action
    */
   highlightRangeInSeries(rangeIndex, action) {
-    const w = this.w;
-    const t2 = w.config.chart.type === "treemap" ? "treemap" : "heatmap";
-    const allHeatMapElements = w.dom.baseEl.getElementsByClassName(
+    const w2 = this.w;
+    const t2 = w2.config.chart.type === "treemap" ? "treemap" : "heatmap";
+    const allHeatMapElements = w2.dom.baseEl.getElementsByClassName(
       `apexcharts-${t2}-rect`
     );
-    const ranges = w.config.plotOptions[t2].colorScale.ranges;
+    const ranges = w2.config.plotOptions[t2].colorScale.ranges;
     const range = ranges && ranges[rangeIndex];
     const reset = action === "reset";
     if (!reset && !range) return;
     const inRange = (el) => {
       var _a, _b;
       const val = Number(
-        (_b = el.getAttribute("val")) != null ? _b : (_a = w.seriesData.series[
+        (_b = el.getAttribute("val")) != null ? _b : (_a = w2.seriesData.series[
           /** @type {any} */
           el.getAttribute("i")
         ]) == null ? void 0 : _a[
@@ -16147,20 +16147,20 @@ const _Series = class _Series {
    * @param {string[]} chartTypes
    */
   getActiveConfigSeriesIndex(order = "asc", chartTypes = []) {
-    const w = this.w;
+    const w2 = this.w;
     let activeIndex = 0;
-    if (w.config.series.length > 1) {
-      const activeSeriesIndex = w.config.series.map((s2, index) => {
+    if (w2.config.series.length > 1) {
+      const activeSeriesIndex = w2.config.series.map((s2, index) => {
         const checkChartType = () => {
-          if (w.globals.comboCharts) {
-            return chartTypes.length === 0 || chartTypes.length && chartTypes.indexOf(s2.type || w.config.chart.type) > -1;
+          if (w2.globals.comboCharts) {
+            return chartTypes.length === 0 || chartTypes.length && chartTypes.indexOf(s2.type || w2.config.chart.type) > -1;
           }
           return true;
         };
         const hasData = (
           /** @type {any} */
           s2.data && /** @type {any} */
-          s2.data.length > 0 && w.globals.collapsedSeriesIndices.indexOf(index) === -1
+          s2.data.length > 0 && w2.globals.collapsedSeriesIndices.indexOf(index) === -1
         );
         return hasData && checkChartType() ? index : -1;
       });
@@ -16185,17 +16185,17 @@ const _Series = class _Series {
    * @returns {number[]}
    */
   getActiveConfigSeriesIndexByGroup(chartTypes = []) {
-    const w = this.w;
-    const groups = w.labelData.seriesGroups || [];
-    return groups.map((_, gi) => {
+    const w2 = this.w;
+    const groups = w2.labelData.seriesGroups || [];
+    return groups.map((_2, gi) => {
       let last = -1;
-      w.config.series.forEach(
+      w2.config.series.forEach(
         (s2, i2) => {
-          if (w.labelData.seriesGroupIndex[i2] !== gi) return;
-          if (w.globals.comboCharts && chartTypes.length && chartTypes.indexOf(s2.type || w.config.chart.type) === -1) {
+          if (w2.labelData.seriesGroupIndex[i2] !== gi) return;
+          if (w2.globals.comboCharts && chartTypes.length && chartTypes.indexOf(s2.type || w2.config.chart.type) === -1) {
             return;
           }
-          const hasData = s2.data && s2.data.length > 0 && w.globals.collapsedSeriesIndices.indexOf(i2) === -1;
+          const hasData = s2.data && s2.data.length > 0 && w2.globals.collapsedSeriesIndices.indexOf(i2) === -1;
           if (hasData) last = i2;
         }
       );
@@ -16203,10 +16203,10 @@ const _Series = class _Series {
     });
   }
   getBarSeriesIndices() {
-    const w = this.w;
-    if (w.globals.comboCharts) {
+    const w2 = this.w;
+    if (w2.globals.comboCharts) {
       return this.w.config.series.map((s2, i2) => {
-        const t2 = s2.type || w.config.chart.type;
+        const t2 = s2.type || w2.config.chart.type;
         return t2 === "bar" || t2 === "column" ? i2 : -1;
       }).filter((i2) => {
         return i2 !== -1;
@@ -16235,22 +16235,22 @@ const _Series = class _Series {
   }
   capturePreviousPaths() {
     var _a, _b, _c, _d, _e, _f, _g;
-    const w = this.w;
-    captureStreamFrame(w);
-    captureAxisChrome(w);
-    captureCircle(w);
-    captureDataLabels(w);
-    captureExitLabels(w);
-    (_a = w.highlightData) == null ? void 0 : _a.capture();
-    if (!w.globals.axisCharts) {
-      w.globals.previousPaths = w.seriesData.series;
+    const w2 = this.w;
+    captureStreamFrame(w2);
+    captureAxisChrome(w2);
+    captureCircle(w2);
+    captureDataLabels(w2);
+    captureExitLabels(w2);
+    (_a = w2.highlightData) == null ? void 0 : _a.capture();
+    if (!w2.globals.axisCharts) {
+      w2.globals.previousPaths = w2.seriesData.series;
       return;
     }
-    if (!Utils$1.elementExists(w.dom.baseEl)) {
-      w.globals.previousPaths = [];
+    if (!Utils$1.elementExists(w2.dom.baseEl)) {
+      w2.globals.previousPaths = [];
       return;
     }
-    w.globals.previousPaths = [];
+    w2.globals.previousPaths = [];
     function pushPaths(seriesEls, i2, type) {
       const paths = seriesEls[i2].childNodes;
       const dArr = {
@@ -16282,10 +16282,10 @@ const _Series = class _Series {
           });
         }
       }
-      w.globals.previousPaths.push(dArr);
+      w2.globals.previousPaths.push(dArr);
     }
     const getPaths = (chartType) => {
-      return w.dom.baseEl.querySelectorAll(
+      return w2.dom.baseEl.querySelectorAll(
         `.apexcharts-${chartType}-series .apexcharts-series`
       );
     };
@@ -16306,8 +16306,8 @@ const _Series = class _Series {
         pushPaths(paths, p2, type);
       }
     });
-    const heatTreeSeries = w.dom.baseEl.querySelectorAll(
-      `.apexcharts-${w.config.chart.type} .apexcharts-series`
+    const heatTreeSeries = w2.dom.baseEl.querySelectorAll(
+      `.apexcharts-${w2.config.chart.type} .apexcharts-series`
     );
     if (heatTreeSeries.length > 0) {
       const byIndex = {};
@@ -16320,7 +16320,7 @@ const _Series = class _Series {
       for (let h2 = 0; h2 < heatTreeSeries.length; h2++) {
         const g2 = byIndex[h2];
         const within = (sel) => g2 ? g2.querySelectorAll(sel) : [];
-        const seriesEls = within(`.apexcharts-${w.config.chart.type}-rect`);
+        const seriesEls = within(`.apexcharts-${w2.config.chart.type}-rect`);
         const dArr = [];
         const labelled = /* @__PURE__ */ new Map();
         const fading = /* @__PURE__ */ new Set();
@@ -16337,10 +16337,10 @@ const _Series = class _Series {
           }
         );
         for (let i2 = 0; i2 < seriesEls.length; i2++) {
-          const getAttr = (x) => {
+          const getAttr = (x2) => {
             return (
               /** @type {Element} */
-              seriesEls[i2].getAttribute(x)
+              seriesEls[i2].getAttribute(x2)
             );
           };
           const rect = {
@@ -16362,12 +16362,12 @@ const _Series = class _Series {
           if (Number.isFinite(j) && j >= 0) dArr[j] = entry;
           else dArr.push(entry);
         }
-        w.globals.previousPaths.push(dArr);
+        w2.globals.previousPaths.push(dArr);
       }
     }
     const parents = /* @__PURE__ */ new Map();
-    if (w.config.chart.type === "treemap") {
-      w.dom.baseEl.querySelectorAll(".apexcharts-treemap-parent-rect[data\\:key]").forEach((el) => {
+    if (w2.config.chart.type === "treemap") {
+      w2.dom.baseEl.querySelectorAll(".apexcharts-treemap-parent-rect[data\\:key]").forEach((el) => {
         var _a2, _b2, _c2, _d2;
         const box = ["x", "y", "width", "height"].map(
           (a2) => {
@@ -16408,10 +16408,10 @@ const _Series = class _Series {
         }
       });
     }
-    w.globals.prevTreemapParents = parents.size ? parents : null;
-    w.globals.prevTreemapView = null;
-    if (w.config.chart.type === "treemap" && w.globals.treemapZoom) {
-      const view = w.dom.baseEl.querySelector(".apexcharts-treemap");
+    w2.globals.prevTreemapParents = parents.size ? parents : null;
+    w2.globals.prevTreemapView = null;
+    if (w2.config.chart.type === "treemap" && w2.globals.treemapZoom) {
+      const view = w2.dom.baseEl.querySelector(".apexcharts-treemap");
       if (view) {
         const copy = (
           /** @type {Element} */
@@ -16426,7 +16426,7 @@ const _Series = class _Series {
             const m2 = /^url\(#([^)]+)\)$/.exec(el.getAttribute(a2) || "");
             if (!m2) return;
             if (!defs.has(m2[1])) {
-              const src = w.dom.baseEl.querySelector(`[id="${m2[1]}"]`);
+              const src = w2.dom.baseEl.querySelector(`[id="${m2[1]}"]`);
               if (!src) return;
               const c2 = (
                 /** @type {Element} */
@@ -16447,42 +16447,42 @@ const _Series = class _Series {
           defs.forEach((c2) => holder.appendChild(c2));
           copy.appendChild(holder);
         }
-        w.globals.prevTreemapView = copy;
+        w2.globals.prevTreemapView = copy;
       }
     }
   }
   clearPreviousPaths() {
-    const w = this.w;
-    w.globals.previousPaths = [];
-    w.globals.allSeriesCollapsed = false;
+    const w2 = this.w;
+    w2.globals.previousPaths = [];
+    w2.globals.allSeriesCollapsed = false;
   }
   handleNoData() {
-    const w = this.w;
+    const w2 = this.w;
     const me2 = this;
-    const noDataOpts = w.config.noData;
+    const noDataOpts = w2.config.noData;
     const graphics = new Graphics(me2.w);
-    let x = w.globals.svgWidth / 2;
-    let y2 = w.globals.svgHeight / 2;
+    let x2 = w2.globals.svgWidth / 2;
+    let y2 = w2.globals.svgHeight / 2;
     let textAnchor = "middle";
-    w.globals.noData = true;
-    w.globals.animationEnded = true;
+    w2.globals.noData = true;
+    w2.globals.animationEnded = true;
     if (noDataOpts.align === "left") {
-      x = 10;
+      x2 = 10;
       textAnchor = "start";
     } else if (noDataOpts.align === "right") {
-      x = w.globals.svgWidth - 10;
+      x2 = w2.globals.svgWidth - 10;
       textAnchor = "end";
     }
     if (noDataOpts.verticalAlign === "top") {
       y2 = 50;
     } else if (noDataOpts.verticalAlign === "bottom") {
-      y2 = w.globals.svgHeight - 50;
+      y2 = w2.globals.svgHeight - 50;
     }
-    x = x + noDataOpts.offsetX;
+    x2 = x2 + noDataOpts.offsetX;
     y2 = y2 + parseInt(noDataOpts.style.fontSize, 10) + 2 + noDataOpts.offsetY;
     if (noDataOpts.text !== void 0 && noDataOpts.text !== "") {
       const titleText = graphics.drawText({
-        x,
+        x: x2,
         y: y2,
         text: noDataOpts.text,
         textAnchor,
@@ -16492,7 +16492,7 @@ const _Series = class _Series {
         opacity: 1,
         cssClass: "apexcharts-text-nodata"
       });
-      w.dom.Paper.add(titleText);
+      w2.dom.Paper.add(titleText);
     }
   }
   // When user clicks on legends, the collapsed series is filled with [0,0,0,...,0]
@@ -16501,10 +16501,10 @@ const _Series = class _Series {
    * @param {any[]} series
    */
   setNullSeriesToZeroValues(series) {
-    const w = this.w;
+    const w2 = this.w;
     for (let sl = 0; sl < series.length; sl++) {
       if (series[sl].length === 0) {
-        for (let j = 0; j < series[w.globals.maxValsInArrayIndex].length; j++) {
+        for (let j = 0; j < series[w2.globals.maxValsInArrayIndex].length; j++) {
           series[sl].push(0);
         }
       }
@@ -16513,15 +16513,15 @@ const _Series = class _Series {
   }
   hasAllSeriesEqualX() {
     let equalLen = true;
-    const w = this.w;
-    const sx = w.seriesData.seriesX.filter((x) => x == null ? void 0 : x.length);
+    const w2 = this.w;
+    const sx = w2.seriesData.seriesX.filter((x2) => x2 == null ? void 0 : x2.length);
     for (let i2 = 1; equalLen && i2 < sx.length; i2++) {
       const a2 = sx[0];
-      const b = sx[i2];
-      const n2 = a2 === b ? 0 : Math.min(a2.length, b.length);
-      for (let j = 0; equalLen && j < n2; j++) equalLen = a2[j] === b[j];
+      const b2 = sx[i2];
+      const n2 = a2 === b2 ? 0 : Math.min(a2.length, b2.length);
+      for (let j = 0; equalLen && j < n2; j++) equalLen = a2[j] === b2[j];
     }
-    w.globals.allSeriesHasEqualX = equalLen;
+    w2.globals.allSeriesHasEqualX = equalLen;
     return equalLen;
   }
 };
@@ -16563,33 +16563,38 @@ function a(t2) {
   const e2 = l(t2);
   return e2 ? i[e2] : null;
 }
-const c = "APEX-", u = /* @__PURE__ */ new Date("2027-07-31T00:00:00Z"), d = "__apex_license_v1__";
-function f() {
-  const t2 = globalThis;
-  let e2 = t2[d];
-  return e2 || (e2 = { key: null, listeners: /* @__PURE__ */ new Set(), result: null }, t2[d] = e2), e2;
+const c = "https://apexcharts.com/community-key/", u = /^\d{4}-\d{2}-\d{2}$/;
+function d(t2) {
+  if ("string" != typeof t2 || !u.test(t2)) return null;
+  const e2 = Date.parse(t2);
+  return Number.isNaN(e2) ? null : new Date(e2).toISOString().slice(0, 10) === t2 ? t2 : null;
 }
-const h = class {
+const f = "APEX-", h = "APEX2-", p = "community", m = ["plan", "issueDate", "expiryDate", "sig"], g$2 = /^[A-Za-z0-9_-]+$/, y = /* @__PURE__ */ new Date("2027-07-31T00:00:00Z"), v = "__apex_license_v1__";
+function b() {
+  const t2 = globalThis;
+  let e2 = t2[v];
+  return e2 || (e2 = { key: null, listeners: /* @__PURE__ */ new Set(), result: null }, t2[v] = e2), e2;
+}
+const w = class {
   static get licenseKey() {
-    return f().key;
+    return b().key;
   }
   static set licenseKey(t2) {
-    f().key = t2;
+    b().key = t2;
   }
   static get listeners() {
-    return f().listeners;
-  }
-  static get validationResult() {
-    return f().result;
+    return b().listeners;
   }
   static set validationResult(t2) {
-    f().result = t2;
+    b().result = t2;
   }
   static getKey() {
     return this.licenseKey;
   }
   static getLicenseStatus() {
-    return this.licenseKey ? (this.validationResult = this.validateKey(this.licenseKey), this.validationResult) : { expired: false, signatureVerified: false, valid: false };
+    if (!this.licenseKey) return { expired: false, signatureVerified: false, valid: false };
+    const t2 = this.validateKey(this.licenseKey);
+    return this.validationResult = t2, t2;
   }
   static isKeyValid(t2) {
     return !!t2 && this.validateKey(t2).valid;
@@ -16604,21 +16609,21 @@ const h = class {
   }
   static setLicense(t2) {
     var _a;
-    var r2, s2, i2, o2, c2;
+    var r2, s2, i2, o2;
     if (!t2) return this.licenseKey = null, void this.publish({ expired: false, signatureVerified: false, valid: false });
-    const u2 = this.validateKey(t2);
-    if (u2.valid || t2 === this.licenseKey || !(null == (r2 = this.validationResult) ? void 0 : r2.valid)) {
-      if (u2.valid && t2 !== this.licenseKey && this.licenseKey) {
-        const t3 = this.getLicenseStatus(), e2 = t3.valid ? a(null == (s2 = t3.data) ? void 0 : s2.plan) : null, r3 = a(null == (i2 = u2.data) ? void 0 : i2.plan);
-        if (null !== e2 && null !== r3 && r3 < e2) return void n(`[Apex] Ignoring license key: its plan (${l(null == (o2 = u2.data) ? void 0 : o2.plan)}) is lower than ${l(null == (c2 = t3.data) ? void 0 : c2.plan)}, the plan of the license already active on this page. Call setLicense("") first to replace it with a lower plan.`);
+    const c2 = this.validateKey(t2);
+    if (c2.valid || t2 === this.licenseKey || !this.getLicenseStatus().valid) {
+      if (c2.valid && t2 !== this.licenseKey && this.licenseKey) {
+        const t3 = this.getLicenseStatus(), e2 = t3.valid ? a(null == (r2 = t3.data) ? void 0 : r2.plan) : null, u2 = a(null == (s2 = c2.data) ? void 0 : s2.plan);
+        if (null !== e2 && null !== u2 && u2 < e2) return void n(`[Apex] Ignoring license key: its plan (${l(null == (i2 = c2.data) ? void 0 : i2.plan)}) is lower than ${l(null == (o2 = t3.data) ? void 0 : o2.plan)}, the plan of the license already active on this page. Call setLicense("") first to replace it with a lower plan.`);
       }
-      this.licenseKey = t2, this.publish(u2), u2.valid || e(`[Apex] ${u2.message}`);
-    } else n(`[Apex] Ignoring license key: ${(_a = u2.message) != null ? _a : "it is not valid"} A valid license is already active on this page.`);
+      this.licenseKey = t2, this.publish(c2), c2.valid || e(`[Apex] ${c2.message}`);
+    } else n(`[Apex] Ignoring license key: ${(_a = c2.message) != null ? _a : "it is not valid"} A valid license is already active on this page.`);
   }
   static validateKey(t2) {
     const e2 = this.parseKey(t2), n2 = this.validateStructure(t2, e2);
     if (!n2.valid || !(null == e2 ? void 0 : e2.signature)) return n2;
-    const r2 = this.verdicts.get(t2);
+    const r2 = this.verdicts.get(this.verdictKey(e2, t2));
     return false === r2 ? { data: e2.data, expired: false, message: "Invalid license key. The license signature does not verify.", signatureVerified: true, valid: false } : (void 0 === r2 && this.verifySignature(t2, e2, n2), __spreadProps(__spreadValues({}, n2), { signatureVerified: true === r2 }));
   }
   static _resetSignatureState() {
@@ -16635,6 +16640,11 @@ const h = class {
     const e2 = t2.domains && t2.domains.length > 0 ? t2.domains.join(",") : "";
     return `v1|${t2.issueDate}|${t2.expiryDate}|${t2.plan}|${e2}`;
   }
+  static canonicalPayloadV2(t2) {
+    var _a;
+    const e2 = t2.domains && t2.domains.length > 0 ? t2.domains.join(",") : "";
+    return `v2|${t2.issueDate}|${t2.expiryDate}|${t2.plan}|${e2}|${(_a = t2.project) != null ? _a : ""}`;
+  }
   static notify(t2) {
     for (const e2 of this.listeners) try {
       e2(t2);
@@ -16642,25 +16652,47 @@ const h = class {
     }
   }
   static parseKey(t2) {
-    if ("string" != typeof t2 || !t2.startsWith(c)) return null;
+    if ("string" != typeof t2) return null;
+    if (t2.startsWith(h)) return this.parseKeyV2(t2.slice(6));
+    if (!t2.startsWith(f)) return null;
     const e2 = t2.slice(5);
     if (!e2) return null;
     try {
       const t3 = new TextDecoder().decode(this.base64ToBytes(e2)), n2 = JSON.parse(t3);
-      return n2.issueDate && n2.expiryDate && n2.plan ? { data: { domains: Array.isArray(n2.domains) ? n2.domains : void 0, expiryDate: n2.expiryDate, issueDate: n2.issueDate, plan: n2.plan, valid: true }, signature: "string" == typeof n2.sig && n2.sig ? n2.sig : null } : null;
+      return n2.issueDate && n2.expiryDate && n2.plan ? { data: { domains: Array.isArray(n2.domains) ? n2.domains : void 0, expiryDate: n2.expiryDate, issueDate: n2.issueDate, plan: n2.plan, valid: true }, format: "v1", signature: "string" == typeof n2.sig && n2.sig ? n2.sig : null } : null;
     } catch (e3) {
       return null;
     }
+  }
+  static parseKeyV2(t2) {
+    const e2 = t2.split(".");
+    if (2 !== e2.length || !e2.every(((t3) => g$2.test(t3)))) return null;
+    const [n2, r2] = e2;
+    try {
+      const t3 = JSON.parse(new TextDecoder().decode(this.base64ToBytes(n2)));
+      if (!t3 || "object" != typeof t3 || Array.isArray(t3)) return null;
+      const e3 = t3;
+      if (m.some(((t4) => Object.prototype.hasOwnProperty.call(e3, t4)))) return null;
+      const { domains: s2, exp: i2, iat: o2, project: l2, tier: a2, v: c2 } = e3, u2 = (t4) => null !== d(t4), f2 = (t4) => "string" == typeof t4 && "" !== t4 && !t4.includes("|") && !t4.includes(",");
+      return 2 === c2 && a2 === p && u2(o2) && u2(i2) && ((void 0 === l2 || f2(l2)) && (void 0 === s2 || Array.isArray(s2) && s2.every(f2))) ? { data: __spreadProps(__spreadValues({ domains: s2, expiryDate: i2, issueDate: o2, plan: p }, void 0 === l2 ? {} : { project: l2 }), { valid: true }), format: "v2", signature: r2 } : null;
+    } catch (e3) {
+      return null;
+    }
+  }
+  static verdictKey(t2, e2) {
+    return `${t2.format}:${e2}`;
   }
   static publish(t2) {
     this.validationResult = t2, this.notify(t2);
   }
   static validateStructure(t2, e2) {
     const n2 = (t3) => ({ expired: false, message: t3, signatureVerified: false, valid: false });
-    if ("string" != typeof t2 || !t2.startsWith(c)) return n2('Invalid license key format. License key must start with "APEX-".');
+    if ("string" != typeof t2 || !t2.startsWith(f) && !t2.startsWith(h)) return n2('Invalid license key format. License key must start with "APEX-" or "APEX2-".');
     if (!e2) return n2("Invalid license key. Unable to decode license data.");
-    const { data: r2, signature: s2 } = e2;
-    if (!s2 && /* @__PURE__ */ new Date() >= u) return n2("This license key is in the old unsigned format, which is no longer accepted. Please request a replacement key.");
+    const { data: r2, format: s2, signature: i2 } = e2;
+    if ("v1" === s2 && l(r2.plan) === p) return n2("Invalid license key. Community keys use the APEX2 format.");
+    if ("v2" === s2 && !i2) return n2("Invalid license key. Unable to decode license data.");
+    if (!i2 && /* @__PURE__ */ new Date() >= y) return n2("This license key is in the old unsigned format, which is no longer accepted. Please request a replacement key.");
     if (new Date(r2.expiryDate) < /* @__PURE__ */ new Date()) return { data: r2, expired: true, message: `License expired on ${r2.expiryDate}. Please renew your license.`, signatureVerified: false, valid: false };
     if (r2.domains && r2.domains.length > 0) {
       const t3 = "undefined" == typeof location ? "" : location.hostname;
@@ -16671,53 +16703,54 @@ const h = class {
   static verifySignature(t2, r2, s2) {
     return __async(this, null, function* () {
       var i2;
-      if (this.verifying.has(t2) || this.verdicts.has(t2)) return;
-      this.verifying.add(t2);
-      const o2 = this.epoch, l2 = null == (i2 = globalThis.crypto) ? void 0 : i2.subtle;
-      if (!l2 || 0 === this.publicKeysSpki.length) return this.verifying.delete(t2), void (this.warnedUnverifiable || (this.warnedUnverifiable = true, n(l2 ? "[Apex] No license signing key is configured in this build, so license signatures cannot be verified." : "[Apex] Web Crypto is unavailable (a secure context is required), so the license signature cannot be verified.")));
-      const a2 = new TextEncoder().encode(this.canonicalPayload(r2.data));
-      let c2 = false;
-      for (const t3 of this.publicKeysSpki) {
+      const o2 = this.verdictKey(r2, t2);
+      if (this.verifying.has(o2) || this.verdicts.has(o2)) return;
+      this.verifying.add(o2);
+      const l2 = this.epoch, a2 = null == (i2 = globalThis.crypto) ? void 0 : i2.subtle, c2 = "v2" === r2.format ? this.publicKeysSpkiV2 : this.publicKeysSpki, u2 = "v2" === r2.format ? this.canonicalPayloadV2(r2.data) : this.canonicalPayload(r2.data);
+      if (!a2 || 0 === c2.length) return this.verifying.delete(o2), void (this.warnedUnverifiable || (this.warnedUnverifiable = true, n(a2 ? "[Apex] No license signing key is configured in this build, so license signatures cannot be verified." : "[Apex] Web Crypto is unavailable (a secure context is required), so the license signature cannot be verified.")));
+      const d2 = new TextEncoder().encode(u2);
+      let f2 = false;
+      for (const t3 of c2) {
         try {
-          const e2 = yield l2.importKey("spki", this.base64ToBytes(t3), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-          c2 = yield l2.verify({ hash: "SHA-256", name: "ECDSA" }, e2, this.base64ToBytes(r2.signature), a2);
+          const e2 = yield a2.importKey("spki", this.base64ToBytes(t3), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+          f2 = yield a2.verify({ hash: "SHA-256", name: "ECDSA" }, e2, this.base64ToBytes(r2.signature), d2);
         } catch (e2) {
-          c2 = false;
+          f2 = false;
         }
-        if (c2) break;
+        if (f2) break;
       }
-      if (this.verifying.delete(t2), this.epoch !== o2) return;
-      if (this.verdicts.set(t2, c2), c2) {
+      if (this.verifying.delete(o2), this.epoch !== l2) return;
+      if (this.verdicts.set(o2, f2), f2) {
         const e2 = __spreadProps(__spreadValues({}, s2), { signatureVerified: true });
         return void (this.licenseKey === t2 ? this.publish(e2) : this.notify(e2));
       }
-      const u2 = "Invalid license key. The license signature does not verify.", d2 = { data: r2.data, expired: false, message: u2, signatureVerified: true, valid: false };
-      this.licenseKey === t2 ? this.publish(d2) : this.notify(d2), e(`[Apex] ${u2}`);
+      const h2 = "Invalid license key. The license signature does not verify.", p2 = { data: r2.data, expired: false, message: h2, signatureVerified: true, valid: false };
+      this.licenseKey === t2 ? this.publish(p2) : this.notify(p2), e(`[Apex] ${h2}`);
     });
   }
 };
-h.publicKeysSpki = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQIaK9UMD6n0oR/FIy8QdL0uSzKMQlf1BB+tOrji4/WuHsyRNxeDhVykoSsNURozMi1xhmqWvBH1L//xIfugTPA=="], h.verdicts = /* @__PURE__ */ new Map(), h.verifying = /* @__PURE__ */ new Set(), h.warnedUnverifiable = false, h.epoch = 0;
-let m = h;
-const p = /* @__PURE__ */ new Set();
-function g$2() {
+w.publicKeysSpki = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQIaK9UMD6n0oR/FIy8QdL0uSzKMQlf1BB+tOrji4/WuHsyRNxeDhVykoSsNURozMi1xhmqWvBH1L//xIfugTPA=="], w.publicKeysSpkiV2 = ["MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEpwDNdz3w4I6jQrorDPkW0LgWIfCaESxKjuVBkXyEHudbaUyTl0bctdy8MRzuzjG6O6ASom8jlL9GmoZflCzi/w=="], w.verdicts = /* @__PURE__ */ new Map(), w.verifying = /* @__PURE__ */ new Set(), w.warnedUnverifiable = false, w.epoch = 0;
+let M = w;
+const x = /* @__PURE__ */ new Set();
+function S() {
   var t2;
-  const e2 = m.getLicenseStatus();
+  const e2 = M.getLicenseStatus();
   return e2.valid ? l(null == (t2 = e2.data) ? void 0 : t2.plan) : null;
 }
-function y(t2) {
+function A(t2) {
   var e2;
   try {
-    const s2 = m.getLicenseStatus();
+    const s2 = M.getLicenseStatus();
     if (!s2.valid) return false;
     const o2 = null == (e2 = s2.data) ? void 0 : e2.plan, a2 = l(o2);
     if (a2) return i[a2] >= i[t2];
     const c2 = "string" == typeof o2 && o2.trim() ? o2.trim() : "(missing)";
-    return p.has(c2) || (p.add(c2), n(`[apex] licence plan ${JSON.stringify(c2)} is not a known plan, so plan-gated features are being allowed. Expected one of: ${r.join(", ")}.`)), true;
+    return x.has(c2) || (x.add(c2), n(`[apex] licence plan ${JSON.stringify(c2)} is not a known plan, so plan-gated features are being allowed. Expected one of: ${r.join(", ")}.`)), true;
   } catch (e3) {
     return false;
   }
 }
-const $ = class {
+const K = class {
   static applyStyles(t2) {
     Object.assign(t2.style, this.CRITICAL_STYLES, { backgroundImage: this.createWatermarkPattern(), backgroundRepeat: "repeat" });
   }
@@ -16727,7 +16760,8 @@ const $ = class {
     return null;
   }
   static add(t2, e2) {
-    return t2 && "undefined" != typeof document ? (this.setManaged(t2, e2), (null == e2 ? void 0 : e2.requires) && this.explainPlan(e2.requires), this.paint(t2)) : null;
+    var _a;
+    return t2 && "undefined" != typeof document ? (this.setManaged(t2, e2), this.explainPlan((_a = null == e2 ? void 0 : e2.requires) != null ? _a : this.DEFAULT_REQUIRES), this.paint(t2)) : null;
   }
   static exists(t2) {
     return !!this.node(t2);
@@ -16757,8 +16791,8 @@ const $ = class {
     `.trim())}")`;
   }
   static explainPlan(t2) {
-    const e2 = g$2();
-    if (!e2 || y(t2)) return;
+    const e2 = S();
+    if (!e2 || A(t2)) return;
     const r2 = `${e2}>${t2}`;
     this.explainedPlans.has(r2) || (this.explainedPlans.add(r2), n(`[Apex] The license key is valid, but its plan (${e2}) does not include a product on this page that needs ${t2} or higher, so that product keeps the trial watermark.`));
   }
@@ -16771,61 +16805,135 @@ const $ = class {
     return e2 || (e2 = document.createElement("div"), e2.setAttribute(this.WATERMARK_ATTR, ""), t2.appendChild(e2)), this.applyStyles(e2), "function" == typeof getComputedStyle && "static" === getComputedStyle(t2).position && (t2.style.position = "relative"), e2;
   }
   static reconcile() {
-    const t2 = m.isLicenseValid();
-    for (const [e2, n2] of this.managed) e2.isConnected ? (n2 ? y(n2) : t2) ? this.erase(e2) : (n2 && this.explainPlan(n2), this.paint(e2)) : this.managed.delete(e2);
+    for (const [t2, e2] of this.managed) t2.isConnected ? A(e2) ? this.erase(t2) : (this.explainPlan(e2), this.paint(t2)) : this.managed.delete(t2);
   }
   static setManaged(t2, e2) {
-    false !== (null == e2 ? void 0 : e2.manage) ? this.track(t2, null == e2 ? void 0 : e2.requires) : this.managed.delete(t2);
+    var _a;
+    false !== (null == e2 ? void 0 : e2.manage) ? this.track(t2, (_a = null == e2 ? void 0 : e2.requires) != null ? _a : this.DEFAULT_REQUIRES) : this.managed.delete(t2);
   }
   static track(t2, e2) {
-    this.managed.set(t2, e2), this.subscribed || (this.subscribed = true, m.onChange((() => {
+    this.managed.set(t2, e2), this.subscribed || (this.subscribed = true, M.onChange((() => {
       this.reconcile();
     })));
   }
 };
-$.WATERMARK_ATTR = "data-apexcharts-watermark", $.WATERMARK_TEXT = "APEXCHARTS", $.ATTR = "data-apexcharts-watermark", $.CRITICAL_STYLES = { bottom: "0", display: "block", left: "0", msUserSelect: "none", opacity: "1", pointerEvents: "none", position: "absolute", right: "0", top: "0", userSelect: "none", visibility: "visible", webkitUserSelect: "none", zIndex: "10000" }, $.managed = /* @__PURE__ */ new Map(), $.subscribed = false, $.explainedPlans = /* @__PURE__ */ new Set();
-let T = $;
-function pt(t2) {
+K.WATERMARK_ATTR = "data-apexcharts-watermark", K.WATERMARK_TEXT = "APEXCHARTS", K.ATTR = "data-apexcharts-watermark", K.DEFAULT_REQUIRES = "pro", K.CRITICAL_STYLES = { bottom: "0", display: "block", left: "0", msUserSelect: "none", opacity: "1", pointerEvents: "none", position: "absolute", right: "0", top: "0", userSelect: "none", visibility: "visible", webkitUserSelect: "none", zIndex: "10000" }, K.managed = /* @__PURE__ */ new Map(), K.subscribed = false, K.explainedPlans = /* @__PURE__ */ new Set();
+let O = K;
+const _ = /* @__PURE__ */ new Set(["about:", "blob:"]);
+function P(t2) {
+  if (!_.has(t2.protocol) || "string" != typeof t2.origin || "null" === t2.origin) return null;
+  try {
+    const e2 = new URL(t2.origin);
+    return e2.hostname || "file:" === e2.protocol ? { hostname: e2.hostname, protocol: e2.protocol } : null;
+  } catch (e2) {
+    return null;
+  }
+}
+function W(t2) {
+  var _a;
+  const e2 = (_a = P(t2)) != null ? _a : t2;
+  if ("file:" === e2.protocol) return true;
+  const n2 = e2.hostname.toLowerCase().replace(/\.$/, "");
+  return "localhost" === n2 || "127.0.0.1" === n2 || "::1" === n2 || "[::1]" === n2 || n2.endsWith(".localhost") || n2.endsWith(".local") || n2.endsWith(".test");
+}
+function q() {
+  var t2;
+  try {
+    const e2 = null == (t2 = globalThis.process) ? void 0 : t2.env, n2 = null == e2 ? void 0 : e2.NODE_ENV;
+    return "string" == typeof n2 ? n2 : void 0;
+  } catch (e2) {
+    return;
+  }
+}
+function V() {
+  const t2 = (function() {
+    var _a;
+    try {
+      const t3 = globalThis, e2 = t3.location;
+      if (!e2 || "string" != typeof e2.hostname || "string" != typeof e2.protocol) return null;
+      const n2 = __spreadValues({ hostname: e2.hostname, protocol: e2.protocol }, "string" == typeof t3.origin ? { origin: t3.origin } : {}), r2 = (_a = P(n2)) != null ? _a : { hostname: n2.hostname, protocol: n2.protocol };
+      return "" !== r2.hostname || "file:" === r2.protocol ? r2 : null;
+    } catch (e2) {
+      return null;
+    }
+  })();
+  return t2 ? { host: t2, kind: "browser" } : { kind: "server", nodeEnv: q() };
+}
+const z = "__apex_notice_v1__", U = { apexcharts: "ApexCharts", apexgantt: "ApexGantt", apexgrid: "ApexGrid", apexmaps: "ApexMaps", apexsankey: "ApexSankey", apexstock: "ApexStock", apextree: "ApexTree" };
+const H = (t2) => null != t2 && "" !== t2;
+function B(t2) {
+  var e2, n2;
+  return H(M.getKey()) || H(null == (e2 = t2.resolveKey) ? void 0 : e2.call(t2)) || true === (null == (n2 = t2.trialWatermark) ? void 0 : n2.call(t2));
+}
+function Q(t2) {
+  return `${U[t2.product]} ${t2.version} has no license key. From the next major version, keyless production pages show a small ApexCharts badge; any license key removes it. Community keys are free for individuals and small organizations: ${c}`;
+}
+function X(t2, e2 = {}) {
+  var r2;
+  try {
+    if (t2.badge) ;
+    const s2 = (function() {
+      const t3 = globalThis;
+      let e3 = t3[z];
+      return e3 && "object" == typeof e3 || (e3 = {}, t3[z] = e3), e3;
+    })();
+    if (s2.keyless) return;
+    const i2 = V();
+    if ("server" === i2.kind || W(i2.host) || B(e2)) return;
+    s2.keyless = "scheduled";
+    const o2 = setTimeout((() => {
+      try {
+        if (B(e2)) return void delete s2.keyless;
+        s2.keyless = "logged", n(Q(t2));
+      } catch (e3) {
+        "scheduled" === s2.keyless && delete s2.keyless;
+      }
+    }), 2e3);
+    null == (r2 = null == o2 ? void 0 : o2.unref) || r2.call(o2);
+  } catch (e3) {
+  }
+}
+function Rt(t2) {
   const e2 = t2.getRootNode ? t2.getRootNode() : null;
   return e2 && (9 === e2.nodeType || 11 === e2.nodeType && "host" in e2) ? e2 : t2.ownerDocument || document;
 }
-const wt = Symbol.for("apex-commons.styleUsers");
-function Mt(t2, e2, n2, r2 = {}) {
-  const s2 = pt(t2), i2 = t2.ownerDocument || document;
+const _t = Symbol.for("apex-commons.styleUsers");
+function Pt(t2, e2, n2, r2 = {}) {
+  const s2 = Rt(t2), i2 = t2.ownerDocument || document;
   let o2 = s2.getElementById(e2);
   if (!o2) {
     o2 = i2.createElement("style"), o2.id = e2, o2.textContent = n2, r2.nonce && o2.setAttribute("nonce", r2.nonce);
     const t3 = r2.after ? s2.getElementById(r2.after) : null;
-    t3 ? t3.after(o2) : (9 === s2.nodeType ? s2.head || s2.documentElement : s2).prepend(o2), o2[wt] = 0;
+    t3 ? t3.after(o2) : (9 === s2.nodeType ? s2.head || s2.documentElement : s2).prepend(o2), o2[_t] = 0;
   }
   const l2 = o2;
-  "number" == typeof l2[wt] && (l2[wt] += 1);
+  "number" == typeof l2[_t] && (l2[_t] += 1);
   let a2 = false;
   return () => {
-    a2 || (a2 = true, "number" == typeof l2[wt] && (l2[wt] -= 1, l2[wt] <= 0 && l2.remove()));
+    a2 || (a2 = true, "number" == typeof l2[_t] && (l2[_t] -= 1, l2[_t] <= 0 && l2.remove()));
   };
 }
-function Qt(t2) {
+function he(t2) {
   return t2 && "function" == typeof t2.getPropertyValue ? t2 : null;
 }
-function Xt(t2, e2 = globalThis) {
+function pe(t2, e2 = globalThis) {
   if (!t2 || "function" != typeof e2.getComputedStyle) return null;
   try {
-    return Qt(e2.getComputedStyle(t2));
+    return he(e2.getComputedStyle(t2));
   } catch (e3) {
     return null;
   }
 }
-function Yt(t2, e2) {
+function me(t2, e2) {
   const n2 = t2.getPropertyValue(e2);
   return n2 ? String(n2).trim() : "";
 }
-const Zt = "__apex_design_systems_v1__";
-function Jt(t2, e2 = {}) {
+const ge = "__apex_design_systems_v1__";
+function ye(t2, e2 = {}) {
   var _a;
-  const n2 = globalThis[Zt], r2 = e2.adapter ? [e2.adapter] : n2 ? Object.values(n2) : [];
+  const n2 = globalThis[ge], r2 = e2.adapter ? [e2.adapter] : n2 ? Object.values(n2) : [];
   if (!t2 || !r2.length) return null;
-  const s2 = (_a = Qt(e2.cs)) != null ? _a : Xt(t2, e2.host);
+  const s2 = (_a = he(e2.cs)) != null ? _a : pe(t2, e2.host);
   if (!s2) return null;
   for (const e3 of r2) try {
     const n3 = e3.read(t2, s2);
@@ -16834,63 +16942,63 @@ function Jt(t2, e2 = {}) {
   }
   return null;
 }
-function Gt(t2, e2, n2) {
+function ve(t2, e2, n2) {
   return t2 ? t2.color(e2, n2) : void 0;
 }
-const te = "__apexcharts_themes__";
-function ee() {
-  const t2 = globalThis, e2 = t2[te];
+const be = "__apexcharts_themes__";
+function we() {
+  const t2 = globalThis, e2 = t2[be];
   if (e2) return e2;
   const n2 = {};
-  return t2[te] = n2, n2;
+  return t2[be] = n2, n2;
 }
-function ne(t2, e2) {
-  t2 && "string" == typeof t2 && (null == e2 || "object" == typeof e2 && !Array.isArray(e2)) && (ee()[t2] = e2 != null ? e2 : {});
+function Me(t2, e2) {
+  t2 && "string" == typeof t2 && (null == e2 || "object" == typeof e2 && !Array.isArray(e2)) && (we()[t2] = e2 != null ? e2 : {});
 }
-function re(t2) {
+function xe(t2) {
   var _a;
-  return t2 ? (_a = ee()[t2]) != null ? _a : null : null;
+  return t2 ? (_a = we()[t2]) != null ? _a : null : null;
 }
-function se() {
-  return Object.keys(ee());
+function Se() {
+  return Object.keys(we());
 }
-function ie(t2) {
-  t2 && delete ee()[t2];
+function Ae(t2) {
+  t2 && delete we()[t2];
 }
-const oe = { accent: "--apx-accent", fore: "--apx-fore", grid: "--apx-grid", surface: "--apx-surface", font: "--apx-font-family", radiusFactor: "--apx-radius-factor" }, le = "--apx-series-", ae = 24;
-function ce(t2, e2 = {}) {
+const ke = { accent: "--apx-accent", fore: "--apx-fore", grid: "--apx-grid", surface: "--apx-surface", font: "--apx-font-family", radiusFactor: "--apx-radius-factor" }, Ne = "--apx-series-", Ce = 24;
+function $e(t2, e2 = {}) {
   var _a;
-  const n2 = (_a = Qt(e2.cs)) != null ? _a : Xt(t2, e2.host);
+  const n2 = (_a = he(e2.cs)) != null ? _a : pe(t2, e2.host);
   if (!n2) return {};
   const r2 = {};
-  for (const [t3, e3] of Object.entries(oe)) {
-    const s3 = Yt(n2, e3);
+  for (const [t3, e3] of Object.entries(ke)) {
+    const s3 = me(n2, e3);
     s3 && (r2[t3] = s3);
   }
   const s2 = [];
-  for (let t3 = 1; t3 <= ae; t3++) {
-    const e3 = Yt(n2, `${le}${t3}`);
+  for (let t3 = 1; t3 <= Ce; t3++) {
+    const e3 = me(n2, `${Ne}${t3}`);
     if (!e3) break;
     s2.push(e3);
   }
   return s2.length && (r2.series = s2), r2;
 }
-function fe(t2, e2, n2 = {}) {
+function Te(t2, e2, n2 = {}) {
   var r2;
   const s2 = t2.css[e2] || t2.named[e2];
-  return s2 || ("font" === e2 ? null == (r2 = t2.designSystem) ? void 0 : r2.font : "fore" === e2 || "grid" === e2 ? Gt(t2.designSystem, e2, n2.mode) : void 0);
+  return s2 || ("font" === e2 ? null == (r2 = t2.designSystem) ? void 0 : r2.font : "fore" === e2 || "grid" === e2 ? ve(t2.designSystem, e2, n2.mode) : void 0);
 }
-function he(t2) {
+function je(t2) {
   const { record: e2 } = t2;
   return !e2 || t2.followsOS || "dark" !== t2.mode ? { takeBack: false } : { state: e2.state, takeBack: true };
 }
-function me(t2) {
+function De(t2) {
   if (!t2.mode && !t2.followsOS && "dark" === t2.variant) return { state: t2.state };
 }
-function pe({ background: t2, dark: e2, fromVariant: n2, light: r2 = "", mode: s2 }) {
+function Re({ background: t2, dark: e2, fromVariant: n2, light: r2 = "", mode: s2 }) {
   return t2 || ("dark" === s2 ? n2 ? "" : e2 : "light" === s2 ? r2 : "");
 }
-function xe(t2) {
+function qe(t2) {
   var _a, _b, _c, _d, _e;
   const { last: e2, value: n2 } = t2, r2 = [], s2 = [];
   let i2 = false, o2 = false;
@@ -16964,8 +17072,8 @@ class Theme {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
     this.colors = [];
     this.isColorFn = false;
     this.isHeatmapDistributed = false;
@@ -16988,22 +17096,22 @@ class Theme {
   }
   setDefaultColors() {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const utils = new Utils$1();
     this.isColorFn = false;
     this.isHeatmapDistributed = this.checkHeatmapDistributed();
     this.isBarDistributed = this.checkBarDistributed();
-    const el = w.dom && (w.dom.elWrap || w.dom.baseEl);
+    const el = w2.dom && (w2.dom.elWrap || w2.dom.baseEl);
     const cs = this._shouldUseTokens() ? this._declaration(el) : null;
     const ds = this.designSystem = this._readDesignSystem(el, cs);
-    this._namedTheme = re(w.config.theme.name);
+    this._namedTheme = xe(w2.config.theme.name);
     this._applyNamedThemeMode(ds);
-    w.dom.elWrap.classList.add(
-      `apexcharts-theme-${w.config.theme.mode || "light"}`
+    w2.dom.elWrap.classList.add(
+      `apexcharts-theme-${w2.config.theme.mode || "light"}`
     );
     const dsColors = this._designSystemColors(ds);
     if (dsColors) {
-      w.dom.elWrap.classList.add(
+      w2.dom.elWrap.classList.add(
         `apexcharts-${dsColors.id}`,
         `apexcharts-${dsColors.id}-${dsColors.variant || "light"}`
       );
@@ -17014,33 +17122,33 @@ class Theme {
     this.applyTokenChrome(this._layers);
     this._applyRadiusFactor();
     this.applyModePaper();
-    const colorBlindMode = (_a = w.config.theme.accessibility) == null ? void 0 : _a.colorBlindMode;
+    const colorBlindMode = (_a = w2.config.theme.accessibility) == null ? void 0 : _a.colorBlindMode;
     if (colorBlindMode) {
-      w.globals.colors = this.getColorBlindColors(colorBlindMode);
-      this.applySeriesColors(w.seriesData.seriesColors, w.globals.colors);
-      const defaultColors2 = w.globals.colors.slice();
-      this.pushExtraColors(w.globals.colors);
+      w2.globals.colors = this.getColorBlindColors(colorBlindMode);
+      this.applySeriesColors(w2.seriesData.seriesColors, w2.globals.colors);
+      const defaultColors2 = w2.globals.colors.slice();
+      this.pushExtraColors(w2.globals.colors);
       this.applyColorTypes(["fill", "stroke"], defaultColors2);
       this.applyDataLabelsColors(defaultColors2);
       this.applyRadarPolygonsColors();
       this.applyMarkersColors(defaultColors2);
       if (colorBlindMode === "highContrast") {
-        w.dom.elWrap.classList.add("apexcharts-high-contrast");
+        w2.dom.elWrap.classList.add("apexcharts-high-contrast");
       }
       return;
     }
-    const configColors = [...w.config.colors || w.config.fill.colors || []];
-    w.globals.colors = this.getColors(configColors);
-    this.applySeriesColors(w.seriesData.seriesColors, w.globals.colors);
-    if (w.config.theme.monochrome.enabled) {
-      w.globals.colors = this.getMonochromeColors(
-        w.config.theme.monochrome,
-        w.seriesData.series,
+    const configColors = [...w2.config.colors || w2.config.fill.colors || []];
+    w2.globals.colors = this.getColors(configColors);
+    this.applySeriesColors(w2.seriesData.seriesColors, w2.globals.colors);
+    if (w2.config.theme.monochrome.enabled) {
+      w2.globals.colors = this.getMonochromeColors(
+        w2.config.theme.monochrome,
+        w2.seriesData.series,
         utils
       );
     }
-    const defaultColors = w.globals.colors.slice();
-    this.pushExtraColors(w.globals.colors);
+    const defaultColors = w2.globals.colors.slice();
+    this.pushExtraColors(w2.globals.colors);
     this.applyColorTypes(["fill", "stroke"], defaultColors);
     this.applyDataLabelsColors(defaultColors);
     this.applyRadarPolygonsColors();
@@ -17056,20 +17164,20 @@ class Theme {
    * the defaults.
    */
   _applyModeDefaults(mode = this.w.config.theme.mode) {
-    const w = this.w;
+    const w2 = this.w;
     this.applyModePalette(mode);
-    const fore = !w.globals.themeForeColorExplicit;
-    const tooltip = w.config.tooltip;
+    const fore = !w2.globals.themeForeColorExplicit;
+    const tooltip = w2.config.tooltip;
     if (mode === "dark") {
-      if (fore && w.config.chart.foreColor === DEFAULT_FORECOLOR_LIGHT) {
-        w.config.chart.foreColor = DEFAULT_FORECOLOR_DARK;
+      if (fore && w2.config.chart.foreColor === DEFAULT_FORECOLOR_LIGHT) {
+        w2.config.chart.foreColor = DEFAULT_FORECOLOR_DARK;
       }
       if (tooltip && (tooltip.theme !== "light" || !this._tooltipThemeExplicit())) {
         tooltip.theme = "dark";
       }
     } else if (mode === "light") {
-      if (fore && w.config.chart.foreColor === DEFAULT_FORECOLOR_DARK) {
-        w.config.chart.foreColor = DEFAULT_FORECOLOR_LIGHT;
+      if (fore && w2.config.chart.foreColor === DEFAULT_FORECOLOR_DARK) {
+        w2.config.chart.foreColor = DEFAULT_FORECOLOR_LIGHT;
       }
     }
   }
@@ -17080,8 +17188,8 @@ class Theme {
    * @returns {boolean}
    */
   _tooltipThemeExplicit() {
-    const w = this.w;
-    return !!w.globals.tooltipThemeExplicit || !!w.globals.responsiveTooltipTheme;
+    const w2 = this.w;
+    return !!w2.globals.tooltipThemeExplicit || !!w2.globals.responsiveTooltipTheme;
   }
   /**
    * Paint the SVG paper for the final mode. Core.setupElements paints it
@@ -17090,10 +17198,10 @@ class Theme {
    * next render. Same rule as there (Theme.modePaper).
    */
   applyModePaper() {
-    const w = this.w;
-    const node = w.dom.Paper && w.dom.Paper.node;
+    const w2 = this.w;
+    const node = w2.dom.Paper && w2.dom.Paper.node;
     if (!node || !node.style) return;
-    node.style.background = Theme.modePaper(w);
+    node.style.background = Theme.modePaper(w2);
   }
   /**
    * The on-screen paper, for Core.setupElements and applyModePaper alike.
@@ -17106,11 +17214,11 @@ class Theme {
    * @param {import('../types/internal').ChartStateW} w
    * @returns {string}
    */
-  static modePaper(w) {
-    return pe({
-      background: w.config.chart.background,
-      mode: w.config.theme.mode,
-      fromVariant: !!w.globals.variantModeApplied,
+  static modePaper(w2) {
+    return Re({
+      background: w2.config.chart.background,
+      mode: w2.config.theme.mode,
+      fromVariant: !!w2.globals.variantModeApplied,
       dark: DARK_PAPER,
       light: "#fff"
     });
@@ -17124,12 +17232,12 @@ class Theme {
    * @param {string} [mode]
    */
   applyModePalette(mode = this.w.config.theme.mode) {
-    const w = this.w;
-    if (w.globals.themePaletteExplicit) return;
-    if (mode === "dark" && w.config.theme.palette === "palette1") {
-      w.config.theme.palette = "palette4";
-    } else if (mode === "light" && w.config.theme.palette === "palette4") {
-      w.config.theme.palette = "palette1";
+    const w2 = this.w;
+    if (w2.globals.themePaletteExplicit) return;
+    if (mode === "dark" && w2.config.theme.palette === "palette1") {
+      w2.config.theme.palette = "palette4";
+    } else if (mode === "light" && w2.config.theme.palette === "palette4") {
+      w2.config.theme.palette = "palette1";
     }
   }
   /**
@@ -17145,15 +17253,15 @@ class Theme {
    */
   _applyNamedThemeMode(ds = null) {
     var _a;
-    const w = this.w;
-    const theme = w.config.theme;
-    const prev = w.globals.namedThemeApplied || {};
-    const applied = w.globals.namedThemeApplied = {};
+    const w2 = this.w;
+    const theme = w2.config.theme;
+    const prev = w2.globals.namedThemeApplied || {};
+    const applied = w2.globals.namedThemeApplied = {};
     if (prev.mode && theme.mode === prev.mode) {
       theme.mode = "";
       this._applyModeDefaults("light");
-      if (w.config.tooltip && !this._tooltipThemeExplicit()) {
-        w.config.tooltip.theme = "light";
+      if (w2.config.tooltip && !this._tooltipThemeExplicit()) {
+        w2.config.tooltip.theme = "light";
       }
     }
     if (prev.accessibility && ((_a = theme.accessibility) == null ? void 0 : _a.colorBlindMode) === prev.accessibility) {
@@ -17177,15 +17285,15 @@ class Theme {
         theme.monochrome = __spreadValues(__spreadValues({}, theme.monochrome), named.monochrome);
       }
     }
-    const filled = me({
+    const filled = De({
       mode: theme.mode,
       followsOS: theme.follow === "os",
       variant: ds && ds.variant,
-      state: w.config.tooltip && w.config.tooltip.theme
+      state: w2.config.tooltip && w2.config.tooltip.theme
     });
     if (filled) {
       theme.mode = "dark";
-      w.globals.variantModeApplied = filled;
+      w2.globals.variantModeApplied = filled;
     }
   }
   /**
@@ -17203,21 +17311,21 @@ class Theme {
    * @param {import('apex-commons').DesignSystemLayer | null} ds
    */
   _takeBackVariantMode(ds) {
-    const w = this.w;
-    const theme = w.config.theme;
-    const record = w.globals.variantModeApplied;
-    w.globals.variantModeApplied = void 0;
-    const back = he({ mode: theme.mode, record });
+    const w2 = this.w;
+    const theme = w2.config.theme;
+    const record = w2.globals.variantModeApplied;
+    w2.globals.variantModeApplied = void 0;
+    const back = je({ mode: theme.mode, record });
     if (!back.takeBack) return;
     const named = this._namedTheme;
     if (ds && ds.variant === "dark" && theme.follow !== "os" && !(named && named.mode)) {
-      w.globals.variantModeApplied = record;
+      w2.globals.variantModeApplied = record;
       return;
     }
     theme.mode = "";
     this._applyModeDefaults("light");
-    if (w.config.tooltip && !this._tooltipThemeExplicit()) {
-      w.config.tooltip.theme = back.state || "light";
+    if (w2.config.tooltip && !this._tooltipThemeExplicit()) {
+      w2.config.tooltip.theme = back.state || "light";
     }
   }
   /**
@@ -17240,7 +17348,7 @@ class Theme {
    */
   _resolveTokenLayers(el, cs, ds) {
     const named = this._namedTheme && this._namedTheme.tokens || {};
-    const css = this._shouldUseTokens() ? ce(el, {
+    const css = this._shouldUseTokens() ? $e(el, {
       // The `{}` BrowserAPIs answers server side reads as no declaration.
       host: (
         /** @type {any} */
@@ -17292,7 +17400,7 @@ class Theme {
       InitCtxVariables._featureRegistry.get("designSystemStyles")
     );
     if (!styles) return null;
-    return Jt(el, {
+    return ye(el, {
       host: (
         /** @type {any} */
         BrowserAPIs
@@ -17320,13 +17428,13 @@ class Theme {
    * stylesheet's two family tokens fall back to their defaults as well.
    */
   _applyRadiusFactor() {
-    const w = this.w;
-    const v = this._layers.css.radiusFactor;
-    const n2 = v ? Number(v) : 1;
-    w.globals.radiusFactor = isFinite(n2) ? Math.max(0, n2) : 1;
+    const w2 = this.w;
+    const v2 = this._layers.css.radiusFactor;
+    const n2 = v2 ? Number(v2) : 1;
+    w2.globals.radiusFactor = isFinite(n2) ? Math.max(0, n2) : 1;
     const style = (
       /** @type {any} */
-      w.dom.elWrap.style
+      w2.dom.elWrap.style
     );
     if (!this._shouldUseTokens() && style && style.setProperty) {
       style.setProperty("--apx-font-family", "initial");
@@ -17340,8 +17448,8 @@ class Theme {
    * @param {number} px
    * @returns {number}
    */
-  static radius(w, px2) {
-    const f2 = w.globals.radiusFactor;
+  static radius(w2, px2) {
+    const f2 = w2.globals.radiusFactor;
     return f2 == null ? px2 : px2 * f2;
   }
   /**
@@ -17353,12 +17461,12 @@ class Theme {
    * @param {Element} el
    * @returns {string | undefined}
    */
-  static tokenFont(w, el) {
-    const t2 = new Theme(w);
-    t2._namedTheme = re(w.config.theme.name);
+  static tokenFont(w2, el) {
+    const t2 = new Theme(w2);
+    t2._namedTheme = xe(w2.config.theme.name);
     const cs = t2._shouldUseTokens() ? t2._declaration(el) : null;
     const ds = t2._readDesignSystem(el, cs);
-    return fe(t2._resolveTokenLayers(el, cs, ds), "font");
+    return Te(t2._resolveTokenLayers(el, cs, ds), "font");
   }
   /**
    * Facet (#13): tokens are on unless explicitly disabled (`theme.tokens:false`).
@@ -17381,15 +17489,15 @@ class Theme {
    */
   applyTokenChrome(layers) {
     if (!layers) return;
-    const w = this.w;
-    const g2 = w.globals;
+    const w2 = this.w;
+    const g2 = w2.globals;
     const last = g2.tokenChrome || {};
-    const mode = w.config.theme.mode;
+    const mode = w2.config.theme.mode;
     const dark = mode === "dark";
     const colorLayers = __spreadProps(__spreadValues({}, layers), { designSystem: this._designSystemColors() });
     const own = (role, value, slots, defaults) => {
       const live = slots.filter((s2) => s2[0]);
-      const res = xe({
+      const res = qe({
         slots: live.map(([obj, key, named]) => ({
           current: obj[key],
           explicit: !!named
@@ -17406,17 +17514,17 @@ class Theme {
     const foreDef = dark ? DEFAULT_FORECOLOR_DARK : DEFAULT_FORECOLOR_LIGHT;
     const fore = own(
       "fore",
-      fe(colorLayers, "fore", { mode }),
-      [[w.config.chart, "foreColor", g2.themeForeColorExplicit]],
+      Te(colorLayers, "fore", { mode }),
+      [[w2.config.chart, "foreColor", g2.themeForeColorExplicit]],
       g2.themeForeColorExplicit ? [foreDef] : [foreDef, dark ? DEFAULT_FORECOLOR_LIGHT : DEFAULT_FORECOLOR_DARK]
     );
     const gridNamed = g2.themeGridColorsExplicit;
     const gridSlots = [
-      [w.config.grid, "borderColor", gridNamed && gridNamed.grid]
+      [w2.config.grid, "borderColor", gridNamed && gridNamed.grid]
     ];
     const axes = (
       /** @type {any[]} */
-      [w.config.xaxis].concat(w.config.yaxis)
+      [w2.config.xaxis].concat(w2.config.yaxis)
     );
     axes.forEach((axis, i2) => {
       if (axis) {
@@ -17429,41 +17537,41 @@ class Theme {
     });
     const grid = own(
       "grid",
-      fe(colorLayers, "grid", { mode }),
+      Te(colorLayers, "grid", { mode }),
       gridSlots,
       [DEFAULT_AXIS_GRID]
     );
     const font = own(
       "font",
-      fe(layers, "font"),
-      [[w.config.chart, "fontFamily", g2.themeFontFamilyExplicit]],
+      Te(layers, "font"),
+      [[w2.config.chart, "fontFamily", g2.themeFontFamilyExplicit]],
       [DEFAULT_FONT_FAMILY]
     );
     g2.tokenChrome = { fore, grid, font };
-    const surface = xe({
-      slots: [{ current: w.config.chart.background || "" }],
-      value: fe(layers, "surface"),
+    const surface = qe({
+      slots: [{ current: w2.config.chart.background || "" }],
+      value: Te(layers, "surface"),
       last: g2.tokenSurface,
       defaults: [""],
       remember: "written"
     });
-    if (surface.changed[0]) w.config.chart.background = surface.values[0];
+    if (surface.changed[0]) w2.config.chart.background = surface.values[0];
     g2.tokenSurface = surface.last;
   }
   /**
    * @param {any[]} configColors
    */
   getColors(configColors) {
-    const w = this.w;
+    const w2 = this.w;
     if (!configColors || configColors.length === 0) {
       return this.predefined();
     }
     if (Array.isArray(configColors) && configColors.length > 0 && typeof configColors[0] === "function") {
       this.isColorFn = true;
-      return w.config.series.map((s2, i2) => {
+      return w2.config.series.map((s2, i2) => {
         const c2 = configColors[i2] || configColors[0];
         return typeof c2 === "function" ? c2({
-          value: w.globals.axisCharts ? w.seriesData.series[i2][0] || 0 : w.seriesData.series[i2],
+          value: w2.globals.axisCharts ? w2.seriesData.series[i2][0] || 0 : w2.seriesData.series[i2],
           seriesIndex: i2,
           dataPointIndex: i2,
           w: this.w
@@ -17505,12 +17613,12 @@ class Theme {
    * @param {string[]} defaultColors
    */
   applyColorTypes(colorTypes, defaultColors) {
-    const w = this.w;
+    const w2 = this.w;
     colorTypes.forEach((c2) => {
-      w.globals[c2].colors = w.config[c2].colors === void 0 ? this.isColorFn && w.config.colors ? w.config.colors.slice() : defaultColors : w.config[c2].colors.slice();
+      w2.globals[c2].colors = w2.config[c2].colors === void 0 ? this.isColorFn && w2.config.colors ? w2.config.colors.slice() : defaultColors : w2.config[c2].colors.slice();
       this.pushExtraColors(
         /** @type {Record<string,any>} */
-        w.globals[c2].colors
+        w2.globals[c2].colors
       );
     });
   }
@@ -17518,23 +17626,23 @@ class Theme {
    * @param {string[]} defaultColors
    */
   applyDataLabelsColors(defaultColors) {
-    const w = this.w;
-    w.globals.dataLabels.style.colors = w.config.dataLabels.style.colors === void 0 ? defaultColors : w.config.dataLabels.style.colors.slice();
-    this.pushExtraColors(w.globals.dataLabels.style.colors, 50);
+    const w2 = this.w;
+    w2.globals.dataLabels.style.colors = w2.config.dataLabels.style.colors === void 0 ? defaultColors : w2.config.dataLabels.style.colors.slice();
+    this.pushExtraColors(w2.globals.dataLabels.style.colors, 50);
   }
   applyRadarPolygonsColors() {
-    const w = this.w;
-    const dark = w.config.theme.mode === "dark" && !w.globals.variantModeApplied;
-    w.globals.radarPolygons.fill.colors = w.config.plotOptions.radar.polygons.fill.colors === void 0 ? [dark ? DARK_PAPER : "none"] : w.config.plotOptions.radar.polygons.fill.colors.slice();
-    this.pushExtraColors(w.globals.radarPolygons.fill.colors, 20);
+    const w2 = this.w;
+    const dark = w2.config.theme.mode === "dark" && !w2.globals.variantModeApplied;
+    w2.globals.radarPolygons.fill.colors = w2.config.plotOptions.radar.polygons.fill.colors === void 0 ? [dark ? DARK_PAPER : "none"] : w2.config.plotOptions.radar.polygons.fill.colors.slice();
+    this.pushExtraColors(w2.globals.radarPolygons.fill.colors, 20);
   }
   /**
    * @param {string[]} defaultColors
    */
   applyMarkersColors(defaultColors) {
-    const w = this.w;
-    w.globals.markers.colors = w.config.markers.colors === void 0 ? defaultColors : w.config.markers.colors.slice();
-    this.pushExtraColors(w.globals.markers.colors);
+    const w2 = this.w;
+    w2.globals.markers.colors = w2.config.markers.colors === void 0 ? defaultColors : w2.config.markers.colors.slice();
+    this.pushExtraColors(w2.globals.markers.colors);
   }
   /**
    * @param {any} colorSeries
@@ -17542,12 +17650,12 @@ class Theme {
    * @param {boolean | null} [distributed]
    */
   pushExtraColors(colorSeries, length, distributed = null) {
-    const w = this.w;
-    let len = length || w.seriesData.series.length;
+    const w2 = this.w;
+    let len = length || w2.seriesData.series.length;
     if (distributed === null) {
-      distributed = this.isBarDistributed || this.isHeatmapDistributed || w.config.chart.type === "heatmap" && w.config.plotOptions.heatmap && w.config.plotOptions.heatmap.colorScale.inverse;
+      distributed = this.isBarDistributed || this.isHeatmapDistributed || w2.config.chart.type === "heatmap" && w2.config.plotOptions.heatmap && w2.config.plotOptions.heatmap.colorScale.inverse;
     }
-    if (distributed && w.seriesData.series.length) {
+    if (distributed && w2.seriesData.series.length) {
       len = this.distributedCount();
     }
     if (colorSeries.length < len) {
@@ -17651,8 +17759,8 @@ class TitleSubtitle {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
   }
   draw() {
     this.drawTitleSubtitle("title");
@@ -17662,24 +17770,24 @@ class TitleSubtitle {
    * @param {'title' | 'subtitle'} type
    */
   drawTitleSubtitle(type) {
-    const w = this.w;
-    const tsConfig = type === "title" ? w.config.title : w.config.subtitle;
-    let x = w.globals.svgWidth / 2;
+    const w2 = this.w;
+    const tsConfig = type === "title" ? w2.config.title : w2.config.subtitle;
+    let x2 = w2.globals.svgWidth / 2;
     let y2 = tsConfig.offsetY;
     let textAnchor = "middle";
     if (tsConfig.align === "left") {
-      x = 10;
+      x2 = 10;
       textAnchor = "start";
     } else if (tsConfig.align === "right") {
-      x = w.globals.svgWidth - 10;
+      x2 = w2.globals.svgWidth - 10;
       textAnchor = "end";
     }
-    x = x + tsConfig.offsetX;
+    x2 = x2 + tsConfig.offsetX;
     y2 = y2 + parseInt(tsConfig.style.fontSize, 10) + tsConfig.margin / 2;
     if (tsConfig.text !== void 0) {
       const graphics = new Graphics(this.w);
       const titleText = graphics.drawText({
-        x,
+        x: x2,
         y: y2,
         text: tsConfig.text,
         textAnchor,
@@ -17690,7 +17798,7 @@ class TitleSubtitle {
         opacity: 1
       });
       titleText.node.setAttribute("class", `apexcharts-${type}-text`);
-      w.dom.Paper.add(titleText);
+      w2.dom.Paper.add(titleText);
     }
   }
 }
@@ -17709,15 +17817,15 @@ class Helpers {
    * @param {string} type
    **/
   getTitleSubtitleCoords(type) {
-    const w = this.w;
+    const w2 = this.w;
     let width = 0;
     let height = 0;
-    const floating = type === "title" ? w.config.title.floating : w.config.subtitle.floating;
-    const el = w.dom.baseEl.querySelector(`.apexcharts-${type}-text`);
+    const floating = type === "title" ? w2.config.title.floating : w2.config.subtitle.floating;
+    const el = w2.dom.baseEl.querySelector(`.apexcharts-${type}-text`);
     if (el !== null && !floating) {
       const coord = el.getBoundingClientRect();
       width = coord.width;
-      height = w.globals.axisCharts ? coord.height + 5 : coord.height;
+      height = w2.globals.axisCharts ? coord.height + 5 : coord.height;
     }
     return {
       width,
@@ -17725,17 +17833,17 @@ class Helpers {
     };
   }
   getLegendsRect() {
-    const w = this.w;
-    const elLegendWrap = w.dom.elLegendWrap;
-    if (!w.config.legend.height && (w.config.legend.position === "top" || w.config.legend.position === "bottom")) {
+    const w2 = this.w;
+    const elLegendWrap = w2.dom.elLegendWrap;
+    if (!w2.config.legend.height && (w2.config.legend.position === "top" || w2.config.legend.position === "bottom")) {
       if (elLegendWrap)
-        elLegendWrap.style.maxHeight = w.globals.svgHeight / 2 + "px";
+        elLegendWrap.style.maxHeight = w2.globals.svgHeight / 2 + "px";
     }
     const lgRect = (
       /** @type {any} */
       Object.assign({}, Utils$1.getBoundingClientRect(elLegendWrap))
     );
-    if (elLegendWrap !== null && !w.config.legend.floating && w.config.legend.show) {
+    if (elLegendWrap !== null && !w2.config.legend.floating && w2.config.legend.show) {
       this.dCtx.lgRect = {
         x: lgRect.x,
         y: lgRect.y,
@@ -17750,9 +17858,9 @@ class Helpers {
         width: 0
       };
     }
-    if (w.config.legend.position === "left" || w.config.legend.position === "right") {
-      if (this.dCtx.lgRect.width * 1.5 > w.globals.svgWidth) {
-        this.dCtx.lgRect.width = w.globals.svgWidth / 1.5;
+    if (w2.config.legend.position === "left" || w2.config.legend.position === "right") {
+      if (this.dCtx.lgRect.width * 1.5 > w2.globals.svgWidth) {
+        this.dCtx.lgRect.width = w2.globals.svgWidth / 1.5;
       }
     }
     return this.dCtx.lgRect;
@@ -17763,21 +17871,21 @@ class Helpers {
    * @return {{width: number, height: number}}
    **/
   getDatalabelsRect() {
-    const w = this.w;
+    const w2 = this.w;
     const allLabels = [];
-    w.config.series.forEach(
+    w2.config.series.forEach(
       (serie, seriesIndex) => {
         serie.data.forEach(
           (datum, dataPointIndex) => {
-            const getText = (v) => {
-              return w.config.dataLabels.formatter(v, {
+            const getText = (v2) => {
+              return w2.config.dataLabels.formatter(v2, {
                 seriesIndex,
                 dataPointIndex,
-                w
+                w: w2
               });
             };
             const labelText = getText(
-              w.seriesData.series[seriesIndex][dataPointIndex]
+              w2.seriesData.series[seriesIndex][dataPointIndex]
             );
             allLabels.push(labelText);
           }
@@ -17786,7 +17894,7 @@ class Helpers {
     );
     const val = Utils$1.getLargestStringFromArr(allLabels);
     const graphics = new Graphics(this.w);
-    const dataLabelsStyle = w.config.dataLabels.style;
+    const dataLabelsStyle = w2.config.dataLabels.style;
     const labelrect = graphics.getTextRects(
       val,
       parseInt(dataLabelsStyle.fontSize).toString(),
@@ -17802,9 +17910,9 @@ class Helpers {
    * @param {any[]} arr
    */
   getLargestStringFromMultiArr(val, arr) {
-    const w = this.w;
+    const w2 = this.w;
     let valArr = val;
-    if (w.axisFlags.isMultiLineX) {
+    if (w2.axisFlags.isMultiLineX) {
       const maxArrs = arr.map((xl) => {
         return Array.isArray(xl) ? xl.length : 1;
       });
@@ -17830,20 +17938,20 @@ class Helpers {
    * @returns {{ top: number, bottom: number }}
    **/
   getSparklineStrokeInset() {
-    const w = this.w;
-    const maxStrokeWidth = Array.isArray(w.config.stroke.width) ? Math.max(...w.config.stroke.width) : w.config.stroke.width;
+    const w2 = this.w;
+    const maxStrokeWidth = Array.isArray(w2.config.stroke.width) ? Math.max(...w2.config.stroke.width) : w2.config.stroke.width;
     const half = maxStrokeWidth / 2;
-    if (!w.config.stroke.show || !(half > 0)) {
+    if (!w2.config.stroke.show || !(half > 0)) {
       return { top: 0, bottom: 0 };
     }
-    const yRange = w.globals.maxY - w.globals.minY;
+    const yRange = w2.globals.maxY - w2.globals.minY;
     const extremes = this._getSeriesYExtremes();
     if (!this._strokeTracesDataPoints() || !(yRange > 0) || !extremes) {
       return { top: half, bottom: half };
     }
-    const plotHeight = Math.max(w.globals.svgHeight - maxStrokeWidth, 0);
-    const roomAbove = plotHeight * (w.globals.maxY - extremes.max) / yRange;
-    const roomBelow = plotHeight * (extremes.min - w.globals.minY) / yRange;
+    const plotHeight = Math.max(w2.globals.svgHeight - maxStrokeWidth, 0);
+    const roomAbove = plotHeight * (w2.globals.maxY - extremes.max) / yRange;
+    const roomBelow = plotHeight * (extremes.min - w2.globals.minY) / yRange;
     return {
       top: Math.min(Math.max(half - roomAbove, 0), half),
       bottom: Math.min(Math.max(half - roomBelow, 0), half)
@@ -17857,13 +17965,13 @@ class Helpers {
    * @returns {boolean}
    **/
   _strokeTracesDataPoints() {
-    const w = this.w;
-    if (!w.globals.axisCharts || w.config.chart.stacked) return false;
+    const w2 = this.w;
+    if (!w2.globals.axisCharts || w2.config.chart.stacked) return false;
     const tracesPoints = ["line", "area", "scatter"];
     return (
       /** @type {any[]} */
-      w.config.series.every(
-        (s2) => tracesPoints.includes(s2.type || w.config.chart.type)
+      w2.config.series.every(
+        (s2) => tracesPoints.includes(s2.type || w2.config.chart.type)
       )
     );
   }
@@ -17899,30 +18007,30 @@ class DimXAxis {
    * @return {{width: number, height: number}}
    **/
   getxAxisLabelsCoords() {
-    const w = this.w;
-    let xaxisLabels = w.labelData.labels.slice();
-    if (w.config.xaxis.convertedCatToNumeric && xaxisLabels.length === 0) {
-      xaxisLabels = w.labelData.categoryLabels;
+    const w2 = this.w;
+    let xaxisLabels = w2.labelData.labels.slice();
+    if (w2.config.xaxis.convertedCatToNumeric && xaxisLabels.length === 0) {
+      xaxisLabels = w2.labelData.categoryLabels;
     }
     let rect;
-    if (w.labelData.timescaleLabels.length > 0) {
+    if (w2.labelData.timescaleLabels.length > 0) {
       const coords = this.getxAxisTimeScaleLabelsCoords();
       rect = {
         width: coords.width,
         height: coords.height
       };
-      w.layout.rotateXLabels = false;
+      w2.layout.rotateXLabels = false;
     } else {
-      this.dCtx.lgWidthForSideLegends = (w.config.legend.position === "left" || w.config.legend.position === "right") && !w.config.legend.floating ? this.dCtx.lgRect.width : 0;
-      const xlbFormatter = w.formatters.xLabelFormatter;
+      this.dCtx.lgWidthForSideLegends = (w2.config.legend.position === "left" || w2.config.legend.position === "right") && !w2.config.legend.floating ? this.dCtx.lgRect.width : 0;
+      const xlbFormatter = w2.formatters.xLabelFormatter;
       let val = Utils$1.getLargestStringFromArr(xaxisLabels);
       let valArr = this.dCtx.dimHelpers.getLargestStringFromMultiArr(
         val,
         xaxisLabels
       );
-      if (w.globals.isBarHorizontal) {
-        val = w.globals.yAxisScale[0].result.reduce(
-          (a2, b) => a2.length > b.length ? a2 : b,
+      if (w2.globals.isBarHorizontal) {
+        val = w2.globals.yAxisScale[0].result.reduce(
+          (a2, b2) => a2.length > b2.length ? a2 : b2,
           0
         );
         valArr = val;
@@ -17937,7 +18045,7 @@ class DimXAxis {
         {
           i: void 0,
           dateFormatter: new DateTime(this.w).formatDate,
-          w
+          w: w2
         }
       );
       valArr = xFormat.xLabelFormat(
@@ -17948,23 +18056,23 @@ class DimXAxis {
         {
           i: void 0,
           dateFormatter: new DateTime(this.w).formatDate,
-          w
+          w: w2
         }
       );
-      if (w.config.xaxis.convertedCatToNumeric && typeof val === "undefined" || String(val).trim() === "") {
+      if (w2.config.xaxis.convertedCatToNumeric && typeof val === "undefined" || String(val).trim() === "") {
         val = "1";
         valArr = val;
       }
       const graphics = new Graphics(this.w);
       let xLabelrect = graphics.getTextRects(
         val,
-        w.config.xaxis.labels.style.fontSize
+        w2.config.xaxis.labels.style.fontSize
       );
       let xArrLabelrect = xLabelrect;
       if (val !== valArr) {
         xArrLabelrect = graphics.getTextRects(
           valArr,
-          w.config.xaxis.labels.style.fontSize
+          w2.config.xaxis.labels.style.fontSize
         );
       }
       rect = {
@@ -17973,25 +18081,25 @@ class DimXAxis {
       };
       const labelCount = xaxisLabels.length;
       let slots = labelCount;
-      if (w.axisFlags.isXNumeric) {
-        let dataPoints = w.config.xaxis.type === "category" ? w.globals.dataPoints : labelCount;
+      if (w2.axisFlags.isXNumeric) {
+        let dataPoints = w2.config.xaxis.type === "category" ? w2.globals.dataPoints : labelCount;
         if (dataPoints === 0) dataPoints = labelCount;
         const len = Math.max(
-          Number(w.config.xaxis.tickAmount) || 1,
+          Number(w2.config.xaxis.tickAmount) || 1,
           dataPoints > 1 ? dataPoints - 1 : dataPoints
         );
         slots = Math.max(1, Math.min(len, labelCount - 1));
       }
-      const uprightPlotWidth = w.globals.svgWidth - this.dCtx.lgWidthForSideLegends - this.dCtx.yAxisWidth - this.dCtx.datalabelsCoords.width * 2 - this.dCtx.gridPad.left - this.dCtx.gridPad.right - this.uprightLabelsRightPad(rect.width);
-      if (w.config.chart.type !== "radar" && ((rect.width + AxesUtils.X_LABEL_GAP) * slots > uprightPlotWidth && w.config.xaxis.labels.rotate !== 0 || w.config.xaxis.labels.rotateAlways)) {
-        if (!w.globals.isBarHorizontal) {
-          w.layout.rotateXLabels = true;
+      const uprightPlotWidth = w2.globals.svgWidth - this.dCtx.lgWidthForSideLegends - this.dCtx.yAxisWidth - this.dCtx.datalabelsCoords.width * 2 - this.dCtx.gridPad.left - this.dCtx.gridPad.right - this.uprightLabelsRightPad(rect.width);
+      if (w2.config.chart.type !== "radar" && ((rect.width + AxesUtils.X_LABEL_GAP) * slots > uprightPlotWidth && w2.config.xaxis.labels.rotate !== 0 || w2.config.xaxis.labels.rotateAlways)) {
+        if (!w2.globals.isBarHorizontal) {
+          w2.layout.rotateXLabels = true;
           const getRotatedTextRects = (text) => {
             return graphics.getTextRects(
               text,
-              w.config.xaxis.labels.style.fontSize,
-              w.config.xaxis.labels.style.fontFamily,
-              `rotate(${w.config.xaxis.labels.rotate} 0 0)`,
+              w2.config.xaxis.labels.style.fontSize,
+              w2.config.xaxis.labels.style.fontFamily,
+              `rotate(${w2.config.xaxis.labels.rotate} 0 0)`,
               false
             );
           };
@@ -18003,10 +18111,10 @@ class DimXAxis {
           rect.width = xLabelrect.width > xArrLabelrect.width ? xLabelrect.width : xArrLabelrect.width;
         }
       } else {
-        w.layout.rotateXLabels = false;
+        w2.layout.rotateXLabels = false;
       }
     }
-    if (!w.config.xaxis.labels.show) {
+    if (!w2.config.xaxis.labels.show) {
       rect = {
         width: 0,
         height: 0
@@ -18025,12 +18133,12 @@ class DimXAxis {
    * @returns {number}
    */
   uprightLabelsRightPad(lbWidth) {
-    const w = this.w;
-    const cnf = w.config;
+    const w2 = this.w;
+    const cnf = w2.config;
     if (cnf.xaxis.type === "datetime" || cnf.xaxis.labels.trim || !(this.dCtx.gridPad.right < lbWidth / 2 - this.dCtx.yAxisWidthRight)) {
       return 0;
     }
-    const collapsed = w.globals.collapsedSeriesIndices;
+    const collapsed = w2.globals.collapsedSeriesIndices;
     const anyAxisPads = cnf.yaxis.some(
       (_y, i2) => !(cnf.yaxis.length > 1 && collapsed.indexOf(i2) !== -1)
     );
@@ -18043,12 +18151,12 @@ class DimXAxis {
    */
   getxAxisGroupLabelsCoords() {
     var _a;
-    const w = this.w;
-    if (!w.labelData.hasXaxisGroups) {
+    const w2 = this.w;
+    if (!w2.labelData.hasXaxisGroups) {
       return { width: 0, height: 0 };
     }
-    const fontSize = ((_a = w.config.xaxis.group.style) == null ? void 0 : _a.fontSize) || w.config.xaxis.labels.style.fontSize;
-    const xaxisLabels = w.labelData.groups.map(
+    const fontSize = ((_a = w2.config.xaxis.group.style) == null ? void 0 : _a.fontSize) || w2.config.xaxis.labels.style.fontSize;
+    const xaxisLabels = w2.labelData.groups.map(
       (g2) => g2.title
     );
     let rect;
@@ -18067,7 +18175,7 @@ class DimXAxis {
       width: xLabelrect.width >= xArrLabelrect.width ? xLabelrect.width : xArrLabelrect.width,
       height: xLabelrect.height >= xArrLabelrect.height ? xLabelrect.height : xArrLabelrect.height
     };
-    if (!w.config.xaxis.labels.show) {
+    if (!w2.config.xaxis.labels.show) {
       rect = {
         width: 0,
         height: 0
@@ -18084,14 +18192,14 @@ class DimXAxis {
    * @return {{width: number, height: number}}
    **/
   getxAxisTitleCoords() {
-    const w = this.w;
+    const w2 = this.w;
     let width = 0;
     let height = 0;
-    if (w.config.xaxis.title.text !== void 0) {
+    if (w2.config.xaxis.title.text !== void 0) {
       const graphics = new Graphics(this.w);
       const rect = graphics.getTextRects(
-        w.config.xaxis.title.text,
-        w.config.xaxis.title.style.fontSize
+        w2.config.xaxis.title.text,
+        w2.config.xaxis.title.style.fontSize
       );
       width = rect.width;
       height = rect.height;
@@ -18102,29 +18210,29 @@ class DimXAxis {
     };
   }
   getxAxisTimeScaleLabelsCoords() {
-    const w = this.w;
-    this.dCtx.timescaleLabels = w.labelData.timescaleLabels.slice();
+    const w2 = this.w;
+    this.dCtx.timescaleLabels = w2.labelData.timescaleLabels.slice();
     const labels = this.dCtx.timescaleLabels.map(
       (label) => label.value
     );
-    const val = labels.reduce((a2, b) => {
+    const val = labels.reduce((a2, b2) => {
       if (typeof a2 === "undefined") {
         console.error(
           "You have possibly supplied invalid Date format. Please supply a valid JavaScript Date"
         );
         return 0;
       } else {
-        return a2.length > b.length ? a2 : b;
+        return a2.length > b2.length ? a2 : b2;
       }
     }, 0);
     const graphics = new Graphics(this.w);
     const rect = graphics.getTextRects(
       val,
-      w.config.xaxis.labels.style.fontSize
+      w2.config.xaxis.labels.style.fontSize
     );
     const totalWidthRotated = rect.width * 1.05 * labels.length;
-    if (totalWidthRotated > w.layout.gridWidth && w.config.xaxis.labels.rotate !== 0) {
-      w.globals.overlappingXLabels = true;
+    if (totalWidthRotated > w2.layout.gridWidth && w2.config.xaxis.labels.rotate !== 0) {
+      w2.globals.overlappingXLabels = true;
     }
     return rect;
   }
@@ -18134,14 +18242,14 @@ class DimXAxis {
    * @param {Record<string, any>} xaxisLabelCoords
    */
   additionalPaddingXLabels(xaxisLabelCoords) {
-    const w = this.w;
-    const gl = w.globals;
-    const cnf = w.config;
+    const w2 = this.w;
+    const gl = w2.globals;
+    const cnf = w2.config;
     const xtype = cnf.xaxis.type;
     const lbWidth = xaxisLabelCoords.width;
     gl.skipLastTimelinelabel = false;
     gl.skipFirstTimelinelabel = false;
-    const isBarOpposite = w.config.yaxis[0].opposite && w.globals.isBarHorizontal;
+    const isBarOpposite = w2.config.yaxis[0].opposite && w2.globals.isBarHorizontal;
     const isCollapsed = (i2) => gl.collapsedSeriesIndices.indexOf(i2) !== -1;
     const rightPad = (yaxe) => {
       if (this.dCtx.timescaleLabels && this.dCtx.timescaleLabels.length) {
@@ -18150,7 +18258,7 @@ class DimXAxis {
         let firstWidth = lbWidth;
         let lastWidth = lbWidth;
         if (cnf.xaxis.labels.datetimeBoundaries && !cnf.xaxis.labels.format) {
-          const graphics = new Graphics(w);
+          const graphics = new Graphics(w2);
           const fontSize = cnf.xaxis.labels.style.fontSize;
           firstWidth = graphics.getTextRects(
             firstimescaleLabel.value,
@@ -18170,18 +18278,18 @@ class DimXAxis {
         lastReach += Math.max(0, Number(cnf.xaxis.offsetX) || 0);
         const lastLabelPosition = lastTimescaleLabel.position + lastReach - this.dCtx.yAxisWidthRight;
         const firstLabelPosition = firstimescaleLabel.position - firstWidth / 1.75 + this.dCtx.yAxisWidthLeft;
-        const lgRightRectWidth = w.config.legend.position === "right" && this.dCtx.lgRect.width > 0 ? this.dCtx.lgRect.width : 0;
-        if (lastLabelPosition > gl.svgWidth - w.layout.translateX - lgRightRectWidth) {
+        const lgRightRectWidth = w2.config.legend.position === "right" && this.dCtx.lgRect.width > 0 ? this.dCtx.lgRect.width : 0;
+        if (lastLabelPosition > gl.svgWidth - w2.layout.translateX - lgRightRectWidth) {
           gl.skipLastTimelinelabel = true;
         }
         if (firstLabelPosition < -((!yaxe.show || yaxe.floating) && BAR_PATHWAY_TYPES.includes(cnf.chart.type) ? firstWidth / 1.75 : 10)) {
           gl.skipFirstTimelinelabel = true;
         }
       } else if (xtype === "datetime") {
-        if (this.dCtx.gridPad.right < lbWidth && !w.layout.rotateXLabels) {
+        if (this.dCtx.gridPad.right < lbWidth && !w2.layout.rotateXLabels) {
           gl.skipLastTimelinelabel = true;
         }
-      } else if (xtype !== "datetime" && !w.layout.rotateXLabels) {
+      } else if (xtype !== "datetime" && !w2.layout.rotateXLabels) {
         const pad = this.uprightLabelsRightPad(lbWidth);
         if (pad > 0) this.dCtx.xPadRight = pad;
       }
@@ -18216,30 +18324,30 @@ class DimYAxis {
    * @returns {Array<{width: number, height: number}>}
    **/
   getyAxisLabelsCoords() {
-    const w = this.w;
+    const w2 = this.w;
     const width = 0;
     const height = 0;
     const ret = [];
     let labelPad = 10;
     const axesUtils = new AxesUtils(this.w, { theme: this.dCtx.theme });
-    w.config.yaxis.map((yaxe, index) => {
+    w2.config.yaxis.map((yaxe, index) => {
       const formatterArgs = {
         seriesIndex: index,
         dataPointIndex: -1,
-        w
+        w: w2
       };
-      const yS = w.globals.yAxisScale[index];
+      const yS = w2.globals.yAxisScale[index];
       let yAxisMinWidth = 0;
       if (!axesUtils.isYAxisHidden(index) && yaxe.labels.show && yaxe.labels.minWidth !== void 0)
         yAxisMinWidth = yaxe.labels.minWidth;
       if (!axesUtils.isYAxisHidden(index) && yaxe.labels.show && yS.result.length) {
-        const lbFormatter = w.formatters.yLabelFormatters[index];
+        const lbFormatter = w2.formatters.yLabelFormatters[index];
         const minV = yS.niceMin === Number.MIN_VALUE ? 0 : yS.niceMin;
         let val = yS.result.reduce((acc, curr) => {
           var _a, _b;
-          return ((_a = String(lbFormatter(acc, formatterArgs, w))) == null ? void 0 : _a.length) > ((_b = String(lbFormatter(curr, formatterArgs, w))) == null ? void 0 : _b.length) ? acc : curr;
+          return ((_a = String(lbFormatter(acc, formatterArgs, w2))) == null ? void 0 : _a.length) > ((_b = String(lbFormatter(curr, formatterArgs, w2))) == null ? void 0 : _b.length) ? acc : curr;
         }, minV);
-        val = lbFormatter(val, formatterArgs, w);
+        val = lbFormatter(val, formatterArgs, w2);
         let valArr = val;
         if (typeof val === "undefined" || val.length === 0) {
           val = yS.niceMax;
@@ -18248,11 +18356,11 @@ class DimYAxis {
           val = val + ".0";
           valArr = val;
         }
-        if (w.globals.isBarHorizontal) {
+        if (w2.globals.isBarHorizontal) {
           labelPad = 0;
-          const barYaxisLabels = w.labelData.labels.slice();
+          const barYaxisLabels = w2.labelData.labels.slice();
           val = Utils$1.getLargestStringFromArr(barYaxisLabels);
-          val = lbFormatter(val, { seriesIndex: index, dataPointIndex: -1, w }, w);
+          val = lbFormatter(val, { seriesIndex: index, dataPointIndex: -1, w: w2 }, w2);
           valArr = this.dCtx.dimHelpers.getLargestStringFromMultiArr(
             val,
             barYaxisLabels
@@ -18296,9 +18404,9 @@ class DimYAxis {
    * @returns {Array<{width: number, height: number}>}
    **/
   getyAxisTitleCoords() {
-    const w = this.w;
+    const w2 = this.w;
     const ret = [];
-    w.config.yaxis.map((yaxe) => {
+    w2.config.yaxis.map((yaxe) => {
       if (yaxe.show && yaxe.title.text !== void 0) {
         const graphics = new Graphics(this.w);
         const rotateStr = "rotate(".concat(yaxe.title.rotate, " 0 0)");
@@ -18323,18 +18431,18 @@ class DimYAxis {
     return ret;
   }
   getTotalYAxisWidth() {
-    const w = this.w;
+    const w2 = this.w;
     let yAxisWidth = 0;
     let yAxisWidthLeft = 0;
     let yAxisWidthRight = 0;
-    const shownYAxes = w.config.yaxis.filter((y2) => y2.show);
-    const padding = w.globals.yAxisScale.length > 1 && shownYAxes.length > 1 ? 10 : 0;
+    const shownYAxes = w2.config.yaxis.filter((y2) => y2.show);
+    const padding = w2.globals.yAxisScale.length > 1 && shownYAxes.length > 1 ? 10 : 0;
     const axesUtils = new AxesUtils(this.w, { theme: this.dCtx.theme });
     const isHiddenYAxis = function(index) {
-      return w.globals.ignoreYAxisIndexes.indexOf(index) > -1;
+      return w2.globals.ignoreYAxisIndexes.indexOf(index) > -1;
     };
     const padForLabelTitle = (coord, index) => {
-      const floating = w.config.yaxis[index].floating;
+      const floating = w2.config.yaxis[index].floating;
       let width = 0;
       if (coord.width > 0 && !floating) {
         width = coord.width + padding;
@@ -18344,17 +18452,17 @@ class DimYAxis {
       } else {
         width = floating || axesUtils.isYAxisHidden(index) ? 0 : 5;
       }
-      w.config.yaxis[index].opposite ? yAxisWidthRight = yAxisWidthRight + width : yAxisWidthLeft = yAxisWidthLeft + width;
+      w2.config.yaxis[index].opposite ? yAxisWidthRight = yAxisWidthRight + width : yAxisWidthLeft = yAxisWidthLeft + width;
       yAxisWidth = yAxisWidth + width;
     };
-    w.layout.yLabelsCoords.map((yLabelCoord, index) => {
+    w2.layout.yLabelsCoords.map((yLabelCoord, index) => {
       padForLabelTitle(yLabelCoord, index);
     });
-    w.layout.yTitleCoords.map((yTitleCoord, index) => {
+    w2.layout.yTitleCoords.map((yTitleCoord, index) => {
       padForLabelTitle(yTitleCoord, index);
     });
-    if (w.globals.isBarHorizontal && !w.config.yaxis[0].floating) {
-      yAxisWidth = w.layout.yLabelsCoords[0].width + w.layout.yTitleCoords[0].width + 15;
+    if (w2.globals.isBarHorizontal && !w2.config.yaxis[0].floating) {
+      yAxisWidth = w2.layout.yLabelsCoords[0].width + w2.layout.yTitleCoords[0].width + 15;
     }
     this.dCtx.yAxisWidthLeft = yAxisWidthLeft;
     this.dCtx.yAxisWidthRight = yAxisWidthRight;
@@ -18370,9 +18478,9 @@ class DimGrid {
    * @param {any} w
    * @returns {number}
    */
-  static initialXSpan(w) {
+  static initialXSpan(w2) {
     var _a;
-    const gl = w.globals;
+    const gl = w2.globals;
     const { min: userMin, max: userMax } = ((_a = gl.initialConfig) == null ? void 0 : _a.xaxis) || {};
     const lo = typeof userMin === "number" ? userMin : gl.initialMinX;
     const hi = typeof userMax === "number" ? userMax : gl.initialMaxX;
@@ -18411,10 +18519,10 @@ class DimGrid {
    * @param {number[]} [own] only these series (a combo renderer's own)
    * @returns {number}
    */
-  static unionMinXGap(w, own) {
+  static unionMinXGap(w2, own) {
     var _a;
-    const seriesX = ((_a = w.seriesData) == null ? void 0 : _a.seriesX) || [];
-    const collapsed = DimGrid.collapsedIndices(w);
+    const seriesX = ((_a = w2.seriesData) == null ? void 0 : _a.seriesX) || [];
+    const collapsed = DimGrid.collapsedIndices(w2);
     const arrays = [];
     for (let i2 = 0; i2 < seriesX.length; i2++) {
       const xs = seriesX[i2];
@@ -18422,7 +18530,7 @@ class DimGrid {
       if (collapsed.indexOf(i2) > -1) continue;
       if (Array.isArray(xs) && xs.length > 0) {
         arrays.push(
-          xs.some((v, n2) => v < xs[n2 - 1]) ? xs.filter((v) => v === +v).sort((a2, b) => a2 - b) : xs
+          xs.some((v2, n2) => v2 < xs[n2 - 1]) ? xs.filter((v2) => v2 === +v2).sort((a2, b2) => a2 - b2) : xs
         );
       }
     }
@@ -18439,14 +18547,14 @@ class DimGrid {
           cursor[k]++;
         }
         if (cursor[k] >= xs.length) continue;
-        const v = xs[cursor[k]];
-        if (v !== v) {
+        const v2 = xs[cursor[k]];
+        if (v2 !== v2) {
           cursor[k]++;
           k--;
           continue;
         }
-        if (v < next) {
-          next = v;
+        if (v2 < next) {
+          next = v2;
           from = k;
         }
       }
@@ -18467,8 +18575,8 @@ class DimGrid {
    * @param {any} w
    * @returns {number[]}
    */
-  static collapsedIndices(w) {
-    const gl = w.globals;
+  static collapsedIndices(w2) {
+    const gl = w2.globals;
     return (gl.collapsedSeriesIndices || []).concat(
       gl.ancillaryCollapsedSeriesIndices || []
     );
@@ -18483,16 +18591,16 @@ class DimGrid {
    * @param {number[]} own
    * @returns {number}
    */
-  static seriesMinXGap(w, own) {
+  static seriesMinXGap(w2, own) {
     var _a;
-    const seriesX = ((_a = w.seriesData) == null ? void 0 : _a.seriesX) || [];
-    const collapsed = DimGrid.collapsedIndices(w);
+    const seriesX = ((_a = w2.seriesData) == null ? void 0 : _a.seriesX) || [];
+    const collapsed = DimGrid.collapsedIndices(w2);
     let min = Infinity;
     for (const i2 of own) {
       let xs = seriesX[i2];
       if (collapsed.indexOf(i2) > -1 || !Array.isArray(xs)) continue;
-      if (xs.some((v, n2) => v < xs[n2 - 1])) {
-        xs = xs.filter((v) => v === +v).sort((a2, b) => a2 - b);
+      if (xs.some((v2, n2) => v2 < xs[n2 - 1])) {
+        xs = xs.filter((v2) => v2 === +v2).sort((a2, b2) => a2 - b2);
       }
       for (let j = 1; j < xs.length; j++) {
         const d2 = xs[j] - xs[j - 1];
@@ -18510,10 +18618,10 @@ class DimGrid {
    * @param {number[]} [own]
    * @returns {number}
    */
-  static barSlot(w, own) {
-    let slot = DimGrid.unionMinXGap(w, own);
+  static barSlot(w2, own) {
+    let slot = DimGrid.unionMinXGap(w2, own);
     if (!(slot > 0) || !isFinite(slot)) {
-      const min = w.globals.minXDiff;
+      const min = w2.globals.minXDiff;
       slot = min > 0 && isFinite(min) && min !== 0.5 ? min : 0;
     }
     return slot;
@@ -18529,11 +18637,11 @@ class DimGrid {
    * @param {any} w
    * @returns {number[][] | null}
    */
-  static barGroups(w) {
-    const chartType = w.config.chart.type || "line";
+  static barGroups(w2) {
+    const chartType = w2.config.chart.type || "line";
     const own = {};
-    let combo = w.globals.comboCharts;
-    (w.config.series || []).forEach(
+    let combo = w2.globals.comboCharts;
+    (w2.config.series || []).forEach(
       (s2, i2) => {
         let type = (s2 == null ? void 0 : s2.type) === "column" ? "bar" : (s2 == null ? void 0 : s2.type) || (chartType === "column" ? "bar" : chartType);
         if (type !== chartType && type !== "scatter") combo = true;
@@ -18543,7 +18651,7 @@ class DimGrid {
       }
     );
     if (!combo) return null;
-    if (w.config.plotOptions.bar.horizontal) delete own.bar;
+    if (w2.config.plotOptions.bar.horizontal) delete own.bar;
     return Object.values(own);
   }
   /**
@@ -18554,9 +18662,9 @@ class DimGrid {
    * @param {number[]} [own]
    * @returns {number[] | undefined}
    */
-  static slotSeries(w, own) {
+  static slotSeries(w2, own) {
     if (!own || !own.length) return own;
-    const groups = DimGrid.barGroups(w);
+    const groups = DimGrid.barGroups(w2);
     return groups && groups.find((g2) => g2.includes(own[0])) || own;
   }
   /**
@@ -18572,16 +18680,16 @@ class DimGrid {
    * @param {any} w
    * @returns {number}
    */
-  static padBarSlot(w) {
-    const groups = DimGrid.barGroups(w);
+  static padBarSlot(w2) {
+    const groups = DimGrid.barGroups(w2);
     if (!groups) return 0;
-    const n2 = (w.config.series || []).length;
+    const n2 = (w2.config.series || []).length;
     if (groups.length === 1 && groups[0].length === n2) return 0;
     let slot = 0;
     for (const g2 of groups) {
       slot = Math.max(
         slot,
-        DimGrid.seriesMinXGap(w, g2) || DimGrid.barSlot(w, g2)
+        DimGrid.seriesMinXGap(w2, g2) || DimGrid.barSlot(w2, g2)
       );
     }
     return slot;
@@ -18597,8 +18705,8 @@ class DimGrid {
    * @param {number} gridWidth
    */
   gridPadForColumnsInNumericAxis(gridWidth) {
-    const { w } = this;
-    const { config: cnf, globals: gl } = w;
+    const { w: w2 } = this;
+    const { config: cnf, globals: gl } = w2;
     if (gl.noData || gl.collapsedSeries.length + gl.ancillaryCollapsedSeries.length === cnf.series.length) {
       return 0;
     }
@@ -18618,10 +18726,10 @@ class DimGrid {
       seriesLen = 1;
     }
     const barsPresent = hasBar(type) || gl.comboBarCount > 0;
-    const span = DimGrid.initialXSpan(w);
+    const span = DimGrid.initialXSpan(w2);
     let xRange = span;
-    if (barsPresent && w.axisFlags.isXNumeric && !gl.isBarHorizontal && seriesLen > 0 && xRange !== 0) {
-      const minXDiff = gl.dataPoints <= 1 ? cnf.xaxis.type === "datetime" ? DimGrid.loneDatetimeSlot(span) : gl.minXDiff : DimGrid.padBarSlot(w) || gl.minXDiff;
+    if (barsPresent && w2.axisFlags.isXNumeric && !gl.isBarHorizontal && seriesLen > 0 && xRange !== 0) {
+      const minXDiff = gl.dataPoints <= 1 ? cnf.xaxis.type === "datetime" ? DimGrid.loneDatetimeSlot(span) : gl.minXDiff : DimGrid.padBarSlot(w2) || gl.minXDiff;
       if (xRange <= 3) {
         xRange = gl.dataPoints;
       }
@@ -18699,20 +18807,20 @@ class DimGrid {
    * shorter.
    */
   gridPadForStackedTotalDataLabels() {
-    const { w } = this;
-    const totalConfig = w.config.plotOptions.bar.dataLabels.total;
-    if (!w.globals.isBarHorizontal || !w.config.chart.stacked || w.config.chart.stackType !== "100%" || !totalConfig.enabled) {
+    const { w: w2 } = this;
+    const totalConfig = w2.config.plotOptions.bar.dataLabels.total;
+    if (!w2.globals.isBarHorizontal || !w2.config.chart.stacked || w2.config.chart.stackType !== "100%" || !totalConfig.enabled) {
       return;
     }
-    const totals = w.seriesData.stackedSeriesTotals || [];
+    const totals = w2.seriesData.stackedSeriesTotals || [];
     if (!totals.length) return;
-    const formatter = totalConfig.formatter || w.config.dataLabels.formatter;
+    const formatter = totalConfig.formatter || w2.config.dataLabels.formatter;
     const labels = totals.map(
       (val, j) => String(
-        formatter ? formatter(val, __spreadProps(__spreadValues({}, w), { seriesIndex: 0, dataPointIndex: j, w })) : val
+        formatter ? formatter(val, __spreadProps(__spreadValues({}, w2), { seriesIndex: 0, dataPointIndex: j, w: w2 })) : val
       )
     );
-    const graphics = new Graphics(w);
+    const graphics = new Graphics(w2);
     const rect = graphics.getTextRects(
       Utils$1.getLargestStringFromArr(labels),
       parseFloat(totalConfig.style.fontSize).toString(),
@@ -18722,41 +18830,41 @@ class DimGrid {
     this.dCtx.xPadRight = Math.max(this.dCtx.xPadRight, needed);
   }
   gridPadFortitleSubtitle() {
-    const { w } = this;
-    const { globals: gl } = w;
+    const { w: w2 } = this;
+    const { globals: gl } = w2;
     let gridShrinkOffset = this.dCtx.isSparkline || !gl.axisCharts ? 0 : 10;
     const titleSubtitle = ["title", "subtitle"];
     titleSubtitle.forEach((t2) => {
-      if (w.config[t2].text !== void 0) {
-        gridShrinkOffset += w.config[t2].margin;
+      if (w2.config[t2].text !== void 0) {
+        gridShrinkOffset += w2.config[t2].margin;
       } else {
         gridShrinkOffset += this.dCtx.isSparkline || !gl.axisCharts ? 0 : 5;
       }
     });
-    if (w.config.legend.show && w.config.legend.position === "bottom" && !w.config.legend.floating && !gl.axisCharts) {
+    if (w2.config.legend.show && w2.config.legend.position === "bottom" && !w2.config.legend.floating && !gl.axisCharts) {
       gridShrinkOffset += 10;
     }
     const titleCoords = this.dCtx.dimHelpers.getTitleSubtitleCoords("title");
     const subtitleCoords = this.dCtx.dimHelpers.getTitleSubtitleCoords("subtitle");
     this.dCtx.titleBlockPad = gridShrinkOffset;
-    w.layout.gridHeight -= titleCoords.height + subtitleCoords.height + gridShrinkOffset;
-    w.layout.translateY += titleCoords.height + subtitleCoords.height + gridShrinkOffset;
+    w2.layout.gridHeight -= titleCoords.height + subtitleCoords.height + gridShrinkOffset;
+    w2.layout.translateY += titleCoords.height + subtitleCoords.height + gridShrinkOffset;
   }
   /**
    * @param {{width: number, height: number}[]} yTitleCoords
    * @param {{width: number, height: number}[]} yaxisLabelCoords
    */
   setGridXPosForDualYAxis(yTitleCoords, yaxisLabelCoords) {
-    const { w } = this;
+    const { w: w2 } = this;
     const axesUtils = new AxesUtils(this.w, { theme: this.dCtx.theme });
-    w.config.yaxis.forEach((yaxe, index) => {
-      if (w.globals.ignoreYAxisIndexes.indexOf(index) === -1 && !yaxe.floating && !axesUtils.isYAxisHidden(index)) {
+    w2.config.yaxis.forEach((yaxe, index) => {
+      if (w2.globals.ignoreYAxisIndexes.indexOf(index) === -1 && !yaxe.floating && !axesUtils.isYAxisHidden(index)) {
         if (yaxe.opposite) {
-          w.layout.translateX -= yaxisLabelCoords[index].width + yTitleCoords[index].width + // `|| 11`: a CSS keyword ('inherit') parses to NaN (#5064)
+          w2.layout.translateX -= yaxisLabelCoords[index].width + yTitleCoords[index].width + // `|| 11`: a CSS keyword ('inherit') parses to NaN (#5064)
           (parseInt(yaxe.labels.style.fontSize, 10) || 11) / 1.2 + 12;
         }
-        if (w.layout.translateX < 2) {
-          w.layout.translateX = 2;
+        if (w2.layout.translateX < 2) {
+          w2.layout.translateX = 2;
         }
       }
     });
@@ -18764,8 +18872,8 @@ class DimGrid {
 }
 const BREADCRUMB_HEIGHT = 18;
 const BREADCRUMB_HEIGHT_FULL = 23;
-function breadcrumbConfig(w, localCfg) {
-  const shared = w.config.drilldown && w.config.drilldown.breadcrumb || {};
+function breadcrumbConfig(w2, localCfg) {
+  const shared = w2.config.drilldown && w2.config.drilldown.breadcrumb || {};
   return Object.assign(
     {
       show: true,
@@ -18785,8 +18893,8 @@ class Dimensions {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.theme = ctx.theme;
     this.lgRect = /** @type {any} */
@@ -18813,9 +18921,9 @@ class Dimensions {
    * @memberof Dimensions
    **/
   plotCoords() {
-    const w = this.w;
-    const gl = w.globals;
-    this.gridPad = __spreadValues({}, w.config.grid.padding);
+    const w2 = this.w;
+    const gl = w2.globals;
+    this.gridPad = __spreadValues({}, w2.config.grid.padding);
     this.xPadRight = 0;
     this.xPadLeft = 0;
     this.lgWidthForSideLegends = 0;
@@ -18825,9 +18933,9 @@ class Dimensions {
     this.datalabelsCoords = { width: 0, height: 0 };
     if (this.isSparkline) {
       if (this.w.globals.markers.largestSize > 0) {
-        Object.entries(this.gridPad).forEach(([k, v]) => {
+        Object.entries(this.gridPad).forEach(([k, v2]) => {
           this.gridPad[k] = Math.max(
-            v,
+            v2,
             this.w.globals.markers.largestSize / 1.5
           );
         });
@@ -18845,12 +18953,12 @@ class Dimensions {
     this.gridPadForBreadcrumb();
     this.dimGrid.gridPadForStackedTotalDataLabels();
     if (this.ctx.panelTopBand) this.ctx.panelTopBand(this);
-    if (w.config.chart.type === "heatmap" && w.config.plotOptions.heatmap.shape === "hexagon" && !((w.config.xaxis.type === "numeric" || w.config.xaxis.type === "datetime") && w.axisFlags.isXNumeric)) {
+    if (w2.config.chart.type === "heatmap" && w2.config.plotOptions.heatmap.shape === "hexagon" && !((w2.config.xaxis.type === "numeric" || w2.config.xaxis.type === "datetime") && w2.axisFlags.isXNumeric)) {
       const cols = gl.dataPoints || 1;
-      const rows = (w.seriesData.series || []).length || 1;
-      const gw = w.layout.gridWidth - this.xPadRight - this.xPadLeft;
-      const gh = w.layout.gridHeight;
-      const strokeW = w.config.stroke.show ? Array.isArray(w.config.stroke.width) ? Math.max(...w.config.stroke.width) : w.config.stroke.width : 0;
+      const rows = (w2.seriesData.series || []).length || 1;
+      const gw = w2.layout.gridWidth - this.xPadRight - this.xPadLeft;
+      const gh = w2.layout.gridHeight;
+      const strokeW = w2.config.stroke.show ? Array.isArray(w2.config.stroke.width) ? Math.max(...w2.config.stroke.width) : w2.config.stroke.width : 0;
       const mx = strokeW / 2 + 6;
       const my = strokeW / 2;
       const px2 = (gw + 4 * cols * mx) / (4 * cols + 2);
@@ -18860,30 +18968,30 @@ class Dimensions {
       this.gridPad.top = Math.max(py, this.gridPad.top);
       this.gridPad.bottom = Math.max(py, this.gridPad.bottom);
     }
-    w.layout.gridHeight = w.layout.gridHeight - this.gridPad.top - this.gridPad.bottom;
-    w.layout.gridWidth = w.layout.gridWidth - this.gridPad.left - this.gridPad.right - this.xPadRight - this.xPadLeft;
+    w2.layout.gridHeight = w2.layout.gridHeight - this.gridPad.top - this.gridPad.bottom;
+    w2.layout.gridWidth = w2.layout.gridWidth - this.gridPad.left - this.gridPad.right - this.xPadRight - this.xPadLeft;
     const barWidth = this.dimGrid.gridPadForColumnsInNumericAxis(
-      w.layout.gridWidth
+      w2.layout.gridWidth
     );
-    w.layout.gridWidth = w.layout.gridWidth - barWidth * 2;
-    w.layout.translateX = w.layout.translateX + this.gridPad.left + this.xPadLeft + (barWidth > 0 ? barWidth : 0);
-    w.layout.translateY = w.layout.translateY + this.gridPad.top;
+    w2.layout.gridWidth = w2.layout.gridWidth - barWidth * 2;
+    w2.layout.translateX = w2.layout.translateX + this.gridPad.left + this.xPadLeft + (barWidth > 0 ? barWidth : 0);
+    w2.layout.translateY = w2.layout.translateY + this.gridPad.top;
     return {
       // w.layout (future slice)
       layout: {
-        gridHeight: w.layout.gridHeight,
-        gridWidth: w.layout.gridWidth,
-        translateX: w.layout.translateX,
-        translateY: w.layout.translateY,
-        translateXAxisX: w.layout.translateXAxisX,
-        translateXAxisY: w.layout.translateXAxisY,
-        rotateXLabels: w.layout.rotateXLabels,
-        xAxisHeight: w.layout.xAxisHeight,
-        xAxisLabelsHeight: w.layout.xAxisLabelsHeight,
-        xAxisGroupLabelsHeight: w.layout.xAxisGroupLabelsHeight,
-        xAxisLabelsWidth: w.layout.xAxisLabelsWidth,
-        yLabelsCoords: w.layout.yLabelsCoords,
-        yTitleCoords: w.layout.yTitleCoords,
+        gridHeight: w2.layout.gridHeight,
+        gridWidth: w2.layout.gridWidth,
+        translateX: w2.layout.translateX,
+        translateY: w2.layout.translateY,
+        translateXAxisX: w2.layout.translateXAxisX,
+        translateXAxisY: w2.layout.translateXAxisY,
+        rotateXLabels: w2.layout.rotateXLabels,
+        xAxisHeight: w2.layout.xAxisHeight,
+        xAxisLabelsHeight: w2.layout.xAxisLabelsHeight,
+        xAxisGroupLabelsHeight: w2.layout.xAxisGroupLabelsHeight,
+        xAxisLabelsWidth: w2.layout.xAxisLabelsWidth,
+        yLabelsCoords: w2.layout.yLabelsCoords,
+        yTitleCoords: w2.layout.yTitleCoords,
         gridPad: __spreadValues({}, this.gridPad)
       }
     };
@@ -18902,52 +19010,52 @@ class Dimensions {
    */
   gridPadForBreadcrumb() {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const w = this.w;
-    const isTreemap = w.config.chart.type === "treemap";
+    const w2 = this.w;
+    const isTreemap = w2.config.chart.type === "treemap";
     if (isTreemap) {
       const zoom = (_b = (_a = getChartClass("treemap").prototype).zoomLive) == null ? void 0 : _b.call(
         _a,
-        w,
+        w2,
         this.ctx.drilldown
       );
       if (zoom) {
-        if (breadcrumbConfig(w, zoom.breadcrumb).show === false) return;
+        if (breadcrumbConfig(w2, zoom.breadcrumb).show === false) return;
         this.gridPad.top += BREADCRUMB_HEIGHT + 4;
         return;
       }
     }
-    if (w.config.chart.type === "icicle") {
-      if (((_d = (_c = w.config.plotOptions) == null ? void 0 : _c.icicle) == null ? void 0 : _d.zoomOnClick) === false) return;
-      if (breadcrumbConfig(w).show === false) return;
+    if (w2.config.chart.type === "icicle") {
+      if (((_d = (_c = w2.config.plotOptions) == null ? void 0 : _c.icicle) == null ? void 0 : _d.zoomOnClick) === false) return;
+      if (breadcrumbConfig(w2).show === false) return;
       this.gridPad.top += BREADCRUMB_HEIGHT + 4;
       return;
     }
-    if (!w.globals.axisCharts) return;
+    if (!w2.globals.axisCharts) return;
     if (!this.ctx.drilldown) return;
-    if (!w.config.drilldown || !w.config.drilldown.enabled) return;
-    if (breadcrumbConfig(w).show === false) return;
-    const labelFs = parseFloat(String((_h = (_g = (_f = (_e = w.config.yaxis) == null ? void 0 : _e[0]) == null ? void 0 : _f.labels) == null ? void 0 : _g.style) == null ? void 0 : _h.fontSize)) || 11;
+    if (!w2.config.drilldown || !w2.config.drilldown.enabled) return;
+    if (breadcrumbConfig(w2).show === false) return;
+    const labelFs = parseFloat(String((_h = (_g = (_f = (_e = w2.config.yaxis) == null ? void 0 : _e[0]) == null ? void 0 : _f.labels) == null ? void 0 : _g.style) == null ? void 0 : _h.fontSize)) || 11;
     const yLabelOverhang = isTreemap ? 0 : Math.ceil(labelFs * LINE_HEIGHT_RATIO / 2);
     const needed = BREADCRUMB_HEIGHT_FULL + 1 + yLabelOverhang;
     const alreadyFree = isTreemap ? 0 : this.titleBlockPad || 0;
     this.gridPad.top += Math.max(0, needed - alreadyFree);
   }
   setDimensionsForAxisCharts() {
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     const yaxisLabelCoords = this.dimYAxis.getyAxisLabelsCoords();
     const yTitleCoords = this.dimYAxis.getyAxisTitleCoords();
     if (gl.isSlopeChart) {
       this.datalabelsCoords = this.dimHelpers.getDatalabelsRect();
     }
-    w.layout.yLabelsCoords = [];
-    w.layout.yTitleCoords = [];
-    w.config.yaxis.map((yaxe, index) => {
-      w.layout.yLabelsCoords.push({
+    w2.layout.yLabelsCoords = [];
+    w2.layout.yTitleCoords = [];
+    w2.config.yaxis.map((yaxe, index) => {
+      w2.layout.yLabelsCoords.push({
         width: yaxisLabelCoords[index].width,
         index
       });
-      w.layout.yTitleCoords.push(
+      w2.layout.yTitleCoords.push(
         /** @type {any} */
         {
           width: yTitleCoords[index].width,
@@ -18964,22 +19072,22 @@ class Dimensions {
       xtitleCoords,
       xaxisGroupLabelCoords
     );
-    w.layout.translateXAxisY = w.layout.rotateXLabels ? this.xAxisHeight / 8 : -4;
-    w.layout.translateXAxisX = w.layout.rotateXLabels && w.axisFlags.isXNumeric && w.config.xaxis.labels.rotate <= -45 ? -this.xAxisWidth / 4 : 0;
-    if (w.globals.isBarHorizontal) {
-      w.layout.rotateXLabels = false;
-      w.layout.translateXAxisY = -1 * ((parseInt(w.config.xaxis.labels.style.fontSize, 10) || 12) / 1.5);
+    w2.layout.translateXAxisY = w2.layout.rotateXLabels ? this.xAxisHeight / 8 : -4;
+    w2.layout.translateXAxisX = w2.layout.rotateXLabels && w2.axisFlags.isXNumeric && w2.config.xaxis.labels.rotate <= -45 ? -this.xAxisWidth / 4 : 0;
+    if (w2.globals.isBarHorizontal) {
+      w2.layout.rotateXLabels = false;
+      w2.layout.translateXAxisY = -1 * ((parseInt(w2.config.xaxis.labels.style.fontSize, 10) || 12) / 1.5);
     }
-    w.layout.translateXAxisY = w.layout.translateXAxisY + w.config.xaxis.labels.offsetY;
-    w.layout.translateXAxisX = w.layout.translateXAxisX + w.config.xaxis.labels.offsetX;
+    w2.layout.translateXAxisY = w2.layout.translateXAxisY + w2.config.xaxis.labels.offsetY;
+    w2.layout.translateXAxisX = w2.layout.translateXAxisX + w2.config.xaxis.labels.offsetX;
     let yAxisWidth = this.yAxisWidth;
     let xAxisHeight = this.xAxisHeight;
-    w.layout.xAxisLabelsHeight = this.xAxisHeight - xtitleCoords.height;
-    w.layout.xAxisGroupLabelsHeight = w.layout.xAxisLabelsHeight - xaxisLabelCoords.height;
-    w.layout.xAxisLabelsWidth = this.xAxisWidth;
-    w.layout.xAxisHeight = this.xAxisHeight;
+    w2.layout.xAxisLabelsHeight = this.xAxisHeight - xtitleCoords.height;
+    w2.layout.xAxisGroupLabelsHeight = w2.layout.xAxisLabelsHeight - xaxisLabelCoords.height;
+    w2.layout.xAxisLabelsWidth = this.xAxisWidth;
+    w2.layout.xAxisHeight = this.xAxisHeight;
     let translateY = 10;
-    if (w.config.chart.type === "radar" || this.isSparkline) {
+    if (w2.config.chart.type === "radar" || this.isSparkline) {
       yAxisWidth = 0;
       xAxisHeight = 0;
     }
@@ -18989,41 +19097,41 @@ class Dimensions {
         width: 0
       };
     }
-    if (this.isSparkline || w.config.chart.type === "treemap") {
+    if (this.isSparkline || w2.config.chart.type === "treemap") {
       yAxisWidth = 0;
       xAxisHeight = 0;
       translateY = 0;
     }
-    if (!this.isSparkline && w.config.chart.type !== "treemap") {
+    if (!this.isSparkline && w2.config.chart.type !== "treemap") {
       this.dimXAxis.additionalPaddingXLabels(xaxisLabelCoords);
     }
     const legendTopBottom = () => {
-      w.layout.translateX = yAxisWidth + this.datalabelsCoords.width;
-      w.layout.gridHeight = gl.svgHeight - this.lgRect.height - xAxisHeight - (!this.isSparkline && w.config.chart.type !== "treemap" ? w.layout.rotateXLabels ? 10 : 15 : 0);
-      w.layout.gridWidth = gl.svgWidth - yAxisWidth - this.datalabelsCoords.width * 2;
+      w2.layout.translateX = yAxisWidth + this.datalabelsCoords.width;
+      w2.layout.gridHeight = gl.svgHeight - this.lgRect.height - xAxisHeight - (!this.isSparkline && w2.config.chart.type !== "treemap" ? w2.layout.rotateXLabels ? 10 : 15 : 0);
+      w2.layout.gridWidth = gl.svgWidth - yAxisWidth - this.datalabelsCoords.width * 2;
     };
-    if (w.config.xaxis.position === "top")
-      translateY = w.layout.xAxisHeight - w.config.xaxis.axisTicks.height - 5;
-    switch (w.config.legend.position) {
+    if (w2.config.xaxis.position === "top")
+      translateY = w2.layout.xAxisHeight - w2.config.xaxis.axisTicks.height - 5;
+    switch (w2.config.legend.position) {
       case "bottom":
-        w.layout.translateY = translateY;
+        w2.layout.translateY = translateY;
         legendTopBottom();
         break;
       case "top":
-        w.layout.translateY = this.lgRect.height + translateY;
+        w2.layout.translateY = this.lgRect.height + translateY;
         legendTopBottom();
         break;
       case "left":
-        w.layout.translateY = translateY;
-        w.layout.translateX = this.lgRect.width + yAxisWidth + this.datalabelsCoords.width;
-        w.layout.gridHeight = gl.svgHeight - xAxisHeight - 12;
-        w.layout.gridWidth = gl.svgWidth - this.lgRect.width - yAxisWidth - this.datalabelsCoords.width * 2;
+        w2.layout.translateY = translateY;
+        w2.layout.translateX = this.lgRect.width + yAxisWidth + this.datalabelsCoords.width;
+        w2.layout.gridHeight = gl.svgHeight - xAxisHeight - 12;
+        w2.layout.gridWidth = gl.svgWidth - this.lgRect.width - yAxisWidth - this.datalabelsCoords.width * 2;
         break;
       case "right":
-        w.layout.translateY = translateY;
-        w.layout.translateX = yAxisWidth + this.datalabelsCoords.width;
-        w.layout.gridHeight = gl.svgHeight - xAxisHeight - 12;
-        w.layout.gridWidth = gl.svgWidth - this.lgRect.width - yAxisWidth - this.datalabelsCoords.width * 2 - 5;
+        w2.layout.translateY = translateY;
+        w2.layout.translateX = yAxisWidth + this.datalabelsCoords.width;
+        w2.layout.gridHeight = gl.svgHeight - xAxisHeight - 12;
+        w2.layout.gridWidth = gl.svgWidth - this.lgRect.width - yAxisWidth - this.datalabelsCoords.width * 2 - 5;
         break;
       default:
         throw new Error("Legend position not supported");
@@ -19033,11 +19141,11 @@ class Dimensions {
     objyAxis.setYAxisXPosition(yaxisLabelCoords, yTitleCoords);
   }
   setDimensionsForNonAxisCharts() {
-    const w = this.w;
-    const gl = w.globals;
-    const cnf = w.config;
+    const w2 = this.w;
+    const gl = w2.globals;
+    const cnf = w2.config;
     let xPad = 0;
-    if (w.config.legend.show && !w.config.legend.floating) {
+    if (w2.config.legend.show && !w2.config.legend.floating) {
       xPad = 20;
     }
     if (cnf.chart.type === "unit" || cnf.chart.type === "icicle") {
@@ -19052,46 +19160,46 @@ class Dimensions {
           side = this.lgRect.width + xPad;
         }
       }
-      w.layout.gridWidth = gl.svgWidth - side;
-      w.layout.gridHeight = gl.svgHeight - top;
-      w.layout.translateX = pos === "left" ? side : 0;
-      w.layout.translateY = pos === "top" ? top : 0;
+      w2.layout.gridWidth = gl.svgWidth - side;
+      w2.layout.gridHeight = gl.svgHeight - top;
+      w2.layout.translateX = pos === "left" ? side : 0;
+      w2.layout.translateY = pos === "top" ? top : 0;
       return;
     }
     const type = cnf.chart.type === "sunburst" ? "sunburst" : cnf.chart.type === "pie" || cnf.chart.type === "polarArea" || cnf.chart.type === "donut" ? "pie" : "radialBar";
     const offY = cnf.plotOptions[type].offsetY;
     const offX = cnf.plotOptions[type].offsetX;
     if (!cnf.legend.show || cnf.legend.floating) {
-      w.layout.gridHeight = gl.svgHeight;
-      w.layout.gridWidth = Math.min(gl.svgWidth || 0, w.layout.gridHeight);
-      w.layout.translateY = offY;
-      w.layout.translateX = offX + (gl.svgWidth - w.layout.gridWidth) / 2;
+      w2.layout.gridHeight = gl.svgHeight;
+      w2.layout.gridWidth = Math.min(gl.svgWidth || 0, w2.layout.gridHeight);
+      w2.layout.translateY = offY;
+      w2.layout.translateX = offX + (gl.svgWidth - w2.layout.gridWidth) / 2;
       return;
     }
     switch (cnf.legend.position) {
       case "bottom":
-        w.layout.gridHeight = gl.svgHeight - this.lgRect.height;
-        w.layout.gridWidth = gl.svgWidth;
-        w.layout.translateY = offY - 10;
-        w.layout.translateX = offX + (gl.svgWidth - w.layout.gridWidth) / 2;
+        w2.layout.gridHeight = gl.svgHeight - this.lgRect.height;
+        w2.layout.gridWidth = gl.svgWidth;
+        w2.layout.translateY = offY - 10;
+        w2.layout.translateX = offX + (gl.svgWidth - w2.layout.gridWidth) / 2;
         break;
       case "top":
-        w.layout.gridHeight = gl.svgHeight - this.lgRect.height;
-        w.layout.gridWidth = gl.svgWidth;
-        w.layout.translateY = this.lgRect.height + offY + 10;
-        w.layout.translateX = offX + (gl.svgWidth - w.layout.gridWidth) / 2;
+        w2.layout.gridHeight = gl.svgHeight - this.lgRect.height;
+        w2.layout.gridWidth = gl.svgWidth;
+        w2.layout.translateY = this.lgRect.height + offY + 10;
+        w2.layout.translateX = offX + (gl.svgWidth - w2.layout.gridWidth) / 2;
         break;
       case "left":
-        w.layout.gridWidth = gl.svgWidth - this.lgRect.width - xPad;
-        w.layout.gridHeight = cnf.chart.height !== "auto" ? gl.svgHeight : w.layout.gridWidth;
-        w.layout.translateY = offY;
-        w.layout.translateX = offX + this.lgRect.width + xPad;
+        w2.layout.gridWidth = gl.svgWidth - this.lgRect.width - xPad;
+        w2.layout.gridHeight = cnf.chart.height !== "auto" ? gl.svgHeight : w2.layout.gridWidth;
+        w2.layout.translateY = offY;
+        w2.layout.translateX = offX + this.lgRect.width + xPad;
         break;
       case "right":
-        w.layout.gridWidth = gl.svgWidth - this.lgRect.width - xPad - 5;
-        w.layout.gridHeight = cnf.chart.height !== "auto" ? gl.svgHeight : w.layout.gridWidth;
-        w.layout.translateY = offY;
-        w.layout.translateX = offX + 10;
+        w2.layout.gridWidth = gl.svgWidth - this.lgRect.width - xPad - 5;
+        w2.layout.gridHeight = cnf.chart.height !== "auto" ? gl.svgHeight : w2.layout.gridWidth;
+        w2.layout.translateY = offY;
+        w2.layout.translateX = offX + 10;
         break;
       default:
         throw new Error("Legend position not supported");
@@ -19103,27 +19211,27 @@ class Dimensions {
    * @param {any} xaxisGroupLabelCoords
    */
   conditionalChecksForAxisCoords(xaxisLabelCoords, xtitleCoords, xaxisGroupLabelCoords) {
-    const w = this.w;
-    const xAxisNum = w.labelData.hasXaxisGroups ? 2 : 1;
+    const w2 = this.w;
+    const xAxisNum = w2.labelData.hasXaxisGroups ? 2 : 1;
     const baseXAxisHeight = xaxisGroupLabelCoords.height + xaxisLabelCoords.height + xtitleCoords.height;
-    const xAxisHeightMultiplicate = w.axisFlags.isMultiLineX ? 1.2 : LINE_HEIGHT_RATIO;
-    const rotatedXAxisOffset = w.layout.rotateXLabels ? 22 : 10;
-    const rotatedXAxisLegendOffset = w.layout.rotateXLabels && w.config.legend.position === "bottom";
+    const xAxisHeightMultiplicate = w2.axisFlags.isMultiLineX ? 1.2 : LINE_HEIGHT_RATIO;
+    const rotatedXAxisOffset = w2.layout.rotateXLabels ? 22 : 10;
+    const rotatedXAxisLegendOffset = w2.layout.rotateXLabels && w2.config.legend.position === "bottom";
     const additionalOffset = rotatedXAxisLegendOffset ? 10 : 0;
     this.xAxisHeight = baseXAxisHeight * xAxisHeightMultiplicate + xAxisNum * rotatedXAxisOffset + additionalOffset;
     this.xAxisWidth = xaxisLabelCoords.width;
-    if (this.xAxisHeight - xtitleCoords.height > w.config.xaxis.labels.maxHeight) {
-      this.xAxisHeight = w.config.xaxis.labels.maxHeight;
+    if (this.xAxisHeight - xtitleCoords.height > w2.config.xaxis.labels.maxHeight) {
+      this.xAxisHeight = w2.config.xaxis.labels.maxHeight;
     }
-    if (w.config.xaxis.labels.minHeight && this.xAxisHeight < w.config.xaxis.labels.minHeight) {
-      this.xAxisHeight = w.config.xaxis.labels.minHeight;
+    if (w2.config.xaxis.labels.minHeight && this.xAxisHeight < w2.config.xaxis.labels.minHeight) {
+      this.xAxisHeight = w2.config.xaxis.labels.minHeight;
     }
-    if (w.config.xaxis.floating) {
+    if (w2.config.xaxis.floating) {
       this.xAxisHeight = 0;
     }
     let minYAxisWidth = 0;
     let maxYAxisWidth = 0;
-    w.config.yaxis.forEach((y2) => {
+    w2.config.yaxis.forEach((y2) => {
       minYAxisWidth += y2.labels.minWidth;
       maxYAxisWidth += y2.labels.maxWidth;
     });
@@ -19136,10 +19244,10 @@ class Dimensions {
   }
 }
 function nearestWhole(value, step) {
-  const q = value / step;
-  const n2 = Math.round(q);
+  const q2 = value / step;
+  const n2 = Math.round(q2);
   const tol = Math.min(8 * Number.EPSILON * Math.max(1, Math.abs(n2)), 1e-6);
-  return Math.abs(q - n2) <= tol ? n2 : null;
+  return Math.abs(q2 - n2) <= tol ? n2 : null;
 }
 function floorSteps(value, step) {
   const n2 = nearestWhole(value, step);
@@ -19155,8 +19263,8 @@ class Scales {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
     this.coreUtils = new CoreUtils(this.w);
   }
   /**
@@ -19186,17 +19294,17 @@ class Scales {
    */
   niceScale(yMin, yMax, index = 0) {
     const jsPrecision = 1e-11;
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     let axisCnf;
     let maxTicks;
     let gotMin;
     let gotMax;
     if (gl.isBarHorizontal) {
-      axisCnf = w.config.xaxis;
+      axisCnf = w2.config.xaxis;
       maxTicks = Math.max((gl.svgWidth - 100) / 25, 2);
     } else {
-      axisCnf = w.config.yaxis[index];
+      axisCnf = w2.config.yaxis[index];
       maxTicks = Math.max((gl.svgHeight - 100) / 15, 2);
     }
     if (!Utils$1.isNumber(maxTicks)) {
@@ -19476,10 +19584,10 @@ class Scales {
       result.push(yMax);
     } else {
       let tickCount = ticksNum;
-      let v = yMin;
+      let v2 = yMin;
       while (tickCount >= 0) {
-        result.push(v);
-        v = Utils$1.preciseAddition(v, step);
+        result.push(v2);
+        v2 = Utils$1.preciseAddition(v2, step);
         tickCount -= 1;
       }
     }
@@ -19619,9 +19727,9 @@ class Scales {
     if (y2.logarithmic && minY <= Number.MIN_VALUE) {
       const s2 = this.w.seriesData.series;
       const map = gl.isMultipleYAxis && gl.seriesYAxisMap[index];
-      const b = y2.logBase || 10;
-      const m2 = (map ? map.map((i2) => s2[i2]) : s2).flat().reduce((a2, v) => v > 0 && (!a2 || v < a2) ? v : a2, 0);
-      minY = m2 && Math.min(b, __pow(b, Math.floor(this._logOf(m2, b))));
+      const b2 = y2.logBase || 10;
+      const m2 = (map ? map.map((i2) => s2[i2]) : s2).flat().reduce((a2, v2) => v2 > 0 && (!a2 || v2 < a2) ? v2 : a2, 0);
+      minY = m2 && Math.min(b2, __pow(b2, Math.floor(this._logOf(m2, b2))));
     }
     const range = Math.abs(maxY - minY);
     const spansABase = y2.logarithmic && this._logDomainSpan(minY, maxY, y2.logBase) >= 1;
@@ -19655,20 +19763,20 @@ class Scales {
    * @param {number} maxX
    */
   setXScale(minX, maxX) {
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     if (maxX === -Number.MAX_VALUE || !Utils$1.isNumber(maxX)) {
       gl.xAxisScale = this.linearScale(0, 10, 10);
     } else {
-      const x = w.config.xaxis;
-      const fixedMax = typeof x.max === "number";
-      let step = x.range === void 0 ? x.stepSize : void 0;
-      let fit = step > 0 && !gl.isBarHorizontal && x.type !== "datetime";
+      const x2 = w2.config.xaxis;
+      const fixedMax = typeof x2.max === "number";
+      let step = x2.range === void 0 ? x2.stepSize : void 0;
+      let fit = step > 0 && !gl.isBarHorizontal && x2.type !== "datetime";
       const defaultTicks = gl.xTickAmount;
       if (fit && fixedMax) {
         const n2 = Math.round((maxX - minX) / step);
         const divides = n2 >= 1 && Math.abs((maxX - minX) / step - n2) < 1e-9;
-        if (divides && n2 <= 1e3 && x.tickAmount === void 0 && !w.interact.zoomed) {
+        if (divides && n2 <= 1e3 && x2.tickAmount === void 0 && !w2.interact.zoomed) {
           gl.xTickAmount = n2;
         } else {
           step = void 0;
@@ -19875,8 +19983,8 @@ class Scales {
           newNiceMin = Math.floor(minNeeded / newStep + 1e-9) * newStep;
         }
         scale.result = [];
-        for (let v = newNiceMin; v <= newNiceMax + newStep * 1e-9; v = Utils$1.preciseAddition(v, newStep)) {
-          scale.result.push(Utils$1.stripNumber(v, 7));
+        for (let v2 = newNiceMin; v2 <= newNiceMax + newStep * 1e-9; v2 = Utils$1.preciseAddition(v2, newStep)) {
+          scale.result.push(Utils$1.stripNumber(v2, 7));
         }
         scale.niceMin = newNiceMin;
         scale.niceMax = newNiceMax;
@@ -19899,8 +20007,8 @@ class Range {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
     this.scales = new Scales(this.w);
   }
   init() {
@@ -20044,11 +20152,11 @@ class Range {
       const hp = (_b = (_a = this.w.highlightData) == null ? void 0 : _a.ext) == null ? void 0 : _b[i2];
       if (hp) {
         for (let j = firstXIndex; j <= lastXIndex && j < hp.length; j++) {
-          const v = hp[j];
-          if (v != null) {
-            if (v > maxY) maxY = v;
-            if (v < lowestY) lowestY = v;
-            if (v < 0 && v < minY) minY = v;
+          const v2 = hp[j];
+          if (v2 != null) {
+            if (v2 > maxY) maxY = v2;
+            if (v2 < lowestY) lowestY = v2;
+            if (v2 < 0 && v2 < minY) minY = v2;
           }
         }
       }
@@ -20342,9 +20450,9 @@ class Range {
           break;
       }
     });
-    gl.barGroups = gl.barGroups.filter((v, i2, a2) => a2.indexOf(v) === i2);
-    gl.lineGroups = gl.lineGroups.filter((v, i2, a2) => a2.indexOf(v) === i2);
-    gl.areaGroups = gl.areaGroups.filter((v, i2, a2) => a2.indexOf(v) === i2);
+    gl.barGroups = gl.barGroups.filter((v2, i2, a2) => a2.indexOf(v2) === i2);
+    gl.lineGroups = gl.lineGroups.filter((v2, i2, a2) => a2.indexOf(v2) === i2);
+    gl.areaGroups = gl.areaGroups.filter((v2, i2, a2) => a2.indexOf(v2) === i2);
     return {
       minY: gl.minY,
       maxY: gl.maxY,
@@ -20375,10 +20483,10 @@ class Range {
           continue;
         }
         for (let j = 0; j < lbls.length; j++) {
-          const v = lbls[j];
-          if (v !== null && typeof v === "number" && v === v) {
-            if (v > maxX) maxX = v;
-            if (v < minX) minX = v;
+          const v2 = lbls[j];
+          if (v2 !== null && typeof v2 === "number" && v2 === v2) {
+            if (v2 > maxX) maxX = v2;
+            if (v2 < minX) minX = v2;
           }
         }
       }
@@ -20492,17 +20600,17 @@ class Range {
         const n2 = rows.length;
         if (cnf.chart.type === "bar") {
           this.w.seriesData.seriesX.forEach(
-            (s2) => s2 == null ? void 0 : s2.forEach((x) => {
-              if (x != null && !seen.has(x)) {
-                seen.add(x);
-                rows.push(x);
+            (s2) => s2 == null ? void 0 : s2.forEach((x2) => {
+              if (x2 != null && !seen.has(x2)) {
+                seen.add(x2);
+                rows.push(x2);
               }
             })
           );
         }
         if (rows.length > n2) {
           const dir = rows[0] > rows[n2 - 1] ? -1 : 1;
-          rows.sort((a2, b) => (a2 - b) * dir);
+          rows.sort((a2, b2) => (a2 - b2) * dir);
           gl.dataPoints = rows.length;
         }
         this.w.labelData.labels = /** @type {any} */
@@ -20610,7 +20718,7 @@ class Range {
             return;
           }
           const seriesX = sX.slice();
-          seriesX.sort((a2, b) => a2 - b);
+          seriesX.sort((a2, b2) => a2 - b2);
           seriesX.forEach((s2, j) => {
             if (j > 0) {
               const xDiff = s2 - seriesX[j - 1];
@@ -20682,12 +20790,12 @@ class Range {
       for (let j = 0; j < len; j++) {
         if (hasX && (xs[j] < bounds.lo || xs[j] > bounds.hi)) continue;
         const key = (gIdx[i2] || 0) + "|" + (byX && xs ? xs[j] : j);
-        const v = row[j];
-        const finite = Number.isFinite(v);
+        const v2 = row[j];
+        const finite = Number.isFinite(v2);
         seen = seen || finite;
         if (type) {
           if (!finite) continue;
-          const top = (tops.get(type + key) || 0) + v;
+          const top = (tops.get(type + key) || 0) + v2;
           tops.set(type + key, top);
           topMax = Math.max(topMax, top);
           topMin = Math.min(topMin, top);
@@ -20696,7 +20804,7 @@ class Range {
         let st = stacks.get(key);
         if (!st) stacks.set(key, st = [0, 0]);
         if (stackSeries && finite) {
-          v > 0 ? st[0] += v * 1.000001 : st[1] += +v;
+          v2 > 0 ? st[0] += v2 * 1.000001 : st[1] += +v2;
         }
       }
     });
@@ -20754,12 +20862,12 @@ class TimeScale {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.tickInterval = null;
     this.timeScaleArray = [];
-    this.utc = w.config.xaxis.labels.datetimeUTC;
+    this.utc = w2.config.xaxis.labels.datetimeUTC;
     this.labelRanks = null;
     this.labelFirst = -1;
   }
@@ -20774,25 +20882,25 @@ class TimeScale {
    * @returns {Array<any>} raw ticks (pre-formatting). Pass to recalcDimensionsBasedOnFormat for the final timescaleLabels.
    */
   calculateTimeScaleTicks(minX, maxX) {
-    const w = this.w;
-    if (w.globals.allSeriesCollapsed) {
-      w.labelData.labels = [];
-      w.labelData.timescaleLabels = [];
+    const w2 = this.w;
+    if (w2.globals.allSeriesCollapsed) {
+      w2.labelData.labels = [];
+      w2.labelData.timescaleLabels = [];
       this.timeScaleArray = [];
       return [];
     }
     const span = maxX - minX;
     const daysDiff = span / DAY;
-    w.interact.disableZoomIn = false;
-    w.interact.disableZoomOut = false;
+    w2.interact.disableZoomIn = false;
+    w2.interact.disableZoomOut = false;
     if (daysDiff < MIN_ZOOM_DAYS) {
-      w.interact.disableZoomIn = true;
+      w2.interact.disableZoomIn = true;
     } else if (daysDiff > 5e4) {
-      w.interact.disableZoomOut = true;
+      w2.interact.disableZoomOut = true;
     }
-    const targetCount = Number.isFinite(w.config.xaxis.tickAmount) ? (
+    const targetCount = Number.isFinite(w2.config.xaxis.tickAmount) ? (
       /** @type {number} */
-      w.config.xaxis.tickAmount
+      w2.config.xaxis.tickAmount
     ) : DEFAULT_TICK_COUNT;
     this.tickInterval = pickInterval(span, targetCount);
     const ticks = this.generateBaseTicks(minX, maxX, this.tickInterval);
@@ -20810,10 +20918,10 @@ class TimeScale {
    * @returns {Array<any>}
    */
   generateBaseTicks(minX, maxX, interval) {
-    const w = this.w;
-    const dt = new DateTime(w);
+    const w2 = this.w;
+    const dt = new DateTime(w2);
     const isUTC = this.utc;
-    const gridWidth = w.layout.gridWidth;
+    const gridWidth = w2.layout.gridWidth;
     const span = maxX - minX;
     const ticks = [];
     let t2 = dt.ceilToBoundary(
@@ -20860,9 +20968,9 @@ class TimeScale {
    * @param {Array<any>} rawTicks
    */
   recalcDimensionsBasedOnFormat(rawTicks) {
-    const w = this.w;
+    const w2 = this.w;
     const excluded = /* @__PURE__ */ new Set();
-    const live = (list) => list.filter((_, i2) => !excluded.has(i2));
+    const live = (list) => list.filter((_2, i2) => !excluded.has(i2));
     const thin = () => {
       const formatted = this.formatDates(rawTicks, excluded);
       const ranks = this.labelRanks;
@@ -20876,27 +20984,27 @@ class TimeScale {
         excluded.add(this.labelFirst);
         ({ formatted, ranks, filtered } = thin());
       }
-      w.labelData.timescaleLabels = filtered.slice();
+      w2.labelData.timescaleLabels = filtered.slice();
       const dimensions = new Dimensions(this.w, this.ctx);
       const layoutState = dimensions.plotCoords();
       this.ctx._writeLayoutCoords(layoutState.layout);
       if (!ranks || filtered.length < 2) return;
       const capped = pass >= MAX_EDGE_PASSES;
       const before = excluded.size;
-      if (w.globals.skipFirstTimelinelabel || this._leftOfGrid(filtered[0])) {
+      if (w2.globals.skipFirstTimelinelabel || this._leftOfGrid(filtered[0])) {
         const first = formatted.indexOf(filtered[0]);
         let to = first + 1;
         if (capped) {
           const next = formatted.indexOf(filtered[1]);
-          const reach = new Graphics(w).getTextRects(
+          const reach = new Graphics(w2).getTextRects(
             filtered[0].value,
-            w.config.xaxis.labels.style.fontSize
+            w2.config.xaxis.labels.style.fontSize
           ).width / 1.75;
           while (to < next && formatted[to].position < reach) to++;
         }
         for (let i2 = first; i2 < to; i2++) excluded.add(i2);
       }
-      if (!capped && w.globals.skipLastTimelinelabel) {
+      if (!capped && w2.globals.skipLastTimelinelabel) {
         excluded.add(formatted.indexOf(filtered[filtered.length - 1]));
       }
       if (excluded.size === before) return;
@@ -20911,11 +21019,11 @@ class TimeScale {
    * @returns {boolean}
    */
   _leftOfGrid(label) {
-    const w = this.w;
-    if (w.globals.isBarHorizontal) return false;
-    const rect = new AxesUtils(w).labelTextRect(
+    const w2 = this.w;
+    if (w2.globals.isBarHorizontal) return false;
+    const rect = new AxesUtils(w2).labelTextRect(
       label.value,
-      w.config.xaxis.labels.style.fontSize
+      w2.config.xaxis.labels.style.fontSize
     );
     return AxesUtils.isLeftOfGrid(label.position, rect.width);
   }
@@ -20934,20 +21042,20 @@ class TimeScale {
    * @returns {Array<any>}
    */
   formatDates(rawTicks, excluded = null) {
-    const w = this.w;
-    const dt = new DateTime(w);
-    const userFormat = w.config.xaxis.labels.format;
-    const dtFmt = w.config.xaxis.labels.datetimeFormatter;
+    const w2 = this.w;
+    const dt = new DateTime(w2);
+    const userFormat = w2.config.xaxis.labels.format;
+    const dtFmt = w2.config.xaxis.labels.datetimeFormatter;
     const isUTC = this.utc;
     const pad = (n2, len = 2) => String(n2).padStart(len, "0");
     const effectiveFormat = userFormat ? userFormat : this._effectiveFormat(rawTicks, dtFmt);
-    const boundaries = !userFormat && w.config.xaxis.labels.datetimeBoundaries ? this._boundaryFormats(rawTicks, dtFmt, excluded) : null;
+    const boundaries = !userFormat && w2.config.xaxis.labels.datetimeBoundaries ? this._boundaryFormats(rawTicks, dtFmt, excluded) : null;
     const formats = boundaries && boundaries.formats;
     const kinds = boundaries && boundaries.kinds;
     const first = boundaries ? boundaries.first : -1;
     this.labelRanks = boundaries && boundaries.ranks;
     this.labelFirst = first;
-    const userFormatter = kinds && w.config.xaxis.labels.formatter;
+    const userFormatter = kinds && w2.config.xaxis.labels.formatter;
     const dateFormatter = dt.formatDate.bind(dt);
     return rawTicks.map((tick, i2) => {
       const date = dt.getDate(tick.timestamp);
@@ -20956,7 +21064,7 @@ class TimeScale {
         const out = userFormatter(tick.timestamp, tick.timestamp, {
           i: i2,
           dateFormatter,
-          w,
+          w: w2,
           boundary: kinds[i2],
           isFirst: i2 === first,
           defaultLabel: value
@@ -21089,8 +21197,8 @@ class TimeScale {
     const formats = rawTicks.map((tick, i2) => {
       const isFirst = firstDrawn < 0 && (!excluded || !excluded.has(i2));
       if (isFirst) firstDrawn = i2;
-      const b = boundaryUnit(tick);
-      const hit = b && UNIT_RANK[b] > rank && dtFmt[b] ? b : null;
+      const b2 = boundaryUnit(tick);
+      const hit = b2 && UNIT_RANK[b2] > rank && dtFmt[b2] ? b2 : null;
       const c2 = i2 > 0 ? crossedUnit(rawTicks[i2 - 1], tick) : null;
       const crossed = c2 && UNIT_RANK[c2] > rank ? c2 : null;
       if (crossed && (!hit || UNIT_RANK[crossed] > UNIT_RANK[hit])) {
@@ -21137,9 +21245,9 @@ class TimeScale {
    */
   removeOverlappingTS(arr, ranks = null) {
     if (arr.length === 0) return [];
-    const w = this.w;
-    const graphics = new Graphics(w);
-    if (ranks && w.config.xaxis.labels.hideOverlappingLabels) {
+    const w2 = this.w;
+    const graphics = new Graphics(w2);
+    if (ranks && w2.config.xaxis.labels.hideOverlappingLabels) {
       return this._thinByRank(arr, ranks, graphics);
     }
     let equalLabelLengthFlag = false;
@@ -21148,19 +21256,19 @@ class TimeScale {
       equalLabelLengthFlag = true;
       constantLabelWidth = graphics.getTextRects(
         arr[0].value,
-        w.config.xaxis.labels.style.fontSize
+        w2.config.xaxis.labels.style.fontSize
       ).width;
     }
     let lastDrawnIndex = 0;
     const filtered = arr.map((item, index) => {
       if (index === 0) return item;
-      if (!w.config.xaxis.labels.hideOverlappingLabels) return item;
+      if (!w2.config.xaxis.labels.hideOverlappingLabels) return item;
       const prevLabelWidth = equalLabelLengthFlag ? (
         /** @type {number} */
         constantLabelWidth
       ) : graphics.getTextRects(
         arr[lastDrawnIndex].value,
-        w.config.xaxis.labels.style.fontSize
+        w2.config.xaxis.labels.style.fontSize
       ).width;
       const prevPos = arr[lastDrawnIndex].position;
       const pos = item.position;
@@ -21188,8 +21296,8 @@ class TimeScale {
     const widths = arr.map(
       (lb) => graphics.getTextRects(lb.value, fontSize).width
     );
-    const clear = (a2, b) => Math.abs(arr[a2].position - arr[b].position) >= (widths[a2] + widths[b]) / 2 + AxesUtils.X_LABEL_GAP;
-    const order = arr.map((_, i2) => i2).sort((a2, b) => ranks[b] - ranks[a2] || a2 - b);
+    const clear = (a2, b2) => Math.abs(arr[a2].position - arr[b2].position) >= (widths[a2] + widths[b2]) / 2 + AxesUtils.X_LABEL_GAP;
+    const order = arr.map((_2, i2) => i2).sort((a2, b2) => ranks[b2] - ranks[a2] || a2 - b2);
     const kept = [];
     for (const i2 of order) {
       let k = 0;
@@ -21229,12 +21337,12 @@ function rangeSpans(ticks, minSpan) {
   const spansDays = spansMonths || first.day !== last.day || min >= UNIT_RANK.day;
   return { spansYears, spansMonths, spansDays };
 }
-function crossedUnit(a2, b) {
-  if (a2.year !== b.year) return "year";
-  if (a2.month !== b.month) return "month";
-  if (a2.day !== b.day) return "day";
-  if (a2.hour !== b.hour) return "hour";
-  if (a2.minute !== b.minute) return "minute";
+function crossedUnit(a2, b2) {
+  if (a2.year !== b2.year) return "year";
+  if (a2.month !== b2.month) return "month";
+  if (a2.day !== b2.day) return "day";
+  if (a2.hour !== b2.hour) return "hour";
+  if (a2.minute !== b2.minute) return "minute";
   return null;
 }
 function pickInterval(span, targetCount) {
@@ -21260,8 +21368,8 @@ class Core {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} ctx
    */
-  constructor(el, w, ctx) {
-    this.w = w;
+  constructor(el, w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.el = el;
   }
@@ -21357,8 +21465,8 @@ class Core {
    * @returns {{ seriesTypes: Record<string, any>, customBuckets: Record<string, {series: any[], i: number[]}> }}
    */
   _classifySeriesByType(ser) {
-    const { w } = this;
-    const { config: cnf, globals: gl } = w;
+    const { w: w2 } = this;
+    const { config: cnf, globals: gl } = w2;
     const seriesTypes = {
       line: { series: [], i: [] },
       area: { series: [], i: [] },
@@ -21392,7 +21500,7 @@ class Core {
           st_[seriesType].series.push(serie);
         }
         st_[seriesType].i.push(st);
-        if (seriesType === "bar") w.globals.columnSeries = seriesTypes.bar;
+        if (seriesType === "bar") w2.globals.columnSeries = seriesTypes.bar;
       } else if (SOLO_TYPES.includes(seriesType)) {
         nonComboType = seriesType;
       } else if (isCustom(seriesType)) {
@@ -21417,7 +21525,7 @@ class Core {
       if (seriesTypes.bar.series.length > 0 && cnf.plotOptions.bar.horizontal) {
         comboCount -= seriesTypes.bar.series.length;
         seriesTypes.bar = { series: [], i: [] };
-        w.globals.columnSeries = { series: [], i: [] };
+        w2.globals.columnSeries = { series: [], i: [] };
         console.warn(
           "Horizontal bars are not supported in a mixed/combo chart. Please turn off `plotOptions.bar.horizontal`"
         );
@@ -21432,12 +21540,12 @@ class Core {
    */
   plotChartType(ser, xyRatios) {
     var _a;
-    const { w, ctx } = this;
+    const { w: w2, ctx } = this;
     (_a = ctx.highlightFilter) == null ? void 0 : _a.beginPass();
     const canvasMode = ctx.renderer && ctx.renderer.kind === "canvas";
     if (canvasMode) {
       ctx.renderer.beginSeries();
-      w.globals.barCanvasCoords = null;
+      w2.globals.barCanvasCoords = null;
     }
     const { seriesTypes, customBuckets } = this._classifySeriesByType(ser);
     const renderers = this._instantiateSeriesRenderers(seriesTypes, xyRatios);
@@ -21448,7 +21556,7 @@ class Core {
       xyRatios
     );
     if (canvasMode) {
-      new Animations(w).showDelayedElements();
+      new Animations(w2).showDelayedElements();
       const rr = (
         /** @type {any} */
         ctx.renderer
@@ -21469,7 +21577,7 @@ class Core {
       }
       const host = ctx.renderer.present();
       if (host) {
-        const wrap = new Graphics(w).group({
+        const wrap = new Graphics(w2).group({
           class: "apexcharts-canvas-series-wrap"
         });
         wrap.add(host);
@@ -21494,8 +21602,8 @@ class Core {
    * @returns {{ line: any, boxCandlestick: any, violin: any }}
    */
   _instantiateSeriesRenderers(seriesTypes, xyRatios) {
-    const { w, ctx } = this;
-    const { config: cnf, globals: gl } = w;
+    const { w: w2, ctx } = this;
+    const { config: cnf, globals: gl } = w2;
     const needsLine = seriesTypes.line.series.length > 0 || seriesTypes.area.series.length > 0 || seriesTypes.scatter.series.length > 0 || seriesTypes.bubble.series.length > 0 || seriesTypes.rangeArea.series.length > 0 || !gl.comboCharts && ["line", "area", "scatter", "bubble", "rangeArea"].includes(
       cnf.chart.type
     );
@@ -21535,8 +21643,8 @@ class Core {
    * @returns {any}
    */
   _assembleSeriesGraphics(seriesTypes, customBuckets, renderers, xyRatios) {
-    const { w, ctx } = this;
-    const { config: cnf, globals: gl } = w;
+    const { w: w2, ctx } = this;
+    const { config: cnf, globals: gl } = w2;
     const { line, boxCandlestick, violin } = renderers;
     if (cnf.chart.type !== "unit") ctx._unitPrevDots = null;
     let elGraph = [];
@@ -21862,11 +21970,11 @@ class Core {
     const weave = this.ctx && this.ctx.weave;
     if (!weave || typeof weave.reservedBox !== "function") return;
     const box = weave.reservedBox();
-    const x = box.left + box.right;
+    const x2 = box.left + box.right;
     const y2 = box.top + box.bottom;
-    if (!x && !y2) return;
-    if (x && Number.isFinite(gl.svgWidth)) {
-      gl.svgWidth -= Math.min(x, gl.svgWidth / 2);
+    if (!x2 && !y2) return;
+    if (x2 && Number.isFinite(gl.svgWidth)) {
+      gl.svgWidth -= Math.min(x2, gl.svgWidth / 2);
     }
     if (y2 && Number.isFinite(gl.svgHeight)) {
       gl.svgHeight -= Math.min(y2, gl.svgHeight / 2);
@@ -21889,15 +21997,15 @@ class Core {
     const { config: cnf } = this.w;
     const rawWidth = (cnf.chart.width || "100%").toString().trim();
     const rawHeight = (cnf.chart.height || "auto").toString().trim();
-    let w = 0;
+    let w2 = 0;
     let h2 = 0;
     if (rawWidth.endsWith("%")) {
-      w = (elDim || Utils$1.getDimensions(this.el))[0] || 0;
+      w2 = (elDim || Utils$1.getDimensions(this.el))[0] || 0;
     }
     if (rawHeight.endsWith("%")) {
       h2 = Utils$1.getDimensions(this.el.parentNode)[1] || 0;
     }
-    const sig = { w: Math.round(w), h: Math.round(h2) };
+    const sig = { w: Math.round(w2), h: Math.round(h2) };
     if (cnf.responsive && cnf.responsive.length && Environment.isBrowser()) {
       sig.iw = window.innerWidth;
     }
@@ -21912,26 +22020,26 @@ class Core {
   }
   resizeNonAxisCharts() {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const { w } = this;
-    const heightStr = w.config.chart.height ? String(w.config.chart.height) : "";
+    const { w: w2 } = this;
+    const heightStr = w2.config.chart.height ? String(w2.config.chart.height) : "";
     const userSetFixedHeight = heightStr !== "" && heightStr !== "auto";
     const isPercentHeight = heightStr.includes("%");
     let legendHeight = 0;
-    let offY = w.config.chart.sparkline.enabled ? 1 : 15;
-    offY += w.layout.gridPad.bottom;
-    if (["top", "bottom"].includes(w.config.legend.position) && w.config.legend.show && !w.config.legend.floating) {
+    let offY = w2.config.chart.sparkline.enabled ? 1 : 15;
+    offY += w2.layout.gridPad.bottom;
+    if (["top", "bottom"].includes(w2.config.legend.position) && w2.config.legend.show && !w2.config.legend.floating) {
       legendHeight = ((_b = (_a = this.ctx.legend) == null ? void 0 : _a.legendHelpers.getLegendDimensions().clwh) != null ? _b : 0) + 7;
     }
-    const el = w.dom.baseEl.querySelector(
+    const el = w2.dom.baseEl.querySelector(
       ".apexcharts-radialbar, .apexcharts-pie, .apexcharts-sunburst"
     );
-    const externalLabelMarginY = w.globals.pieExternalLabelMarginY || 0;
-    let chartInnerDimensions = externalLabelMarginY > 0 ? w.globals.radialSize * 2 + externalLabelMarginY * 2 : w.globals.radialSize * 2.05;
-    const angleType = w.config.chart.type === "sunburst" ? "sunburst" : w.config.chart.type === "pie" || w.config.chart.type === "donut" || w.config.chart.type === "polarArea" ? "pie" : "radialBar";
+    const externalLabelMarginY = w2.globals.pieExternalLabelMarginY || 0;
+    let chartInnerDimensions = externalLabelMarginY > 0 ? w2.globals.radialSize * 2 + externalLabelMarginY * 2 : w2.globals.radialSize * 2.05;
+    const angleType = w2.config.chart.type === "sunburst" ? "sunburst" : w2.config.chart.type === "pie" || w2.config.chart.type === "donut" || w2.config.chart.type === "polarArea" ? "pie" : "radialBar";
     const radialAngleSpan = Math.abs(
-      w.config.plotOptions[angleType].endAngle - w.config.plotOptions[angleType].startAngle
+      w2.config.plotOptions[angleType].endAngle - w2.config.plotOptions[angleType].startAngle
     );
-    if (el && !w.config.chart.sparkline.enabled && radialAngleSpan < 360) {
+    if (el && !w2.config.chart.sparkline.enabled && radialAngleSpan < 360) {
       const svgRect = Utils$1.getBoundingClientRect(this.w.dom.Paper.node);
       let arcTopFromSVGTop = Infinity;
       let arcBottomFromSVGTop = -Infinity;
@@ -21959,10 +22067,10 @@ class Core {
           if (bottom > arcBottomFromSVGTop) arcBottomFromSVGTop = bottom;
         }
       };
-      const arcY = (_c = w.globals.circleGeometry) == null ? void 0 : _c.y;
+      const arcY = (_c = w2.globals.circleGeometry) == null ? void 0 : _c.y;
       if (arcY) {
-        arcTopFromSVGTop = w.layout.translateY + arcY[0] - externalLabelMarginY;
-        arcBottomFromSVGTop = w.layout.translateY + arcY[1] + externalLabelMarginY;
+        arcTopFromSVGTop = w2.layout.translateY + arcY[0] - externalLabelMarginY;
+        arcBottomFromSVGTop = w2.layout.translateY + arcY[1] + externalLabelMarginY;
       } else {
         Array.from((_d = el.children) != null ? _d : []).forEach(
           (c2) => accumulate(
@@ -21976,21 +22084,21 @@ class Core {
         const elRect = Utils$1.getBoundingClientRect(el);
         arcBottomFromSVGTop = elRect.bottom - svgRect.top;
       }
-      const padding = Math.max(offY, w.globals.radialSize * 0.2);
+      const padding = Math.max(offY, w2.globals.radialSize * 0.2);
       const verticalShift = Math.max(padding - arcTopFromSVGTop, 0);
       if (verticalShift !== 0) {
-        w.layout.translateY = ((_e = w.layout.translateY) != null ? _e : 0) + verticalShift;
+        w2.layout.translateY = ((_e = w2.layout.translateY) != null ? _e : 0) + verticalShift;
         Graphics.setAttrs(this.w.dom.elGraphical.node, {
-          transform: `translate(${(_f = w.layout.translateX) != null ? _f : 0}, ${w.layout.translateY})`
+          transform: `translate(${(_f = w2.layout.translateX) != null ? _f : 0}, ${w2.layout.translateY})`
         });
         arcBottomFromSVGTop += verticalShift;
       }
-      chartInnerDimensions = arcBottomFromSVGTop > 0 ? arcBottomFromSVGTop : w.globals.radialSize * 2.05;
+      chartInnerDimensions = arcBottomFromSVGTop > 0 ? arcBottomFromSVGTop : w2.globals.radialSize * 2.05;
       const bottomPadding = Math.max(padding, arcTopFromSVGTop);
       const svgHeight = Math.ceil(
         chartInnerDimensions + legendHeight + bottomPadding
       );
-      const chartOffsetY = (_g = w.config.chart.offsetY) != null ? _g : 0;
+      const chartOffsetY = (_g = w2.config.chart.offsetY) != null ? _g : 0;
       const elWrapHeight = svgHeight + Math.max(chartOffsetY, 0);
       if (!isPercentHeight) {
         if (this.w.dom.elLegendForeign) {
@@ -22004,14 +22112,14 @@ class Core {
         if (Environment.isBrowser()) {
           this.reserveHeight(elWrapHeight);
         }
-        w.globals.svgHeight = svgHeight;
-        if (w.config.legend.position === "bottom" && w.config.legend.show && !w.config.legend.floating) {
+        w2.globals.svgHeight = svgHeight;
+        if (w2.config.legend.position === "bottom" && w2.config.legend.show && !w2.config.legend.floating) {
           (_h = this.ctx.legend) == null ? void 0 : _h.setLegendWrapXY(20, 0);
         }
       }
       return;
     }
-    if (!(w.globals.radialSize > 0)) return;
+    if (!(w2.globals.radialSize > 0)) return;
     const newHeight = Math.ceil(
       chartInnerDimensions + this.w.layout.translateY + legendHeight + offY
     );
@@ -22058,28 +22166,28 @@ class Core {
     return false;
   }
   xySettings() {
-    const { w } = this;
+    const { w: w2 } = this;
     let xyRatios = null;
-    if (w.globals.axisCharts) {
-      if (w.config.xaxis.crosshairs.position === "back") {
+    if (w2.globals.axisCharts) {
+      if (w2.config.xaxis.crosshairs.position === "back") {
         new Crosshairs(this.w).drawXCrosshairs();
       }
-      if (w.config.yaxis[0].crosshairs.position === "back") {
+      if (w2.config.yaxis[0].crosshairs.position === "back") {
         new Crosshairs(this.w).drawYCrosshairs();
       }
-      const xl = w.config.xaxis.labels;
-      if (w.config.xaxis.type === "datetime" && (xl.formatter === void 0 || xl.datetimeBoundaries && !xl.format)) {
+      const xl = w2.config.xaxis.labels;
+      if (w2.config.xaxis.type === "datetime" && (xl.formatter === void 0 || xl.datetimeBoundaries && !xl.format)) {
         this.ctx.timeScale = new TimeScale(this.w, this.ctx);
         let formattedTimeScale = [];
-        if (isFinite(w.globals.minX) && isFinite(w.globals.maxX) && !w.globals.isBarHorizontal) {
+        if (isFinite(w2.globals.minX) && isFinite(w2.globals.maxX) && !w2.globals.isBarHorizontal) {
           formattedTimeScale = this.ctx.timeScale.calculateTimeScaleTicks(
-            w.globals.minX,
-            w.globals.maxX
+            w2.globals.minX,
+            w2.globals.maxX
           );
-        } else if (w.axisFlags.isRangeBar) {
+        } else if (w2.axisFlags.isRangeBar) {
           formattedTimeScale = this.ctx.timeScale.calculateTimeScaleTicks(
-            w.globals.minY,
-            w.globals.maxY
+            w2.globals.minY,
+            w2.globals.maxY
           );
         }
         this.ctx.timeScale.recalcDimensionsBasedOnFormat(formattedTimeScale);
@@ -22110,10 +22218,10 @@ class Core {
     );
   }
   setupBrushHandler() {
-    const { ctx, w } = this;
-    if (!w.config.chart.brush.enabled) return;
-    const targets = Array.isArray(w.config.chart.brush.targets) ? w.config.chart.brush.targets : [w.config.chart.brush.target];
-    const ev = w.config.chart.events;
+    const { ctx, w: w2 } = this;
+    if (!w2.config.chart.brush.enabled) return;
+    const targets = Array.isArray(w2.config.chart.brush.targets) ? w2.config.chart.brush.targets : [w2.config.chart.brush.target];
+    const ev = w2.config.chart.events;
     const installed = (
       /** @type {any} */
       ev.selection
@@ -22177,8 +22285,8 @@ class Core {
    */
   unhookBrush() {
     var _a, _b;
-    const { ctx, w } = this;
-    const brush = w.config.chart.brush;
+    const { ctx, w: w2 } = this;
+    const brush = w2.config.chart.brush;
     if (!brush.enabled) return;
     for (const t2 of Array.isArray(brush.targets) ? brush.targets : [brush.target]) {
       const tw = (
@@ -22194,8 +22302,8 @@ class Core {
     }
   }
   getAccessibleChartLabel() {
-    const w = this.w;
-    const cnf = w.config;
+    const w2 = this.w;
+    const cnf = w2.config;
     if (cnf.chart.accessibility && cnf.chart.accessibility.description) {
       return cnf.chart.accessibility.description;
     }
@@ -22206,15 +22314,15 @@ class Core {
       if (cnf.subtitle.text) parts.push(cnf.subtitle.text);
     } else {
       const namedSeries = (() => {
-        if (Array.isArray(w.seriesData.seriesNames) && w.seriesData.seriesNames.length) {
-          return w.seriesData.seriesNames.filter(Boolean);
+        if (Array.isArray(w2.seriesData.seriesNames) && w2.seriesData.seriesNames.length) {
+          return w2.seriesData.seriesNames.filter(Boolean);
         }
         if (Array.isArray(cnf.series)) {
           return cnf.series.map((s2) => typeof s2 === "object" && s2 !== null ? s2.name : null).filter(Boolean);
         }
         return [];
       })();
-      const seriesCount = w.seriesData.series.length || (cnf.series ? cnf.series.length : 0);
+      const seriesCount = w2.seriesData.series.length || (cnf.series ? cnf.series.length : 0);
       if (namedSeries.length) {
         parts.push(
           `${chartType} chart with ${seriesCount} data series: ${namedSeries.join(", ")}`
@@ -22274,7 +22382,7 @@ const RAW_SAMPLE_TYPES = (
     violin: true
   }
 );
-const rowKey = (x) => Array.isArray(x) ? x.join(" ") : x;
+const rowKey = (x2) => Array.isArray(x2) ? x2.join(" ") : x2;
 const NULL_POINT = (
   /** @type {any} */
   { y: null }
@@ -22296,41 +22404,41 @@ function isRawSample(d2, name2, flatY) {
     return false;
   }
   const raw = Array.isArray(d2.points) ? d2.points : Array.isArray((_c = d2.y) == null ? void 0 : _c.points) ? d2.y.points : flatY && Array.isArray(d2.y) && typeof d2.y[0] === "number" ? d2.y : null;
-  return !!raw && raw.some((v) => {
-    const n2 = Utils$1.parseNumber(v);
+  return !!raw && raw.some((v2) => {
+    const n2 = Utils$1.parseNumber(v2);
     return n2 !== null && isFinite(n2);
   });
 }
 function subtreeTotal(d2) {
   var _a;
   if (!d2 || typeof d2 !== "object") return Utils$1.parseNumber(d2) || 0;
-  const v = (_a = d2.y) != null ? _a : d2.value;
-  if (v != null && v !== "") return Utils$1.parseNumber(v) || 0;
+  const v2 = (_a = d2.y) != null ? _a : d2.value;
+  if (v2 != null && v2 !== "") return Utils$1.parseNumber(v2) || 0;
   if (!Array.isArray(d2.children)) return 0;
   return d2.children.reduce(
     (s2, c2) => s2 + Math.max(0, subtreeTotal(c2)),
     0
   );
 }
-function toNum(v) {
-  return typeof v === "number" ? v : v instanceof Date ? v.getTime() : typeof v === "string" && isNaN(
+function toNum(v2) {
+  return typeof v2 === "number" ? v2 : v2 instanceof Date ? v2.getTime() : typeof v2 === "string" && isNaN(
     /** @type {any} */
-    v
-  ) ? Date.parse(v) : +v;
+    v2
+  ) ? Date.parse(v2) : +v2;
 }
 class Data {
   /**
    * @param {import('../types/internal').ChartStateW} w
    * @param {{resetGlobals?: () => any, isMultipleY?: () => any, highlight?: () => any}} [hooks]
    */
-  constructor(w, {
+  constructor(w2, {
     resetGlobals = () => {
     },
     isMultipleY = () => {
     },
     highlight = () => null
   } = {}) {
-    this.w = w;
+    this.w = w2;
     this.resetGlobals = resetGlobals;
     this.isMultipleY = isMultipleY;
     this.highlight = highlight;
@@ -22372,7 +22480,7 @@ class Data {
       (_a = this.w.config.series[this.activeSeriesIndex]) == null ? void 0 : _a.data
     );
     if (data) {
-      const isXY = (pt2) => pt2 && typeof pt2.x !== "undefined";
+      const isXY = (pt) => pt && typeof pt.x !== "undefined";
       for (let k = 1; k < Math.min(3, data.length); k++) {
         if (isXY(data[k]) !== true) {
           console.warn(
@@ -22425,24 +22533,24 @@ class Data {
     for (let j = 0; j < n2; j++) {
       const point = data[j];
       if (!Array.isArray(point) || point.length > 2) return false;
-      const x = point[0];
+      const x2 = point[0];
       const y2 = point[1];
-      if (isDatetime && !(Number.isInteger(x) && Math.abs(x) <= 864e13)) {
+      if (isDatetime && !(Number.isInteger(x2) && Math.abs(x2) <= 864e13)) {
         return false;
       }
       if (xNumeric) {
-        if (typeof x === "number") {
-          if (x === x) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
+        if (typeof x2 === "number") {
+          if (x2 === x2) {
+            if (x2 < minX) minX = x2;
+            if (x2 > maxX) maxX = x2;
           }
-          const d2 = x - prevX;
+          const d2 = x2 - prevX;
           if (d2 > 0) {
             if (d2 < minXDiff) minXDiff = d2;
           } else if (d2 < 0) {
             xSorted = false;
           }
-          prevX = x;
+          prevX = x2;
         } else {
           xNumeric = false;
         }
@@ -22472,7 +22580,7 @@ class Data {
         return false;
       }
       ys[j] = y2;
-      xs[j] = x;
+      xs[j] = x2;
     }
     this.twoDSeries = ys;
     this.twoDSeriesX = xs;
@@ -22506,9 +22614,9 @@ class Data {
     if (data.length === 0 && this._isCollapsedIndex(i2)) {
       const activeData = ((_a = ser[this.activeSeriesIndex]) == null ? void 0 : _a.data) || [];
       for (let j = 0; j < activeData.length; j++) {
-        const x = Array.isArray(activeData[j]) ? activeData[j][0] : void 0;
+        const x2 = Array.isArray(activeData[j]) ? activeData[j][0] : void 0;
         this.twoDSeriesX.push(
-          cnf.xaxis.type === "datetime" ? new Date(x).getTime() : x
+          cnf.xaxis.type === "datetime" ? new Date(x2).getTime() : x2
         );
       }
       return;
@@ -22519,9 +22627,9 @@ class Data {
     }
     for (let j = 0; j < data.length; j++) {
       const point = data[j] || NULL_ROW;
-      const x = point[0];
+      const x2 = point[0];
       const y2 = point[1];
-      const z = point[2];
+      const z2 = point[2];
       if (typeof y2 !== "undefined") {
         if (Array.isArray(y2) && y2.length === 4 && !isBoxPlot) {
           this.twoDSeries.push(Utils$1.parseNumber(y2[3]));
@@ -22533,12 +22641,12 @@ class Data {
         this.w.axisFlags.dataFormatXNumeric = true;
       }
       if (cnf.xaxis.type === "datetime") {
-        const ts = new Date(x).getTime();
+        const ts = new Date(x2).getTime();
         this.twoDSeriesX.push(ts);
       } else {
-        this.twoDSeriesX.push(x);
+        this.twoDSeriesX.push(x2);
       }
-      this.pushZ(z, j);
+      this.pushZ(z2, j);
     }
   }
   /**
@@ -22567,15 +22675,15 @@ class Data {
    * @param {any} z the point's raw `z`, or undefined when it has none
    * @param {number} j the point's index within the series
    */
-  pushZ(z, j) {
-    if (typeof z === "undefined") {
+  pushZ(z2, j) {
+    if (typeof z2 === "undefined") {
       if (this.threeDSeries.length) this.threeDSeries.push(null);
       return;
     }
-    const num = typeof z === "string" && z.trim() !== "" ? Number(z) : z;
+    const num = typeof z2 === "string" && z2.trim() !== "" ? Number(z2) : z2;
     const measurable = Utils$1.isNumber(num);
     while (this.threeDSeries.length < j) this.threeDSeries.push(null);
-    this.threeDSeries.push(measurable ? num : z);
+    this.threeDSeries.push(measurable ? num : z2);
     if (measurable) {
       this.w.axisFlags.isDataXYZ = true;
     }
@@ -22624,42 +22732,42 @@ class Data {
         this.twoDSeriesX.push("");
         continue;
       }
-      const x = point.x;
-      const isXString = typeof x === "string";
-      const isXArr = Array.isArray(x);
-      const isXDate = !isXString && !isXArr && !!dt.isValidDate(x);
+      const x2 = point.x;
+      const isXString = typeof x2 === "string";
+      const isXArr = Array.isArray(x2);
+      const isXDate = !isXString && !isXArr && !!dt.isValidDate(x2);
       if (isXString || isXDate) {
         if (isXString || cnf.xaxis.convertedCatToNumeric) {
           const isRangeColumn = gl.isBarHorizontal && this.w.axisFlags.isRangeData;
           if (cnf.xaxis.type === "datetime" && !isRangeColumn) {
-            this.twoDSeriesX.push(dt.parseDate(x));
+            this.twoDSeriesX.push(dt.parseDate(x2));
           } else {
             this.fallbackToCategory = true;
-            this.twoDSeriesX.push(x);
-            if (!isNaN(x) && this.w.config.xaxis.type !== "category" && typeof x !== "string") {
+            this.twoDSeriesX.push(x2);
+            if (!isNaN(x2) && this.w.config.xaxis.type !== "category" && typeof x2 !== "string") {
               this.w.axisFlags.isXNumeric = true;
             }
           }
         } else {
           if (cnf.xaxis.type === "datetime") {
             this.twoDSeriesX.push(
-              x instanceof Date ? x.getTime() : dt.parseDate(x.toString())
+              x2 instanceof Date ? x2.getTime() : dt.parseDate(x2.toString())
             );
           } else {
             this.w.axisFlags.dataFormatXNumeric = true;
             this.w.axisFlags.isXNumeric = true;
             this.twoDSeriesX.push(
-              x instanceof Date ? x.getTime() : parseFloat(x)
+              x2 instanceof Date ? x2.getTime() : parseFloat(x2)
             );
           }
         }
       } else if (isXArr) {
         this.fallbackToCategory = true;
-        this.twoDSeriesX.push(x);
+        this.twoDSeriesX.push(x2);
       } else {
         this.w.axisFlags.isXNumeric = true;
         this.w.axisFlags.dataFormatXNumeric = true;
-        this.twoDSeriesX.push(x);
+        this.twoDSeriesX.push(x2);
       }
     }
   }
@@ -22736,7 +22844,7 @@ class Data {
       if (typeof yExtent === "function") {
         let ext = yExtent(datum, j);
         if (!Array.isArray(ext)) ext = [ext];
-        const nums2 = ext.map((v) => Utils$1.parseNumber(v)).filter((v) => v !== null && !isNaN(v));
+        const nums2 = ext.map((v2) => Utils$1.parseNumber(v2)).filter((v2) => v2 !== null && !isNaN(v2));
         lo = nums2.length ? Math.min(...nums2) : null;
         hi = nums2.length ? Math.max(...nums2) : null;
       } else {
@@ -22795,7 +22903,7 @@ class Data {
    */
   handleViolinData(ser, i2) {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const w = this.w;
+    const w2 = this.w;
     const data = ser[i2].data;
     const densityArr = [];
     const pointsArr = [];
@@ -22815,17 +22923,17 @@ class Data {
       let minVal = Infinity;
       let maxVal = -Infinity;
       for (let k = 0; k < dens.length; k++) {
-        const v = Utils$1.parseNumber(dens[k][0]);
-        const wt2 = Utils$1.parseNumber(dens[k][1]);
-        if (v === null || wt2 === null) continue;
-        values.push(v);
-        weights.push(wt2);
-        if (wt2 > maxWeight) {
-          maxWeight = wt2;
-          modeValue = v;
+        const v2 = Utils$1.parseNumber(dens[k][0]);
+        const wt = Utils$1.parseNumber(dens[k][1]);
+        if (v2 === null || wt === null) continue;
+        values.push(v2);
+        weights.push(wt);
+        if (wt > maxWeight) {
+          maxWeight = wt;
+          modeValue = v2;
         }
-        if (v < minVal) minVal = v;
-        if (v > maxVal) maxVal = v;
+        if (v2 < minVal) minVal = v2;
+        if (v2 > maxVal) maxVal = v2;
       }
       const cleanPts = [];
       for (let k = 0; k < pts.length; k++) {
@@ -22848,11 +22956,11 @@ class Data {
         modeValue !== null ? modeValue : cleanPts.length ? cleanPts[Math.floor(cleanPts.length / 2)] : 0
       );
     }
-    w.violinData.seriesViolinDensity[i2] = densityArr;
-    w.violinData.seriesViolinPoints[i2] = pointsArr;
-    w.violinData.seriesViolinSummary[i2] = summaryArr;
-    w.violinData.seriesViolinMin[i2] = minArr;
-    w.violinData.seriesViolinMax[i2] = maxArr;
+    w2.violinData.seriesViolinDensity[i2] = densityArr;
+    w2.violinData.seriesViolinPoints[i2] = pointsArr;
+    w2.violinData.seriesViolinSummary[i2] = summaryArr;
+    w2.violinData.seriesViolinMin[i2] = minArr;
+    w2.violinData.seriesViolinMax[i2] = maxArr;
     this.twoDSeries = placeholders;
   }
   /**
@@ -22868,9 +22976,9 @@ class Data {
     if (!Array.isArray(raw) || raw.length !== 5) return null;
     const out = [];
     for (let k = 0; k < 5; k++) {
-      const v = Utils$1.parseNumber(raw[k]);
-      if (v === null || k > 0 && v < out[k - 1]) return null;
-      out.push(v);
+      const v2 = Utils$1.parseNumber(raw[k]);
+      if (v2 === null || k > 0 && v2 < out[k - 1]) return null;
+      out.push(v2);
     }
     return out;
   }
@@ -22911,7 +23019,7 @@ class Data {
       for (let j = 0; j < ser[i2].data.length; j++) {
         const isDataPoint2D = Array.isArray(ser[i2].data[j].y);
         const id = Utils$1.randomId();
-        const x = ser[i2].data[j].x;
+        const x2 = ser[i2].data[j].x;
         const y2 = {
           y1: isDataPoint2D ? ser[i2].data[j].y[0] : ser[i2].data[j].y,
           y2: isDataPoint2D ? ser[i2].data[j].y[1] : ser[i2].data[j].y,
@@ -22921,7 +23029,7 @@ class Data {
         if (!gl.seriesRangeName) gl.seriesRangeName = {};
         if (!gl.seriesRangeName[i2]) gl.seriesRangeName[i2] = {};
         gl.seriesRangeName[i2][j] = id;
-        const keyObj = uniqueKeysMap.get(rowKey(x));
+        const keyObj = uniqueKeysMap.get(rowKey(x2));
         if (keyObj) {
           keyObj.y.push(y2);
         }
@@ -23267,10 +23375,10 @@ class Data {
    * Reset parsing flags to allow re-parsing of data during updates
    */
   resetParsingFlags() {
-    const w = this.w;
-    w.axisFlags.dataWasParsed = false;
-    if (w.config.series) {
-      w.config.series.forEach((serie) => {
+    const w2 = this.w;
+    w2.axisFlags.dataWasParsed = false;
+    if (w2.config.series) {
+      w2.config.series.forEach((serie) => {
         if (
           /** @type {any} */
           serie.__apexParsed
@@ -23321,16 +23429,16 @@ class Data {
       }
       serie.data.forEach((dataPoint) => {
         if (typeof dataPoint === "object" && dataPoint !== null) {
-          const x = dataPoint.x !== void 0 ? dataPoint.x : dataPoint.name;
+          const x2 = dataPoint.x !== void 0 ? dataPoint.x : dataPoint.name;
           const y2 = dataPoint.y !== void 0 ? dataPoint.y : dataPoint.value;
-          if (rootColors && x !== void 0) {
+          if (rootColors && x2 !== void 0) {
             rootColors[labels.length] = dataPoint.color;
           }
-          if (x !== void 0 && Array.isArray(dataPoint.children)) {
-            labels.push(String(x));
+          if (x2 !== void 0 && Array.isArray(dataPoint.children)) {
+            labels.push(String(x2));
             values.push(subtreeTotal(dataPoint));
-          } else if (x !== void 0 && y2 !== void 0) {
-            labels.push(String(x));
+          } else if (x2 !== void 0 && y2 !== void 0) {
+            labels.push(String(x2));
             values.push(Utils$1.parseNumber(y2));
           } else {
             console.warn(
@@ -23520,9 +23628,9 @@ class Data {
             );
             return item;
           }
-          const x = this.getNestedValue(item, effectiveParsing.x);
+          const x2 = this.getNestedValue(item, effectiveParsing.x);
           let y2;
-          let z = void 0;
+          let z2 = void 0;
           if (Array.isArray(effectiveParsing.y)) {
             const yValues = effectiveParsing.y.map(
               (fieldName) => this.getNestedValue(item, fieldName)
@@ -23541,9 +23649,9 @@ class Data {
             y2 = this.getNestedValue(item, effectiveParsing.y);
           }
           if (effectiveParsing.z) {
-            z = this.getNestedValue(item, effectiveParsing.z);
+            z2 = this.getNestedValue(item, effectiveParsing.z);
           }
-          if (x === void 0) {
+          if (x2 === void 0) {
             console.warn(
               `ApexCharts: Series ${index}, data point ${itemIndex} missing field '${effectiveParsing.x}'`
             );
@@ -23553,15 +23661,15 @@ class Data {
               `ApexCharts: Series ${index}, data point ${itemIndex} missing field '${effectiveParsing.y}'`
             );
           }
-          const result = { x, y: y2, z: void 0 };
+          const result = { x: x2, y: y2, z: void 0 };
           if (this.w.config.chart.type === "bubble" && Array.isArray(effectiveParsing.y) && effectiveParsing.y.length === 2) {
             const zValue = this.getNestedValue(item, effectiveParsing.y[1]);
             if (zValue !== void 0) {
               result.z = zValue;
             }
           }
-          if (z !== void 0) {
-            result.z = z;
+          if (z2 !== void 0) {
+            result.z = z2;
           }
           return result;
         }
@@ -23736,11 +23844,11 @@ class Data {
    */
   flattenTreemapHierarchy(ser) {
     var _a;
-    const w = this.w;
-    if (w.config.chart.type !== "treemap" || !Array.isArray(ser)) return ser;
+    const w2 = this.w;
+    if (w2.config.chart.type !== "treemap" || !Array.isArray(ser)) return ser;
     const Treemap = hasChartClass("treemap") ? getChartClass("treemap") : null;
     const flatten = (_a = Treemap == null ? void 0 : Treemap.prototype) == null ? void 0 : _a.flattenHierarchy;
-    return flatten ? flatten(w, ser, this._rows) : ser;
+    return flatten ? flatten(w2, ser, this._rows) : ser;
   }
   /**
    * Scatter strip-plot support. When `plotOptions.scatter.jitter.enabled` and a
@@ -23842,7 +23950,7 @@ class Data {
     xa._scatterBandLabels = bandLabels.slice();
     xa.type = "numeric";
     if (((_a = this.w.interact) == null ? void 0 : _a.zoomed) && typeof xa.min === "number" && typeof xa.max === "number" && isFinite(xa.min) && isFinite(xa.max)) {
-      const clampBand = (b) => Math.max(0, Math.min(n2 - 1, b));
+      const clampBand = (b2) => Math.max(0, Math.min(n2 - 1, b2));
       let first = clampBand(Math.round(xa.min + 0.49));
       let last = clampBand(Math.round(xa.max - 0.49));
       if (last < first) {
@@ -23919,9 +24027,9 @@ class Data {
    */
   parseData(ser, overwriteInitialSeries = true) {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const w = this.w;
-    const cnf = w.config;
-    const gl = w.globals;
+    const w2 = this.w;
+    const cnf = w2.config;
+    const gl = w2.globals;
     this.assertAxisSeriesShape(ser);
     ser = this.parseRawDataIfNeeded(ser);
     ser = this.applySeriesTransform(ser);
@@ -24068,9 +24176,9 @@ class Data {
         }
         return value;
       },
-      set(v) {
+      set(v2) {
         has = true;
-        value = v;
+        value = v2;
       }
     });
   }
@@ -24182,7 +24290,7 @@ class Data {
     const isXY = !Array.isArray(data[0]);
     const getX = isXY ? (p2) => p2.x : (p2) => p2[0];
     const getY = isXY ? (p2) => p2.y : (p2) => p2[1];
-    const make = isXY ? (x, y2) => ({ x, y: y2 }) : (x, y2) => [x, y2];
+    const make = isXY ? (x2, y2) => ({ x: x2, y: y2 }) : (x2, y2) => [x2, y2];
     const out = [];
     const bucketSize = len / targetPoints;
     for (let i2 = 0; i2 < targetPoints; i2++) {
@@ -24237,7 +24345,7 @@ class Data {
     const isXY = !Array.isArray(data[0]);
     const getX = isXY ? (p2) => p2.x : (p2) => p2[0];
     const getY = isXY ? (p2) => p2.y : (p2) => p2[1];
-    const make = isXY ? (x, y2) => ({ x, y: y2 }) : (x, y2) => [x, y2];
+    const make = isXY ? (x2, y2) => ({ x: x2, y: y2 }) : (x2, y2) => [x2, y2];
     const out = [];
     const bucketSize = len / targetPoints;
     for (let i2 = 0; i2 < targetPoints; i2++) {
@@ -24250,10 +24358,10 @@ class Data {
         const y2 = getY(data[j]);
         if (y2 == null) continue;
         for (let k = 0; k < 2; k++) {
-          const v = y2[k];
-          if (v == null || !isFinite(v)) continue;
-          if (v < low) low = v;
-          if (v > high) high = v;
+          const v2 = y2[k];
+          if (v2 == null || !isFinite(v2)) continue;
+          if (v2 < low) low = v2;
+          if (v2 > high) high = v2;
         }
       }
       out.push(
@@ -24263,12 +24371,12 @@ class Data {
     return out;
   }
   excludeCollapsedSeriesInYAxis() {
-    const w = this.w;
+    const w2 = this.w;
     const yAxisIndexes = [];
-    w.globals.seriesYAxisMap.forEach((yAxisArr, yi) => {
+    w2.globals.seriesYAxisMap.forEach((yAxisArr, yi) => {
       let collapsedCount = 0;
       yAxisArr.forEach((seriesIndex) => {
-        if (w.globals.collapsedSeriesIndices.indexOf(seriesIndex) !== -1) {
+        if (w2.globals.collapsedSeriesIndices.indexOf(seriesIndex) !== -1) {
           collapsedCount++;
         }
       });
@@ -24276,7 +24384,7 @@ class Data {
         yAxisIndexes.push(yi);
       }
     });
-    w.globals.ignoreYAxisIndexes = yAxisIndexes.map((x) => x);
+    w2.globals.ignoreYAxisIndexes = yAxisIndexes.map((x2) => x2);
   }
 }
 class PerformanceCache {
@@ -24284,32 +24392,32 @@ class PerformanceCache {
    * Invalidate all caches
    * @param {import('../types/internal').ChartStateW} w - ApexCharts state object
    */
-  static invalidateAll(w) {
-    if (!w || !w.globals) return;
-    if (w.globals.cachedSelectors) {
-      w.globals.cachedSelectors = {};
+  static invalidateAll(w2) {
+    if (!w2 || !w2.globals) return;
+    if (w2.globals.cachedSelectors) {
+      w2.globals.cachedSelectors = {};
     }
-    if (w.globals.domCache) {
-      w.globals.domCache.clear();
+    if (w2.globals.domCache) {
+      w2.globals.domCache.clear();
     }
-    w.globals.dimensionCache = {};
+    w2.globals.dimensionCache = {};
   }
   /**
    * Invalidate dimension cache only
    * @param {import('../types/internal').ChartStateW} w - ApexCharts state object
    */
-  static invalidateDimensions(w) {
-    if (!w || !w.globals) return;
-    w.globals.dimensionCache = {};
+  static invalidateDimensions(w2) {
+    if (!w2 || !w2.globals) return;
+    w2.globals.dimensionCache = {};
   }
   /**
    * Invalidate selector cache only
    * @param {import('../types/internal').ChartStateW} w - ApexCharts state object
    */
-  static invalidateSelectors(w) {
-    if (!w || !w.globals) return;
-    if (w.globals.cachedSelectors) {
-      w.globals.cachedSelectors = {};
+  static invalidateSelectors(w2) {
+    if (!w2 || !w2.globals) return;
+    if (w2.globals.cachedSelectors) {
+      w2.globals.cachedSelectors = {};
     }
   }
   /**
@@ -24319,15 +24427,15 @@ class PerformanceCache {
    * @param {Function} queryFn - Function to execute if not cached
    * @returns {*} Cached or newly computed result
    */
-  static getCachedSelector(w, key, queryFn) {
-    if (!w || !w.globals) return queryFn();
-    if (!w.globals.cachedSelectors) {
-      w.globals.cachedSelectors = {};
+  static getCachedSelector(w2, key, queryFn) {
+    if (!w2 || !w2.globals) return queryFn();
+    if (!w2.globals.cachedSelectors) {
+      w2.globals.cachedSelectors = {};
     }
-    if (!w.globals.cachedSelectors[key]) {
-      w.globals.cachedSelectors[key] = queryFn();
+    if (!w2.globals.cachedSelectors[key]) {
+      w2.globals.cachedSelectors[key] = queryFn();
     }
-    return w.globals.cachedSelectors[key];
+    return w2.globals.cachedSelectors[key];
   }
   /**
    * Get cached dimension or compute and cache it
@@ -24337,18 +24445,18 @@ class PerformanceCache {
    * @param {number} maxAge - Maximum cache age in milliseconds (default: 1000ms)
    * @returns {*} Cached or newly computed dimensions
    */
-  static getCachedDimension(w, key, computeFn, maxAge = 1e3) {
-    if (!w || !w.globals) return computeFn();
-    if (!w.globals.dimensionCache) {
-      w.globals.dimensionCache = {};
+  static getCachedDimension(w2, key, computeFn, maxAge = 1e3) {
+    if (!w2 || !w2.globals) return computeFn();
+    if (!w2.globals.dimensionCache) {
+      w2.globals.dimensionCache = {};
     }
-    const cache = w.globals.dimensionCache[key];
+    const cache = w2.globals.dimensionCache[key];
     const now = Date.now();
     if (cache && cache.lastUpdate && now - cache.lastUpdate < maxAge) {
       return cache.value;
     }
     const value = computeFn();
-    w.globals.dimensionCache[key] = {
+    w2.globals.dimensionCache[key] = {
       value,
       lastUpdate: now
     };
@@ -24360,12 +24468,12 @@ class PerformanceCache {
    * @param {string} key - Cache key
    * @param {Element} element - DOM element to cache
    */
-  static cacheDOMElement(w, key, element) {
-    if (!w || !w.globals) return;
-    if (!w.globals.domCache) {
-      w.globals.domCache = /* @__PURE__ */ new Map();
+  static cacheDOMElement(w2, key, element) {
+    if (!w2 || !w2.globals) return;
+    if (!w2.globals.domCache) {
+      w2.globals.domCache = /* @__PURE__ */ new Map();
     }
-    w.globals.domCache.set(key, element);
+    w2.globals.domCache.set(key, element);
   }
   /**
    * Get cached DOM element
@@ -24373,39 +24481,39 @@ class PerformanceCache {
    * @param {string} key - Cache key
    * @returns {Element|null} Cached element or null
    */
-  static getCachedDOMElement(w, key) {
-    if (!w || !w.globals || !w.globals.domCache) return null;
-    return w.globals.domCache.get(key) || null;
+  static getCachedDOMElement(w2, key) {
+    if (!w2 || !w2.globals || !w2.globals.domCache) return null;
+    return w2.globals.domCache.get(key) || null;
   }
 }
-function clearRawSeriesStashes(w) {
-  w.globals.dataReducerRawSeries = null;
-  w.globals.dataReducerRawMinX = w.globals.dataReducerRawMaxX = void 0;
-  w.globals.histogramRawSeries = null;
-  w.globals.waterfallRawSeries = null;
-  w.globals.dumbbellRawSeries = null;
-  w.globals.streamgraphRawSeries = null;
-  w.globals.treemapRawSeries = null;
+function clearRawSeriesStashes(w2) {
+  w2.globals.dataReducerRawSeries = null;
+  w2.globals.dataReducerRawMinX = w2.globals.dataReducerRawMaxX = void 0;
+  w2.globals.histogramRawSeries = null;
+  w2.globals.waterfallRawSeries = null;
+  w2.globals.dumbbellRawSeries = null;
+  w2.globals.streamgraphRawSeries = null;
+  w2.globals.treemapRawSeries = null;
 }
-function categorySignature(w) {
+function categorySignature(w2) {
   var _a, _b;
-  if (w.config.xaxis.convertedCatToNumeric) {
-    return JSON.stringify((_a = w.labelData.categoryLabels) != null ? _a : []);
+  if (w2.config.xaxis.convertedCatToNumeric) {
+    return JSON.stringify((_a = w2.labelData.categoryLabels) != null ? _a : []);
   }
-  if (w.axisFlags.isXNumeric) return null;
-  return JSON.stringify((_b = w.labelData.labels) != null ? _b : []);
+  if (w2.axisFlags.isXNumeric) return null;
+  return JSON.stringify((_b = w2.labelData.labels) != null ? _b : []);
 }
-function legendSignature(w) {
-  const fmt = w.config.legend.formatter;
-  const names = w.globals.seriesNames;
+function legendSignature(w2) {
+  const fmt = w2.config.legend.formatter;
+  const names = w2.globals.seriesNames;
   return JSON.stringify([
-    w.labelData.seriesGroups,
-    w.config.series.map((s2, i2) => [
+    w2.labelData.seriesGroups,
+    w2.config.series.map((s2, i2) => [
       names[i2],
       s2 == null ? void 0 : s2.color,
       !!(s2 == null ? void 0 : s2.hidden),
       s2 == null ? void 0 : s2.type,
-      typeof fmt === "function" && fmt(names[i2], { seriesIndex: i2, w })
+      typeof fmt === "function" && fmt(names[i2], { seriesIndex: i2, w: w2 })
     ])
   ]);
 }
@@ -24424,8 +24532,8 @@ class UpdateHelpers {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
   }
   /**
@@ -24451,32 +24559,32 @@ class UpdateHelpers {
       const filled = Theme.modeDefaultsFilled(payload);
       const updates = charts.map((ch) => {
         var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
-        const w = ch.w;
+        const w2 = ch.w;
         options2 = payload;
         if (options2 && typeof options2 === "object") {
           options2 = __spreadValues({}, options2);
           if (options2.chart) options2.chart = __spreadValues({}, options2.chart);
         }
-        w.globals.shouldAnimate = animate;
+        w2.globals.shouldAnimate = animate;
         if (!redraw) {
-          w.globals.resized = true;
-          w.globals.dataChanged = true;
+          w2.globals.resized = true;
+          w2.globals.dataChanged = true;
           ch.updateHelpers.capture(animate, options2 == null ? void 0 : options2.chart);
         } else {
-          w.globals.resized = !animate;
-          w.globals.dataChanged = false;
-          w.globals.previousPaths = [];
+          w2.globals.resized = !animate;
+          w2.globals.dataChanged = false;
+          w2.globals.previousPaths = [];
         }
-        const fromType = w.config.chart.requestedType || w.config.chart.type;
-        const wasSparkline = (_a = w.config.chart.sparkline) == null ? void 0 : _a.enabled;
-        const wasHorizontal = Defaults.isHorizontalBar(w.config);
+        const fromType = w2.config.chart.requestedType || w2.config.chart.type;
+        const wasSparkline = (_a = w2.config.chart.sparkline) == null ? void 0 : _a.enabled;
+        const wasHorizontal = Defaults.isHorizontalBar(w2.config);
         if (animate && options2 && typeof options2 === "object") {
           const newType = (_b = options2 == null ? void 0 : options2.chart) == null ? void 0 : _b.type;
           if (newType && newType !== fromType) {
             (_c = ch.morphTypeChange) == null ? void 0 : _c.captureBeforeDestroy({
               fromType,
               toType: newType,
-              newSeries: options2.series || w.config.series
+              newSeries: options2.series || w2.config.series
             });
           }
         }
@@ -24486,11 +24594,11 @@ class UpdateHelpers {
           ch.config = new Config(options2);
           const incomingType = options2.chart && options2.chart.type;
           const isAliasRequest = incomingType === "funnel" || incomingType === "pyramid" || incomingType === "gauge";
-          const wasAlias = !!w.config.chart.requestedType;
+          const wasAlias = !!w2.config.chart.requestedType;
           if (incomingType && !isAliasRequest && wasAlias) {
             options2.chart = options2.chart || {};
             options2.chart.requestedType = incomingType;
-            const prev = w.config.chart.requestedType;
+            const prev = w2.config.chart.requestedType;
             if (prev === "funnel" || prev === "pyramid") {
               options2.plotOptions = options2.plotOptions || {};
               options2.plotOptions.bar = options2.plotOptions.bar || {};
@@ -24504,33 +24612,33 @@ class UpdateHelpers {
           }
           ch.config.normalizeAliasedChartType(options2);
           Config.normalizeAxisBounds(options2, {
-            xaxisType: w.config.xaxis.type,
-            datetimeUTC: w.config.xaxis.labels.datetimeUTC
+            xaxisType: w2.config.xaxis.type,
+            datetimeUTC: w2.config.xaxis.labels.datetimeUTC
           });
-          options2 = CoreUtils.extendArrayProps(ch.config, options2, w);
+          options2 = CoreUtils.extendArrayProps(ch.config, options2, w2);
           if (ch.w.globals.chartID !== this.w.globals.chartID) {
             delete options2.series;
             delete options2.yaxis;
           }
           if (overwriteInitialConfig && Array.isArray(options2.series)) {
-            clearRawSeriesStashes(w);
+            clearRawSeriesStashes(w2);
           }
           if (!options2.yaxis && Array.isArray(options2.series)) {
             options2.series = this.syncSharedLogAxes(options2.series);
           }
-          if ((_d = options2.theme) == null ? void 0 : _d.palette) w.globals.themePaletteExplicit = true;
+          if ((_d = options2.theme) == null ? void 0 : _d.palette) w2.globals.themePaletteExplicit = true;
           if ((_e = options2.chart) == null ? void 0 : _e.foreColor) {
-            w.globals.themeForeColorExplicit = !(filled == null ? void 0 : filled.foreColor);
+            w2.globals.themeForeColorExplicit = !(filled == null ? void 0 : filled.foreColor);
           }
           if ((_f = options2.tooltip) == null ? void 0 : _f.theme) {
-            w.globals.tooltipThemeExplicit = !(filled == null ? void 0 : filled.tooltip);
+            w2.globals.tooltipThemeExplicit = !(filled == null ? void 0 : filled.tooltip);
           }
           if ((_g = options2.chart) == null ? void 0 : _g.fontFamily) {
-            w.globals.themeFontFamilyExplicit = true;
+            w2.globals.themeFontFamilyExplicit = true;
           }
           if (overwriteInitialConfig) {
-            const was = w.globals.themeGridColorsExplicit;
-            w.globals.themeGridColorsExplicit = {
+            const was = w2.globals.themeGridColorsExplicit;
+            w2.globals.themeGridColorsExplicit = {
               grid: was.grid || gridNamed.grid,
               xaxis: {
                 border: was.xaxis.border || gridNamed.xaxis.border,
@@ -24539,10 +24647,10 @@ class UpdateHelpers {
               yaxis: options2.yaxis ? gridNamed.yaxis : was.yaxis
             };
           }
-          w.config = Utils$1.extend(w.config, options2);
+          w2.config = Utils$1.extend(w2.config, options2);
           if (options2.theme && options2.theme.mode !== void 0) {
             (_h = ch.theme) == null ? void 0 : _h.applyModePalette(
-              w.config.theme.mode === "dark" ? "dark" : "light"
+              w2.config.theme.mode === "dark" ? "dark" : "light"
             );
           }
           (_i = ch.responsive) == null ? void 0 : _i.absorb(options2);
@@ -24552,47 +24660,47 @@ class UpdateHelpers {
             Environment.getApex()
           );
           Defaults.handOverTypeDefaults(
-            w.config,
+            w2.config,
             fromType,
             options2,
             ch._askedTypeOwned
           );
           Defaults.noteAskedTypeOwned(ch._askedTypeOwned, options2);
-          Defaults.syncCatToNumeric(w.config, options2);
-          Defaults.syncSparkline(w.config, wasSparkline, options2);
-          Defaults.syncHorizontal(w.config, wasHorizontal, options2);
+          Defaults.syncCatToNumeric(w2.config, options2);
+          Defaults.syncSparkline(w2.config, wasSparkline, options2);
+          Defaults.syncHorizontal(w2.config, wasHorizontal, options2);
           ch._keyboardNamed || (ch._keyboardNamed = Defaults.namesKeyboard(
             ch.opts,
             Environment.getApex(),
             options2
           ));
-          Defaults.syncSparklineKeyboard(w.config, ch._keyboardNamed);
+          Defaults.syncSparklineKeyboard(w2.config, ch._keyboardNamed);
           if (overwriteInitialConfig) {
-            if (options2.xaxis) w.globals.lastXAxis = Utils$1.clone(options2.xaxis);
-            if (options2.yaxis) w.globals.lastYAxis = Utils$1.clone(options2.yaxis);
-            const prevInitialSeries = w.globals.initialConfig && w.globals.initialConfig.series;
+            if (options2.xaxis) w2.globals.lastXAxis = Utils$1.clone(options2.xaxis);
+            if (options2.yaxis) w2.globals.lastYAxis = Utils$1.clone(options2.yaxis);
+            const prevInitialSeries = w2.globals.initialConfig && w2.globals.initialConfig.series;
             const initialConfig = (
               /** @type {NonNullable<typeof w.globals.initialConfig>} */
               Utils$1.extend(
                 {},
-                ch.responsive ? ch.responsive.withoutBreakpoints(w.config) : w.config
+                ch.responsive ? ch.responsive.withoutBreakpoints(w2.config) : w2.config
               )
             );
-            initialConfig.series = !options2.series && prevInitialSeries ? prevInitialSeries : Utils$1.copySeriesShallow(w.config.series);
-            if (w.interact.zoomed && w.globals.initialConfig) {
+            initialConfig.series = !options2.series && prevInitialSeries ? prevInitialSeries : Utils$1.copySeriesShallow(w2.config.series);
+            if (w2.interact.zoomed && w2.globals.initialConfig) {
               this.keepPreZoomBounds(
                 initialConfig,
-                w.globals.initialConfig,
+                w2.globals.initialConfig,
                 options2
               );
             }
-            w.globals.initialConfig = initialConfig;
+            w2.globals.initialConfig = initialConfig;
             if (options2.series) {
-              w.globals.initialSeries = w.config.series;
+              w2.globals.initialSeries = w2.config.series;
             }
           }
-          if (options2.series && (w.globals.collapsedSeriesIndices.length > 0 || w.globals.ancillaryCollapsedSeriesIndices.length > 0)) {
-            w.config.series = Utils$1.copySeriesShallow(w.config.series);
+          if (options2.series && (w2.globals.collapsedSeriesIndices.length > 0 || w2.globals.ancillaryCollapsedSeriesIndices.length > 0)) {
+            w2.config.series = Utils$1.copySeriesShallow(w2.config.series);
             ch.series.reconcileCollapsedByName();
           }
           if (zoomedY && ch === this.ctx && options2.yaxis) {
@@ -24614,25 +24722,25 @@ class UpdateHelpers {
    * @returns {any} the series to use: copies when the axes were rebuilt
    */
   syncSharedLogAxes(newSeries) {
-    const w = this.w;
-    if (!Array.isArray(newSeries) || !this.isSharedLogAxes(w.config.yaxis)) {
+    const w2 = this.w;
+    if (!Array.isArray(newSeries) || !this.isSharedLogAxes(w2.config.yaxis)) {
       return newSeries;
     }
-    const stale = this.sharedLogAxesStale(w.config.yaxis, newSeries);
+    const stale = this.sharedLogAxesStale(w2.config.yaxis, newSeries);
     if (!stale && newSeries.every(isNamedOrNotAnObject)) return newSeries;
     const series = newSeries.map(
       (s2, i2) => s2 && typeof s2 === "object" ? __spreadProps(__spreadValues({}, s2), { name: s2.name || `series-${i2 + 1}` }) : s2
     );
     if (!stale) return series;
-    const rebuilt = this.buildSharedLogAxes(w.config.yaxis[0], series);
-    const saved = this.ctx.responsive.withoutBreakpoints(w.config).yaxis;
+    const rebuilt = this.buildSharedLogAxes(w2.config.yaxis[0], series);
+    const saved = this.ctx.responsive.withoutBreakpoints(w2.config).yaxis;
     if (this.sharedLogAxesStale(saved, series)) {
       this.ctx.responsive.absorb({
         yaxis: this.buildSharedLogAxes(saved[0], series)
       });
     }
-    w.config.yaxis = rebuilt;
-    const initial = w.globals.initialConfig;
+    w2.config.yaxis = rebuilt;
+    const initial = w2.globals.initialConfig;
     if (initial && this.sharedLogAxesStale(initial.yaxis, series)) {
       initial.yaxis = this.buildSharedLogAxes(initial.yaxis[0], series);
     }
@@ -24677,10 +24785,10 @@ class UpdateHelpers {
    * @returns {any[]}
    */
   buildSharedLogAxes(first, series) {
-    const w = this.w;
+    const w2 = this.w;
     return new Config({}).extendYAxis(
-      { yaxis: [first], series, chart: w.config.chart },
-      w
+      { yaxis: [first], series, chart: w2.config.chart },
+      w2
     ).yaxis;
   }
   /**
@@ -24695,9 +24803,9 @@ class UpdateHelpers {
    * @param {any} [chart] the payload's `chart` section, if any
    */
   capture(animate, chart) {
-    const w = this.w;
-    const gl = w.globals;
-    const a2 = w.config.chart.animations;
+    const w2 = this.w;
+    const gl = w2.globals;
+    const a2 = w2.config.chart.animations;
     if (animate && a2.enabled && (a2.dynamicAnimation.enabled || chart)) {
       this.ctx.series.getPreviousPaths();
     } else {
@@ -24714,34 +24822,34 @@ class UpdateHelpers {
    */
   _updateSeries(newSeries, animate, overwriteInitialSeries = false) {
     return new Promise((resolve, reject) => {
-      const w = this.w;
-      w.globals.shouldAnimate = animate;
-      w.globals.dataChanged = true;
+      const w2 = this.w;
+      w2.globals.shouldAnimate = animate;
+      w2.globals.dataChanged = true;
       const prevAxisScaleSig = JSON.stringify({
-        y: (w.globals.yAxisScale || []).map((s2) => s2 ? s2.result : null),
-        xMin: w.globals.minX,
-        xMax: w.globals.maxX
+        y: (w2.globals.yAxisScale || []).map((s2) => s2 ? s2.result : null),
+        xMin: w2.globals.minX,
+        xMax: w2.globals.maxX
       });
-      PerformanceCache.invalidateSelectors(w);
+      PerformanceCache.invalidateSelectors(w2);
       this.capture(animate);
-      const prevCategorySig = categorySignature(w);
-      const prevLegendSig = legendSignature(w);
-      const prevBarPad = w.globals.barPadForNumericAxis;
-      const prevRotate = w.layout.rotateXLabels;
-      const prevSeriesCount = w.config.series.length;
-      const prevDataLengths = w.config.series.map(
+      const prevCategorySig = categorySignature(w2);
+      const prevLegendSig = legendSignature(w2);
+      const prevBarPad = w2.globals.barPadForNumericAxis;
+      const prevRotate = w2.layout.rotateXLabels;
+      const prevSeriesCount = w2.config.series.length;
+      const prevDataLengths = w2.config.series.map(
         (s2) => {
           var _a, _b;
           return (_b = (_a = s2 == null ? void 0 : s2.data) == null ? void 0 : _a.length) != null ? _b : 0;
         }
       );
       if (overwriteInitialSeries) {
-        clearRawSeriesStashes(w);
+        clearRawSeriesStashes(w2);
       }
       newSeries = this.syncSharedLogAxes(newSeries);
       const definedSeries = newSeries;
       let reconciledCollapses = false;
-      if (w.globals.axisCharts && (w.globals.collapsedSeriesIndices.length > 0 || w.globals.ancillaryCollapsedSeriesIndices.length > 0)) {
+      if (w2.globals.axisCharts && (w2.globals.collapsedSeriesIndices.length > 0 || w2.globals.ancillaryCollapsedSeriesIndices.length > 0)) {
         newSeries = newSeries.map(
           (s2) => s2 && typeof s2 === "object" ? __spreadValues({}, s2) : s2
         );
@@ -24751,18 +24859,18 @@ class UpdateHelpers {
       this.ctx.data.resetParsingFlags();
       this.ctx.data.parseData(newSeries, overwriteInitialSeries);
       if (overwriteInitialSeries) {
-        if (w.globals.initialConfig) {
-          w.globals.initialConfig.series = Utils$1.copySeriesShallow(
-            reconciledCollapses ? definedSeries : w.config.series
+        if (w2.globals.initialConfig) {
+          w2.globals.initialConfig.series = Utils$1.copySeriesShallow(
+            reconciledCollapses ? definedSeries : w2.config.series
           );
         }
         if (reconciledCollapses) {
-          w.globals.initialSeries = definedSeries;
+          w2.globals.initialSeries = definedSeries;
         }
       }
-      if (this._canUseFastPath(newSeries, prevSeriesCount, prevDataLengths, w) && categorySignature(w) === prevCategorySig && legendSignature(w) === prevLegendSig) {
-        w.globals.barPadForNumericAxis = prevBarPad;
-        w.layout.rotateXLabels = prevRotate;
+      if (this._canUseFastPath(newSeries, prevSeriesCount, prevDataLengths, w2) && categorySignature(w2) === prevCategorySig && legendSignature(w2) === prevLegendSig) {
+        w2.globals.barPadForNumericAxis = prevBarPad;
+        w2.layout.rotateXLabels = prevRotate;
         return this.ctx.fastUpdate(animate, prevAxisScaleSig).then(() => {
           resolve(this.ctx);
         }).catch(reject);
@@ -24795,10 +24903,10 @@ class UpdateHelpers {
    * @param {number[]} prevDataLengths
    * @param {import('../../types/internal').ChartStateW} w
    */
-  _canUseFastPath(newSeries, prevSeriesCount, prevDataLengths, w) {
+  _canUseFastPath(newSeries, prevSeriesCount, prevDataLengths, w2) {
     var _a;
-    if (!w.dom.elGraphical) return false;
-    if (!w.globals.axisCharts) return false;
+    if (!w2.dom.elGraphical) return false;
+    if (!w2.globals.axisCharts) return false;
     if (newSeries.length !== prevSeriesCount) return false;
     if (newSeries.some(
       (s2, i2) => {
@@ -24808,17 +24916,17 @@ class UpdateHelpers {
     )) {
       return false;
     }
-    if (w.globals.collapsedSeries.length > 0) return false;
-    if (w.globals.ancillaryCollapsedSeries.length > 0) return false;
-    if (w.globals.risingSeries.length > 0) return false;
-    if (w.globals.comboCharts) return false;
-    if (w.interact.zoomed) return false;
-    if (w.config.chart.type === "radar") return false;
+    if (w2.globals.collapsedSeries.length > 0) return false;
+    if (w2.globals.ancillaryCollapsedSeries.length > 0) return false;
+    if (w2.globals.risingSeries.length > 0) return false;
+    if (w2.globals.comboCharts) return false;
+    if (w2.interact.zoomed) return false;
+    if (w2.config.chart.type === "radar") return false;
     const strip = (
       /** @type {any} */
       (_a = this.ctx.legend) == null ? void 0 : _a.heatmapGradientLegend
     );
-    if (strip && strip.constructor.isEnabled(w)) {
+    if (strip && strip.constructor.isEnabled(w2)) {
       const { min, max } = strip._computeStops();
       if (min !== strip._min || max !== strip._max) return false;
     }
@@ -24873,17 +24981,17 @@ class UpdateHelpers {
    * @param {number} dataPointIndex
    */
   toggleDataPointSelection(seriesIndex, dataPointIndex) {
-    const w = this.w;
+    const w2 = this.w;
     let elPath = null;
     const parent = `.apexcharts-series[data\\:realIndex='${seriesIndex}']`;
-    if (w.globals.axisCharts) {
-      elPath = w.dom.Paper.findOne(
+    if (w2.globals.axisCharts) {
+      elPath = w2.dom.Paper.findOne(
         `${parent} path[j='${dataPointIndex}'], ${parent} circle[j='${dataPointIndex}'], ${parent} rect[j='${dataPointIndex}']`
       );
     } else {
       if (typeof dataPointIndex === "undefined") {
-        elPath = w.dom.Paper.findOne(`${parent} path[j='${seriesIndex}']`);
-        if (w.config.chart.type === "pie" || w.config.chart.type === "polarArea" || w.config.chart.type === "donut") {
+        elPath = w2.dom.Paper.findOne(`${parent} path[j='${seriesIndex}']`);
+        if (w2.config.chart.type === "pie" || w2.config.chart.type === "polarArea" || w2.config.chart.type === "donut") {
           this.ctx.pie.pieClicked(seriesIndex);
         }
       }
@@ -24906,26 +25014,26 @@ class UpdateHelpers {
    */
   forceXAxisUpdate(options2) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const minmax = ["min", "max"];
     minmax.forEach((a2) => {
       if (typeof options2.xaxis[a2] !== "undefined") {
-        w.config.xaxis[a2] = options2.xaxis[a2];
-        w.globals.lastXAxis[a2] = options2.xaxis[a2];
+        w2.config.xaxis[a2] = options2.xaxis[a2];
+        w2.globals.lastXAxis[a2] = options2.xaxis[a2];
       }
     });
     if (options2.xaxis.categories && options2.xaxis.categories.length) {
-      w.config.xaxis.categories = options2.xaxis.categories;
+      w2.config.xaxis.categories = options2.xaxis.categories;
     }
-    if (w.config.xaxis.convertedCatToNumeric) {
-      const x = options2.xaxis;
-      const namesTickAmount = "tickAmount" in x;
-      if ("categories" in x || "labels" in options2) {
+    if (w2.config.xaxis.convertedCatToNumeric) {
+      const x2 = options2.xaxis;
+      const namesTickAmount = "tickAmount" in x2;
+      if ("categories" in x2 || "labels" in options2) {
         options2 = new Defaults(options2).convertCatToNumericXaxis(options2);
-      } else if ((_a = x.labels) == null ? void 0 : _a.formatter) {
+      } else if ((_a = x2.labels) == null ? void 0 : _a.formatter) {
         const names = (
           /** @type {any} */
-          (_b = w.config.xaxis.labels.formatter) == null ? void 0 : _b.categoryNames
+          (_b = w2.config.xaxis.labels.formatter) == null ? void 0 : _b.categoryNames
         );
         options2 = new Defaults(options2).convertCatToNumericXaxis(
           options2,
@@ -24967,9 +25075,9 @@ class UpdateHelpers {
    * @param {Record<string, any>} [opts]
    */
   revertDefaultAxisMinMax(opts) {
-    const w = this.w;
-    let xaxis = w.globals.lastXAxis;
-    let yaxis = w.globals.lastYAxis;
+    const w2 = this.w;
+    let xaxis = w2.globals.lastXAxis;
+    let yaxis = w2.globals.lastYAxis;
     if (opts && opts.xaxis) {
       xaxis = opts.xaxis;
     }
@@ -24980,20 +25088,20 @@ class UpdateHelpers {
       /** @type {any} */
       xaxis
     );
-    w.config.xaxis.min = _xaxis.min;
-    w.config.xaxis.max = _xaxis.max;
+    w2.config.xaxis.min = _xaxis.min;
+    w2.config.xaxis.max = _xaxis.max;
     const getLastYAxis = (index) => {
       if (typeof yaxis[index] !== "undefined") {
         const _y = (
           /** @type {any} */
           yaxis[index]
         );
-        w.config.yaxis[index].min = _y.min;
-        w.config.yaxis[index].max = _y.max;
+        w2.config.yaxis[index].min = _y.min;
+        w2.config.yaxis[index].max = _y.max;
       }
     };
-    w.config.yaxis.map((yaxe, index) => {
-      if (w.interact.zoomed) {
+    w2.config.yaxis.map((yaxe, index) => {
+      if (w2.interact.zoomed) {
         getLastYAxis(index);
       } else {
         if (typeof yaxis[index] !== "undefined") {
@@ -25040,9 +25148,9 @@ class UpdateHelpers {
    */
   zoomedYBounds() {
     var _a;
-    const w = this.w;
-    const initial = ((_a = w.globals.initialConfig) == null ? void 0 : _a.yaxis) || [];
-    return w.config.yaxis.map((y2, i2) => {
+    const w2 = this.w;
+    const initial = ((_a = w2.globals.initialConfig) == null ? void 0 : _a.yaxis) || [];
+    return w2.config.yaxis.map((y2, i2) => {
       const was = (
         /** @type {any} */
         initial[i2] || {}
@@ -25060,13 +25168,13 @@ class UpdateHelpers {
    * @param {Array<{min: any, max: any} | null>} zoomedY
    */
   restoreZoomedYBounds(newYaxis, zoomedY) {
-    const w = this.w;
-    if (w.config.yaxis.length !== zoomedY.length) return;
-    w.config.yaxis = w.config.yaxis.map((y2, i2) => {
-      const b = zoomedY[i2];
+    const w2 = this.w;
+    if (w2.config.yaxis.length !== zoomedY.length) return;
+    w2.config.yaxis = w2.config.yaxis.map((y2, i2) => {
+      const b2 = zoomedY[i2];
       const named = newYaxis[i2] || {};
-      if (!b || named.min !== void 0 || named.max !== void 0) return y2;
-      return __spreadProps(__spreadValues({}, y2), { min: b.min, max: b.max });
+      if (!b2 || named.min !== void 0 || named.max !== void 0) return y2;
+      return __spreadProps(__spreadValues({}, y2), { min: b2.min, max: b2.max });
     });
   }
   /**
@@ -25090,9 +25198,9 @@ class AxisMapping {
    * @param {import('../types/internal').ChartStateW} w
    * @returns {number}
    */
-  static xRatio(w) {
-    const gw = w.layout.gridWidth || 1;
-    return (w.globals.maxX - w.globals.minX) / gw;
+  static xRatio(w2) {
+    const gw = w2.layout.gridWidth || 1;
+    return (w2.globals.maxX - w2.globals.minX) / gw;
   }
   /**
    * Data-x -> pixels from the plot origin (usable as an SVG `x` attribute).
@@ -25100,8 +25208,8 @@ class AxisMapping {
    * @param {number} dataX
    * @returns {number}
    */
-  static dataXToPx(w, dataX) {
-    return (dataX - w.globals.minX) / AxisMapping.xRatio(w);
+  static dataXToPx(w2, dataX) {
+    return (dataX - w2.globals.minX) / AxisMapping.xRatio(w2);
   }
   /**
    * Pixels from the plot origin -> data-x. Feed it `screenX - svgLeft - translateX`.
@@ -25109,8 +25217,8 @@ class AxisMapping {
    * @param {number} px
    * @returns {number}
    */
-  static pxToDataX(w, px2) {
-    return w.globals.minX + px2 * AxisMapping.xRatio(w);
+  static pxToDataX(w2, px2) {
+    return w2.globals.minX + px2 * AxisMapping.xRatio(w2);
   }
   /**
    * The plot area on screen, in client px: its corner is where the plot's
@@ -25135,20 +25243,20 @@ class AxisMapping {
    * @param {import('../types/internal').ChartStateW} w
    * @returns {{ left: number, top: number, width: number, height: number, zoom: number }}
    */
-  static plotRect(w) {
+  static plotRect(w2) {
     var _a, _b, _c;
-    const svg = ((_a = w.dom.Paper) == null ? void 0 : _a.node) || ((_b = w.dom.baseEl) == null ? void 0 : _b.querySelector(".apexcharts-svg"));
-    const box = ((_c = svg || w.dom.elWrap) == null ? void 0 : _c.getBoundingClientRect()) || {
+    const svg = ((_a = w2.dom.Paper) == null ? void 0 : _a.node) || ((_b = w2.dom.baseEl) == null ? void 0 : _b.querySelector(".apexcharts-svg"));
+    const box = ((_c = svg || w2.dom.elWrap) == null ? void 0 : _c.getBoundingClientRect()) || {
       left: 0,
       top: 0,
       width: 0
     };
-    const zoom = (svg && w.globals.svgWidth ? box.width / w.globals.svgWidth : 1) || 1;
+    const zoom = (svg && w2.globals.svgWidth ? box.width / w2.globals.svgWidth : 1) || 1;
     return {
-      left: box.left + w.layout.translateX * zoom,
-      top: box.top + w.layout.translateY * zoom,
-      width: w.layout.gridWidth * zoom,
-      height: w.layout.gridHeight * zoom,
+      left: box.left + w2.layout.translateX * zoom,
+      top: box.top + w2.layout.translateY * zoom,
+      width: w2.layout.gridWidth * zoom,
+      height: w2.layout.gridHeight * zoom,
       zoom
     };
   }
@@ -25160,7 +25268,7 @@ class AxisMapping {
    * @param {{ left: number, zoom: number }} [plot]
    * @returns {number}
    */
-  static screenXToPlotPx(w, screenX, plot = AxisMapping.plotRect(w)) {
+  static screenXToPlotPx(w2, screenX, plot = AxisMapping.plotRect(w2)) {
     return (screenX - plot.left) / plot.zoom;
   }
 }
@@ -25175,8 +25283,8 @@ class Utils2 {
    *
    * @param {import('../../types/internal').ChartStateW} w
    */
-  static isFollowCursor(w) {
-    return w.config.tooltip.followCursor && !w.config.tooltip.interactive;
+  static isFollowCursor(w2) {
+    return w2.config.tooltip.followCursor && !w2.config.tooltip.interactive;
   }
   /**
    * The pointer for this event, in client px, as this chart sees it: in a
@@ -25202,8 +25310,8 @@ class Utils2 {
    * The plot area on screen, in client px: {@link AxisMapping.plotRect}.
    * @param {import('../../types/internal').ChartStateW} w
    */
-  static plotRect(w) {
-    return AxisMapping.plotRect(w);
+  static plotRect(w2) {
+    return AxisMapping.plotRect(w2);
   }
   /**
    * The plot's corner in elWrap px, the space the tooltip's `style.left/top`
@@ -25217,9 +25325,9 @@ class Utils2 {
    * @param {import('../../types/internal').ChartStateW} w
    * @returns {{ left: number, top: number }}
    */
-  static plotInWrap(w) {
-    const plot = Utils2.plotRect(w);
-    const wrap = w.dom.elWrap.getBoundingClientRect();
+  static plotInWrap(w2) {
+    const plot = Utils2.plotRect(w2);
+    const wrap = w2.dom.elWrap.getBoundingClientRect();
     return { left: plot.left - wrap.left, top: plot.top - wrap.top };
   }
   /**
@@ -25229,8 +25337,8 @@ class Utils2 {
    * @param {import('../../types/internal').ChartStateW} w
    * @returns {boolean}
    */
-  static hasViolinSeries(w) {
-    return w.config.chart.type === "violin" || (w.config.series || []).some(
+  static hasViolinSeries(w2) {
+    return w2.config.chart.type === "violin" || (w2.config.series || []).some(
       (s2) => s2 && s2.type === "violin"
     );
   }
@@ -25242,8 +25350,8 @@ class Utils2 {
    * @param {import('../../types/internal').ChartStateW} w
    * @returns {boolean}
    */
-  static isCanvasViolinChart(w) {
-    return Utils2.isCanvasBarChart(w) && Utils2.hasViolinSeries(w);
+  static isCanvasViolinChart(w2) {
+    return Utils2.isCanvasBarChart(w2) && Utils2.hasViolinSeries(w2);
   }
   /**
    * Is `type` drawn as a bar-like mark: a bar or column, a range bar (a
@@ -25263,8 +25371,8 @@ class Utils2 {
    * @param {import('../../types/internal').ChartStateW} w
    * @returns {boolean}
    */
-  static hasBarLikeSeries(w) {
-    return Utils2.isBarLikeType(w.config.chart.type) || (w.config.series || []).some(
+  static hasBarLikeSeries(w2) {
+    return Utils2.isBarLikeType(w2.config.chart.type) || (w2.config.series || []).some(
       (s2) => s2 && Utils2.isBarLikeType(s2.type)
     );
   }
@@ -25276,9 +25384,9 @@ class Utils2 {
    * @param {import('../../types/internal').ChartStateW} w
    * @returns {boolean}
    */
-  static isCanvasBarChart(w) {
-    const renderer = w.globals.activeRenderer;
-    return (renderer == null ? void 0 : renderer.kind) === "canvas" && typeof renderer.hitTest === "function" && Utils2.hasBarLikeSeries(w);
+  static isCanvasBarChart(w2) {
+    const renderer = w2.globals.activeRenderer;
+    return (renderer == null ? void 0 : renderer.kind) === "canvas" && typeof renderer.hitTest === "function" && Utils2.hasBarLikeSeries(w2);
   }
   /**
    * Is this an xy chart whose markers are painted to canvas, so an intersect
@@ -25289,9 +25397,9 @@ class Utils2 {
    * @param {import('../../types/internal').ChartStateW} w
    * @returns {boolean}
    */
-  static isCanvasMarkerChart(w) {
-    const renderer = w.globals.activeRenderer;
-    return (renderer == null ? void 0 : renderer.kind) === "canvas" && typeof renderer.hitTestMarker === "function" && !!w.globals.xyCharts;
+  static isCanvasMarkerChart(w2) {
+    const renderer = w2.globals.activeRenderer;
+    return (renderer == null ? void 0 : renderer.kind) === "canvas" && typeof renderer.hitTestMarker === "function" && !!w2.globals.xyCharts;
   }
   /**
    * @param {import('./Tooltip').default} tooltipContext
@@ -25335,29 +25443,29 @@ class Utils2 {
    */
   getNearestValues({ hoverArea, clientX, clientY }) {
     var _a;
-    const w = this.w;
-    const seriesBound = Utils2.plotRect(w);
-    const hoverWidth = w.layout.gridWidth;
-    const hoverHeight = w.layout.gridHeight;
-    const dataPoints = w.globals.dataPoints;
+    const w2 = this.w;
+    const seriesBound = Utils2.plotRect(w2);
+    const hoverWidth = w2.layout.gridWidth;
+    const hoverHeight = w2.layout.gridHeight;
+    const dataPoints = w2.globals.dataPoints;
     let xDivisor = hoverWidth / (dataPoints - 1);
     const yDivisor = hoverHeight / dataPoints;
-    const slotted = (w.globals.comboCharts || this.hasBars() || w.config.xaxis.tickPlacement === "between") && !w.config.xaxis.convertedCatToNumeric;
+    const slotted = (w2.globals.comboCharts || this.hasBars() || w2.config.xaxis.tickPlacement === "between") && !w2.config.xaxis.convertedCatToNumeric;
     if (slotted) {
       xDivisor = hoverWidth / dataPoints;
     }
     const hoverX = (clientX - seriesBound.left) / seriesBound.zoom;
     const hoverY = (clientY - seriesBound.top) / seriesBound.zoom;
-    const edgePad = w.globals.barPadForNumericAxis || 0;
+    const edgePad = w2.globals.barPadForNumericAxis || 0;
     const notInRect = hoverX < -edgePad || hoverY < 0 || hoverX > hoverWidth + edgePad || hoverY > hoverHeight;
     if (notInRect) {
       hoverArea.classList.remove("hovering-zoom");
       hoverArea.classList.remove("hovering-pan");
     } else {
-      if (w.interact.zoomEnabled) {
+      if (w2.interact.zoomEnabled) {
         hoverArea.classList.remove("hovering-pan");
         hoverArea.classList.add("hovering-zoom");
-      } else if (w.interact.panEnabled) {
+      } else if (w2.interact.panEnabled) {
         hoverArea.classList.remove("hovering-zoom");
         hoverArea.classList.add("hovering-pan");
       }
@@ -25365,28 +25473,28 @@ class Utils2 {
     let j = slotted ? Math.ceil(hoverX / xDivisor) - 1 : Math.round(hoverX / xDivisor);
     let jHorz = Math.floor(hoverY / yDivisor);
     let capturedSeries = null;
-    if (w.axisFlags.isXNumeric) {
+    if (w2.axisFlags.isXNumeric) {
       const closest = this.closestInMultiArray(
         hoverX,
         hoverY,
-        w.globals.seriesXvalues,
-        w.globals.seriesYvalues
+        w2.globals.seriesXvalues,
+        w2.globals.seriesYvalues
       );
       capturedSeries = closest.index;
       j = (_a = closest.j) != null ? _a : 0;
     }
-    w.interact.capturedSeriesIndex = capturedSeries === null ? -1 : capturedSeries;
+    w2.interact.capturedSeriesIndex = capturedSeries === null ? -1 : capturedSeries;
     if (j > dataPoints - 1) j = dataPoints - 1;
     if (jHorz > dataPoints - 1) jHorz = dataPoints - 1;
     if (!j || j < 1) j = 0;
-    if (w.globals.isBarHorizontal) {
-      w.interact.capturedDataPointIndex = jHorz;
+    if (w2.globals.isBarHorizontal) {
+      w2.interact.capturedDataPointIndex = jHorz;
     } else {
-      w.interact.capturedDataPointIndex = j;
+      w2.interact.capturedDataPointIndex = j;
     }
     return {
       capturedSeries,
-      j: w.globals.isBarHorizontal ? jHorz : j,
+      j: w2.globals.isBarHorizontal ? jHorz : j,
       hoverX,
       hoverY
     };
@@ -25408,17 +25516,17 @@ class Utils2 {
    * @param {any[]} Yarrays
    */
   closestInMultiArray(hoverX, hoverY, Xarrays, Yarrays) {
-    const w = this.w;
+    const w2 = this.w;
     const isActiveSeries = (seriesIndex) => {
-      return w.globals.collapsedSeriesIndices.indexOf(seriesIndex) === -1 && w.globals.ancillaryCollapsedSeriesIndices.indexOf(seriesIndex) === -1;
+      return w2.globals.collapsedSeriesIndices.indexOf(seriesIndex) === -1 && w2.globals.ancillaryCollapsedSeriesIndices.indexOf(seriesIndex) === -1;
     };
-    const chartType = w.config.chart.type;
-    const isLineArea = !w.globals.comboCharts && (chartType === "line" || chartType === "area");
+    const chartType = w2.config.chart.type;
+    const isLineArea = !w2.globals.comboCharts && (chartType === "line" || chartType === "area");
     let closestDist = Infinity;
     let closestSeriesIndex = null;
     let closestPointIndex = null;
     const isPoint = (xArr, yArr, j) => Number.isFinite(xArr[j]) && Number.isFinite(yArr[j]);
-    if (w.globals.allSeriesHasEqualX) {
+    if (w2.globals.allSeriesHasEqualX) {
       let bucketDistX = Infinity;
       for (let i2 = 0; i2 < Xarrays.length; i2++) {
         if (!isActiveSeries(i2)) continue;
@@ -25583,8 +25691,8 @@ class Utils2 {
     );
     for (let i2 = 0; i2 < seriesX.length - 1; i2++) {
       const a2 = seriesX[i2][j];
-      const b = seriesX[i2 + 1][j];
-      if (a2 !== void 0 && b !== void 0 && a2 !== b) return false;
+      const b2 = seriesX[i2 + 1][j];
+      if (a2 !== void 0 && b2 !== void 0 && a2 !== b2) return false;
     }
     return true;
   }
@@ -25648,7 +25756,7 @@ class Utils2 {
         m2.querySelector(".apexcharts-marker"),
         m2.querySelector(".apexcharts-series-markers path")
       ])
-    ]).sort((a2, b) => a2[0] - b[0]);
+    ]).sort((a2, b2) => a2[0] - b2[0]);
   }
   getAllMarkers(filterCollapsed = false) {
     const collapsed = this.w.globals.collapsedSeriesIndices;
@@ -25693,10 +25801,10 @@ class Utils2 {
    * @param {number} index
    */
   getHoverMarkerSize(index) {
-    const w = this.w;
-    let hoverSize = w.config.markers.hover.size;
+    const w2 = this.w;
+    let hoverSize = w2.config.markers.hover.size;
     if (hoverSize === void 0) {
-      hoverSize = w.globals.markers.size[index] + w.config.markers.hover.sizeOffset;
+      hoverSize = w2.globals.markers.size[index] + w2.config.markers.hover.sizeOffset;
     }
     return hoverSize;
   }
@@ -25704,10 +25812,10 @@ class Utils2 {
    * @param {string} state
    */
   toggleAllTooltipSeriesGroups(state2) {
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     if (ttCtx.allTooltipSeriesGroups.length === 0) {
-      ttCtx.allTooltipSeriesGroups = w.dom.baseEl.querySelectorAll(
+      ttCtx.allTooltipSeriesGroups = w2.dom.baseEl.querySelectorAll(
         ".apexcharts-tooltip-series-group"
       );
     }
@@ -25715,7 +25823,7 @@ class Utils2 {
     for (let i2 = 0; i2 < allTooltipSeriesGroups.length; i2++) {
       if (state2 === "enable") {
         allTooltipSeriesGroups[i2].classList.add("apexcharts-active");
-        allTooltipSeriesGroups[i2].style.display = w.config.tooltip.items.display;
+        allTooltipSeriesGroups[i2].style.display = w2.config.tooltip.items.display;
       } else {
         allTooltipSeriesGroups[i2].classList.remove("apexcharts-active");
         allTooltipSeriesGroups[i2].style.display = "none";
@@ -25759,12 +25867,12 @@ function placeAroundMark({
   } else {
     return null;
   }
-  const x = clampIntoRoom(anchorX, ttWidth, room);
+  const x2 = clampIntoRoom(anchorX, ttWidth, room);
   const arrowX = Math.max(
     ARROW_EDGE_INSET,
-    Math.min(ttWidth - ARROW_EDGE_INSET, anchorX - x)
+    Math.min(ttWidth - ARROW_EDGE_INSET, anchorX - x2)
   );
-  return { x, y: y2, placement, arrowX };
+  return { x: x2, y: y2, placement, arrowX };
 }
 function lazyRoom(room) {
   if (typeof room !== "function") return () => room != null ? room : null;
@@ -25781,8 +25889,8 @@ function markSteps({ cell, plot, ttWidth, ttHeight, gap }) {
   const aboveY = cell.top - gap - ttHeight;
   const belowY = cell.bottom + gap;
   const vertical = (placement, y2) => {
-    const x = alongEdge(midX, ttWidth, plot.left, plot.right);
-    return { x, y: y2, placement, arrowX: midX - x, arrowY: null };
+    const x2 = alongEdge(midX, ttWidth, plot.left, plot.right);
+    return { x: x2, y: y2, placement, arrowX: midX - x2, arrowY: null };
   };
   return {
     /** The side of the cell facing the plot's middle, which has more room. */
@@ -25802,10 +25910,10 @@ function markSteps({ cell, plot, ttWidth, ttHeight, gap }) {
      */
     beside: (side, bounds) => {
       const onRight = side === "right";
-      const x = onRight ? cell.right + gap : cell.left - gap - ttWidth;
-      if (onRight ? x + ttWidth > bounds.right : x < bounds.left) return null;
+      const x2 = onRight ? cell.right + gap : cell.left - gap - ttWidth;
+      if (onRight ? x2 + ttWidth > bounds.right : x2 < bounds.left) return null;
       const y2 = alongEdge(midY, ttHeight, plot.top, plot.bottom);
-      return { x, y: y2, placement: side, arrowX: null, arrowY: midY - y2 };
+      return { x: x2, y: y2, placement: side, arrowX: null, arrowY: midY - y2 };
     }
   };
 }
@@ -25853,9 +25961,9 @@ function placeAroundBar({
 }
 function holdInRoom(pos, cell, room, ttWidth, ttHeight) {
   if (pos.placement === "top" || pos.placement === "bottom") {
-    const x = Math.max(Math.min(pos.x, room.right - ttWidth), room.left);
+    const x2 = Math.max(Math.min(pos.x, room.right - ttWidth), room.left);
     const midX = (cell.left + cell.right) / 2;
-    return __spreadProps(__spreadValues({}, pos), { x, arrowX: arrowOffset(midX - x, ttWidth) });
+    return __spreadProps(__spreadValues({}, pos), { x: x2, arrowX: arrowOffset(midX - x2, ttWidth) });
   }
   const y2 = Math.max(Math.min(pos.y, room.bottom - ttHeight), room.top);
   const midY = (cell.top + cell.bottom) / 2;
@@ -25871,8 +25979,8 @@ function arrowOffset(offset, size) {
   return Math.max(inset, Math.min(size - inset, offset));
 }
 function clampIntoRoom(anchorX, ttWidth, room) {
-  const x = Math.min(anchorX - ttWidth / 2, room.right - ttWidth);
-  return Math.max(x, room.left);
+  const x2 = Math.min(anchorX - ttWidth / 2, room.right - ttWidth);
+  return Math.max(x2, room.left);
 }
 function getVisibleBounds(el, cache) {
   const doc = el == null ? void 0 : el.ownerDocument;
@@ -25886,7 +25994,7 @@ function getVisibleBounds(el, cache) {
     bottom: Math.min(win.innerHeight, (docEl == null ? void 0 : docEl.clientHeight) || Infinity)
   };
   if (!cache.clippers) cache.clippers = findClippingAncestors(el, win);
-  for (const { node, x, y: y2 } of cache.clippers) {
+  for (const { node, x: x2, y: y2 } of cache.clippers) {
     if (!node.isConnected) continue;
     const r2 = node.getBoundingClientRect();
     if (y2) {
@@ -25894,7 +26002,7 @@ function getVisibleBounds(el, cache) {
       bounds.top = Math.max(bounds.top, top);
       bounds.bottom = Math.min(bounds.bottom, top + node.clientHeight);
     }
-    if (x) {
+    if (x2) {
       const left = r2.left + node.clientLeft;
       bounds.left = Math.max(bounds.left, left);
       bounds.right = Math.min(bounds.right, left + node.clientWidth);
@@ -25913,9 +26021,9 @@ function findClippingAncestors(el, win) {
     if (containsIt) {
       if (!NO_OVERFLOW_DISPLAY.test(cs.display || "")) {
         const paint = clipsPaint(cs);
-        const x = paint || isClipping(cs.overflowX);
+        const x2 = paint || isClipping(cs.overflowX);
         const y2 = paint || isClipping(cs.overflowY);
-        if (x || y2) out.push({ node, x, y: y2 });
+        if (x2 || y2) out.push({ node, x: x2, y: y2 });
       }
       position = cs.position;
     }
@@ -25935,7 +26043,7 @@ function clipsPaint(cs) {
   return /paint|strict|content/.test(cs.contain || "") || cv === "auto" || cv === "hidden";
 }
 function establishesFixedContainingBlock(cs) {
-  const set = (v) => !!v && v !== "none";
+  const set = (v2) => !!v2 && v2 !== "none";
   const s2 = (
     /** @type {any} */
     cs
@@ -26169,16 +26277,16 @@ class Position {
     }, rest));
     if (!pos) {
       const midX = (mark.left + mark.right) / 2;
-      const x = Math.min(
+      const x2 = Math.min(
         Math.max(midX - ttWidth / 2, plot.left),
         plot.right - ttWidth
       );
       pos = {
-        x,
+        x: x2,
         y: plot.top,
         placement: "top",
         // Clamped away from the rounded corners.
-        arrowX: Math.max(10, Math.min(ttWidth - 10, midX - x)),
+        arrowX: Math.max(10, Math.min(ttWidth - 10, midX - x2)),
         arrowY: null
       };
     }
@@ -26203,23 +26311,23 @@ class Position {
    */
   barValueSide(j, i2 = null) {
     var _a, _b, _c, _d, _e, _f;
-    const w = this.w;
-    if ((_b = (_a = w.config.plotOptions) == null ? void 0 : _a.bar) == null ? void 0 : _b.isFunnel) return "right";
-    if (w.config.chart.type !== "bar" || ((_d = (_c = w.rangeData) == null ? void 0 : _c.seriesRange) == null ? void 0 : _d.length)) {
+    const w2 = this.w;
+    if ((_b = (_a = w2.config.plotOptions) == null ? void 0 : _a.bar) == null ? void 0 : _b.isFunnel) return "right";
+    if (w2.config.chart.type !== "bar" || ((_d = (_c = w2.rangeData) == null ? void 0 : _c.seriesRange) == null ? void 0 : _d.length)) {
       return null;
     }
-    const series = w.seriesData.series;
-    const collapsed = w.globals.collapsedSeriesIndices || [];
+    const series = w2.seriesData.series;
+    const collapsed = w2.globals.collapsedSeriesIndices || [];
     let positive = false;
     let negative = false;
     series.forEach((data, s2) => {
       if (i2 == null ? collapsed.includes(s2) : s2 !== i2) return;
-      const v = data == null ? void 0 : data[j];
-      if (v > 0) positive = true;
-      else if (v < 0) negative = true;
+      const v2 = data == null ? void 0 : data[j];
+      if (v2 > 0) positive = true;
+      else if (v2 < 0) negative = true;
     });
     if (positive === negative) return null;
-    return negative !== !!((_f = (_e = w.config.yaxis) == null ? void 0 : _e[0]) == null ? void 0 : _f.reversed) ? "left" : "right";
+    return negative !== !!((_f = (_e = w2.config.yaxis) == null ? void 0 : _e[0]) == null ? void 0 : _f.reversed) ? "left" : "right";
   }
   /**
    * Box position for a tooltip that sits centred above an anchor (pie and
@@ -26262,26 +26370,26 @@ class Position {
    */
   moveXCrosshairs(cx) {
     const ttCtx = this.ttCtx;
-    const w = this.w;
+    const w2 = this.w;
     const xcrosshairs = ttCtx.getElXCrosshairs();
-    let x = cx - ttCtx.xcrosshairsWidth / 2;
-    if (xcrosshairs !== null && !w.globals.isBarHorizontal) {
-      xcrosshairs.setAttribute("x", String(x));
-      xcrosshairs.setAttribute("x1", String(x));
-      xcrosshairs.setAttribute("x2", String(x));
-      xcrosshairs.setAttribute("y2", String(w.layout.gridHeight));
+    let x2 = cx - ttCtx.xcrosshairsWidth / 2;
+    if (xcrosshairs !== null && !w2.globals.isBarHorizontal) {
+      xcrosshairs.setAttribute("x", String(x2));
+      xcrosshairs.setAttribute("x1", String(x2));
+      xcrosshairs.setAttribute("x2", String(x2));
+      xcrosshairs.setAttribute("y2", String(w2.layout.gridHeight));
       xcrosshairs.classList.add("apexcharts-active");
     }
-    if (x < 0) {
-      x = 0;
+    if (x2 < 0) {
+      x2 = 0;
     }
-    if (x > w.layout.gridWidth) {
-      x = w.layout.gridWidth;
+    if (x2 > w2.layout.gridWidth) {
+      x2 = w2.layout.gridWidth;
     }
     if (ttCtx.isXAxisTooltipEnabled) {
-      let tx = x;
-      if (w.config.xaxis.crosshairs.width === "tickWidth" || w.config.xaxis.crosshairs.width === "barWidth") {
-        tx = x + ttCtx.xcrosshairsWidth / 2;
+      let tx = x2;
+      if (w2.config.xaxis.crosshairs.width === "tickWidth" || w2.config.xaxis.crosshairs.width === "barWidth") {
+        tx = x2 + ttCtx.xcrosshairsWidth / 2;
       }
       this.moveXAxisTooltip(tx);
     }
@@ -26313,21 +26421,21 @@ class Position {
    * @param {number} cx - point's x position, wherever point's x is, you need to move
    */
   moveXAxisTooltip(cx) {
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     if (ttCtx.xaxisTooltip !== null && ttCtx.xcrosshairsWidth !== 0) {
       ttCtx.xaxisTooltip.classList.add("apexcharts-active");
-      const cy = ttCtx.xaxisOffY + w.config.xaxis.tooltip.offsetY + w.layout.translateY + 5 + w.config.xaxis.offsetY;
+      const cy = ttCtx.xaxisOffY + w2.config.xaxis.tooltip.offsetY + w2.layout.translateY + 5 + w2.config.xaxis.offsetY;
       if (ttCtx.xaxisTooltipText) {
         const textRect = new Graphics(this.w).getTextRects(
           ttCtx.xaxisTooltipText.innerHTML,
-          w.config.xaxis.labels.style.fontSize
+          w2.config.xaxis.labels.style.fontSize
         );
         ttCtx.xaxisTooltipText.style.minWidth = textRect.width + "px";
       }
       cx = cx - ttCtx.xaxisTooltip.getBoundingClientRect().width / 2;
       if (!isNaN(cx)) {
-        cx = cx + w.layout.translateX;
+        cx = cx + w2.layout.translateX;
         ttCtx.xaxisTooltip.style.left = cx + "px";
         ttCtx.xaxisTooltip.style.top = cy + "px";
       }
@@ -26338,14 +26446,14 @@ class Position {
    */
   moveYAxisTooltip(index) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const el = ttCtx.getYaxisTTEls()[index];
     const ycrosshairsHiddenRectY1 = parseInt(
       (_b = (_a = ttCtx.ycrosshairsHidden) == null ? void 0 : _a.getAttribute("y1")) != null ? _b : "0",
       10
     );
-    let cy = w.layout.translateY + ycrosshairsHiddenRectY1;
+    let cy = w2.layout.translateY + ycrosshairsHiddenRectY1;
     if (el) {
       const yAxisTTRect = el.getBoundingClientRect();
       const yAxisTTHeight = yAxisTTRect.height;
@@ -26353,7 +26461,7 @@ class Position {
       const labelsGroup = this._marks(
         `.apexcharts-yaxis[rel='${index}'] .apexcharts-yaxis-texts-g`
       )[0];
-      const elWrapRect = w.dom.elWrap.getBoundingClientRect();
+      const elWrapRect = w2.dom.elWrap.getBoundingClientRect();
       if (labelsGroup) {
         const lr = labelsGroup.getBoundingClientRect();
         if (lr.width > 0) {
@@ -26363,13 +26471,13 @@ class Position {
       }
       if (cx == null) {
         const GAP = 4;
-        cx = w.config.yaxis[index].opposite ? w.globals.translateYAxisX[index] + GAP : w.globals.translateYAxisX[index] - yAxisTTRect.width - GAP;
+        cx = w2.config.yaxis[index].opposite ? w2.globals.translateYAxisX[index] + GAP : w2.globals.translateYAxisX[index] - yAxisTTRect.width - GAP;
       }
       cy = cy - yAxisTTHeight / 2;
-      if (w.globals.ignoreYAxisIndexes.indexOf(index) === -1 && ycrosshairsHiddenRectY1 >= 0 && ycrosshairsHiddenRectY1 <= w.layout.gridHeight) {
+      if (w2.globals.ignoreYAxisIndexes.indexOf(index) === -1 && ycrosshairsHiddenRectY1 >= 0 && ycrosshairsHiddenRectY1 <= w2.layout.gridHeight) {
         el.classList.add("apexcharts-active");
         el.style.top = cy + "px";
-        el.style.left = cx + w.config.yaxis[index].tooltip.offsetX + "px";
+        el.style.left = cx + w2.config.yaxis[index].tooltip.offsetX + "px";
       } else {
         el.classList.remove("apexcharts-active");
       }
@@ -26413,10 +26521,10 @@ class Position {
    */
   computeTooltipPosition(cx, cy, markerSize = null, mark = null) {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const tooltipRect = ttCtx.tooltipRect;
-    const arrowEnabled = !!w.config.tooltip.arrow;
+    const arrowEnabled = !!w2.config.tooltip.arrow;
     const pointSize = markerSize !== null ? parseFloat(String(markerSize)) : 1;
     const ttH = tooltipRect.ttHeight || 0;
     const ttW = tooltipRect.ttWidth || 0;
@@ -26424,43 +26532,43 @@ class Position {
     const cyNum = parseFloat(String(cy));
     if (isNaN(cxNum) || isNaN(cyNum)) return null;
     const clearance = pointSize + (arrowEnabled ? ARROW_TIP_OVERHANG : 0) + POINT_TIP_GAP;
-    let x = cxNum + clearance;
-    const pointY = cyNum + w.layout.translateY;
+    let x2 = cxNum + clearance;
+    const pointY = cyNum + w2.layout.translateY;
     let y2 = pointY - ttH / 2 + pointSize / 2;
     let placement = "right";
     let anchorGridX = cxNum;
     let pointerGridY = null;
-    if (x > w.layout.gridWidth / 2) {
-      x = cxNum - ttW - clearance;
+    if (x2 > w2.layout.gridWidth / 2) {
+      x2 = cxNum - ttW - clearance;
       placement = "left";
     }
-    if (x > w.layout.gridWidth - ttW - 10) {
-      x = placement === "left" ? Math.min(w.layout.gridWidth - ttW, x) : w.layout.gridWidth - ttW;
+    if (x2 > w2.layout.gridWidth - ttW - 10) {
+      x2 = placement === "left" ? Math.min(w2.layout.gridWidth - ttW, x2) : w2.layout.gridWidth - ttW;
     }
-    if (x < -20) {
-      x = -20;
+    if (x2 < -20) {
+      x2 = -20;
     }
-    if (Utils2.isFollowCursor(w)) {
+    if (Utils2.isFollowCursor(w2)) {
       const elGrid = ttCtx.getElGrid();
       if (!elGrid) return null;
-      const seriesBound = Utils2.plotRect(w);
-      x = ((_a = ttCtx.clientX) != null ? _a : ttCtx.e.clientX) - seriesBound.left;
-      anchorGridX = x;
-      if (x > w.layout.gridWidth / 2) {
-        x = x - ttW;
+      const seriesBound = Utils2.plotRect(w2);
+      x2 = ((_a = ttCtx.clientX) != null ? _a : ttCtx.e.clientX) - seriesBound.left;
+      anchorGridX = x2;
+      if (x2 > w2.layout.gridWidth / 2) {
+        x2 = x2 - ttW;
         placement = "left";
       } else {
         placement = "right";
       }
       pointerGridY = ((_b = ttCtx.clientY) != null ? _b : ttCtx.e.clientY) - seriesBound.top;
-      y2 = pointerGridY + w.layout.translateY;
-      if (y2 > w.layout.gridHeight / 2) {
+      y2 = pointerGridY + w2.layout.translateY;
+      if (y2 > w2.layout.gridHeight / 2) {
         y2 = y2 - ttH;
       }
     } else {
-      if (!w.globals.isBarHorizontal) {
-        const gridTop = w.layout.translateY;
-        const gridBottom = w.layout.translateY + w.layout.gridHeight;
+      if (!w2.globals.isBarHorizontal) {
+        const gridTop = w2.layout.translateY;
+        const gridBottom = w2.layout.translateY + w2.layout.gridHeight;
         if (y2 + ttH > gridBottom) {
           y2 = gridBottom - ttH;
         }
@@ -26469,8 +26577,8 @@ class Position {
         }
       }
     }
-    if (isNaN(x)) return null;
-    const ty = w.layout.translateY;
+    if (isNaN(x2)) return null;
+    const ty = w2.layout.translateY;
     const followsPointer = pointerGridY !== null;
     const markTop = followsPointer ? (
       /** @type {number} */
@@ -26478,7 +26586,7 @@ class Position {
     ) : mark ? mark.top + ty : pointY - pointSize;
     const markBottom = followsPointer ? markTop : mark ? mark.bottom + ty : pointY + pointSize;
     const stacked = this.placeOnShortPlot(
-      anchorGridX + w.layout.translateX,
+      anchorGridX + w2.layout.translateX,
       markTop,
       markBottom,
       {
@@ -26487,8 +26595,8 @@ class Position {
       }
     );
     if (stacked) return stacked;
-    x = x + w.layout.translateX;
-    const a11y = (_d = (_c = w.config) == null ? void 0 : _c.chart) == null ? void 0 : _d.accessibility;
+    x2 = x2 + w2.layout.translateX;
+    const a11y = (_d = (_c = w2.config) == null ? void 0 : _c.chart) == null ? void 0 : _d.accessibility;
     if ((a11y == null ? void 0 : a11y.enabled) && ((_f = (_e = a11y == null ? void 0 : a11y.keyboard) == null ? void 0 : _e.navigation) == null ? void 0 : _f.enabled) && ((_i = (_h = (_g = this.ttCtx.ctx) == null ? void 0 : _g._keyboardNavigation) == null ? void 0 : _h._focusedEl) == null ? void 0 : _i.isConnected)) {
       const refPointY = pointY;
       const margin = (pointSize || 1) + 12;
@@ -26508,7 +26616,7 @@ class Position {
       const maxArrowY = ttH - 10;
       arrowY = Math.max(minArrowY, Math.min(maxArrowY, localY));
     }
-    return { x, y: y2, placement, arrowY };
+    return { x: x2, y: y2, placement, arrowY };
   }
   /**
    * Single DOM-writer used by every positioning path on the main tooltip.
@@ -26557,10 +26665,10 @@ class Position {
    * @param {number} j
    */
   moveMarkers(i2, j) {
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
-    if (w.globals.markers.size[i2] > 0 && !w.globals.markers.batched) {
-      const point = w.dom.baseEl.querySelector(
+    if (w2.globals.markers.size[i2] > 0 && !w2.globals.markers.batched) {
+      const point = w2.dom.baseEl.querySelector(
         ` .apexcharts-series[data\\:realIndex='${i2}'] .apexcharts-marker[rel='${j}']`
       );
       if (point) {
@@ -26580,16 +26688,16 @@ class Position {
    */
   moveDynamicPointOnHover(j, capturedSeries) {
     var _a, _b, _c, _d, _e;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     let cx = 0;
     let cy = 0;
     const graphics = new Graphics(this.w);
-    const pointsArr = w.globals.pointsArray;
+    const pointsArr = w2.globals.pointsArray;
     const hoverSize = ttCtx.tooltipUtil.getHoverMarkerSize(capturedSeries);
     const serType = (
       /** @type {any} */
-      w.config.series[capturedSeries].type
+      w2.config.series[capturedSeries].type
     );
     if (serType && (serType === "column" || serType === "candlestick" || serType === "boxPlot" || serType === "violin")) {
       return;
@@ -26601,10 +26709,10 @@ class Position {
       /** @type {number} */
       pointY
     ) : 0;
-    const point = w.dom.baseEl.querySelector(
+    const point = w2.dom.baseEl.querySelector(
       `.apexcharts-series[data\\:realIndex='${capturedSeries}'] .apexcharts-series-markers path`
     );
-    if (point && hasPoint && cy <= w.layout.gridHeight && cy >= 0) {
+    if (point && hasPoint && cy <= w2.layout.gridHeight && cy >= 0) {
       const shape = (_e = point.getAttribute("shape")) != null ? _e : "circle";
       const path = graphics.getMarkerPath(cx, cy, shape, hoverSize * 1.5);
       point.setAttribute("d", path);
@@ -26623,11 +26731,11 @@ class Position {
   moveDynamicPointsOnHover(j) {
     var _a, _b, _c, _d;
     const ttCtx = this.ttCtx;
-    const w = ttCtx.w;
+    const w2 = ttCtx.w;
     let cx = 0;
     let cy = 0;
     let activeSeries = 0;
-    const pointsArr = w.globals.pointsArray;
+    const pointsArr = w2.globals.pointsArray;
     const series = new Series(this.w);
     const graphics = new Graphics(this.w);
     activeSeries = series.getActiveConfigSeriesIndex("asc", [
@@ -26648,9 +26756,9 @@ class Position {
     }
     const points = ttCtx.tooltipUtil.getAllMarkers();
     if (points.length) {
-      for (let p2 = 0; p2 < w.seriesData.series.length; p2++) {
+      for (let p2 = 0; p2 < w2.seriesData.series.length; p2++) {
         const pointArr = pointsArr[p2];
-        if (w.globals.comboCharts) {
+        if (w2.globals.comboCharts) {
           if (typeof pointArr === "undefined") {
             points.splice(p2, 0, null);
           }
@@ -26660,13 +26768,13 @@ class Position {
           let pcy2;
           points[p2].setAttribute("cx", cx);
           const shape = (_c = points[p2].getAttribute("shape")) != null ? _c : "circle";
-          if (w.config.chart.type === "rangeArea" && !w.globals.comboCharts) {
-            const n2 = w.seriesData.series[p2].length;
+          if (w2.config.chart.type === "rangeArea" && !w2.globals.comboCharts) {
+            const n2 = w2.seriesData.series[p2].length;
             pcy2 = j < n2 ? (_d = pointArr[j + n2]) == null ? void 0 : _d[1] : NaN;
             const pcyDiff = Math.abs(pcy - pcy2) / 2;
             pcy = pcy - pcyDiff;
           }
-          if (pcy !== null && !isNaN(pcy) && pcy < w.layout.gridHeight + hoverSize && pcy + hoverSize > 0) {
+          if (pcy !== null && !isNaN(pcy) && pcy < w2.layout.gridHeight + hoverSize && pcy + hoverSize > 0) {
             const path = graphics.getMarkerPath(cx, pcy, shape, hoverSize);
             points[p2].setAttribute("d", path);
           } else {
@@ -26679,7 +26787,7 @@ class Position {
     if (!ttCtx.fixedTooltip) {
       this.moveTooltip(
         cx,
-        hasPoint ? cy : w.layout.gridHeight,
+        hasPoint ? cy : w2.layout.gridHeight,
         hoverSize,
         this.isShortPlot() ? this.columnExtent(j, hoverSize) : null
       );
@@ -26697,10 +26805,10 @@ class Position {
    */
   columnExtent(j, pad) {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     const pointsArr = gl.pointsArray || [];
-    const isRange = w.config.chart.type === "rangeArea" && !gl.comboCharts;
+    const isRange = w2.config.chart.type === "rangeArea" && !gl.comboCharts;
     let top = Infinity;
     let bottom = -Infinity;
     for (let p2 = 0; p2 < pointsArr.length; p2++) {
@@ -26709,12 +26817,12 @@ class Position {
       }
       const ys = [(_d = (_c = pointsArr[p2]) == null ? void 0 : _c[j]) == null ? void 0 : _d[1]];
       if (isRange) {
-        const n2 = (_f = (_e = w.seriesData.series[p2]) == null ? void 0 : _e.length) != null ? _f : 0;
+        const n2 = (_f = (_e = w2.seriesData.series[p2]) == null ? void 0 : _e.length) != null ? _f : 0;
         if (j >= n2) continue;
         ys.push((_h = (_g = pointsArr[p2]) == null ? void 0 : _g[j + n2]) == null ? void 0 : _h[1]);
       }
       for (const y2 of ys) {
-        if (Number.isFinite(y2) && y2 >= -pad && y2 <= w.layout.gridHeight + pad) {
+        if (Number.isFinite(y2) && y2 >= -pad && y2 <= w2.layout.gridHeight + pad) {
           top = Math.min(top, y2);
           bottom = Math.max(bottom, y2);
         }
@@ -26728,22 +26836,22 @@ class Position {
    */
   moveStickyTooltipOverBars(j, capturedSeries) {
     var _a, _b, _c, _d, _e;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
-    let barLen = w.globals.columnSeries ? (
+    let barLen = w2.globals.columnSeries ? (
       /** @type {any} */
-      w.globals.columnSeries.length
-    ) : w.seriesData.series.length;
-    if (w.config.chart.stacked) {
-      barLen = w.globals.barGroups.length;
+      w2.globals.columnSeries.length
+    ) : w2.seriesData.series.length;
+    if (w2.config.chart.stacked) {
+      barLen = w2.globals.barGroups.length;
     }
     let i2 = barLen >= 2 && barLen % 2 === 0 ? Math.floor(barLen / 2) : Math.floor(barLen / 2) + 1;
-    if (w.globals.isBarHorizontal) {
+    if (w2.globals.isBarHorizontal) {
       const series = new Series(this.w);
       i2 = series.getActiveConfigSeriesIndex("desc") + 1;
     }
     const painted = !!/** @type {any} */
-    w.globals.barCanvasCoords;
+    w2.globals.barCanvasCoords;
     let jBar = painted ? null : this._marks(barSel(`rel='${i2}'`, j))[0];
     if (!jBar && !painted && typeof capturedSeries === "number") {
       jBar = this._marks(barSel(`data\\:realIndex='${capturedSeries}'`, j))[0];
@@ -26755,13 +26863,13 @@ class Position {
     const bw = jBar ? parseFloat((_d = jBar.getAttribute("barWidth")) != null ? _d : "0") : bc ? bc.barWidth : 0;
     const elGrid = ttCtx.getElGrid();
     if (!elGrid) return;
-    const seriesBound = Utils2.plotRect(w);
+    const seriesBound = Utils2.plotRect(w2);
     const isBoxOrCandle = jBar ? jBar.classList.contains("apexcharts-candlestick-area") || jBar.classList.contains("apexcharts-boxPlot-area") : (bc == null ? void 0 : bc.type) === "candlestick" || (bc == null ? void 0 : bc.type) === "boxPlot";
     const isViolin = jBar ? jBar.classList.contains("apexcharts-violin-area") : (bc == null ? void 0 : bc.type) === "violin";
-    const violinMiddle = isViolin && w.axisFlags.isXNumeric && !w.globals.isBarHorizontal ? this._violinsMiddleAt(j) : null;
+    const violinMiddle = isViolin && w2.axisFlags.isXNumeric && !w2.globals.isBarHorizontal ? this._violinsMiddleAt(j) : null;
     if (violinMiddle != null) {
       bcx = violinMiddle;
-    } else if (w.axisFlags.isXNumeric) {
+    } else if (w2.axisFlags.isXNumeric) {
       if (hasBar && !isBoxOrCandle) {
         const center = this._datapointCenterXFromBars(j);
         if (center != null) {
@@ -26774,32 +26882,32 @@ class Position {
       isBoxOrCandle) {
         bcx = bcx - bw / 2;
       }
-    } else if (!w.globals.isBarHorizontal) {
+    } else if (!w2.globals.isBarHorizontal) {
       const tickCx = ttCtx.xAxisTicksPositions[j - 1] + ttCtx.dataPointsDividedWidth / 2;
       bcx = isNaN(tickCx) ? ttCtx.xAxisTicksPositions[j] - ttCtx.dataPointsDividedWidth / 2 : tickCx;
       if (isNaN(bcx) && bc) bcx = bc.cx;
     }
-    if (!w.globals.isBarHorizontal) {
-      if (Utils2.isFollowCursor(w)) {
+    if (!w2.globals.isBarHorizontal) {
+      if (Utils2.isFollowCursor(w2)) {
         bcy = ttCtx.e.clientY - seriesBound.top - ttCtx.tooltipRect.ttHeight / 2;
       } else {
-        if (bcy + ttCtx.tooltipRect.ttHeight + 15 > w.layout.gridHeight) {
-          bcy = w.layout.gridHeight;
+        if (bcy + ttCtx.tooltipRect.ttHeight + 15 > w2.layout.gridHeight) {
+          bcy = w2.layout.gridHeight;
         }
       }
     } else {
       bcy = bcy - ttCtx.tooltipRect.ttHeight;
     }
-    if (!w.globals.isBarHorizontal) {
+    if (!w2.globals.isBarHorizontal) {
       this.moveXCrosshairs(bcx);
     }
     if (!ttCtx.fixedTooltip) {
-      if (w.globals.isBarHorizontal && !Utils2.isFollowCursor(w)) {
+      if (w2.globals.isBarHorizontal && !Utils2.isFollowCursor(w2)) {
         const placed = this.placeHorizontalSharedTooltip(j);
         if (placed) return;
       }
-      const mark = this.isShortPlot() ? (_e = this._barsExtentInGrid(j)) != null ? _e : { top: 0, bottom: w.layout.gridHeight } : null;
-      const anchorY = !Number.isFinite(bcy) || bcy === 0 && !hasBar && !Utils2.isFollowCursor(w) ? w.layout.gridHeight : bcy;
+      const mark = this.isShortPlot() ? (_e = this._barsExtentInGrid(j)) != null ? _e : { top: 0, bottom: w2.layout.gridHeight } : null;
+      const anchorY = !Number.isFinite(bcy) || bcy === 0 && !hasBar && !Utils2.isFollowCursor(w2) ? w2.layout.gridHeight : bcy;
       this.moveTooltip(bcx, anchorY, null, mark);
     }
   }
@@ -26840,10 +26948,10 @@ class Position {
    */
   _paintedBarFor(rel, j, capturedSeries) {
     var _a, _b, _c;
-    const w = this.w;
+    const w2 = this.w;
     const bcc = (
       /** @type {any} */
-      w.globals.barCanvasCoords
+      w2.globals.barCanvasCoords
     );
     if (!bcc) return null;
     const groups = this._marks(barSel(`rel='${rel}'`));
@@ -26872,10 +26980,10 @@ class Position {
    */
   _paintedAt(j, types) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const bcc = (
       /** @type {any} */
-      w.globals.barCanvasCoords
+      w2.globals.barCanvasCoords
     );
     if (!bcc) return null;
     const hidden = this._hiddenSeries();
@@ -26885,14 +26993,14 @@ class Position {
     let bottom = -Infinity;
     for (const key in bcc) {
       const c2 = (_a = bcc[key]) == null ? void 0 : _a[j];
-      const b = c2 == null ? void 0 : c2.bounds;
-      if (!b || !types.includes(c2.type) || hidden.includes(Number(key))) {
+      const b2 = c2 == null ? void 0 : c2.bounds;
+      if (!b2 || !types.includes(c2.type) || hidden.includes(Number(key))) {
         continue;
       }
-      left = Math.min(left, b.left);
-      top = Math.min(top, b.top);
-      right = Math.max(right, b.right);
-      bottom = Math.max(bottom, b.bottom);
+      left = Math.min(left, b2.left);
+      top = Math.min(top, b2.top);
+      right = Math.max(right, b2.right);
+      bottom = Math.max(bottom, b2.bottom);
     }
     return Number.isFinite(left) ? { left, top, right, bottom } : null;
   }
@@ -26920,7 +27028,7 @@ class Position {
    */
   _violinsMiddleAt(j) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     let first = Infinity;
     let last = -Infinity;
     const take = (centre) => {
@@ -26930,7 +27038,7 @@ class Position {
     };
     const bcc = (
       /** @type {any} */
-      w.globals.barCanvasCoords
+      w2.globals.barCanvasCoords
     );
     if (bcc) {
       const hidden = this._hiddenSeries();
@@ -26960,7 +27068,7 @@ class Position {
    */
   _barsExtentInGrid(j) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const marks = this._marks(
       `.apexcharts-bar-series path[j='${j}'],.apexcharts-rangebar-series path[j='${j}'],.apexcharts-candlestick-series path[j='${j}'],.apexcharts-boxPlot-series path[j='${j}'],.apexcharts-violin-series path[j='${j}']`
     );
@@ -26975,7 +27083,7 @@ class Position {
     let top = Infinity;
     let bottom = -Infinity;
     if (painted) {
-      const plot = Utils2.plotRect(w);
+      const plot = Utils2.plotRect(w2);
       top = plot.top + painted.top * plot.zoom;
       bottom = plot.top + painted.bottom * plot.zoom;
     }
@@ -26992,7 +27100,7 @@ class Position {
       bottom = Math.max(bottom, r2.bottom);
     }
     if (!Number.isFinite(top)) return null;
-    const origin = w.dom.elWrap.getBoundingClientRect().top + w.layout.translateY;
+    const origin = w2.dom.elWrap.getBoundingClientRect().top + w2.layout.translateY;
     return { top: top - origin, bottom: bottom - origin };
   }
   /**
@@ -27008,7 +27116,7 @@ class Position {
    */
   _datapointCenterXFromBars(j) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const bars = this._marks(
       `.apexcharts-bar-series path[j='${j}'],.apexcharts-rangebar-series path[j='${j}']`
     );
@@ -27016,7 +27124,7 @@ class Position {
     if (!bars.length && !painted) return null;
     let unionLeft = Infinity;
     let unionRight = -Infinity;
-    const plot = Utils2.plotRect(w);
+    const plot = Utils2.plotRect(w2);
     if (painted) {
       unionLeft = plot.left + painted.left * plot.zoom;
       unionRight = plot.left + painted.right * plot.zoom;
@@ -27036,7 +27144,7 @@ class Position {
       if (r2.right > unionRight) unionRight = r2.right;
     }
     if (!isFinite(unionLeft)) return null;
-    return AxisMapping.screenXToPlotPx(w, (unionLeft + unionRight) / 2, plot);
+    return AxisMapping.screenXToPlotPx(w2, (unionLeft + unionRight) / 2, plot);
   }
   /**
    * Place tooltip above (or flipped: below, or beside) the union rect of all
@@ -27047,7 +27155,7 @@ class Position {
    */
   placeHorizontalSharedTooltip(j) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const tooltipEl = ttCtx.getElTooltip();
     if (!tooltipEl) return false;
@@ -27063,7 +27171,7 @@ class Position {
     let unionTop = Infinity;
     let unionBottom = -Infinity;
     if (painted) {
-      const plot = Utils2.plotRect(w);
+      const plot = Utils2.plotRect(w2);
       unionLeft = plot.left + painted.left * plot.zoom;
       unionRight = plot.left + painted.right * plot.zoom;
       unionTop = plot.top + painted.top * plot.zoom;
@@ -27086,15 +27194,15 @@ class Position {
       if (r2.bottom > unionBottom) unionBottom = r2.bottom;
     }
     if (!isFinite(unionLeft)) return false;
-    const wrap = w.dom.elWrap.getBoundingClientRect();
+    const wrap = w2.dom.elWrap.getBoundingClientRect();
     const rowLeftElWrap = unionLeft - wrap.left;
     const rowRightElWrap = unionRight - wrap.left;
     const rowCenterX = (rowLeftElWrap + rowRightElWrap) / 2;
     const rowTopElWrap = unionTop - wrap.top;
     const rowBottomElWrap = unionBottom - wrap.top;
-    const { left: gridLeft, top: gridTop } = Utils2.plotInWrap(w);
-    const gridBottom = gridTop + w.layout.gridHeight;
-    const gridRight = gridLeft + w.layout.gridWidth;
+    const { left: gridLeft, top: gridTop } = Utils2.plotInWrap(w2);
+    const gridBottom = gridTop + w2.layout.gridHeight;
+    const gridRight = gridLeft + w2.layout.gridWidth;
     const stacked = this.placeOnShortPlot(
       rowCenterX,
       rowTopElWrap,
@@ -27125,13 +27233,13 @@ function seriesEmitter(ctx, graphics) {
   const r2 = ctx && ctx.renderer;
   return r2 && r2.kind && r2.kind !== "svg" ? r2 : graphics;
 }
-function computeMarkCount(w) {
-  const series = w.config.series || [];
-  const type = w.config.chart.type;
+function computeMarkCount(w2) {
+  const series = w2.config.series || [];
+  const type = w2.config.chart.type;
   const scatterish = type === "scatter" || type === "bubble";
-  const markerSize = w.config.markers && w.config.markers.size;
+  const markerSize = w2.config.markers && w2.config.markers.size;
   const markersOn = Array.isArray(markerSize) ? markerSize.some((s2) => s2 > 0) : (markerSize || 0) > 0;
-  const labelsOn = !!(w.config.dataLabels && w.config.dataLabels.enabled);
+  const labelsOn = !!(w2.config.dataLabels && w2.config.dataLabels.enabled);
   const isHeatmap = type === "heatmap";
   let total = 0;
   let maxLen = 0;
@@ -27145,20 +27253,20 @@ function computeMarkCount(w) {
   if (maxLen >= LARGE_D) total = Math.max(total, maxLen);
   return total;
 }
-function hasCanvasUnsupportedFeature(w) {
-  const cfg = w.config;
+function hasCanvasUnsupportedFeature(w2) {
+  const cfg = w2.config;
   const po = cfg.plotOptions || {};
   const sf = cfg.stroke && cfg.stroke.fill;
   const fc = cfg.forecastDataPoints;
   const lc = po.line && po.line.colors;
   const states = cfg.states || {};
-  const badFill = (t2) => [].concat(t2).some((x) => x === "pattern" || x === "image" || x === "gradient");
+  const badFill = (t2) => [].concat(t2).some((x2) => x2 === "pattern" || x2 === "image" || x2 === "gradient");
   const badFilter = (st) => {
     const t2 = st && st.filter && st.filter.type;
     return t2 && !OK_FILTER_TYPES.includes(t2);
   };
-  const hasType = (re2) => (cfg.series || []).some(
-    (s2) => re2.test(s2 && s2.type || cfg.chart.type)
+  const hasType = (re) => (cfg.series || []).some(
+    (s2) => re.test(s2 && s2.type || cfg.chart.type)
   );
   return !!(badFill(cfg.fill && cfg.fill.type) || // On a line-like series (line, area, rangeArea) an area outline takes its
   // paint from stroke.fill, a url() the canvas skips, so only the body
@@ -27174,14 +27282,14 @@ function hasCanvasUnsupportedFeature(w) {
   // inventing a columnar path store for shaped cells.
   cfg.chart.type === "heatmap" && (po.heatmap && po.heatmap.shape || "rect") !== "rect" || badFilter(states.hover) || badFilter(states.active));
 }
-const at = (v, i2) => Array.isArray(v) ? v[i2] : v;
+const at = (v2, i2) => Array.isArray(v2) ? v2[i2] : v2;
 class Markers {
   /**
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this._filters = new Filters(this.w);
     this._graphics = new Graphics(this.w, this.ctx);
@@ -27207,9 +27315,9 @@ class Markers {
    * per-point node to receive events.
    * @param {import('../types/internal').ChartStateW} w
    */
-  static markersAreInert(w) {
-    const type = w.config.chart.type;
-    return (type === "line" || type === "area") && !w.globals.comboCharts && !w.config.tooltip.intersect;
+  static markersAreInert(w2) {
+    const type = w2.config.chart.type;
+    return (type === "line" || type === "area") && !w2.globals.comboCharts && !w2.config.tooltip.intersect;
   }
   /**
    * Decide whether this chart draws each series' markers as ONE path element
@@ -27228,16 +27336,16 @@ class Markers {
    */
   _shouldBatch() {
     var _a, _b, _c, _d, _e, _f;
-    const w = this.w;
-    const m2 = w.config.markers;
+    const w2 = this.w;
+    const m2 = w2.config.markers;
     const threshold = (_a = m2.largeDatasetThreshold) != null ? _a : 0;
     if (threshold <= 0) return false;
     if (((_c = (_b = this.ctx) == null ? void 0 : _b.renderer) == null ? void 0 : _c.kind) === "canvas") return false;
-    if (!Markers.markersAreInert(w)) return false;
+    if (!Markers.markersAreInert(w2)) return false;
     if ((_d = m2.discrete) == null ? void 0 : _d.length) return false;
     if (m2.onClick || m2.onDblClick) return false;
-    if ((_e = w.config.chart.events) == null ? void 0 : _e.dataPointSelection) return false;
-    const series = w.seriesData.series;
+    if ((_e = w2.config.chart.events) == null ? void 0 : _e.dataPointSelection) return false;
+    const series = w2.seriesData.series;
     if (!Array.isArray(series) || !series.length) return false;
     let anyOverThreshold = false;
     for (let i2 = 0; i2 < series.length; i2++) {
@@ -27246,7 +27354,7 @@ class Markers {
       let perPointStyle = false;
       const data = (
         /** @type {Record<string, any>} */
-        (_f = w.config.series[i2]) == null ? void 0 : _f.data
+        (_f = w2.config.series[i2]) == null ? void 0 : _f.data
       );
       for (let j = 0; j < series[i2].length; j++) {
         if (series[i2][j] === null) hasNull = true;
@@ -27257,32 +27365,32 @@ class Markers {
         }
       }
       if (perPointStyle) return false;
-      const drawsMarkers = w.globals.markers.size[i2] > 0 || hasNull && m2.showNullDataPoints;
+      const drawsMarkers = w2.globals.markers.size[i2] > 0 || hasNull && m2.showNullDataPoints;
       if (!drawsMarkers) continue;
       if (series[i2].length > threshold) anyOverThreshold = true;
     }
     return anyOverThreshold;
   }
   setGlobalMarkerSize() {
-    const w = this.w;
-    w.globals.markers.size = Array.isArray(w.config.markers.size) ? w.config.markers.size.slice() : [w.config.markers.size];
-    if (w.globals.markers.size.length > 0) {
-      if (w.globals.markers.size.length < w.seriesData.series.length + 1) {
-        for (let i2 = 0; i2 <= w.seriesData.series.length; i2++) {
-          if (typeof w.globals.markers.size[i2] === "undefined") {
-            w.globals.markers.size.push(w.globals.markers.size[0]);
+    const w2 = this.w;
+    w2.globals.markers.size = Array.isArray(w2.config.markers.size) ? w2.config.markers.size.slice() : [w2.config.markers.size];
+    if (w2.globals.markers.size.length > 0) {
+      if (w2.globals.markers.size.length < w2.seriesData.series.length + 1) {
+        for (let i2 = 0; i2 <= w2.seriesData.series.length; i2++) {
+          if (typeof w2.globals.markers.size[i2] === "undefined") {
+            w2.globals.markers.size.push(w2.globals.markers.size[0]);
           }
         }
       }
     } else {
-      w.globals.markers.size = w.config.series.map(
+      w2.globals.markers.size = w2.config.series.map(
         () => (
           /** @type {number} */
-          w.config.markers.size
+          w2.config.markers.size
         )
       );
     }
-    w.globals.markers.batched = this._shouldBatch();
+    w2.globals.markers.batched = this._shouldBatch();
   }
   /** @param {{ pointsPos?: any, seriesIndex?: any, j?: any, pSize?: any, alwaysDrawMarker?: boolean, isVirtualPoint?: boolean }} opts */
   plotChartMarkers({
@@ -27294,31 +27402,31 @@ class Markers {
     isVirtualPoint = false
   }) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const i2 = seriesIndex;
     const p2 = pointsPos;
     let elMarkersWrap = null;
     const graphics = new Graphics(this.w);
     const emit = seriesEmitter(this.ctx, graphics);
-    const hasDiscreteMarkers = (_a = w.config.markers.discrete) == null ? void 0 : _a.length;
+    const hasDiscreteMarkers = (_a = w2.config.markers.discrete) == null ? void 0 : _a.length;
     if (Array.isArray(p2.x)) {
-      for (let q = 0; q < p2.x.length; q++) {
+      for (let q2 = 0; q2 < p2.x.length; q2++) {
         let markerElement;
         let dataPointIndex = j;
-        let invalidMarker = !Utils$1.isNumber(p2.y[q]);
-        if (w.globals.markers.largestSize === 0 && w.globals.hasNullValues && w.seriesData.series[i2][j + 1] !== null && !isVirtualPoint) {
+        let invalidMarker = !Utils$1.isNumber(p2.y[q2]);
+        if (w2.globals.markers.largestSize === 0 && w2.globals.hasNullValues && w2.seriesData.series[i2][j + 1] !== null && !isVirtualPoint) {
           invalidMarker = true;
         }
-        if (j === 1 && q === 0) dataPointIndex = 0;
-        if (j === 1 && q === 1) dataPointIndex = 1;
+        if (j === 1 && q2 === 0) dataPointIndex = 0;
+        if (j === 1 && q2 === 1) dataPointIndex = 1;
         let markerClasses = "apexcharts-marker";
-        if (Markers.markersAreInert(w)) {
+        if (Markers.markersAreInert(w2)) {
           markerClasses += " no-pointer-events";
         }
-        const shouldMarkerDraw = Array.isArray(w.config.markers.size) ? w.globals.markers.size[seriesIndex] > 0 : w.config.markers.size > 0;
-        const batchThisPoint = w.globals.markers.batched && (shouldMarkerDraw || alwaysDrawMarker) && !hasDiscreteMarkers && !isVirtualPoint;
+        const shouldMarkerDraw = Array.isArray(w2.config.markers.size) ? w2.globals.markers.size[seriesIndex] > 0 : w2.config.markers.size > 0;
+        const batchThisPoint = w2.globals.markers.batched && (shouldMarkerDraw || alwaysDrawMarker) && !hasDiscreteMarkers && !isVirtualPoint;
         if (batchThisPoint) {
-          this._batchPoint(seriesIndex, dataPointIndex, p2.x[q], p2.y[q], {
+          this._batchPoint(seriesIndex, dataPointIndex, p2.x[q2], p2.y[q2], {
             invalid: invalidMarker,
             graphics,
             // alwaysDrawMarker carries an explicit size; the standard path
@@ -27330,10 +27438,10 @@ class Markers {
         }
         if (shouldMarkerDraw || alwaysDrawMarker || hasDiscreteMarkers) {
           if (emit.kind === "canvas" && (shouldMarkerDraw || hasDiscreteMarkers)) {
-            if (typeof w.globals.pointsArray[seriesIndex] === "undefined") {
-              w.globals.pointsArray[seriesIndex] = [];
+            if (typeof w2.globals.pointsArray[seriesIndex] === "undefined") {
+              w2.globals.pointsArray[seriesIndex] = [];
             }
-            w.globals.pointsArray[seriesIndex][dataPointIndex] = [p2.x[q], p2.y[q]];
+            w2.globals.pointsArray[seriesIndex][dataPointIndex] = [p2.x[q2], p2.y[q2]];
           }
           if (!invalidMarker) {
             markerClasses += ` w${Utils$1.randomId()}`;
@@ -27345,7 +27453,7 @@ class Markers {
           });
           const _si = (
             /** @type {Record<string,any>} */
-            w.config.series[i2]
+            w2.config.series[i2]
           );
           const d2 = _si.data[dataPointIndex];
           if (d2) {
@@ -27355,11 +27463,11 @@ class Markers {
           if (typeof pSize !== "undefined") {
             opts.pSize = pSize;
           }
-          if (p2.x[q] < -w.globals.markers.largestSize || p2.x[q] > w.layout.gridWidth + w.globals.markers.largestSize || p2.y[q] < -w.globals.markers.largestSize || p2.y[q] > w.layout.gridHeight + w.globals.markers.largestSize) {
+          if (p2.x[q2] < -w2.globals.markers.largestSize || p2.x[q2] > w2.layout.gridWidth + w2.globals.markers.largestSize || p2.y[q2] < -w2.globals.markers.largestSize || p2.y[q2] > w2.layout.gridHeight + w2.globals.markers.largestSize) {
             opts.pSize = 0;
           }
           if (!invalidMarker) {
-            const shouldCreateMarkerWrap = w.globals.markers.size[seriesIndex] > 0 || alwaysDrawMarker || hasDiscreteMarkers;
+            const shouldCreateMarkerWrap = w2.globals.markers.size[seriesIndex] > 0 || alwaysDrawMarker || hasDiscreteMarkers;
             if (shouldCreateMarkerWrap && !elMarkersWrap) {
               const reuse = !isVirtualPoint && (hasDiscreteMarkers || !alwaysDrawMarker);
               if (reuse && this._seriesWrap && this._seriesWrapIndex === seriesIndex) {
@@ -27370,7 +27478,7 @@ class Markers {
                 });
                 elMarkersWrap.attr(
                   "clip-path",
-                  `url(#gridRectMarkerMask${w.globals.cuid})`
+                  `url(#gridRectMarkerMask${w2.globals.cuid})`
                 );
                 this.setupMarkerDelegation(elMarkersWrap);
                 if (reuse) {
@@ -27379,12 +27487,12 @@ class Markers {
                 }
               }
             }
-            markerElement = emit.drawMarker(p2.x[q], p2.y[q], opts);
+            markerElement = emit.drawMarker(p2.x[q2], p2.y[q2], opts);
             markerElement.attr("rel", dataPointIndex);
             markerElement.attr("j", dataPointIndex);
             markerElement.attr("index", seriesIndex);
             markerElement.node.setAttribute("default-marker-size", opts.pSize);
-            applyProgressiveReveal(markerElement, p2.x[q], w);
+            applyProgressiveReveal(markerElement, p2.x[q2], w2);
             this._filters.setSelectionFilter(
               markerElement,
               seriesIndex,
@@ -27395,9 +27503,9 @@ class Markers {
             }
           }
         } else {
-          if (typeof w.globals.pointsArray[seriesIndex] === "undefined")
-            w.globals.pointsArray[seriesIndex] = [];
-          w.globals.pointsArray[seriesIndex].push([p2.x[q], p2.y[q]]);
+          if (typeof w2.globals.pointsArray[seriesIndex] === "undefined")
+            w2.globals.pointsArray[seriesIndex] = [];
+          w2.globals.pointsArray[seriesIndex].push([p2.x[q2], p2.y[q2]]);
         }
       }
     }
@@ -27413,13 +27521,13 @@ class Markers {
    * @param {{invalid: boolean, graphics: Graphics, pSize?: number,
    *          trackPoint?: boolean}} o
    */
-  _batchPoint(seriesIndex, dataPointIndex, x, y2, { invalid, graphics, pSize, trackPoint }) {
-    const w = this.w;
+  _batchPoint(seriesIndex, dataPointIndex, x2, y2, { invalid, graphics, pSize, trackPoint }) {
+    const w2 = this.w;
     if (trackPoint) {
-      if (typeof w.globals.pointsArray[seriesIndex] === "undefined") {
-        w.globals.pointsArray[seriesIndex] = [];
+      if (typeof w2.globals.pointsArray[seriesIndex] === "undefined") {
+        w2.globals.pointsArray[seriesIndex] = [];
       }
-      w.globals.pointsArray[seriesIndex][dataPointIndex] = [x, y2];
+      w2.globals.pointsArray[seriesIndex][dataPointIndex] = [x2, y2];
     }
     if (invalid) return;
     if (!this._batch || this._batch.seriesIndex !== seriesIndex) {
@@ -27431,8 +27539,8 @@ class Markers {
     }
     const size = pSize === void 0 ? this._batch.opts.pSize : pSize;
     if (!(size > 0)) return;
-    const slack = w.globals.markers.largestSize;
-    if (x < -slack || x > w.layout.gridWidth + slack || y2 < -slack || y2 > w.layout.gridHeight + slack) {
+    const slack = w2.globals.markers.largestSize;
+    if (x2 < -slack || x2 > w2.layout.gridWidth + slack || y2 < -slack || y2 > w2.layout.gridHeight + slack) {
       return;
     }
     let group = this._batch.sizes.get(size);
@@ -27440,7 +27548,7 @@ class Markers {
       group = [];
       this._batch.sizes.set(size, group);
     }
-    group.push(graphics.getMarkerPath(x, y2, this._batch.opts.shape, size));
+    group.push(graphics.getMarkerPath(x2, y2, this._batch.opts.shape, size));
   }
   /**
    * Emit the accumulated series as one path element per marker size and append
@@ -27457,17 +27565,17 @@ class Markers {
    * @returns {any[]}
    */
   flushBatch(elPointsMain, seriesIndex) {
-    const b = this._batch;
+    const b2 = this._batch;
     this._batch = null;
-    if (!b || b.seriesIndex !== seriesIndex || !b.sizes.size) return [];
-    const w = this.w;
+    if (!b2 || b2.seriesIndex !== seriesIndex || !b2.sizes.size) return [];
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    const opts = b.opts;
+    const opts = b2.opts;
     const strokeShape = opts.shape === "line" || opts.shape === "plus" || opts.shape === "cross";
     const stroke = strokeShape ? opts.pointFillColor : opts.pointStrokeColor;
     const strokeOpacity = strokeShape ? opts.pointFillOpacity : opts.pointStrokeOpacity;
     const els = [];
-    b.sizes.forEach((subpaths, size) => {
+    b2.sizes.forEach((subpaths, size) => {
       if (!subpaths.length) return;
       const el = graphics.drawPath({
         d: subpaths.join(" "),
@@ -27479,8 +27587,8 @@ class Markers {
         strokeDashArray: opts.pointStrokeDashArray
       });
       el.attr({
-        class: `apexcharts-marker-batch${Markers.markersAreInert(w) ? " no-pointer-events" : ""}`,
-        "clip-path": `url(#gridRectMarkerMask${w.globals.cuid})`,
+        class: `apexcharts-marker-batch${Markers.markersAreInert(w2) ? " no-pointer-events" : ""}`,
+        "clip-path": `url(#gridRectMarkerMask${w2.globals.cuid})`,
         shape: opts.shape,
         index: seriesIndex,
         "default-marker-size": size
@@ -27500,10 +27608,10 @@ class Markers {
     strokeWidth = null
   }) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const pStyle = this.getMarkerStyle(seriesIndex);
-    let pSize = size === null ? w.globals.markers.size[seriesIndex] : size;
-    const m2 = w.config.markers;
+    let pSize = size === null ? w2.globals.markers.size[seriesIndex] : size;
+    const m2 = w2.config.markers;
     if (dataPointIndex !== null && m2.discrete.length) {
       let idx = (
         /** @type {Record<string, any[]>} */
@@ -27547,27 +27655,27 @@ class Markers {
    * @param {any} parentGroup
    */
   setupMarkerDelegation(parentGroup) {
-    const w = this.w;
+    const w2 = this.w;
     const selector = ".apexcharts-marker";
     this._graphics.setupEventDelegation(parentGroup, selector);
     parentGroup.node.addEventListener("click", (e2) => {
-      if (w.config.markers.onClick) {
+      if (w2.config.markers.onClick) {
         const targetNode = Graphics._findDelegateTarget(
           e2.target,
           parentGroup.node,
           selector
         );
-        if (targetNode) w.config.markers.onClick(e2);
+        if (targetNode) w2.config.markers.onClick(e2);
       }
     });
     parentGroup.node.addEventListener("dblclick", (e2) => {
-      if (w.config.markers.onDblClick) {
+      if (w2.config.markers.onDblClick) {
         const targetNode = Graphics._findDelegateTarget(
           e2.target,
           parentGroup.node,
           selector
         );
-        if (targetNode) w.config.markers.onDblClick(e2);
+        if (targetNode) w2.config.markers.onDblClick(e2);
       }
     });
     parentGroup.node.addEventListener(
@@ -27590,9 +27698,9 @@ class Markers {
    * @param {number} seriesIndex
    */
   getMarkerStyle(seriesIndex) {
-    const w = this.w;
-    const colors = w.globals.markers.colors;
-    const strokeColors = w.config.markers.strokeColor || w.config.markers.strokeColors;
+    const w2 = this.w;
+    const colors = w2.globals.markers.colors;
+    const strokeColors = w2.config.markers.strokeColor || w2.config.markers.strokeColors;
     return {
       pointStrokeColor: at(strokeColors, seriesIndex),
       pointFillColor: at(colors, seriesIndex)
@@ -27646,18 +27754,18 @@ class Marker {
     this.dirty = false;
   }
   drawDynamicPoints() {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     const marker = new Markers(this.w, this.ctx);
     const elsSeries = (
       /** @type {any[]} */
       [
-        ...w.dom.baseEl.querySelectorAll(".apexcharts-series")
+        ...w2.dom.baseEl.querySelectorAll(".apexcharts-series")
       ]
     );
-    if (w.config.chart.stacked) {
-      elsSeries.sort((a2, b) => {
-        return parseFloat(a2.getAttribute("data:realIndex")) - parseFloat(b.getAttribute("data:realIndex"));
+    if (w2.config.chart.stacked) {
+      elsSeries.sort((a2, b2) => {
+        return parseFloat(a2.getAttribute("data:realIndex")) - parseFloat(b2.getAttribute("data:realIndex"));
       });
     }
     for (let i2 = 0; i2 < elsSeries.length; i2++) {
@@ -27666,7 +27774,7 @@ class Marker {
       );
       if (pointsMain !== null) {
         let PointClasses = `apexcharts-marker w${(Math.random() + 1).toString(36).substring(4)}`;
-        if (Markers.markersAreInert(w) || Utils2.isCanvasMarkerChart(w)) {
+        if (Markers.markersAreInert(w2) || Utils2.isCanvasMarkerChart(w2)) {
           PointClasses += " no-pointer-events";
         }
         const elPointOptions = marker.getMarkerConfig({
@@ -27689,25 +27797,25 @@ class Marker {
    * @param {number | null} [x]
    * @param {number | null} [y]
    */
-  enlargeCurrentPoint(rel, point, x = null, y2 = null) {
-    const w = this.w;
-    let appliedSize = w.config.markers.hover.size;
-    if (w.config.chart.type !== "bubble") {
+  enlargeCurrentPoint(rel, point, x2 = null, y2 = null) {
+    const w2 = this.w;
+    let appliedSize = w2.config.markers.hover.size;
+    if (w2.config.chart.type !== "bubble") {
       appliedSize = this.newPointSize(rel, point);
     }
     let cx = point.getAttribute("cx");
     let cy = point.getAttribute("cy");
     let mark = this.tooltipPosition.isShortPlot() ? this.markExtent(point, cy, appliedSize) : null;
-    if (x !== null && y2 !== null) {
-      cx = x;
+    if (x2 !== null && y2 !== null) {
+      cx = x2;
       cy = y2;
     }
     this.tooltipPosition.moveXCrosshairs(cx);
     if (!this.ttCtx.fixedTooltip) {
-      if (w.config.chart.type === "radar") {
+      if (w2.config.chart.type === "radar") {
         const elGrid = this.ttCtx.getElGrid();
         if (!elGrid) return;
-        const seriesBound = Utils2.plotRect(w);
+        const seriesBound = Utils2.plotRect(w2);
         cx = this.ttCtx.e.clientX - seriesBound.left;
         if (this.tooltipPosition.isShortPlot()) {
           const py = this.ttCtx.e.clientY - seriesBound.top;
@@ -27728,32 +27836,32 @@ class Marker {
    * @param {number} x
    * @param {number} y
    */
-  enlargePaintedPoint(marker, x, y2) {
+  enlargePaintedPoint(marker, x2, y2) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     this.resetPointsSize();
     this.dirty = true;
-    const isBubble = w.config.chart.type === "bubble";
-    let hoverSize = w.config.markers.hover.size;
+    const isBubble = w2.config.chart.type === "bubble";
+    let hoverSize = w2.config.markers.hover.size;
     if (hoverSize === void 0 && !isBubble) {
-      hoverSize = marker.size + w.config.markers.hover.sizeOffset;
+      hoverSize = marker.size + w2.config.markers.hover.sizeOffset;
     }
     if (hoverSize !== void 0) hoverSize = Math.max(0, hoverSize);
     const reach = isBubble ? marker.size : hoverSize != null ? hoverSize : 0;
-    const point = isBubble ? null : w.dom.baseEl.querySelector(
+    const point = isBubble ? null : w2.dom.baseEl.querySelector(
       `.apexcharts-series[data\\:realIndex='${marker.i}'] .apexcharts-series-markers path`
     );
     if (point) {
       const shape = (_a = point.getAttribute("shape")) != null ? _a : "circle";
       point.setAttribute(
         "d",
-        new Graphics(w).getMarkerPath(marker.cx, marker.cy, shape, hoverSize)
+        new Graphics(w2).getMarkerPath(marker.cx, marker.cy, shape, hoverSize)
       );
     }
-    this.tooltipPosition.moveXCrosshairs(x);
+    this.tooltipPosition.moveXCrosshairs(x2);
     if (!this.ttCtx.fixedTooltip) {
       this.tooltipPosition.moveTooltip(
-        x,
+        x2,
         y2,
         hoverSize,
         this.tooltipPosition.isShortPlot() ? { top: marker.cy - reach, bottom: marker.cy + reach } : null
@@ -27765,15 +27873,15 @@ class Marker {
    */
   enlargePoints(j) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const me2 = this;
     const ttCtx = this.ttCtx;
     const col = j;
     this.resetEnlargedPoints();
-    const points = w.dom.baseEl.querySelectorAll(
+    const points = w2.dom.baseEl.querySelectorAll(
       `.apexcharts-series:not(.apexcharts-series-collapsed) .apexcharts-marker[rel="${col}"]`
     );
-    let newSize = w.config.markers.hover.size;
+    let newSize = w2.config.markers.hover.size;
     let lastCx = null;
     let lastCy = null;
     let colTop = Infinity;
@@ -27781,10 +27889,10 @@ class Marker {
     for (let p2 = 0; p2 < points.length; p2++) {
       const index = points[p2].getAttribute("index");
       if (newSize === void 0) {
-        newSize = w.globals.markers.size[
+        newSize = w2.globals.markers.size[
           /** @type {any} */
           index
-        ] + w.config.markers.hover.sizeOffset;
+        ] + w2.config.markers.hover.sizeOffset;
       }
       me2.newPointSize(col, points[p2]);
       lastCx = (_a = points[p2].getAttribute("cx")) != null ? _a : "0";
@@ -27847,9 +27955,9 @@ class Marker {
    */
   markExtent(point, cy, size) {
     var _a;
-    const w = this.w;
-    if (w.config.chart.type === "radar") return null;
-    if (w.config.chart.type === "bubble") {
+    const w2 = this.w;
+    if (w2.config.chart.type === "radar") return null;
+    if (w2.config.chart.type === "bubble") {
       const box = (
         /** @type {SVGGraphicsElement} */
         (_a = point.getBBox) == null ? void 0 : _a.call(point)
@@ -27887,16 +27995,16 @@ class Marker {
    * @returns {number | undefined}
    */
   newPointSize(rel, point) {
-    const w = this.w;
-    let newSize = w.config.markers.hover.size;
+    const w2 = this.w;
+    let newSize = w2.config.markers.hover.size;
     const index = parseInt(point.getAttribute("index"), 10);
     const unsized = point.getAttribute("default-marker-size") === "0";
-    const hoverOnly = unsized && w.globals.markers.size[index] === 0;
+    const hoverOnly = unsized && w2.globals.markers.size[index] === 0;
     if (!unsized || hoverOnly) {
       if (hoverOnly) {
         newSize = this.ttCtx.tooltipUtil.getHoverMarkerSize(index) * 1.5;
       } else if (newSize === void 0) {
-        newSize = w.globals.markers.size[index] + w.config.markers.hover.sizeOffset;
+        newSize = w2.globals.markers.size[index] + w2.config.markers.hover.sizeOffset;
       }
       if (newSize < 0) {
         newSize = 0;
@@ -27942,7 +28050,7 @@ class Marker {
   }
 }
 const defaultTitleFormatter = (label) => label ? label + ": " : "";
-const cannotCarryMarkup = (v) => v == null || typeof v === "number" || typeof v === "boolean" || typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v));
+const cannotCarryMarkup = (v2) => v2 == null || typeof v2 === "number" || typeof v2 === "boolean" || typeof v2 === "string" && v2.trim() !== "" && Number.isFinite(Number(v2));
 class Labels {
   /**
    * @param {import('./Tooltip').default} tooltipContext
@@ -27985,11 +28093,11 @@ class Labels {
       return;
     }
     this.detachCoincidentRows(0);
-    const w = this.w;
-    const custom = w.config.tooltip.custom !== void 0;
+    const w2 = this.w;
+    const custom = w2.config.tooltip.custom !== void 0;
     const tooltipEl = this.ttCtx.getElTooltip();
     if (custom) {
-      this.handleCustomTooltip({ i: i2, j, y1, y2, w });
+      this.handleCustomTooltip({ i: i2, j, y1, y2, w: w2 });
     } else {
       this.toggleActiveInactiveSeries(shared, i2);
     }
@@ -28029,11 +28137,11 @@ class Labels {
    * @param {{ ttItems?: any, i: number, j: any, y1?: any, y2?: any, e?: any, points: import('../CoincidentMarkers').CoincidentPoint[] }} opts
    */
   drawCoincidentSeriesTexts({ ttItems, i: i2, j, y1, y2, e: e2, points }) {
-    const w = this.w;
-    const custom = w.config.tooltip.custom !== void 0;
+    const w2 = this.w;
+    const custom = w2.config.tooltip.custom !== void 0;
     const tooltipEl = this.ttCtx.getElTooltip();
     if (custom) {
-      this.handleCustomTooltip({ i: i2, j, y1, y2, w, coincident: points });
+      this.handleCustomTooltip({ i: i2, j, y1, y2, w: w2, coincident: points });
     } else {
       this.tooltipUtil.toggleAllTooltipSeriesGroups("disable");
     }
@@ -28046,7 +28154,7 @@ class Labels {
         const el = els[r2];
         if (!el) continue;
         el.classList.add("apexcharts-active");
-        el.style.display = w.config.tooltip.items.display;
+        el.style.display = w2.config.tooltip.items.display;
         const s2 = points[r2].seriesIndex;
         const pj = points[r2].dataPointIndex;
         const hovered = s2 === i2 && pj === j;
@@ -28058,7 +28166,7 @@ class Labels {
           shared: false,
           // the hovered marker's own fill speaks for its row only
           e: hovered ? e2 : null,
-          basePColor: w.globals.colors[s2]
+          basePColor: w2.globals.colors[s2]
         });
         this.DOMHandling({
           i: s2,
@@ -28128,12 +28236,12 @@ class Labels {
    */
   printTitle({ values, ttItems, rows }) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const { xVal, xAxisTTVal } = values;
     if (ttItems == null ? void 0 : ttItems[0]) {
       if (rows && ttCtx.showTooltipTitle) {
-        (_a = ttCtx.tooltipTitle) != null ? _a : ttCtx.tooltipTitle = w.dom.baseEl.querySelector(
+        (_a = ttCtx.tooltipTitle) != null ? _a : ttCtx.tooltipTitle = w2.dom.baseEl.querySelector(
           ".apexcharts-tooltip-title"
         );
         if (ttCtx.tooltipTitle) ttCtx.tooltipTitle.innerHTML = xVal;
@@ -28145,16 +28253,16 @@ class Labels {
   }
   /** @param {{i: any, j: any, values: any, ttItems: any, shared: any, e: any, rows?: boolean}} opts */
   printLabels({ i: i2, j, values, ttItems, shared, e: e2, rows = true }) {
-    const w = this.w;
+    const w2 = this.w;
     const { zVal } = values;
-    const seriesLen = w.seriesData.series.length;
+    const seriesLen = w2.seriesData.series.length;
     this.printTitle({ values, ttItems, rows });
     if (!rows) return;
-    const basePColor = j !== null && w.config.plotOptions.bar.distributed ? w.globals.colors[j] : w.globals.colors[i2];
+    const basePColor = j !== null && w2.config.plotOptions.bar.distributed ? w2.globals.colors[j] : w2.globals.colors[i2];
     const singleRow = (ttItems == null ? void 0 : ttItems.length) === 1;
     const iterations = singleRow ? 1 : seriesLen;
     for (let t2 = 0; t2 < iterations; t2++) {
-      const tIndex = singleRow ? 0 : w.config.tooltip.inverseOrder ? seriesLen - 1 - t2 : t2;
+      const tIndex = singleRow ? 0 : w2.config.tooltip.inverseOrder ? seriesLen - 1 - t2 : t2;
       const row = this.computeSeriesRow({
         i: i2,
         j,
@@ -28187,8 +28295,8 @@ class Labels {
    * @param {{i: number, j: any, t: number, tIndex: number, shared: boolean, e: any, basePColor: string}} opts
    */
   computeSeriesRow({ i: i2, j, tIndex, shared, e: e2, basePColor }) {
-    const w = this.w;
-    const own = w.globals.axisCharts && shared ? tIndex : i2;
+    const w2 = this.w;
+    const own = w2.globals.axisCharts && shared ? tIndex : i2;
     const f2 = this.getFormatters(own);
     let pColor = basePColor;
     let val;
@@ -28201,14 +28309,14 @@ class Labels {
       index: own,
       seriesIndex: i2,
       j,
-      leaf: w.config.chart.type === "treemap" ? (
+      leaf: w2.config.chart.type === "treemap" ? (
         /** @type {any} */
-        w.config.series[i2].data[j]
+        w2.config.series[i2].data[j]
       ) : null
     });
-    if (w.globals.axisCharts) {
+    if (w2.globals.axisCharts) {
       if (shared) {
-        pColor = w.globals.colors[tIndex];
+        pColor = w2.globals.colors[tIndex];
         val = this.formatYValue(f2, tIndex, j);
         goalVals = this.formatGoalVals(f2, tIndex, j);
       } else {
@@ -28218,9 +28326,9 @@ class Labels {
       }
     }
     if (j === null) {
-      val = f2.yLbFormatter(w.seriesData.series[i2], __spreadProps(__spreadValues({}, w), {
-        w,
-        series: w.seriesData.series,
+      val = f2.yLbFormatter(w2.seriesData.series[i2], __spreadProps(__spreadValues({}, w2), {
+        w: w2,
+        series: w2.seriesData.series,
         seriesIndex: i2,
         dataPointIndex: i2
       }));
@@ -28236,34 +28344,34 @@ class Labels {
    */
   formatYValue(f2, index, j) {
     var _a, _b, _c, _d;
-    const w = this.w;
-    const steps = w.waterfallData && w.waterfallData.values;
+    const w2 = this.w;
+    const steps = w2.waterfallData && w2.waterfallData.values;
     if (steps && steps[index] && steps[index][j] != null) {
       return f2.yLbFormatter(steps[index][j], {
         series: steps,
         seriesIndex: index,
         dataPointIndex: j,
-        w
+        w: w2
       });
     }
     if (this.isRangeSeries(index)) {
-      return this.formatYData(f2, (_b = (_a = w.rangeData.seriesRangeStart) == null ? void 0 : _a[index]) == null ? void 0 : _b[j], {
-        series: w.rangeData.seriesRangeStart,
+      return this.formatYData(f2, (_b = (_a = w2.rangeData.seriesRangeStart) == null ? void 0 : _a[index]) == null ? void 0 : _b[j], {
+        series: w2.rangeData.seriesRangeStart,
         seriesIndex: index,
         dataPointIndex: j,
-        w
-      }) + " - " + this.formatYData(f2, (_d = (_c = w.rangeData.seriesRangeEnd) == null ? void 0 : _c[index]) == null ? void 0 : _d[j], {
-        series: w.rangeData.seriesRangeEnd,
+        w: w2
+      }) + " - " + this.formatYData(f2, (_d = (_c = w2.rangeData.seriesRangeEnd) == null ? void 0 : _c[index]) == null ? void 0 : _d[j], {
+        series: w2.rangeData.seriesRangeEnd,
         seriesIndex: index,
         dataPointIndex: j,
-        w
+        w: w2
       });
     }
-    return f2.yLbFormatter(w.seriesData.series[index][j], {
-      series: w.seriesData.series,
+    return f2.yLbFormatter(w2.seriesData.series[index][j], {
+      series: w2.seriesData.series,
       seriesIndex: index,
       dataPointIndex: j,
-      w
+      w: w2
     });
   }
   /**
@@ -28274,12 +28382,12 @@ class Labels {
    */
   isRangeSeries(index) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const type = (
       /** @type {any} */
-      ((_a = w.config.series[index]) == null ? void 0 : _a.type) || w.config.chart.type
+      ((_a = w2.config.series[index]) == null ? void 0 : _a.type) || w2.config.chart.type
     );
-    return w.axisFlags.isRangeData && (isCustom(type) || /^range/.test(TYPE_ALIASES[type] || type));
+    return w2.axisFlags.isRangeData && (isCustom(type) || /^range/.test(TYPE_ALIASES[type] || type));
   }
   /**
    * Format the goal-line values attached to a given (seriesIndex, dataPointIndex).
@@ -28290,8 +28398,8 @@ class Labels {
    */
   formatGoalVals(f2, index, j) {
     var _a;
-    const w = this.w;
-    const goals = (_a = w.seriesData.seriesGoals[index]) == null ? void 0 : _a[j];
+    const w2 = this.w;
+    const goals = (_a = w2.seriesData.seriesGoals[index]) == null ? void 0 : _a[j];
     if (!Array.isArray(goals)) return [];
     return goals.map((goal) => ({
       attrs: goal,
@@ -28299,7 +28407,7 @@ class Labels {
       val: this.formatYData(f2, goal.value, {
         seriesIndex: index,
         dataPointIndex: j,
-        w
+        w: w2
       })
     }));
   }
@@ -28335,7 +28443,7 @@ class Labels {
    */
   resolvePatternColor(e2, fallback, i2) {
     var _a, _b, _c;
-    const w = this.w;
+    const w2 = this.w;
     const target = Utils2.hoverTarget(e2);
     if (((_a = target == null ? void 0 : target.getAttribute) == null ? void 0 : _a.call(target, "index")) !== String(i2)) return fallback;
     const targetFill = target.getAttribute("fill");
@@ -28343,7 +28451,7 @@ class Labels {
       return fallback;
     if (targetFill.indexOf("url") === -1) return targetFill;
     if (targetFill.indexOf("Pattern") === -1) return fallback;
-    const patternEl = w.dom.baseEl.querySelector(
+    const patternEl = w2.dom.baseEl.querySelector(
       targetFill.substr(4).slice(0, -1)
     );
     return (_c = (_b = patternEl == null ? void 0 : patternEl.childNodes[0]) == null ? void 0 : _b.getAttribute("stroke")) != null ? _c : fallback;
@@ -28353,34 +28461,34 @@ class Labels {
    */
   getFormatters(i2) {
     var _a, _b;
-    const w = this.w;
-    const yAxisIndex = (_b = (_a = w.globals.seriesYAxisReverseMap) == null ? void 0 : _a[i2]) != null ? _b : i2;
-    let yLbFormatter = w.formatters.yLabelFormatters[yAxisIndex];
+    const w2 = this.w;
+    const yAxisIndex = (_b = (_a = w2.globals.seriesYAxisReverseMap) == null ? void 0 : _a[i2]) != null ? _b : i2;
+    let yLbFormatter = w2.formatters.yLabelFormatters[yAxisIndex];
     let yLbTitleFormatter;
-    if (w.formatters.ttVal !== void 0) {
-      if (Array.isArray(w.formatters.ttVal)) {
+    if (w2.formatters.ttVal !== void 0) {
+      if (Array.isArray(w2.formatters.ttVal)) {
         yLbFormatter = /** @type {any} */
-        w.formatters.ttVal[i2] && /** @type {any} */
-        w.formatters.ttVal[i2].formatter;
+        w2.formatters.ttVal[i2] && /** @type {any} */
+        w2.formatters.ttVal[i2].formatter;
         yLbTitleFormatter = /** @type {any} */
-        w.formatters.ttVal[i2] && /** @type {any} */
-        w.formatters.ttVal[i2].title && /** @type {any} */
-        w.formatters.ttVal[i2].title.formatter;
+        w2.formatters.ttVal[i2] && /** @type {any} */
+        w2.formatters.ttVal[i2].title && /** @type {any} */
+        w2.formatters.ttVal[i2].title.formatter;
       } else {
         yLbFormatter = /** @type {any} */
-        w.formatters.ttVal.formatter;
+        w2.formatters.ttVal.formatter;
         if (typeof /** @type {any} */
-        w.formatters.ttVal.title.formatter === "function") {
+        w2.formatters.ttVal.title.formatter === "function") {
           yLbTitleFormatter = /** @type {any} */
-          w.formatters.ttVal.title.formatter;
+          w2.formatters.ttVal.title.formatter;
         }
       }
     } else {
-      yLbTitleFormatter = w.config.tooltip.y.title.formatter;
+      yLbTitleFormatter = w2.config.tooltip.y.title.formatter;
     }
     if (typeof yLbFormatter !== "function") {
-      if (w.formatters.yLabelFormatters[0]) {
-        yLbFormatter = w.formatters.yLabelFormatters[0];
+      if (w2.formatters.yLabelFormatters[0]) {
+        yLbFormatter = w2.formatters.yLabelFormatters[0];
       } else {
         yLbFormatter = function(label) {
           return label;
@@ -28411,14 +28519,14 @@ class Labels {
    * @param {{fn: any, index: any, seriesIndex: any, j: any, leaf?: {x?: any} | null}} opts
    */
   getSeriesName({ fn, index, seriesIndex, j, leaf }) {
-    const w = this.w;
-    const raw = leaf == null ? w.seriesData.seriesNames[index] : leaf.x;
+    const w2 = this.w;
+    const raw = leaf == null ? w2.seriesData.seriesNames[index] : leaf.x;
     const name2 = String(raw);
     const run = (n2) => fn(n2, {
-      series: w.seriesData.series,
+      series: w2.seriesData.series,
       seriesIndex,
       dataPointIndex: j,
-      w
+      w: w2
     });
     const out = run(name2);
     if (Array.isArray(out)) return nameAsHtml(out);
@@ -28451,7 +28559,7 @@ class Labels {
   }
   /** @param {{ t?: any, j?: any, i?: any, ttItems?: any, values?: any, seriesName?: any, shared?: any, pColor?: any }} opts */
   DOMHandling({ i: i2, t: t2, j, ttItems, values, seriesName, shared, pColor }) {
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const { val, goalVals, zVal } = values;
     if (!ttItems || !ttItems[t2]) return;
@@ -28459,7 +28567,7 @@ class Labels {
     const s2 = shared ? t2 : i2;
     let ttItemsChildren = null;
     ttItemsChildren = ttItems[t2].children;
-    if (w.config.tooltip.fillSeriesColor) {
+    if (w2.config.tooltip.fillSeriesColor) {
       ttItems[t2].style.backgroundColor = pColor;
       ttItemsChildren[0].style.display = "none";
     }
@@ -28472,22 +28580,22 @@ class Labels {
       ttYVal.innerHTML = typeof val !== "undefined" ? val : "";
     }
     if (ttItemsChildren[0] && ttItemsChildren[0].classList.contains("apexcharts-tooltip-marker")) {
-      if (w.config.tooltip.marker.fillColors && Array.isArray(w.config.tooltip.marker.fillColors)) {
-        pColor = w.config.tooltip.marker.fillColors[s2];
+      if (w2.config.tooltip.marker.fillColors && Array.isArray(w2.config.tooltip.marker.fillColors)) {
+        pColor = w2.config.tooltip.marker.fillColors[s2];
       }
-      if (w.config.tooltip.fillSeriesColor) {
+      if (w2.config.tooltip.fillSeriesColor) {
         ttItemsChildren[0].style.backgroundColor = pColor;
       } else {
         ttItemsChildren[0].style.color = pColor;
       }
-      const shapes = w.config.markers.shape;
+      const shapes = w2.config.markers.shape;
       if (Array.isArray(shapes) && refs.shape !== shapes[s2]) {
         refs.shape = shapes[s2];
         ttItemsChildren[0].setAttribute("shape", refs.shape);
         ttItemsChildren[0].innerHTML = renderMarkerSVG(refs.shape);
       }
     }
-    if (!w.config.tooltip.marker.show) {
+    if (!w2.config.tooltip.marker.show) {
       ttItemsChildren[0].style.display = "none";
     }
     const hf = ttCtx.ctx.highlightFilter;
@@ -28496,7 +28604,7 @@ class Labels {
     }
     const ttGLabel = refs.goalsLabel;
     const ttGVal = refs.goalsValue;
-    if (goalVals.length && w.seriesData.seriesGoals[s2]) {
+    if (goalVals.length && w2.seriesData.seriesGoals[s2]) {
       const createGoalsHtml = () => {
         let gLabels = "<div>";
         let gVals = "<div>";
@@ -28508,7 +28616,7 @@ class Labels {
         ttGVal.innerHTML = gVals + `</div>`;
       };
       if (shared) {
-        if (w.seriesData.seriesGoals[t2][j] && Array.isArray(w.seriesData.seriesGoals[t2][j])) {
+        if (w2.seriesData.seriesGoals[t2][j] && Array.isArray(w2.seriesData.seriesGoals[t2][j])) {
           createGoalsHtml();
         } else {
           ttGLabel.innerHTML = "";
@@ -28523,20 +28631,20 @@ class Labels {
     }
     if (zVal !== null) {
       const ttZLabel = refs.zLabel;
-      ttZLabel.innerHTML = w.config.tooltip.z.title;
+      ttZLabel.innerHTML = w2.config.tooltip.z.title;
       const ttZVal = refs.zValue;
       ttZVal.innerHTML = typeof zVal !== "undefined" ? zVal : "";
     }
     if (shared && ttItemsChildren[0]) {
-      if (w.config.tooltip.hideEmptySeries) {
+      if (w2.config.tooltip.hideEmptySeries) {
         const empty = this.isEmptyAt(t2, j);
         refs.text.style.display = empty ? "none" : "";
-        refs.marker.style.display = empty || !w.config.tooltip.marker.show || w.config.tooltip.fillSeriesColor ? "none" : "";
+        refs.marker.style.display = empty || !w2.config.tooltip.marker.show || w2.config.tooltip.fillSeriesColor ? "none" : "";
       }
-      if (typeof val === "undefined" || val === null || w.globals.ancillaryCollapsedSeriesIndices.indexOf(t2) > -1 || w.globals.collapsedSeriesIndices.indexOf(t2) > -1 || Array.isArray(ttCtx.tConfig.enabledOnSeries) && ttCtx.tConfig.enabledOnSeries.indexOf(t2) === -1) {
+      if (typeof val === "undefined" || val === null || w2.globals.ancillaryCollapsedSeriesIndices.indexOf(t2) > -1 || w2.globals.collapsedSeriesIndices.indexOf(t2) > -1 || Array.isArray(ttCtx.tConfig.enabledOnSeries) && ttCtx.tConfig.enabledOnSeries.indexOf(t2) === -1) {
         ttItemsChildren[0].parentNode.style.display = "none";
       } else {
-        ttItemsChildren[0].parentNode.style.display = w.config.tooltip.items.display;
+        ttItemsChildren[0].parentNode.style.display = w2.config.tooltip.items.display;
       }
     } else {
       if (Array.isArray(ttCtx.tConfig.enabledOnSeries) && ttCtx.tConfig.enabledOnSeries.indexOf(s2) === -1) {
@@ -28554,16 +28662,16 @@ class Labels {
    */
   isEmptyAt(t2, j) {
     var _a, _b, _c;
-    const w = this.w;
-    const rd = w.rangeData;
-    return this.isRangeSeries(t2) ? !((_a = rd.seriesRangeStart[t2]) == null ? void 0 : _a[j]) && !((_b = rd.seriesRangeEnd[t2]) == null ? void 0 : _b[j]) : ((_c = w.seriesData.series[t2]) == null ? void 0 : _c[j]) === 0;
+    const w2 = this.w;
+    const rd = w2.rangeData;
+    return this.isRangeSeries(t2) ? !((_a = rd.seriesRangeStart[t2]) == null ? void 0 : _a[j]) && !((_b = rd.seriesRangeEnd[t2]) == null ? void 0 : _b[j]) : ((_c = w2.seriesData.series[t2]) == null ? void 0 : _c[j]) === 0;
   }
   /**
    * @param {boolean} shared
    * @param {number} i
    */
   toggleActiveInactiveSeries(shared, i2) {
-    const w = this.w;
+    const w2 = this.w;
     if (shared) {
       this.tooltipUtil.toggleAllTooltipSeriesGroups("enable");
     } else {
@@ -28576,33 +28684,33 @@ class Labels {
           firstTooltipSeriesGroup
         );
         ftsGroup.classList.add("apexcharts-active");
-        ftsGroup.style.display = w.config.tooltip.items.display;
+        ftsGroup.style.display = w2.config.tooltip.items.display;
       }
     }
   }
   /** @param {{i: any, j: any}} opts */
   getValuesToPrint({ i: i2, j }) {
     var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
-    const w = this.w;
+    const w2 = this.w;
     const seriesX = (
       /** @type {any[][]} */
-      w.seriesData.seriesX
+      w2.seriesData.seriesX
     );
     let xVal = "";
     let xAxisTTVal = "";
     let zVal = null;
     let val = null;
     const customFormatterOpts = {
-      series: w.seriesData.series,
+      series: w2.seriesData.series,
       seriesIndex: i2,
       dataPointIndex: j,
-      w
+      w: w2
     };
-    const zFormatter = w.formatters.ttZFormatter;
+    const zFormatter = w2.formatters.ttZFormatter;
     if (j === null) {
-      val = w.seriesData.series[i2];
+      val = w2.seriesData.series[i2];
     } else {
-      if (w.axisFlags.isXNumeric && w.config.chart.type !== "treemap") {
+      if (w2.axisFlags.isXNumeric && w2.config.chart.type !== "treemap") {
         xVal = seriesX[i2][j];
         if (seriesX[i2].length === 0) {
           const firstActiveSeriesIndex = this.tooltipUtil.getFirstActiveXArray(seriesX);
@@ -28617,19 +28725,19 @@ class Labels {
         if (this._isXY) {
           const datum2 = (
             /** @type {any} */
-            w.config.series[i2].data[j]
+            w2.config.series[i2].data[j]
           );
           xVal = datum2 == null ? "" : datum2.x;
         } else {
-          xVal = typeof w.labelData.labels[j] !== "undefined" ? w.labelData.labels[j] : "";
+          xVal = typeof w2.labelData.labels[j] !== "undefined" ? w2.labelData.labels[j] : "";
         }
       }
     }
     const bufferXVal = xVal;
-    if (w.axisFlags.isXNumeric && w.config.xaxis.type === "datetime") {
+    if (w2.axisFlags.isXNumeric && w2.config.xaxis.type === "datetime") {
       xVal = this.xFormat.xLabelFormat(
         /** @type {Function} */
-        w.formatters.ttKeyFormatter,
+        w2.formatters.ttKeyFormatter,
         bufferXVal,
         bufferXVal,
         {
@@ -28639,54 +28747,54 @@ class Labels {
         }
       );
     } else {
-      if (w.globals.isBarHorizontal) {
-        xVal = w.formatters.yLabelFormatters[0](bufferXVal, customFormatterOpts);
+      if (w2.globals.isBarHorizontal) {
+        xVal = w2.formatters.yLabelFormatters[0](bufferXVal, customFormatterOpts);
       } else {
-        xVal = (_c = (_b = (_a = w.formatters).xLabelFormatter) == null ? void 0 : _b.call(_a, bufferXVal, customFormatterOpts)) != null ? _c : bufferXVal;
+        xVal = (_c = (_b = (_a = w2.formatters).xLabelFormatter) == null ? void 0 : _b.call(_a, bufferXVal, customFormatterOpts)) != null ? _c : bufferXVal;
       }
     }
-    const plain = (v) => Array.isArray(v) ? v.join(" ") : v;
+    const plain = (v2) => Array.isArray(v2) ? v2.join(" ") : v2;
     const rawX = (_d = this.categoryAt(bufferXVal)) != null ? _d : bufferXVal;
     const datum = j == null ? null : (
       /** @type {any} */
-      (_f = (_e = w.config.series[i2]) == null ? void 0 : _e.data) == null ? void 0 : _f[j]
+      (_f = (_e = w2.config.series[i2]) == null ? void 0 : _e.data) == null ? void 0 : _f[j]
     );
     const ownX = datum !== null && typeof datum === "object" ? Array.isArray(datum) ? datum[0] : datum.x : void 0;
-    const userHtml = (v) => {
-      const out = plain(v);
+    const userHtml = (v2) => {
+      const out = plain(v2);
       const html = nameAsHtml(rawX, out);
       return html === out && ownX !== void 0 ? nameAsHtml(ownX, out) : html;
     };
-    const userX = typeof w.config.tooltip.x.formatter === "function";
+    const userX = typeof w2.config.tooltip.x.formatter === "function";
     const xLabel = (run) => {
       const out = run(bufferXVal);
       return out == null || userHtml(out) !== plain(out) ? out : formatLabel(bufferXVal, run, { out });
     };
-    if (w.config.tooltip.x.formatter !== void 0) {
-      const run = (v) => {
+    if (w2.config.tooltip.x.formatter !== void 0) {
+      const run = (v2) => {
         var _a2, _b2;
-        return (_b2 = (_a2 = w.formatters).ttKeyFormatter) == null ? void 0 : _b2.call(_a2, v, customFormatterOpts);
+        return (_b2 = (_a2 = w2.formatters).ttKeyFormatter) == null ? void 0 : _b2.call(_a2, v2, customFormatterOpts);
       };
       xVal = (_g = userX ? xLabel(run) : run(bufferXVal)) != null ? _g : bufferXVal;
     }
-    if (w.axisFlags.isDataXYZ && w.seriesData.seriesZ.length > 0 && ((_h = w.seriesData.seriesZ[i2]) == null ? void 0 : _h.length) > 0) {
-      const rawZ = (_i = w.seriesData.seriesZ[i2][j]) != null ? _i : null;
+    if (w2.axisFlags.isDataXYZ && w2.seriesData.seriesZ.length > 0 && ((_h = w2.seriesData.seriesZ[i2]) == null ? void 0 : _h.length) > 0) {
+      const rawZ = (_i = w2.seriesData.seriesZ[i2][j]) != null ? _i : null;
       if (cannotCarryMarkup(rawZ)) {
-        zVal = zFormatter == null ? void 0 : zFormatter(rawZ, w);
-      } else if (typeof zFormatter === "function" && zFormatter === w.config.tooltip.z.formatter) {
-        const z = zFormatter == null ? void 0 : zFormatter(textAsHtml(rawZ), w);
-        zVal = z == null ? z : nameAsHtml(rawZ, z);
+        zVal = zFormatter == null ? void 0 : zFormatter(rawZ, w2);
+      } else if (typeof zFormatter === "function" && zFormatter === w2.config.tooltip.z.formatter) {
+        const z2 = zFormatter == null ? void 0 : zFormatter(textAsHtml(rawZ), w2);
+        zVal = z2 == null ? z2 : nameAsHtml(rawZ, z2);
       } else {
-        const z = zFormatter == null ? void 0 : zFormatter(rawZ, w);
-        zVal = z == null ? z : textAsHtml(z);
+        const z2 = zFormatter == null ? void 0 : zFormatter(rawZ, w2);
+        zVal = z2 == null ? z2 : textAsHtml(z2);
       }
     }
-    const userAxisTT = typeof w.config.xaxis.tooltip.formatter === "function";
+    const userAxisTT = typeof w2.config.xaxis.tooltip.formatter === "function";
     if (userAxisTT) {
       xAxisTTVal = xLabel(
-        (v) => {
+        (v2) => {
           var _a2, _b2;
-          return (_b2 = (_a2 = w.formatters).xaxisTooltipFormatter) == null ? void 0 : _b2.call(_a2, v, customFormatterOpts);
+          return (_b2 = (_a2 = w2.formatters).xaxisTooltipFormatter) == null ? void 0 : _b2.call(_a2, v2, customFormatterOpts);
         }
       );
     }
@@ -28704,33 +28812,33 @@ class Labels {
    * A formatter that hands that category back is handing back data.
    * @param {any} x
    */
-  categoryAt(x) {
+  categoryAt(x2) {
     var _a, _b, _c;
     const xa = (
       /** @type {any} */
       this.w.config.xaxis
     );
     const f2 = (_a = xa.labels) == null ? void 0 : _a.formatter;
-    if (typeof x !== "number" || typeof f2 !== "function") return void 0;
-    if (f2._scatterBand) return (_b = xa._scatterBandLabels) == null ? void 0 : _b[Math.round(x)];
-    return (_c = f2.categoryNames) == null ? void 0 : _c[Math.floor(x) - 1];
+    if (typeof x2 !== "number" || typeof f2 !== "function") return void 0;
+    if (f2._scatterBand) return (_b = xa._scatterBandLabels) == null ? void 0 : _b[Math.round(x2)];
+    return (_c = f2.categoryNames) == null ? void 0 : _c[Math.floor(x2) - 1];
   }
   /** @param {{i: any, j: any, y1: any, y2: any, w: any, coincident?: any[]}} opts */
-  handleCustomTooltip({ i: i2, j, y1, y2, w, coincident }) {
+  handleCustomTooltip({ i: i2, j, y1, y2, w: w2, coincident }) {
     const tooltipEl = this.ttCtx.getElTooltip();
-    let fn = w.config.tooltip.custom;
+    let fn = w2.config.tooltip.custom;
     if (Array.isArray(fn)) {
       fn = fn[i2];
     }
     if (typeof fn !== "function") return;
     const customTooltip = fn(__spreadValues({
       ctx: this.ttCtx.ctx,
-      series: w.seriesData.series,
+      series: w2.seriesData.series,
       seriesIndex: i2,
       dataPointIndex: j,
       y1,
       y2,
-      w
+      w: w2
     }, coincident && { coincident: coincident.map((p2) => __spreadValues({}, p2)) }));
     if (tooltipEl) {
       const arrowEl = tooltipEl.querySelector(".apexcharts-tooltip-arrow");
@@ -28763,15 +28871,15 @@ class Intersect {
    * @param {number} [j]
    */
   hoverCell(e2, i2 = -1, j = -1) {
-    const w = this.w;
+    const w2 = this.w;
     const prev = this.hotCell;
     if (prev && prev[0] === i2 && prev[1] === j) return;
     const ctx = this.ttCtx.ctx;
     const fire = (name2, c2) => {
       var _a, _b;
-      const opts = { seriesIndex: c2[0], dataPointIndex: c2[1], w };
-      (_b = (_a = w.config.chart.events) == null ? void 0 : _a[name2]) == null ? void 0 : _b.call(_a, e2, ctx, opts);
-      Graphics._fireEvent(w, name2, [e2, ctx, opts]);
+      const opts = { seriesIndex: c2[0], dataPointIndex: c2[1], w: w2 };
+      (_b = (_a = w2.config.chart.events) == null ? void 0 : _a[name2]) == null ? void 0 : _b.call(_a, e2, ctx, opts);
+      Graphics._fireEvent(w2, name2, [e2, ctx, opts]);
     };
     if (prev) fire("dataPointMouseLeave", prev);
     this.hotCell = i2 < 0 ? null : [i2, j];
@@ -28791,22 +28899,22 @@ class Intersect {
   }
   // handle tooltip for heatmaps and treemaps
   /** @param {{e: any, opt: any, x: any, y: any, type: any}} opts */
-  handleHeatTreeTooltip({ e: e2, opt, x, y: y2, type }) {
+  handleHeatTreeTooltip({ e: e2, opt, x: x2, y: y2, type }) {
     const ttCtx = this.ttCtx;
-    const w = this.w;
-    const renderer = w.globals.activeRenderer;
+    const w2 = this.w;
+    const renderer = w2.globals.activeRenderer;
     const canvasCells = type === "heatmap" && renderer && renderer.kind === "canvas" && typeof renderer.hitTest === "function";
     const hovered = Utils2.hoverTarget(e2);
     let i2, j, cx, cy, width, height;
     if (canvasCells) {
-      const seriesBound = Utils2.plotRect(w);
+      const seriesBound = Utils2.plotRect(w2);
       const pointer2 = Utils2.eventPointer(e2, opt);
       const hit = renderer.hitTest(
         (pointer2.x - seriesBound.left) / seriesBound.zoom,
         (pointer2.y - seriesBound.top) / seriesBound.zoom
       );
       if (!hit) {
-        return { x, y: y2, noHit: true };
+        return { x: x2, y: y2, noHit: true };
       }
       i2 = hit.seriesIndex;
       j = hit.dataPointIndex;
@@ -28823,7 +28931,7 @@ class Intersect {
       width = this.getAttr(e2, "width");
       height = this.getAttr(e2, "height");
     } else {
-      return { x, y: y2 };
+      return { x: x2, y: y2 };
     }
     ttCtx.tooltipLabels.drawSeriesTexts({
       ttItems: opt.ttItems,
@@ -28832,13 +28940,13 @@ class Intersect {
       shared: false,
       e: e2
     });
-    w.interact.capturedSeriesIndex = i2;
-    w.interact.capturedDataPointIndex = j;
+    w2.interact.capturedSeriesIndex = i2;
+    w2.interact.capturedDataPointIndex = j;
     ttCtx.tooltipPosition.moveXCrosshairs(cx + width / 2);
     const tooltipEl = ttCtx.getElTooltip();
-    if (type === "heatmap" && w.config.tooltip.arrow && !Utils2.isFollowCursor(w) && tooltipEl) {
-      const plot = Utils2.plotRect(w);
-      const elWrapRect2 = w.dom.elWrap.getBoundingClientRect();
+    if (type === "heatmap" && w2.config.tooltip.arrow && !Utils2.isFollowCursor(w2) && tooltipEl) {
+      const plot = Utils2.plotRect(w2);
+      const elWrapRect2 = w2.dom.elWrap.getBoundingClientRect();
       const gridOffsetXInElWrap = plot.left - elWrapRect2.left;
       const gridOffsetYInElWrap = plot.top - elWrapRect2.top;
       let clLeft, clTop, clRight, clBottom;
@@ -28849,7 +28957,7 @@ class Intersect {
         clRight = cx + width;
         clBottom = cy + height;
       } else {
-        const node = w.dom.baseEl.contains(hovered) ? hovered : w.dom.baseEl.querySelector(
+        const node = w2.dom.baseEl.contains(hovered) ? hovered : w2.dom.baseEl.querySelector(
           `.apexcharts-heatmap-rect[i='${i2}'][j='${j}']`
         ) || hovered;
         own = node;
@@ -28863,9 +28971,9 @@ class Intersect {
       const cellTopInElWrap = clTop + gridOffsetYInElWrap;
       const cellBottomInElWrap = clBottom + gridOffsetYInElWrap;
       const gridTop2 = gridOffsetYInElWrap;
-      const gridBottom2 = gridOffsetYInElWrap + w.layout.gridHeight;
+      const gridBottom2 = gridOffsetYInElWrap + w2.layout.gridHeight;
       const gridLeft2 = gridOffsetXInElWrap;
-      const gridRight2 = gridOffsetXInElWrap + w.layout.gridWidth;
+      const gridRight2 = gridOffsetXInElWrap + w2.layout.gridWidth;
       const stacked2 = ttCtx.tooltipPosition.placeOnShortPlot(
         cellCenterXInElWrap,
         cellTopInElWrap,
@@ -28890,22 +28998,22 @@ class Intersect {
     }
     const ttWidth = ttCtx.tooltipRect.ttWidth || 0;
     const ttHeight = ttCtx.tooltipRect.ttHeight || 0;
-    const elWrapRect = w.dom.elWrap.getBoundingClientRect();
-    const { left: gridLeft, top: gridTop } = Utils2.plotInWrap(w);
-    const gridRight = gridLeft + w.layout.gridWidth;
-    const gridBottom = gridTop + w.layout.gridHeight;
+    const elWrapRect = w2.dom.elWrap.getBoundingClientRect();
+    const { left: gridLeft, top: gridTop } = Utils2.plotInWrap(w2);
+    const gridRight = gridLeft + w2.layout.gridWidth;
+    const gridBottom = gridTop + w2.layout.gridHeight;
     let cellX = cx + width + ttWidth / 2;
     const cellY = cy + height / 2 - ttHeight / 2;
-    if (cellX > w.layout.gridWidth / 2) {
+    if (cellX > w2.layout.gridWidth / 2) {
       cellX = cx + width - ttWidth / 2;
     }
-    x = gridLeft + cellX;
+    x2 = gridLeft + cellX;
     y2 = gridTop + cellY;
-    const followsPointer = Utils2.isFollowCursor(w);
+    const followsPointer = Utils2.isFollowCursor(w2);
     const pointer = Utils2.eventPointer(e2, opt);
     if (followsPointer) {
-      x = pointer.x - elWrapRect.left - (cellX > w.layout.gridWidth / 2 ? ttWidth : 0);
-      y2 = pointer.y - elWrapRect.top - (cellY > w.layout.gridHeight / 2 ? ttHeight : 0);
+      x2 = pointer.x - elWrapRect.left - (cellX > w2.layout.gridWidth / 2 ? ttWidth : 0);
+      y2 = pointer.y - elWrapRect.top - (cellY > w2.layout.gridHeight / 2 ? ttHeight : 0);
     }
     let stacked = null;
     if (followsPointer) {
@@ -28931,12 +29039,12 @@ class Intersect {
         arrowX: stacked.arrowX
       };
     }
-    if (x + ttWidth > gridRight) x = gridRight - ttWidth;
-    if (x < gridLeft) x = gridLeft;
+    if (x2 + ttWidth > gridRight) x2 = gridRight - ttWidth;
+    if (x2 < gridLeft) x2 = gridLeft;
     if (y2 + ttHeight > gridBottom) y2 = gridBottom - ttHeight;
     if (y2 < gridTop) y2 = gridTop;
     return {
-      x,
+      x: x2,
       y: y2
     };
   }
@@ -28945,8 +29053,8 @@ class Intersect {
    * when user hovers over the marker directly, this function is executed
    */
   /** @param {{e: any, opt: any, x: any, y: any}} opts */
-  handleMarkerTooltip({ e: e2, opt, x, y: y2 }) {
-    const w = this.w;
+  handleMarkerTooltip({ e: e2, opt, x: x2, y: y2 }) {
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     let i2;
     let j;
@@ -28955,8 +29063,8 @@ class Intersect {
       const cy = parseInt(opt.paths.getAttribute("cy"), 10);
       j = parseInt(opt.paths.getAttribute("rel"), 10);
       i2 = markerSeriesIndex(opt.paths);
-      const shared = ttCtx.showOnIntersect ? false : w.config.tooltip.shared;
-      const coincident = coincidentPoints(w, { node: opt.paths });
+      const shared = ttCtx.showOnIntersect ? false : w2.config.tooltip.shared;
+      const coincident = coincidentPoints(w2, { node: opt.paths });
       ttCtx.tooltipLabels.drawSeriesTexts(__spreadValues({
         ttItems: opt.ttItems,
         i: i2,
@@ -28967,14 +29075,14 @@ class Intersect {
       if (e2.type === "mouseup") {
         ttCtx.markerClick(e2, i2, j, coincident);
       }
-      w.interact.capturedSeriesIndex = i2;
-      w.interact.capturedDataPointIndex = j;
-      x = cx;
+      w2.interact.capturedSeriesIndex = i2;
+      w2.interact.capturedDataPointIndex = j;
+      x2 = cx;
       y2 = cy;
-      ttCtx.marker.enlargeCurrentPoint(j, opt.paths, x, y2);
+      ttCtx.marker.enlargeCurrentPoint(j, opt.paths, x2, y2);
     }
     return {
-      x,
+      x: x2,
       y: y2
     };
   }
@@ -28995,10 +29103,10 @@ class Intersect {
   coincidentRows(points, i2, j) {
     var _a;
     if (!points || points.length < 2) return null;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const enabled = (_a = ttCtx.tConfig) == null ? void 0 : _a.enabledOnSeries;
-    const hideEmpty = w.config.tooltip.hideEmptySeries;
+    const hideEmpty = w2.config.tooltip.hideEmptySeries;
     const bySeries = /* @__PURE__ */ new Map();
     for (const p2 of points) {
       const s2 = p2.seriesIndex;
@@ -29014,7 +29122,7 @@ class Intersect {
     if (rows.length === 1 && rows[0].seriesIndex === i2 && rows[0].dataPointIndex === j) {
       return null;
     }
-    return w.config.tooltip.inverseOrder ? rows.reverse() : rows;
+    return w2.config.tooltip.inverseOrder ? rows.reverse() : rows;
   }
   /**
    * The marker a hover is over on a chart that paints its markers to
@@ -29027,11 +29135,11 @@ class Intersect {
    * @returns {{ i: number, j: number, cx: number, cy: number, size: number } | null}
    */
   getPaintedMarker(e2, opt) {
-    const w = this.w;
-    if (!Utils2.isCanvasMarkerChart(w) || (e2 == null ? void 0 : e2.apexPaintedHit)) return null;
-    const plot = Utils2.plotRect(w);
+    const w2 = this.w;
+    if (!Utils2.isCanvasMarkerChart(w2) || (e2 == null ? void 0 : e2.apexPaintedHit)) return null;
+    const plot = Utils2.plotRect(w2);
     const pointer = Utils2.eventPointer(e2, opt);
-    const hit = w.globals.activeRenderer.hitTestMarker(
+    const hit = w2.globals.activeRenderer.hitTestMarker(
       (pointer.x - plot.left) / plot.zoom,
       (pointer.y - plot.top) / plot.zoom
     );
@@ -29052,7 +29160,7 @@ class Intersect {
    */
   handlePaintedMarkerTooltip({ e: e2, opt, marker }) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const { i: i2, j } = marker;
     if (Array.isArray(ttCtx.tConfig.enabledOnSeries) && ttCtx.tConfig.enabledOnSeries.indexOf(i2) < 0) {
@@ -29060,7 +29168,7 @@ class Intersect {
       return;
     }
     (_a = ttCtx.cancelOffMarkHide) == null ? void 0 : _a.call(ttCtx);
-    const coincident = coincidentPoints(w, { i: i2, j });
+    const coincident = coincidentPoints(w2, { i: i2, j });
     ttCtx.tooltipLabels.drawSeriesTexts({
       ttItems: opt.ttItems,
       i: i2,
@@ -29072,8 +29180,8 @@ class Intersect {
     if (e2.type === "mouseup") {
       ttCtx.markerClick(e2, i2, j, coincident);
     }
-    w.interact.capturedSeriesIndex = i2;
-    w.interact.capturedDataPointIndex = j;
+    w2.interact.capturedSeriesIndex = i2;
+    w2.interact.capturedDataPointIndex = j;
     ttCtx.marker.enlargePaintedPoint(
       marker,
       Math.trunc(marker.cx),
@@ -29092,7 +29200,7 @@ class Intersect {
    * @param {any} opt
    */
   leavePaintedMark(e2, opt) {
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const tooltipEl = ttCtx.getElTooltip();
     if (ttCtx.tConfig.interactive && (tooltipEl == null ? void 0 : tooltipEl.classList.contains("apexcharts-active"))) {
@@ -29101,7 +29209,7 @@ class Intersect {
         ttCtx.offMarkHideTimeout = setTimeout(
           () => {
             ttCtx.offMarkHideTimeout = void 0;
-            if (!w.globals.isDestroyed) ttCtx.handleMouseOut(opt);
+            if (!w2.globals.isDestroyed) ttCtx.handleMouseOut(opt);
           },
           ttCtx.interactiveHideDelay(pointer.x, pointer.y)
         );
@@ -29116,11 +29224,11 @@ class Intersect {
   /** @param {{e: any, opt: any}} opts */
   handleBarTooltip({ e: e2, opt }) {
     var _a, _b, _c;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const tooltipEl = ttCtx.getElTooltip();
     let bx = 0;
-    let x = 0;
+    let x2 = 0;
     let y2 = 0;
     let i2 = 0;
     const barXY = this.getBarTooltipXY({
@@ -29137,52 +29245,52 @@ class Intersect {
     }
     i2 = barXY.i;
     const j = barXY.j;
-    if (barXY.byHitTest && Array.isArray(ttCtx.tConfig.enabledOnSeries) && !w.config.tooltip.shared && ttCtx.tConfig.enabledOnSeries.indexOf(i2) < 0) {
+    if (barXY.byHitTest && Array.isArray(ttCtx.tConfig.enabledOnSeries) && !w2.config.tooltip.shared && ttCtx.tConfig.enabledOnSeries.indexOf(i2) < 0) {
       ttCtx.handleMouseOut(opt);
       return;
     }
-    w.interact.capturedSeriesIndex = i2;
-    w.interact.capturedDataPointIndex = j !== null ? j : w.interact.capturedDataPointIndex;
-    if (w.globals.isBarHorizontal && ttCtx.tooltipUtil.hasBars() || !w.config.tooltip.shared) {
-      x = barXY.x;
+    w2.interact.capturedSeriesIndex = i2;
+    w2.interact.capturedDataPointIndex = j !== null ? j : w2.interact.capturedDataPointIndex;
+    if (w2.globals.isBarHorizontal && ttCtx.tooltipUtil.hasBars() || !w2.config.tooltip.shared) {
+      x2 = barXY.x;
       y2 = barXY.y;
-      bx = x;
+      bx = x2;
     }
     if (isNaN(y2)) {
-      y2 = w.globals.svgHeight - ttCtx.tooltipRect.ttHeight;
+      y2 = w2.globals.svgHeight - ttCtx.tooltipRect.ttHeight;
     }
     const ttW = ttCtx.tooltipRect.ttWidth || 0;
-    if (x + ttW > w.layout.gridWidth) {
-      x = x - ttW;
-      if (x < 0) x = Math.max(0, w.layout.gridWidth - ttW);
-    } else if (x < 0) {
-      x = 0;
+    if (x2 + ttW > w2.layout.gridWidth) {
+      x2 = x2 - ttW;
+      if (x2 < 0) x2 = Math.max(0, w2.layout.gridWidth - ttW);
+    } else if (x2 < 0) {
+      x2 = 0;
     }
-    if (Utils2.isFollowCursor(w)) {
+    if (Utils2.isFollowCursor(w2)) {
       const elGrid = ttCtx.getElGrid();
       if (!elGrid) return;
     }
-    if (!w.config.tooltip.shared) {
-      const crosshairX = !w.globals.isBarHorizontal && barXY.barAnchorXInGrid !== null ? barXY.barAnchorXInGrid / Utils2.plotRect(w).zoom : bx;
+    if (!w2.config.tooltip.shared) {
+      const crosshairX = !w2.globals.isBarHorizontal && barXY.barAnchorXInGrid !== null ? barXY.barAnchorXInGrid / Utils2.plotRect(w2).zoom : bx;
       ttCtx.tooltipPosition.moveXCrosshairs(crosshairX);
     }
-    if (!ttCtx.fixedTooltip && (!w.config.tooltip.shared || w.globals.isBarHorizontal && ttCtx.tooltipUtil.hasBars())) {
+    if (!ttCtx.fixedTooltip && (!w2.config.tooltip.shared || w2.globals.isBarHorizontal && ttCtx.tooltipUtil.hasBars())) {
       if (tooltipEl) {
         const ttW2 = ttCtx.tooltipRect.ttWidth || 0;
         const ttH = ttCtx.tooltipRect.ttHeight || 0;
-        const arrowEnabled = !!w.config.tooltip.arrow;
+        const arrowEnabled = !!w2.config.tooltip.arrow;
         const { barAnchorXInGrid, barAnchorYInGrid, barRectInGrid } = barXY;
-        const { left: gridOffsetXInElWrap, top: gridOffsetYInElWrap } = Utils2.plotInWrap(w);
+        const { left: gridOffsetXInElWrap, top: gridOffsetYInElWrap } = Utils2.plotInWrap(w2);
         const plotInElWrap = {
           top: gridOffsetYInElWrap,
-          bottom: gridOffsetYInElWrap + w.layout.gridHeight,
+          bottom: gridOffsetYInElWrap + w2.layout.gridHeight,
           left: gridOffsetXInElWrap,
-          right: gridOffsetXInElWrap + w.layout.gridWidth
+          right: gridOffsetXInElWrap + w2.layout.gridWidth
         };
         let placement;
         let arrowY = null;
         let arrowX = null;
-        let finalX = x + gridOffsetXInElWrap;
+        let finalX = x2 + gridOffsetXInElWrap;
         let finalY = y2 + gridOffsetYInElWrap - ttH / 2;
         const barInElWrap = barRectInGrid && {
           top: barRectInGrid.top + gridOffsetYInElWrap,
@@ -29190,7 +29298,7 @@ class Intersect {
           left: barRectInGrid.left + gridOffsetXInElWrap,
           right: barRectInGrid.right + gridOffsetXInElWrap
         };
-        if (arrowEnabled && w.globals.isBarHorizontal && barInElWrap) {
+        if (arrowEnabled && w2.globals.isBarHorizontal && barInElWrap) {
           const pos = ttCtx.tooltipPosition.placeAroundBar(
             barInElWrap,
             plotInElWrap,
@@ -29204,7 +29312,7 @@ class Intersect {
           arrowY = pos.arrowY;
         } else if (arrowEnabled && barAnchorXInGrid != null && barAnchorYInGrid != null) {
           const barCenterXInElWrap = barAnchorXInGrid + gridOffsetXInElWrap;
-          const gridCenterXInElWrap = gridOffsetXInElWrap + w.layout.gridWidth / 2;
+          const gridCenterXInElWrap = gridOffsetXInElWrap + w2.layout.gridWidth / 2;
           const barLeftInElWrap = ((_b = barRectInGrid == null ? void 0 : barRectInGrid.left) != null ? _b : barAnchorXInGrid) + gridOffsetXInElWrap;
           const barRightInElWrap = ((_c = barRectInGrid == null ? void 0 : barRectInGrid.right) != null ? _c : barAnchorXInGrid) + gridOffsetXInElWrap;
           const rightX = barRightInElWrap + ARROW_TIP_OVERHANG;
@@ -29275,22 +29383,22 @@ class Intersect {
     const wrap = this.w.dom.elWrap.getBoundingClientRect();
     const wrapRight = wrap.width > 0 ? wrap.width : Infinity;
     let room;
-    return (x) => {
+    return (x2) => {
       var _a, _b, _c;
-      if (x < 0 || x + ttWidth > wrapRight) return false;
+      if (x2 < 0 || x2 + ttWidth > wrapRight) return false;
       if (room === void 0) {
         room = (_c = (_b = (_a = this.ttCtx.tooltipPosition).getVisibleRoom) == null ? void 0 : _b.call(_a)) != null ? _c : null;
       }
-      return !room || x >= room.left && x + ttWidth <= room.right;
+      return !room || x2 >= room.left && x2 + ttWidth <= room.right;
     };
   }
   /** @param {{e: any, opt: any}} opts */
   getBarTooltipXY({ e: e2, opt }) {
-    const w = this.w;
+    const w2 = this.w;
     let j = null;
     const ttCtx = this.ttCtx;
     let i2 = 0;
-    let x = 0;
+    let x2 = 0;
     let y2 = 0;
     let barWidth = 0;
     let barHeight = 0;
@@ -29301,12 +29409,12 @@ class Intersect {
     let barRectInGrid = null;
     const hovered = Utils2.hoverTarget(e2);
     const cl = hovered.classList;
-    const mark = Utils2.isCanvasBarChart(w) ? this.getPaintedMark(e2, opt) : this.getViolinMark(e2, opt);
+    const mark = Utils2.isCanvasBarChart(w2) ? this.getPaintedMark(e2, opt) : this.getViolinMark(e2, opt);
     const noHit = !!(mark == null ? void 0 : mark.noHit);
     if (mark && !noHit || cl.contains("apexcharts-bar-area") || cl.contains("apexcharts-candlestick-area") || cl.contains("apexcharts-boxPlot-area") || cl.contains("apexcharts-rangebar-area")) {
       const bar = hovered;
       const barRect = mark ? mark.rect : bar.getBoundingClientRect();
-      const seriesBound = Utils2.plotRect(w);
+      const seriesBound = Utils2.plotRect(w2);
       const bh = barRect.height;
       barHeight = barRect.height;
       const bw = barRect.width;
@@ -29320,7 +29428,7 @@ class Intersect {
       const rectCenterXInGrid = rectLeftInGrid + bw / 2;
       const rectCenterYInGrid = rectTopInGrid + bh / 2;
       barAnchorXInGrid = rectCenterXInGrid;
-      barAnchorYInGrid = w.globals.isBarHorizontal ? rectCenterYInGrid : rectTopInGrid;
+      barAnchorYInGrid = w2.globals.isBarHorizontal ? rectCenterYInGrid : rectTopInGrid;
       barRectInGrid = {
         left: rectLeftInGrid,
         top: rectTopInGrid,
@@ -29332,20 +29440,20 @@ class Intersect {
       i2 = mark ? mark.i : parseInt(bar.parentNode.getAttribute("rel"), 10) - 1;
       const y1 = mark ? mark.y1 : bar.getAttribute("data-range-y1");
       const y22 = mark ? mark.y2 : bar.getAttribute("data-range-y2");
-      if (w.globals.comboCharts && !mark) {
+      if (w2.globals.comboCharts && !mark) {
         i2 = parseInt(bar.parentNode.getAttribute("data:realIndex"), 10);
       }
-      const handleXForColumns = (x2) => {
-        if (w.axisFlags.isXNumeric) {
-          x2 = cx - bw / 2;
+      const handleXForColumns = (x3) => {
+        if (w2.axisFlags.isXNumeric) {
+          x3 = cx - bw / 2;
         } else {
-          if (!w.globals.isBarHorizontal && w.config.chart.type === "rangeBar" && w.config.plotOptions.bar.rangeBarGroupRows) {
-            x2 = cx + bw / 2;
+          if (!w2.globals.isBarHorizontal && w2.config.chart.type === "rangeBar" && w2.config.plotOptions.bar.rangeBarGroupRows) {
+            x3 = cx + bw / 2;
           } else {
-            x2 = cx - ttCtx.dataPointsDividedWidth + bw / 2;
+            x3 = cx - ttCtx.dataPointsDividedWidth + bw / 2;
           }
         }
-        return x2;
+        return x3;
       };
       const handleYForBars = () => {
         return cy - ttCtx.dataPointsDividedHeight + bh / 2 - ttCtx.tooltipRect.ttHeight / 2;
@@ -29356,32 +29464,32 @@ class Intersect {
         j,
         y1: y1 != null ? parseFloat(y1) : null,
         y2: y22 != null ? parseFloat(y22) : null,
-        shared: ttCtx.showOnIntersect ? false : w.config.tooltip.shared,
+        shared: ttCtx.showOnIntersect ? false : w2.config.tooltip.shared,
         e: e2
       });
-      if (Utils2.isFollowCursor(w)) {
-        if (w.globals.isBarHorizontal) {
-          x = clientX - seriesBound.left + 15;
+      if (Utils2.isFollowCursor(w2)) {
+        if (w2.globals.isBarHorizontal) {
+          x2 = clientX - seriesBound.left + 15;
           y2 = handleYForBars();
         } else {
-          x = handleXForColumns(x);
+          x2 = handleXForColumns(x2);
           y2 = e2.clientY - seriesBound.top - ttCtx.tooltipRect.ttHeight / 2 - 15;
         }
       } else {
-        if (w.globals.isBarHorizontal) {
-          x = cx;
-          if (ttCtx.xyRatios && x < ttCtx.xyRatios.baseLineInvertedY) {
-            x = cx - ttCtx.tooltipRect.ttWidth;
+        if (w2.globals.isBarHorizontal) {
+          x2 = cx;
+          if (ttCtx.xyRatios && x2 < ttCtx.xyRatios.baseLineInvertedY) {
+            x2 = cx - ttCtx.tooltipRect.ttWidth;
           }
           y2 = handleYForBars();
         } else {
-          x = handleXForColumns(x);
+          x2 = handleXForColumns(x2);
           y2 = cy;
         }
       }
     }
     return {
-      x,
+      x: x2,
       y: y2,
       barHeight,
       barWidth,
@@ -29422,22 +29530,22 @@ class Intersect {
    */
   getPaintedMark(e2, opt) {
     var _a, _b, _c, _d;
-    const w = this.w;
+    const w2 = this.w;
     const found = this._paintedHit(e2, opt);
     const hit = found == null ? void 0 : found.hit;
-    const cached = hit ? (_b = (_a = w.globals.barCanvasCoords) == null ? void 0 : _a[hit.seriesIndex]) == null ? void 0 : _b[hit.dataPointIndex] : null;
+    const cached = hit ? (_b = (_a = w2.globals.barCanvasCoords) == null ? void 0 : _a[hit.seriesIndex]) == null ? void 0 : _b[hit.dataPointIndex] : null;
     if (!found || !hit || !cached) return { noHit: true };
     const i2 = hit.seriesIndex;
     const j = hit.dataPointIndex;
     if (cached.type === "violin") {
       return this._violinMark(i2, j, null, cached) || { noHit: true };
     }
-    const b = cached.bounds;
-    const box = hit.width != null ? hit : b && {
-      x: b.left,
-      y: b.top,
-      width: b.right - b.left,
-      height: b.bottom - b.top
+    const b2 = cached.bounds;
+    const box = hit.width != null ? hit : b2 && {
+      x: b2.left,
+      y: b2.top,
+      width: b2.right - b2.left,
+      height: b2.bottom - b2.top
     };
     if (!box) return { noHit: true };
     const { plot } = found;
@@ -29445,7 +29553,7 @@ class Intersect {
     const top = plot.top + box.y * plot.zoom;
     const width = box.width * plot.zoom;
     const height = box.height * plot.zoom;
-    const asAttr = (v) => parseInt(String(v), 10);
+    const asAttr = (v2) => parseInt(String(v2), 10);
     return {
       i: i2,
       j,
@@ -29477,10 +29585,10 @@ class Intersect {
    * @returns {{ hit: any, plot: { left: number, top: number, width: number, height: number, zoom: number } } | null}
    */
   _paintedHit(e2, opt) {
-    const w = this.w;
-    const renderer = w.globals.activeRenderer;
+    const w2 = this.w;
+    const renderer = w2.globals.activeRenderer;
     if (!renderer || typeof renderer.hitTest !== "function") return null;
-    const plot = Utils2.plotRect(w);
+    const plot = Utils2.plotRect(w2);
     if (e2 == null ? void 0 : e2.apexPaintedHit) return { hit: e2.apexPaintedHit, plot };
     const pointer = Utils2.eventPointer(e2, opt);
     const hit = renderer.hitTest(
@@ -29505,10 +29613,10 @@ class Intersect {
    */
   getViolinMark(e2, opt) {
     var _a, _b, _c, _d;
-    const w = this.w;
-    if (Utils2.isCanvasViolinChart(w)) {
+    const w2 = this.w;
+    if (Utils2.isCanvasViolinChart(w2)) {
       const hit = (_a = this._paintedHit(e2, opt)) == null ? void 0 : _a.hit;
-      const cached = hit ? (_c = (_b = w.globals.barCanvasCoords) == null ? void 0 : _b[hit.seriesIndex]) == null ? void 0 : _c[hit.dataPointIndex] : null;
+      const cached = hit ? (_c = (_b = w2.globals.barCanvasCoords) == null ? void 0 : _b[hit.seriesIndex]) == null ? void 0 : _c[hit.dataPointIndex] : null;
       if (!cached) return { noHit: true };
       if (cached.type !== "violin") return null;
       return this._violinMark(hit.seriesIndex, hit.dataPointIndex, null, cached);
@@ -29570,31 +29678,31 @@ class Intersect {
    */
   violinGlyphRect(i2, j, seriesEl = null) {
     var _a, _b, _c;
-    const w = this.w;
+    const w2 = this.w;
     let left = Infinity;
     let top = Infinity;
     let right = -Infinity;
     let bottom = -Infinity;
-    const grow = (l2, t2, r2, b2) => {
+    const grow = (l2, t2, r2, b3) => {
       left = Math.min(left, l2);
       top = Math.min(top, t2);
       right = Math.max(right, r2);
-      bottom = Math.max(bottom, b2);
+      bottom = Math.max(bottom, b3);
     };
-    const b = Utils2.isCanvasViolinChart(w) ? (
+    const b2 = Utils2.isCanvasViolinChart(w2) ? (
       /** @type {any} */
-      (_c = (_b = (_a = w.globals.barCanvasCoords) == null ? void 0 : _a[i2]) == null ? void 0 : _b[j]) == null ? void 0 : _c.bounds
+      (_c = (_b = (_a = w2.globals.barCanvasCoords) == null ? void 0 : _a[i2]) == null ? void 0 : _b[j]) == null ? void 0 : _c.bounds
     ) : null;
-    if (b) {
-      const plot = Utils2.plotRect(w);
+    if (b2) {
+      const plot = Utils2.plotRect(w2);
       grow(
-        plot.left + b.left * plot.zoom,
-        plot.top + b.top * plot.zoom,
-        plot.left + b.right * plot.zoom,
-        plot.top + b.bottom * plot.zoom
+        plot.left + b2.left * plot.zoom,
+        plot.top + b2.top * plot.zoom,
+        plot.left + b2.right * plot.zoom,
+        plot.top + b2.bottom * plot.zoom
       );
     }
-    const group = seriesEl || w.dom.baseEl.querySelector(
+    const group = seriesEl || w2.dom.baseEl.querySelector(
       `.apexcharts-violin-series .apexcharts-series[data\\:realIndex='${i2}']`
     );
     const marks = group ? group.querySelectorAll(
@@ -29621,14 +29729,14 @@ class AxesTooltip {
    * @memberof Tooltip
    **/
   drawXaxisTooltip() {
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
-    const isBottom = w.config.xaxis.position === "bottom";
-    ttCtx.xaxisOffY = isBottom ? w.layout.gridHeight + 1 : -w.layout.xAxisHeight - w.config.xaxis.axisTicks.height + 3;
+    const isBottom = w2.config.xaxis.position === "bottom";
+    ttCtx.xaxisOffY = isBottom ? w2.layout.gridHeight + 1 : -w2.layout.xAxisHeight - w2.config.xaxis.axisTicks.height + 3;
     const tooltipCssClass = isBottom ? "apexcharts-xaxistooltip apexcharts-xaxistooltip-bottom" : "apexcharts-xaxistooltip apexcharts-xaxistooltip-top";
-    const renderTo = w.dom.elWrap;
+    const renderTo = w2.dom.elWrap;
     if (ttCtx.isXAxisTooltipEnabled) {
-      const xaxisTooltip = w.dom.baseEl.querySelector(
+      const xaxisTooltip = w2.dom.baseEl.querySelector(
         ".apexcharts-xaxistooltip"
       );
       if (xaxisTooltip === null) {
@@ -29638,7 +29746,7 @@ class AxesTooltip {
         );
         ttCtx.xaxisTooltip.setAttribute(
           "class",
-          tooltipCssClass + " apexcharts-theme-" + w.config.tooltip.theme
+          tooltipCssClass + " apexcharts-theme-" + w2.config.tooltip.theme
         );
         renderTo.appendChild(ttCtx.xaxisTooltip);
         ttCtx.xaxisTooltipText = BrowserAPIs.createElementNS(
@@ -29646,8 +29754,8 @@ class AxesTooltip {
           "div"
         );
         ttCtx.xaxisTooltipText.classList.add("apexcharts-xaxistooltip-text");
-        ttCtx.xaxisTooltipText.style.fontFamily = w.config.xaxis.tooltip.style.fontFamily || w.config.chart.fontFamily;
-        ttCtx.xaxisTooltipText.style.fontSize = w.config.xaxis.tooltip.style.fontSize;
+        ttCtx.xaxisTooltipText.style.fontFamily = w2.config.xaxis.tooltip.style.fontFamily || w2.config.chart.fontFamily;
+        ttCtx.xaxisTooltipText.style.fontSize = w2.config.xaxis.tooltip.style.fontSize;
         ttCtx.xaxisTooltip.appendChild(ttCtx.xaxisTooltipText);
       }
     }
@@ -29657,15 +29765,15 @@ class AxesTooltip {
    * @memberof Tooltip
    **/
   drawYaxisTooltip() {
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
-    for (let i2 = 0; i2 < w.config.yaxis.length; i2++) {
+    for (let i2 = 0; i2 < w2.config.yaxis.length; i2++) {
       if (!ttCtx.yaxisTooltips[i2]) continue;
-      const isRight = w.config.yaxis[i2].opposite || w.config.yaxis[i2].crosshairs.opposite;
-      ttCtx.yaxisOffX = isRight ? w.layout.gridWidth + 1 : 1;
+      const isRight = w2.config.yaxis[i2].opposite || w2.config.yaxis[i2].crosshairs.opposite;
+      ttCtx.yaxisOffX = isRight ? w2.layout.gridWidth + 1 : 1;
       const tooltipCssClass = isRight ? `apexcharts-yaxistooltip apexcharts-yaxistooltip-${i2} apexcharts-yaxistooltip-right` : `apexcharts-yaxistooltip apexcharts-yaxistooltip-${i2} apexcharts-yaxistooltip-left`;
-      const renderTo = w.dom.elWrap;
-      const yaxisTooltip = w.dom.baseEl.querySelector(
+      const renderTo = w2.dom.elWrap;
+      const yaxisTooltip = w2.dom.baseEl.querySelector(
         `.apexcharts-yaxistooltip.apexcharts-yaxistooltip-${i2}`
       );
       if (yaxisTooltip === null) {
@@ -29675,7 +29783,7 @@ class AxesTooltip {
         );
         ttCtx.yaxisTooltip.setAttribute(
           "class",
-          tooltipCssClass + " apexcharts-theme-" + w.config.tooltip.theme
+          tooltipCssClass + " apexcharts-theme-" + w2.config.tooltip.theme
         );
         renderTo.appendChild(ttCtx.yaxisTooltip);
         (ttCtx.yaxisTooltipText || (ttCtx.yaxisTooltipText = []))[i2] = BrowserAPIs.createElementNS("http://www.w3.org/1999/xhtml", "div");
@@ -29694,19 +29802,19 @@ class AxesTooltip {
    **/
   setXCrosshairWidth() {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
     const xcrosshairs = ttCtx.getElXCrosshairs();
-    const cfg = w.config.xaxis.crosshairs.width;
+    const cfg = w2.config.xaxis.crosshairs.width;
     let width = parseInt(cfg, 10);
     if (cfg === "tickWidth") {
-      width = w.layout.gridWidth / w.labelData.labels.length;
+      width = w2.layout.gridWidth / w2.labelData.labels.length;
     } else if (cfg === "barWidth") {
-      const bar = w.dom.baseEl.querySelector(".apexcharts-bar-area");
+      const bar = w2.dom.baseEl.querySelector(".apexcharts-bar-area");
       width = bar ? parseFloat((_a = bar.getAttribute("barWidth")) != null ? _a : "0") : 1;
     }
     ttCtx.xcrosshairsWidth = Number.isFinite(width) ? width : 1;
-    if (w.globals.isBarHorizontal) {
+    if (w2.globals.isBarHorizontal) {
       ttCtx.xcrosshairsWidth = 0;
     }
     if (xcrosshairs !== null && ttCtx.xcrosshairsWidth > 0) {
@@ -29714,10 +29822,10 @@ class AxesTooltip {
     }
   }
   handleYCrosshair() {
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = this.ttCtx;
-    ttCtx.ycrosshairs = w.dom.baseEl.querySelector(".apexcharts-ycrosshairs");
-    ttCtx.ycrosshairsHidden = w.dom.baseEl.querySelector(
+    ttCtx.ycrosshairs = w2.dom.baseEl.querySelector(".apexcharts-ycrosshairs");
+    ttCtx.ycrosshairsHidden = w2.dom.baseEl.querySelector(
       ".apexcharts-ycrosshairs-hidden"
     );
   }
@@ -29727,26 +29835,26 @@ class AxesTooltip {
    */
   drawYaxisTooltipText(index, clientY) {
     const ttCtx = this.ttCtx;
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     const yAxisSeriesArr = gl.seriesYAxisMap[index];
     if (ttCtx.yaxisTooltips[index] && yAxisSeriesArr.length > 0) {
-      const lbFormatter = w.formatters.yLabelFormatters[index];
+      const lbFormatter = w2.formatters.yLabelFormatters[index];
       const elGrid = ttCtx.getElGrid();
       if (!elGrid) return;
-      const seriesBound = Utils2.plotRect(w);
+      const seriesBound = Utils2.plotRect(w2);
       const seriesIndex = yAxisSeriesArr[0];
-      const yaxis = w.config.yaxis[index];
+      const yaxis = w2.config.yaxis[index];
       const min = gl.minYArr[seriesIndex];
       const max = gl.maxYArr[seriesIndex];
       const hoverY = (clientY - seriesBound.top) / seriesBound.zoom;
-      const frac = yaxis.reversed ? hoverY / w.layout.gridHeight : 1 - hoverY / w.layout.gridHeight;
+      const frac = yaxis.reversed ? hoverY / w2.layout.gridHeight : 1 - hoverY / w2.layout.gridHeight;
       let val = min + frac * (max - min);
       if (yaxis.logarithmic) {
-        const b = yaxis.logBase;
-        const lo = min === 0 ? -1 : Math.log(min) / Math.log(b);
-        const hi = max === 0 ? 0 : Math.log(max) / Math.log(b);
-        val = Math.pow(b, lo + frac * (hi - lo));
+        const b2 = yaxis.logBase;
+        const lo = min === 0 ? -1 : Math.log(min) / Math.log(b2);
+        const hi = max === 0 ? 0 : Math.log(max) / Math.log(b2);
+        val = Math.pow(b2, lo + frac * (hi - lo));
       }
       ttCtx.tooltipPosition.moveYCrosshairs(hoverY);
       ttCtx.yaxisTooltipText[index].innerHTML = lbFormatter(val);
@@ -29754,8 +29862,8 @@ class AxesTooltip {
     }
   }
 }
-function legendItemNames(w) {
-  const cnf = w.config;
+function legendItemNames(w2) {
+  const cnf = w2.config;
   if (cnf.legend.customLegendItems.length) return cnf.legend.customLegendItems;
   if (cnf.chart.type === "heatmap") {
     return cnf.plotOptions.heatmap.colorScale.ranges.map(
@@ -29763,26 +29871,26 @@ function legendItemNames(w) {
     );
   }
   if (cnf.chart.type === "bar" && cnf.plotOptions.bar.distributed && cnf.series.length === 1) {
-    return w.labelData.labels.slice();
+    return w2.labelData.labels.slice();
   }
-  return w.seriesData.seriesNames;
+  return w2.seriesData.seriesNames;
 }
 function nameSpellings(name2) {
   const s2 = String(name2 != null ? name2 : "");
   const forms = Array.isArray(name2) ? [s2, name2.join(" ")] : [s2];
-  return [...new Set(forms.concat(forms.map((f2) => f2.trim())))].filter((f2) => f2 !== "").sort((a2, b) => b.length - a2.length);
+  return [...new Set(forms.concat(forms.map((f2) => f2.trim())))].filter((f2) => f2 !== "").sort((a2, b2) => b2.length - a2.length);
 }
 function legendHtml(out, name2, ...more) {
   var _a;
   const shown = String((_a = Array.isArray(out) ? out.join(" ") : out) != null ? _a : "");
   const forms = [
     ...new Set([name2, ...more].flatMap((n2) => nameSpellings(n2)))
-  ].sort((a2, b) => b.length - a2.length);
-  const re2 = forms.length ? new RegExp(
+  ].sort((a2, b2) => b2.length - a2.length);
+  const re = forms.length ? new RegExp(
     forms.map((f2) => f2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
     "g"
   ) : null;
-  if (!/[<&]/.test(re2 ? shown.replace(re2, "") : shown)) return null;
+  if (!/[<&]/.test(re ? shown.replace(re, "") : shown)) return null;
   const risky = forms.filter((f2) => /<[a-zA-Z/!?]/.test(f2));
   if (!risky.length) return shown;
   const esc = new RegExp(
@@ -29805,22 +29913,22 @@ const INTERACTIVE_TOOLTIP_HIDE_DELAY = 150;
 const SLOW_POINTER_SPEED = 0.2;
 const INTERACTIVE_TRAVEL_ALLOWANCE_MAX = 600;
 const INTERACTIVE_REACH_SLACK = 24;
-const valueAsInput = (v) => Array.isArray(v) || typeof v === "string" && (v.trim() === "" || !Number.isFinite(Number(v))) ? textAsHtml(v) : v;
+const valueAsInput = (v2) => Array.isArray(v2) || typeof v2 === "string" && (v2.trim() === "" || !Number.isFinite(Number(v2))) ? textAsHtml(v2) : v2;
 function unitDatumAsInput(datum) {
   if (!datum || typeof datum !== "object" || Array.isArray(datum)) {
     return valueAsInput(datum);
   }
   const given = {};
   for (const k of ["value", "y"]) {
-    const v = valueAsInput(datum[k]);
-    if (v !== datum[k]) given[k] = v;
+    const v2 = valueAsInput(datum[k]);
+    if (v2 !== datum[k]) given[k] = v2;
   }
   return Object.keys(given).length ? __spreadValues(__spreadValues({}, datum), given) : datum;
 }
-function legendRawNames(w, names) {
+function legendRawNames(w2, names) {
   var _a;
-  return [.../* @__PURE__ */ new Set([...names, ...(_a = w.seriesData.seriesNames) != null ? _a : []])].filter(
-    (v) => v != null
+  return [.../* @__PURE__ */ new Set([...names, ...(_a = w2.seriesData.seriesNames) != null ? _a : []])].filter(
+    (v2) => v2 != null
   );
 }
 class Tooltip {
@@ -29828,8 +29936,8 @@ class Tooltip {
    * @param {import('../../types/internal').ChartStateW} w
    * @param {import('../../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.tooltipUtil = new Utils2(this);
     this.tooltipLabels = new Labels(this);
@@ -29853,7 +29961,7 @@ class Tooltip {
     this.ycrosshairs = null;
     this.ycrosshairsHidden = null;
     this.e = null;
-    this.isBarShared = !w.globals.isBarHorizontal && this.tConfig.shared;
+    this.isBarShared = !w2.globals.isBarHorizontal && this.tConfig.shared;
     this.lastHoverTime = Date.now();
     this.xyRatios = null;
     this.isXAxisTooltipEnabled = false;
@@ -29981,9 +30089,9 @@ class Tooltip {
    * @returns {(HTMLElement | null)[]}
    */
   getYaxisTTEls() {
-    const w = this.w;
-    return this.yaxisTTEls || (this.yaxisTTEls = w.config.yaxis.map(
-      (_, i2) => w.dom.baseEl.querySelector(`.apexcharts-yaxistooltip-${i2}`)
+    const w2 = this.w;
+    return this.yaxisTTEls || (this.yaxisTTEls = w2.config.yaxis.map(
+      (_2, i2) => w2.dom.baseEl.querySelector(`.apexcharts-yaxistooltip-${i2}`)
     ));
   }
   getElGrid() {
@@ -29994,29 +30102,29 @@ class Tooltip {
    */
   drawTooltip(xyRatios) {
     var _a, _b, _c, _d;
-    const w = this.w;
+    const w2 = this.w;
     this.xyRatios = xyRatios;
     this.showOnIntersect = this.tConfig.intersect;
     this.showTooltipTitle = this.tConfig.x.show;
     this.fixedTooltip = this.tConfig.fixed.enabled;
-    this.isBarShared = !w.globals.isBarHorizontal && this.tConfig.shared;
+    this.isBarShared = !w2.globals.isBarHorizontal && this.tConfig.shared;
     const boxVisible = this.tConfig.visible !== false;
-    this.isXAxisTooltipEnabled = boxVisible && w.config.xaxis.tooltip.enabled && w.globals.axisCharts;
-    this.yaxisTooltips = w.config.yaxis.map((y2) => {
-      return boxVisible && y2.show && y2.tooltip.enabled && w.globals.axisCharts ? true : false;
+    this.isXAxisTooltipEnabled = boxVisible && w2.config.xaxis.tooltip.enabled && w2.globals.axisCharts;
+    this.yaxisTooltips = w2.config.yaxis.map((y2) => {
+      return boxVisible && y2.show && y2.tooltip.enabled && w2.globals.axisCharts ? true : false;
     });
     this.allTooltipSeriesGroups = [];
     this.yaxisTTEls = null;
     this.hoverBars = [];
     this._facts = null;
     this.legendKey = null;
-    if (!w.globals.axisCharts) {
+    if (!w2.globals.axisCharts) {
       this.showTooltipTitle = false;
     }
     const wasOpen = !!this.pendingReplay || !!((_a = this._elTooltipCache) == null ? void 0 : _a.classList.contains("apexcharts-active"));
     this.pendingReplay = null;
     let tooltipEl = this.getElTooltip();
-    const keep = (tooltipEl == null ? void 0 : tooltipEl.parentNode) === w.dom.elWrap && ((_c = (_b = this.ttItems) == null ? void 0 : _b[0]) == null ? void 0 : _c.parentNode) === tooltipEl;
+    const keep = (tooltipEl == null ? void 0 : tooltipEl.parentNode) === w2.dom.elWrap && ((_c = (_b = this.ttItems) == null ? void 0 : _b[0]) == null ? void 0 : _c.parentNode) === tooltipEl;
     if (!keep) {
       tooltipEl == null ? void 0 : tooltipEl.remove();
       this.tooltipTitle = null;
@@ -30040,7 +30148,7 @@ class Tooltip {
           () => {
             clearTimeout(this.interactiveHideTimeout);
             this.handleMouseOut({ tooltipEl });
-            if (w.config.chart.group) {
+            if (w2.config.chart.group) {
               this.ctx.getGroupedCharts().forEach((ch) => {
                 const el = this.getElTooltip(ch);
                 if (el) ch.w.globals.tooltip.handleMouseOut({ tooltipEl: el });
@@ -30050,9 +30158,9 @@ class Tooltip {
           { passive: true }
         );
       }
-      if (w.config.tooltip.cssClass) {
+      if (w2.config.tooltip.cssClass) {
         tooltipEl.classList.add(
-          ...String(w.config.tooltip.cssClass).split(/\s+/).filter(Boolean)
+          ...String(w2.config.tooltip.cssClass).split(/\s+/).filter(Boolean)
         );
       }
       tooltipEl.classList.add(
@@ -30063,7 +30171,7 @@ class Tooltip {
       }
       if (this.tConfig.compact) {
         tooltipEl.classList.add("apexcharts-tooltip-compact");
-        if (w.config.series.length === 1) {
+        if (w2.config.series.length === 1) {
           tooltipEl.classList.add("apexcharts-tooltip-value-only");
         }
       }
@@ -30073,8 +30181,8 @@ class Tooltip {
           this.tConfig.style.background
         );
       }
-      const isSharedMulti = this.tConfig.shared && w.config.series.length > 1 && !w.globals.isBarHorizontal && w.config.chart.type !== "heatmap";
-      const shouldDrawArrow = this.tConfig.arrow && !Utils2.isFollowCursor(this.w) && !this.tConfig.fixed.enabled && !isSharedMulti && !this.tConfig.fillSeriesColor && w.globals.axisCharts;
+      const isSharedMulti = this.tConfig.shared && w2.config.series.length > 1 && !w2.globals.isBarHorizontal && w2.config.chart.type !== "heatmap";
+      const shouldDrawArrow = this.tConfig.arrow && !Utils2.isFollowCursor(this.w) && !this.tConfig.fixed.enabled && !isSharedMulti && !this.tConfig.fillSeriesColor && w2.globals.axisCharts;
       if (shouldDrawArrow) {
         const arrowEl = BrowserAPIs.createElementNS(
           "http://www.w3.org/1999/xhtml",
@@ -30083,17 +30191,17 @@ class Tooltip {
         arrowEl.classList.add("apexcharts-tooltip-arrow");
         tooltipEl.appendChild(arrowEl);
       }
-      if (w.config.chart.accessibility.enabled && w.config.chart.accessibility.announcements.enabled) {
+      if (w2.config.chart.accessibility.enabled && w2.config.chart.accessibility.announcements.enabled) {
         tooltipEl.setAttribute("role", "tooltip");
         tooltipEl.setAttribute("aria-live", "polite");
         tooltipEl.setAttribute("aria-atomic", "true");
         tooltipEl.setAttribute("aria-hidden", "true");
       }
-      w.dom.elWrap.appendChild(tooltipEl);
+      w2.dom.elWrap.appendChild(tooltipEl);
     }
     tooltipEl.style.display = boxVisible ? "" : "none";
     tooltipEl.classList.toggle("apexcharts-tooltip-hidden", !boxVisible);
-    if (w.globals.axisCharts) {
+    if (w2.globals.axisCharts) {
       this.axesTooltip.drawXaxisTooltip();
       this.axesTooltip.drawYaxisTooltip();
       this.axesTooltip.setXCrosshairWidth();
@@ -30101,20 +30209,20 @@ class Tooltip {
       const xAxis = new XAxis(this.w, this.ctx, void 0);
       this.xAxisTicksPositions = xAxis.getXAxisTicksPositions();
     }
-    if ((w.globals.comboCharts || this.tConfig.intersect || w.config.chart.type === "rangeBar") && !this.tConfig.shared) {
+    if ((w2.globals.comboCharts || this.tConfig.intersect || w2.config.chart.type === "rangeBar") && !this.tConfig.shared) {
       this.showOnIntersect = true;
     }
-    if (w.config.markers.size === 0 || w.globals.markers.largestSize === 0 || // batched markers have no per-point node to enlarge, so the hover dot is
+    if (w2.config.markers.size === 0 || w2.globals.markers.largestSize === 0 || // batched markers have no per-point node to enlarge, so the hover dot is
     // served by the same single marker a markers.size: 0 chart uses
-    w.globals.markers.batched) {
+    w2.globals.markers.batched) {
       this.marker.drawDynamicPoints();
     }
-    if (w.globals.collapsedSeries.length === w.seriesData.series.length) return;
-    this.dataPointsDividedHeight = w.layout.gridHeight / w.globals.dataPoints;
-    this.dataPointsDividedWidth = w.layout.gridWidth / w.globals.dataPoints;
-    let ttItemsCnt = w.seriesData.series.length;
-    if (w.globals.xyCharts || w.globals.comboCharts) {
-      ttItemsCnt = this.tConfig.shared && !this.showOnIntersect ? w.seriesData.series.length : 1;
+    if (w2.globals.collapsedSeries.length === w2.seriesData.series.length) return;
+    this.dataPointsDividedHeight = w2.layout.gridHeight / w2.globals.dataPoints;
+    this.dataPointsDividedWidth = w2.layout.gridWidth / w2.globals.dataPoints;
+    let ttItemsCnt = w2.seriesData.series.length;
+    if (w2.globals.xyCharts || w2.globals.comboCharts) {
+      ttItemsCnt = this.tConfig.shared && !this.showOnIntersect ? w2.seriesData.series.length : 1;
     }
     if (!keep) {
       if (this.showTooltipTitle) {
@@ -30123,16 +30231,16 @@ class Tooltip {
           "div"
         );
         this.tooltipTitle.classList.add("apexcharts-tooltip-title");
-        this.tooltipTitle.style.fontFamily = this.tConfig.style.fontFamily || w.config.chart.fontFamily;
+        this.tooltipTitle.style.fontFamily = this.tConfig.style.fontFamily || w2.config.chart.fontFamily;
         this.tooltipTitle.style.fontSize = this.tConfig.style.fontSize;
         tooltipEl.appendChild(this.tooltipTitle);
       }
       this.ttItems = this.createTTElements(ttItemsCnt);
     }
-    this.legendLabels = w.dom.baseEl.querySelectorAll(".apexcharts-legend-text");
+    this.legendLabels = w2.dom.baseEl.querySelectorAll(".apexcharts-legend-text");
     this.addSVGEvents();
     if (wasOpen) {
-      if (/move|mouseup/.test((_d = this.e) == null ? void 0 : _d.type) && !w.config.chart.group && // the pointer's, or any kept box on a plot-wide listener; one the
+      if (/move|mouseup/.test((_d = this.e) == null ? void 0 : _d.type) && !w2.config.chart.group && // the pointer's, or any kept box on a plot-wide listener; one the
       // keyboard opened over marks has no pointer to look under, and closes
       (this.pointerDriven || keep && this.hoverAreaListeners[0])) {
         const show = () => {
@@ -30152,20 +30260,20 @@ class Tooltip {
         const token = this.pendingReplay = {};
         let n2 = 600;
         const land = () => {
-          if (this.pendingReplay !== token || w.globals.isDestroyed) return;
-          if (stillMoving(w) && n2-- && typeof requestAnimationFrame == "function")
+          if (this.pendingReplay !== token || w2.globals.isDestroyed) return;
+          if (stillMoving(w2) && n2-- && typeof requestAnimationFrame == "function")
             requestAnimationFrame(land);
           else {
             this.pendingReplay = null;
             if (!show()) this.handleMouseOut({ tooltipEl });
           }
         };
-        w.dom.baseEl.classList.remove("apexcharts-tooltip-active");
+        w2.dom.baseEl.classList.remove("apexcharts-tooltip-active");
         land();
         if (this.pendingReplay === token) {
           show();
           this.marker.resetPointsSize();
-          w.dom.baseEl.classList.remove("apexcharts-tooltip-active");
+          w2.dom.baseEl.classList.remove("apexcharts-tooltip-active");
         }
       } else if (keep) this.handleMouseOut({ tooltipEl });
     }
@@ -30195,8 +30303,8 @@ class Tooltip {
     );
     if (typeof root.elementsFromPoint !== "function") return h2 ? h2.opt : null;
     const svg = this.w.dom.Paper.node;
-    const { x, y: y2 } = Utils2.eventPointer(e2);
-    const hit = root.elementsFromPoint(x, y2).find((el) => svg.contains(el));
+    const { x: x2, y: y2 } = Utils2.eventPointer(e2);
+    const hit = root.elementsFromPoint(x2, y2).find((el) => svg.contains(el));
     if (!hit) return null;
     if (h2) {
       e2.apexHoverTarget = hit;
@@ -30232,7 +30340,7 @@ class Tooltip {
    * @returns {HTMLElement}
    */
   createTTElement(i2, ttItemsCnt) {
-    const w = this.w;
+    const w2 = this.w;
     const gTxt = BrowserAPIs.createElementNS(
       "http://www.w3.org/1999/xhtml",
       "div"
@@ -30242,19 +30350,19 @@ class Tooltip {
       `apexcharts-tooltip-series-group-${i2}`
     );
     gTxt.style.order = String(
-      w.config.tooltip.inverseOrder ? ttItemsCnt - i2 : i2 + 1
+      w2.config.tooltip.inverseOrder ? ttItemsCnt - i2 : i2 + 1
     );
     const point = BrowserAPIs.createElementNS(
       "http://www.w3.org/1999/xhtml",
       "span"
     );
     point.classList.add("apexcharts-tooltip-marker");
-    if (w.config.tooltip.fillSeriesColor) {
-      point.style.backgroundColor = w.globals.colors[i2];
+    if (w2.config.tooltip.fillSeriesColor) {
+      point.style.backgroundColor = w2.globals.colors[i2];
     } else {
-      point.style.color = w.globals.colors[i2];
+      point.style.color = w2.globals.colors[i2];
     }
-    const mShape = w.config.markers.shape;
+    const mShape = w2.config.markers.shape;
     let shape = mShape;
     if (Array.isArray(mShape)) {
       shape = mShape[i2];
@@ -30267,7 +30375,7 @@ class Tooltip {
       "div"
     );
     gYZ.classList.add("apexcharts-tooltip-text");
-    gYZ.style.fontFamily = this.tConfig.style.fontFamily || w.config.chart.fontFamily;
+    gYZ.style.fontFamily = this.tConfig.style.fontFamily || w2.config.chart.fontFamily;
     gYZ.style.fontSize = this.tConfig.style.fontSize;
     const refs = { marker: point, text: gYZ };
     ["y", "goals", "z"].forEach((g2) => {
@@ -30300,15 +30408,15 @@ class Tooltip {
     );
   }
   addSVGEvents() {
-    const w = this.w;
-    const type = w.config.chart.type;
+    const w2 = this.w;
+    const type = w2.config.chart.type;
     this.detachHoverAreaListeners();
     const tooltipEl = this.getElTooltip();
     if (!tooltipEl) return;
     const commonBar = !!(type === "bar" || type === "candlestick" || type === "boxPlot" || type === "violin" || type === "rangeBar");
     const chartWithmarkers = type === "area" || type === "line" || type === "scatter" || type === "bubble" || type === "radar";
-    const isPolarMarkerChart = chartWithmarkers && !w.globals.xyCharts;
-    const hoverArea = w.dom.Paper.node;
+    const isPolarMarkerChart = chartWithmarkers && !w2.globals.xyCharts;
+    const hoverArea = w2.dom.Paper.node;
     const elGrid = this.getElGrid();
     const seriesHoverParams = {
       hoverArea,
@@ -30316,26 +30424,26 @@ class Tooltip {
       tooltipEl,
       ttItems: this.ttItems
     };
-    const validSharedChartTypes = w.globals.xyCharts && !this.showOnIntersect || w.globals.comboCharts && !this.showOnIntersect || commonBar && this.tooltipUtil.hasBars() && this.tConfig.shared;
+    const validSharedChartTypes = w2.globals.xyCharts && !this.showOnIntersect || w2.globals.comboCharts && !this.showOnIntersect || commonBar && this.tooltipUtil.hasBars() && this.tConfig.shared;
     if (validSharedChartTypes) {
       this.addPathsEventListeners([hoverArea], seriesHoverParams);
-    } else if (Utils2.isCanvasBarChart(w)) {
+    } else if (Utils2.isCanvasBarChart(w2)) {
       this.addPathsEventListeners([hoverArea], seriesHoverParams);
-    } else if (chartWithmarkers && this.showOnIntersect && Utils2.isCanvasMarkerChart(w)) {
+    } else if (chartWithmarkers && this.showOnIntersect && Utils2.isCanvasMarkerChart(w2)) {
       this.addPathsEventListeners([hoverArea], seriesHoverParams);
-    } else if (commonBar && !w.globals.comboCharts || chartWithmarkers && this.showOnIntersect || isPolarMarkerChart) {
+    } else if (commonBar && !w2.globals.comboCharts || chartWithmarkers && this.showOnIntersect || isPolarMarkerChart) {
       this.addDatapointEventsListeners(seriesHoverParams);
-    } else if (type === "heatmap" && w.globals.activeRenderer && w.globals.activeRenderer.kind === "canvas") {
+    } else if (type === "heatmap" && w2.globals.activeRenderer && w2.globals.activeRenderer.kind === "canvas") {
       this.addPathsEventListeners([hoverArea], seriesHoverParams);
-    } else if (!w.globals.axisCharts || type === "heatmap" || type === "treemap") {
-      const seriesAll = w.dom.baseEl.querySelectorAll(".apexcharts-series");
+    } else if (!w2.globals.axisCharts || type === "heatmap" || type === "treemap") {
+      const seriesAll = w2.dom.baseEl.querySelectorAll(".apexcharts-series");
       this.addPathsEventListeners(seriesAll, seriesHoverParams);
-      if (type === "unit" && w.globals.unitHoleHit) {
+      if (type === "unit" && w2.globals.unitHoleHit) {
         this.addUnitHoleListeners(hoverArea, seriesHoverParams);
       }
     }
     if (this.showOnIntersect) {
-      const lineAreaPoints = w.dom.baseEl.querySelectorAll(
+      const lineAreaPoints = w2.dom.baseEl.querySelectorAll(
         ".apexcharts-line-series .apexcharts-marker, .apexcharts-area-series .apexcharts-marker"
       );
       if (lineAreaPoints.length > 0) {
@@ -30395,24 +30503,24 @@ class Tooltip {
     this.offMarkHideTimeout = void 0;
   }
   drawFixedTooltipRect() {
-    const w = this.w;
+    const w2 = this.w;
     const tooltipEl = this.getElTooltip();
     if (!tooltipEl) return { x: 0, y: 0, ttWidth: 0, ttHeight: 0 };
     const tooltipRect = tooltipEl.getBoundingClientRect();
     const ttWidth = tooltipRect.width + 10;
     const ttHeight = tooltipRect.height + 10;
-    let x = this.tConfig.fixed.offsetX;
+    let x2 = this.tConfig.fixed.offsetX;
     let y2 = this.tConfig.fixed.offsetY;
     const fixed = this.tConfig.fixed.position.toLowerCase();
     if (fixed.indexOf("right") > -1) {
-      x = x + w.globals.svgWidth - ttWidth + 10;
+      x2 = x2 + w2.globals.svgWidth - ttWidth + 10;
     }
     if (fixed.indexOf("bottom") > -1) {
-      y2 = y2 + w.globals.svgHeight - ttHeight - 10;
+      y2 = y2 + w2.globals.svgHeight - ttHeight - 10;
     }
-    this.tooltipPosition.applyTooltipPosition(tooltipEl, { x, y: y2 });
+    this.tooltipPosition.applyTooltipPosition(tooltipEl, { x: x2, y: y2 });
     return {
-      x,
+      x: x2,
       y: y2,
       ttWidth,
       ttHeight
@@ -30422,8 +30530,8 @@ class Tooltip {
    * @param {Record<string, any>} seriesHoverParams
    */
   addDatapointEventsListeners(seriesHoverParams) {
-    const w = this.w;
-    const points = w.dom.baseEl.querySelectorAll(
+    const w2 = this.w;
+    const points = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-series-markers .apexcharts-marker, .apexcharts-bar-area, .apexcharts-candlestick-area, .apexcharts-boxPlot-area, .apexcharts-violin-area, .apexcharts-rangebar-area"
     );
     this.addPathsEventListeners(points, seriesHoverParams);
@@ -30609,16 +30717,16 @@ class Tooltip {
     if (this.w.globals.isDestroyed) return;
     this.lastHoverTime = Date.now();
     let chartGroups = [];
-    const w = this.w;
+    const w2 = this.w;
     const isCfMember = (chart) => {
       var _a2, _b, _c;
       const link = (_c = (_b = (_a2 = chart == null ? void 0 : chart.w) == null ? void 0 : _a2.config) == null ? void 0 : _b.chart) == null ? void 0 : _c.link;
       return !!(link && typeof link.dimension === "function");
     };
-    if (w.config.chart.group && !isCfMember(this.ctx)) {
+    if (w2.config.chart.group && !isCfMember(this.ctx)) {
       chartGroups = this.ctx.getSyncedCharts().filter((ch) => !isCfMember(ch));
     }
-    if (w.globals.axisCharts && (w.globals.minX === -Infinity && w.globals.maxX === Infinity || w.globals.dataPoints === 0)) {
+    if (w2.globals.axisCharts && (w2.globals.minX === -Infinity && w2.globals.maxX === Infinity || w2.globals.dataPoints === 0)) {
       return;
     }
     if (chartGroups.length) {
@@ -30645,7 +30753,7 @@ class Tooltip {
         }
         e2 = out;
       }
-      const sourceRect = opt.elGrid ? Utils2.plotRect(w) : null;
+      const sourceRect = opt.elGrid ? Utils2.plotRect(w2) : null;
       const pointer = e2.type === "touchmove" ? e2.touches[0] : e2;
       chartGroups.forEach((ch) => {
         const tooltipEl = this.getElTooltip(ch);
@@ -30707,7 +30815,7 @@ class Tooltip {
   /** @param {{chartCtx: any, ttCtx: any, opt: any, e: any}} opts */
   seriesHoverByContext({ chartCtx, ttCtx, opt, e: e2 }) {
     var _a, _b, _c;
-    const w = chartCtx.w;
+    const w2 = chartCtx.w;
     const tooltipEl = this.getElTooltip(chartCtx);
     if (!tooltipEl) return;
     const cachedDims = ttCtx.getCachedDimensions();
@@ -30718,18 +30826,18 @@ class Tooltip {
       ttHeight: cachedDims.ttHeight
     };
     ttCtx.e = e2;
-    if (ttCtx.tooltipUtil.hasBars() && !w.globals.comboCharts && !ttCtx.isBarShared) {
+    if (ttCtx.tooltipUtil.hasBars() && !w2.globals.comboCharts && !ttCtx.isBarShared) {
       if (this.tConfig.onDatasetHover.highlightDataSeries) {
         const series = new Series(chartCtx.w);
         const parent = (_a = Utils2.hoverTarget(e2)) == null ? void 0 : _a.parentNode;
-        if (opt.paths === opt.hoverArea && Utils2.isCanvasBarChart(w) || opt.paintedSeries !== void 0 && !((_b = parent == null ? void 0 : parent.getAttribute) == null ? void 0 : _b.call(parent, "rel"))) {
+        if (opt.paths === opt.hoverArea && Utils2.isCanvasBarChart(w2) || opt.paintedSeries !== void 0 && !((_b = parent == null ? void 0 : parent.getAttribute) == null ? void 0 : _b.call(parent, "rel"))) {
           let i2 = opt.paintedSeries;
           if (i2 === void 0) {
             const mark = ttCtx.intersect.getPaintedMark(e2, opt);
             i2 = mark.noHit ? null : mark.i;
           }
           const group = i2 == null ? null : Array.from(
-            w.dom.baseEl.querySelectorAll(".apexcharts-series")
+            w2.dom.baseEl.querySelectorAll(".apexcharts-series")
           ).find((g2) => g2.getAttribute("data:realIndex") === String(i2));
           series.toggleSeriesOnHover(group ? e2 : { type: "mouseout" }, group);
         } else if ((_c = parent == null ? void 0 : parent.getAttribute) == null ? void 0 : _c.call(parent, "rel")) {
@@ -30743,7 +30851,7 @@ class Tooltip {
         }
       }
     }
-    if (w.globals.axisCharts) {
+    if (w2.globals.axisCharts) {
       ttCtx.axisChartsTooltips({
         e: e2,
         opt,
@@ -30764,10 +30872,10 @@ class Tooltip {
   /** @param {{e: any, opt: any}} opts */
   axisChartsTooltips({ e: e2, opt }) {
     var _a, _b, _c, _d, _e, _f, _g;
-    const w = this.w;
-    let x, y2;
+    const w2 = this.w;
+    let x2, y2;
     if (!opt.elGrid) return;
-    const seriesBound = Utils2.plotRect(w);
+    const seriesBound = Utils2.plotRect(w2);
     const clientX = (_a = opt.clientX) != null ? _a : e2.type === "touchmove" ? e2.touches[0].clientX : e2.clientX;
     const clientY = (_b = opt.clientY) != null ? _b : e2.type === "touchmove" ? e2.touches[0].clientY : e2.clientY;
     this.clientY = clientY;
@@ -30782,31 +30890,31 @@ class Tooltip {
       this.interactiveHideTimeout = setTimeout(
         () => {
           if (this.w.globals.isDestroyed) return;
-          w.interact.capturedSeriesIndex = -1;
-          w.interact.capturedDataPointIndex = -1;
+          w2.interact.capturedSeriesIndex = -1;
+          w2.interact.capturedDataPointIndex = -1;
           this.handleMouseOut(opt);
         },
         this.interactiveHideDelay(clientX, clientY)
       );
       return;
     }
-    w.interact.capturedSeriesIndex = -1;
-    w.interact.capturedDataPointIndex = -1;
+    w2.interact.capturedSeriesIndex = -1;
+    w2.interact.capturedDataPointIndex = -1;
     if (offPlotVertically) {
       this.handleMouseOut(opt);
       return;
     }
     if ((_d = this.tConfig) == null ? void 0 : _d.interactive) clearTimeout(this.interactiveHideTimeout);
-    if (w.dom.elWrap.querySelector(
+    if (w2.dom.elWrap.querySelector(
       ".apexcharts-annotation-tooltip.apexcharts-active"
     )) {
       this.handleMouseOut(opt);
       return;
     }
-    if (Array.isArray(this.tConfig.enabledOnSeries) && !w.config.tooltip.shared && // The plot-wide listener a canvas bar chart hovers its marks through
+    if (Array.isArray(this.tConfig.enabledOnSeries) && !w2.config.tooltip.shared && // The plot-wide listener a canvas bar chart hovers its marks through
     // (one at a time) names no series; the hit test does, and
     // Intersect.handleBarTooltip checks that one.
-    !(opt.paths === opt.hoverArea && this.showOnIntersect && (Utils2.isCanvasBarChart(w) || Utils2.isCanvasMarkerChart(w)))) {
+    !(opt.paths === opt.hoverArea && this.showOnIntersect && (Utils2.isCanvasBarChart(w2) || Utils2.isCanvasMarkerChart(w2)))) {
       const index = parseInt(opt.paths.getAttribute("index"), 10);
       if (!isNaN(index) && this.tConfig.enabledOnSeries.indexOf(index) < 0) {
         this.handleMouseOut(opt);
@@ -30816,22 +30924,22 @@ class Tooltip {
     const tooltipEl = this.getElTooltip();
     if (!tooltipEl) return;
     const xcrosshairs = this.getElXCrosshairs();
-    const isCellChart = ["heatmap", "treemap"].includes(w.config.chart.type);
+    const isCellChart = ["heatmap", "treemap"].includes(w2.config.chart.type);
     let syncedCharts = [];
-    if (w.config.chart.group && !isCellChart) {
+    if (w2.config.chart.group && !isCellChart) {
       syncedCharts = this.ctx.getSyncedCharts();
     }
-    const isStickyTooltip = w.globals.xyCharts || w.config.chart.type === "bar" && !w.globals.isBarHorizontal && this.tooltipUtil.hasBars() && this.tConfig.shared || w.globals.comboCharts && this.tooltipUtil.hasBars();
+    const isStickyTooltip = w2.globals.xyCharts || w2.config.chart.type === "bar" && !w2.globals.isBarHorizontal && this.tooltipUtil.hasBars() && this.tConfig.shared || w2.globals.comboCharts && this.tooltipUtil.hasBars();
     if (e2.type === "mousemove" || e2.type === "touchmove" || e2.type === "mouseup") {
-      if (w.globals.collapsedSeries.length + w.globals.ancillaryCollapsedSeries.length === w.seriesData.series.length) {
+      if (w2.globals.collapsedSeries.length + w2.globals.ancillaryCollapsedSeries.length === w2.seriesData.series.length) {
         return;
       }
       if (xcrosshairs !== null) {
         xcrosshairs.classList.add("apexcharts-active");
       }
       const hasYAxisTooltip = (_e = this.yaxisTooltips) == null ? void 0 : _e.filter(
-        (b) => {
-          return b === true;
+        (b2) => {
+          return b2 === true;
         }
       );
       const _yc = (
@@ -30845,19 +30953,19 @@ class Tooltip {
       if (!isCellChart && (isStickyTooltip && !this.showOnIntersect || syncedCharts.length > 1)) {
         this.handleStickyTooltip(e2, clientX, clientY, opt);
       } else {
-        if (w.config.chart.type === "heatmap" || w.config.chart.type === "treemap") {
+        if (w2.config.chart.type === "heatmap" || w2.config.chart.type === "treemap") {
           const markerXY = this.intersect.handleHeatTreeTooltip({
             e: e2,
             opt,
-            x,
+            x: x2,
             y: y2,
-            type: w.config.chart.type
+            type: w2.config.chart.type
           });
           if (markerXY.noHit) {
             this.handleMouseOut(opt);
             return;
           }
-          x = markerXY.x;
+          x2 = markerXY.x;
           y2 = markerXY.y;
           this.placeCellTooltip(tooltipEl, markerXY);
         } else {
@@ -30874,7 +30982,7 @@ class Tooltip {
             this.intersect.handleMarkerTooltip({
               e: e2,
               opt,
-              x,
+              x: x2,
               y: y2
             });
           } else if (this.tooltipUtil.hasBars()) {
@@ -30882,20 +30990,20 @@ class Tooltip {
               e: e2,
               opt
             });
-          } else if (opt.paths === opt.hoverArea && Utils2.isCanvasMarkerChart(w)) {
+          } else if (opt.paths === opt.hoverArea && Utils2.isCanvasMarkerChart(w2)) {
             this.intersect.leavePaintedMark(e2, opt);
           }
         }
       }
       if (this.tooltipHidden) return;
       if (this.yaxisTooltips && this.yaxisTooltips.length) {
-        for (let yt = 0; yt < w.config.yaxis.length; yt++) {
+        for (let yt = 0; yt < w2.config.yaxis.length; yt++) {
           this.axesTooltip.drawYaxisTooltipText(yt, clientY);
         }
       }
-      w.dom.baseEl.classList.add("apexcharts-tooltip-active");
+      w2.dom.baseEl.classList.add("apexcharts-tooltip-active");
       opt.tooltipEl.classList.add("apexcharts-active");
-      if (w.config.chart.accessibility.enabled && w.config.chart.accessibility.announcements.enabled) {
+      if (w2.config.chart.accessibility.enabled && w2.config.chart.accessibility.announcements.enabled) {
         opt.tooltipEl.removeAttribute("aria-hidden");
       }
     } else if (e2.type === "mouseout" || e2.type === "touchend") {
@@ -30921,14 +31029,14 @@ class Tooltip {
    */
   getSliceAnchor(el) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const cx = parseFloat((_a = el == null ? void 0 : el.getAttribute("data:cx")) != null ? _a : "");
     const cy = parseFloat((_b = el == null ? void 0 : el.getAttribute("data:cy")) != null ? _b : "");
     if (isNaN(cx) || isNaN(cy)) return null;
-    const wrapBound = w.dom.elWrap.getBoundingClientRect();
+    const wrapBound = w2.dom.elWrap.getBoundingClientRect();
     const ctm = typeof el.getScreenCTM === "function" ? el.getScreenCTM() : null;
     if (!ctm) {
-      const svgBound = w.dom.Paper.node.getBoundingClientRect();
+      const svgBound = w2.dom.Paper.node.getBoundingClientRect();
       return {
         x: svgBound.left - wrapBound.left + cx,
         y: svgBound.top - wrapBound.top + cy
@@ -30943,19 +31051,19 @@ class Tooltip {
   /** @param {{e: any, opt: any, tooltipRect: any}} opts */
   nonAxisChartsTooltips({ e: e2, opt, tooltipRect }) {
     var _a;
-    const w = this.w;
-    const isUnit = w.config.chart.type === "unit";
+    const w2 = this.w;
+    const isUnit = w2.config.chart.type === "unit";
     const unitDot = isUnit ? this.unitMarkAt(e2, opt) : null;
     if (unitDot && e2.type === "mouseout") return;
     const offUnitMarks = isUnit && !unitDot && opt.paths === opt.hoverArea && (e2.type === "mousemove" || e2.type === "touchmove");
     const rel = unitDot ? (_a = unitDot.closest(".apexcharts-series")) == null ? void 0 : _a.getAttribute("rel") : opt.paths.getAttribute("rel");
     const tooltipEl = this.getElTooltip();
     if (!tooltipEl) return;
-    const seriesBound = w.dom.elWrap.getBoundingClientRect();
+    const seriesBound = w2.dom.elWrap.getBoundingClientRect();
     if ((e2.type === "mousemove" || e2.type === "touchmove") && !offUnitMarks) {
-      w.dom.baseEl.classList.add("apexcharts-tooltip-active");
+      w2.dom.baseEl.classList.add("apexcharts-tooltip-active");
       tooltipEl.classList.add("apexcharts-active");
-      if (w.config.chart.accessibility.enabled && w.config.chart.accessibility.announcements.enabled) {
+      if (w2.config.chart.accessibility.enabled && w2.config.chart.accessibility.announcements.enabled) {
         tooltipEl.removeAttribute("aria-hidden");
       }
       if (isUnit) {
@@ -30969,7 +31077,7 @@ class Tooltip {
         });
       }
       const arcPath = opt.paths.querySelector("path[data\\:cx]") || opt.paths;
-      const anchor = w.config.tooltip.intersect ? this.getSliceAnchor(arcPath) : null;
+      const anchor = w2.config.tooltip.intersect ? this.getSliceAnchor(arcPath) : null;
       const pointer = Utils2.eventPointer(e2, opt);
       const pos = anchor ? this.tooltipPosition.placeOverAnchor(
         anchor.x,
@@ -30987,13 +31095,13 @@ class Tooltip {
       );
       tooltipEl.style.left = pos.x + "px";
       tooltipEl.style.top = pos.y + "px";
-      if (w.config.legend.tooltipHoverFormatter) {
+      if (w2.config.legend.tooltipHoverFormatter) {
         this.applyLegendHoverText(rel - 1, rel - 1, false);
       }
     } else if (e2.type === "mouseout" || e2.type === "touchend" || offUnitMarks) {
       tooltipEl.classList.remove("apexcharts-active");
-      w.dom.baseEl.classList.remove("apexcharts-tooltip-active");
-      if (w.config.legend.tooltipHoverFormatter) {
+      w2.dom.baseEl.classList.remove("apexcharts-tooltip-active");
+      if (w2.config.legend.tooltipHoverFormatter) {
         this.applyLegendHoverText(-1, 0, false);
       }
     }
@@ -31010,7 +31118,7 @@ class Tooltip {
    */
   applyLegendHoverText(series, j, shared) {
     var _a, _b, _c;
-    const w = this.w;
+    const w2 = this.w;
     const key = `${shared || series},${j}`;
     if (key === this.legendKey) return;
     this.legendKey = key;
@@ -31027,23 +31135,23 @@ class Tooltip {
         (_c = l2.getAttribute("data:default-text")) != null ? _c : ""
       );
       const isHtml = l2.hasAttribute("data:html");
-      const hovered = shared ? w.globals.collapsedSeriesIndices.indexOf(lsIndex) < 0 : lsIndex === series;
+      const hovered = shared ? w2.globals.collapsedSeriesIndices.indexOf(lsIndex) < 0 : lsIndex === series;
       if (!hovered) {
         if (isHtml) l2.innerHTML = stored;
         else l2.textContent = stored;
         continue;
       }
-      const run = (n2) => w.config.legend.tooltipHoverFormatter(n2, {
+      const run = (n2) => w2.config.legend.tooltipHoverFormatter(n2, {
         seriesIndex: shared ? lsIndex : series,
         dataPointIndex: j,
-        w
+        w: w2
       });
       const first = run(stored);
       const out = isHtml || Array.isArray(first) ? first : formatLabel(stored, run, { out: first });
-      names = names != null ? names : legendItemNames(w);
-      raws = raws != null ? raws : legendRawNames(w, names);
+      names = names != null ? names : legendItemNames(w2);
+      raws = raws != null ? raws : legendRawNames(w2, names);
       if (Array.isArray(out)) {
-        l2.innerHTML = out.map((v) => isHtml && v === stored ? v : textAsHtml(v)).join(" ");
+        l2.innerHTML = out.map((v2) => isHtml && v2 === stored ? v2 : textAsHtml(v2)).join(" ");
       } else if (out != null && raws.some((r2) => nameAsHtml(r2, out) !== out)) {
         l2.textContent = String(out);
       } else {
@@ -31067,26 +31175,26 @@ class Tooltip {
    */
   renderUnitTooltip(dotEl) {
     var _a, _b, _c, _d, _e;
-    const w = this.w;
+    const w2 = this.w;
     const tooltipEl = this.getElTooltip();
     if (!tooltipEl) return;
     const i2 = parseInt(dotEl.getAttribute("i") || "0", 10);
     const j = parseInt(dotEl.getAttribute("j") || "0", 10);
-    if (typeof w.config.tooltip.custom === "function") {
-      this.tooltipLabels.handleCustomTooltip({ i: i2, j, y1: null, y2: null, w });
+    if (typeof w2.config.tooltip.custom === "function") {
+      this.tooltipLabels.handleCustomTooltip({ i: i2, j, y1: null, y2: null, w: w2 });
       return;
     }
-    const seriesName = w.seriesData.seriesNames[i2] || `series-${i2 + 1}`;
-    const value = Math.round(Number(w.seriesData.series[i2]) || 0);
+    const seriesName = w2.seriesData.seriesNames[i2] || `series-${i2 + 1}`;
+    const value = Math.round(Number(w2.seriesData.series[i2]) || 0);
     const group = dotEl.parentNode;
     const count = group && group.querySelectorAll ? group.querySelectorAll(".apexcharts-unit-area").length : value;
-    const unitOpts = w.config.plotOptions.unit || {};
+    const unitOpts = w2.config.plotOptions.unit || {};
     const unitValue = unitOpts.unitValue > 0 ? unitOpts.unitValue : 1;
-    const catData = w.seriesData.unitData && w.seriesData.unitData[i2];
+    const catData = w2.seriesData.unitData && w2.seriesData.unitData[i2];
     const datum = catData ? catData[j] : void 0;
     const datumObj = datum && typeof datum === "object" ? datum : null;
     const color = cssColor(
-      datumObj && datumObj.fillColor || w.globals.colors && w.globals.colors[i2] || "#008FFB"
+      datumObj && datumObj.fillColor || w2.globals.colors && w2.globals.colors[i2] || "#008FFB"
     );
     const label = datumObj ? (_c = (_b = (_a = datumObj.name) != null ? _a : datumObj.label) != null ? _b : datumObj.x) != null ? _c : null : null;
     const dVal = datumObj ? (_e = (_d = datumObj.value) != null ? _d : datumObj.y) != null ? _e : null : datum;
@@ -31111,7 +31219,7 @@ class Tooltip {
         unitValue,
         datum: withValues(input.datum),
         color,
-        w
+        w: w2
       });
       const first = run(rawInput);
       if (Array.isArray(first)) {
@@ -31123,11 +31231,11 @@ class Tooltip {
         } else if (rawDatum !== datum) {
           handed.add(rawDatum);
         }
-        const shown = (v) => Array.isArray(v) ? v.map(shown).join(",") : handed.has(v) ? String(v) : textAsHtml(v);
+        const shown = (v2) => Array.isArray(v2) ? v2.map(shown).join(",") : handed.has(v2) ? String(v2) : textAsHtml(v2);
         body = shown(first);
       } else {
         const out = formatLabel(rawInput, run, { out: first });
-        const rawCandidates = datumObj ? Object.keys(datumObj).map((k) => datumObj[k]).filter((v) => typeof v === "string" || Array.isArray(v)) : [datum];
+        const rawCandidates = datumObj ? Object.keys(datumObj).map((k) => datumObj[k]).filter((v2) => typeof v2 === "string" || Array.isArray(v2)) : [datum];
         rawCandidates.push(seriesName);
         body = out;
         for (const raw of rawCandidates) {
@@ -31147,8 +31255,8 @@ class Tooltip {
         body += ` &middot; ${unitValue.toLocaleString()} per dot`;
       }
     }
-    const fontFamily = w.config.chart.fontFamily || "inherit";
-    const fontSize = w.config.tooltip.style && w.config.tooltip.style.fontSize || "12px";
+    const fontFamily = w2.config.chart.fontFamily || "inherit";
+    const fontSize = w2.config.tooltip.style && w2.config.tooltip.style.fontSize || "12px";
     const arrowEl = tooltipEl.querySelector(".apexcharts-tooltip-arrow");
     tooltipEl.innerHTML = `<div class="apexcharts-tooltip-title" style="font-family: ${fontFamily}; font-size: ${fontSize};">${textAsHtml(seriesName)}</div><div class="apexcharts-tooltip-series-group apexcharts-active" style="display: flex;"><span class="apexcharts-tooltip-marker" style="background-color: ${color};"></span><div class="apexcharts-tooltip-text" style="font-family: ${fontFamily}; font-size: ${fontSize};"><div class="apexcharts-tooltip-y-group"><span class="apexcharts-tooltip-text-y-value">${body}</span></div></div></div>`;
     if (arrowEl) tooltipEl.appendChild(arrowEl);
@@ -31181,7 +31289,7 @@ class Tooltip {
    * @param {Record<string, any>} opt
    */
   handleStickyTooltip(e2, clientX, clientY, opt) {
-    const w = this.w;
+    const w2 = this.w;
     const capj = this.tooltipUtil.getNearestValues({
       context: this,
       hoverArea: opt.hoverArea,
@@ -31190,23 +31298,23 @@ class Tooltip {
     });
     const j = capj.j;
     let capturedSeries = capj.capturedSeries;
-    if (capturedSeries !== null && w.globals.collapsedSeriesIndices.includes(capturedSeries != null ? capturedSeries : -1))
+    if (capturedSeries !== null && w2.globals.collapsedSeriesIndices.includes(capturedSeries != null ? capturedSeries : -1))
       capturedSeries = null;
-    const edgePad = w.globals.barPadForNumericAxis || 0;
-    if (capj.hoverX <= -edgePad - 1 || capj.hoverX >= w.layout.gridWidth + edgePad + 1) {
+    const edgePad = w2.globals.barPadForNumericAxis || 0;
+    if (capj.hoverX <= -edgePad - 1 || capj.hoverX >= w2.layout.gridWidth + edgePad + 1) {
       this.handleMouseOut(opt);
       return;
     }
     if (capturedSeries !== null) {
       this.handleStickyCapturedSeries(e2, capturedSeries != null ? capturedSeries : -1, opt, j != null ? j : 0);
     } else {
-      if (this.tooltipUtil.isXoverlap(j != null ? j : 0) || w.globals.isBarHorizontal) {
-        const firstVisibleSeries = w.seriesData.series.findIndex(
+      if (this.tooltipUtil.isXoverlap(j != null ? j : 0) || w2.globals.isBarHorizontal) {
+        const firstVisibleSeries = w2.seriesData.series.findIndex(
           /**
            * @param {any} s
            * @param {number} i
            */
-          (s2, i2) => !w.globals.collapsedSeriesIndices.includes(i2)
+          (s2, i2) => !w2.globals.collapsedSeriesIndices.includes(i2)
         );
         this.create(e2, this, firstVisibleSeries, j != null ? j : 0, opt.ttItems);
       }
@@ -31219,15 +31327,15 @@ class Tooltip {
    * @param {number} j
    */
   handleStickyCapturedSeries(e2, capturedSeries, opt, j) {
-    const w = this.w;
+    const w2 = this.w;
     if (!this.tConfig.shared) {
-      const ignoreNull = w.seriesData.series[capturedSeries][j] === null;
+      const ignoreNull = w2.seriesData.series[capturedSeries][j] === null;
       if (ignoreNull) {
         this.handleMouseOut(opt);
         return;
       }
     }
-    if (typeof w.seriesData.series[capturedSeries][j] !== "undefined") {
+    if (typeof w2.seriesData.series[capturedSeries][j] !== "undefined") {
       if (this.tConfig.shared && this.tooltipUtil.isXoverlap(j) && this.tooltipUtil.isInitialSeriesSameLen()) {
         this.create(e2, this, capturedSeries, j, opt.ttItems);
       } else {
@@ -31235,12 +31343,12 @@ class Tooltip {
       }
     } else {
       if (this.tooltipUtil.isXoverlap(j)) {
-        const firstVisibleSeries = w.seriesData.series.findIndex(
+        const firstVisibleSeries = w2.seriesData.series.findIndex(
           /**
            * @param {any} s
            * @param {number} i
            */
-          (s2, i2) => !w.globals.collapsedSeriesIndices.includes(i2)
+          (s2, i2) => !w2.globals.collapsedSeriesIndices.includes(i2)
         );
         this.create(e2, this, firstVisibleSeries, j, opt.ttItems);
       }
@@ -31257,9 +31365,9 @@ class Tooltip {
     if (!paths.length) return;
     this.hoverBars = [];
     const graphics = new Graphics(this.w, this.ctx);
-    for (let b = 0; b < paths.length; b++) {
+    for (let b2 = 0; b2 < paths.length; b2++) {
       graphics.pathMouseLeave(
-        paths[b],
+        paths[b2],
         /** @type {any} */
         void 0
       );
@@ -31270,21 +31378,21 @@ class Tooltip {
    */
   handleMouseOut(opt) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     this.pendingReplay = null;
     this.tooltipHidden = true;
     this.tooltipPosition.resetPlacementCache();
     const xcrosshairs = this.getElXCrosshairs();
-    w.dom.baseEl.classList.remove("apexcharts-tooltip-active");
+    w2.dom.baseEl.classList.remove("apexcharts-tooltip-active");
     const shown = opt.tooltipEl.classList.contains("apexcharts-active");
     opt.tooltipEl.classList.remove("apexcharts-active");
     delete opt.tooltipEl.dataset.positioned;
-    if (w.config.chart.accessibility.enabled && w.config.chart.accessibility.announcements.enabled) {
+    if (w2.config.chart.accessibility.enabled && w2.config.chart.accessibility.announcements.enabled) {
       opt.tooltipEl.setAttribute("aria-hidden", "true");
     }
     this.deactivateHoverFilter();
     this.intersect.hoverCell(null);
-    if (w.config.chart.type !== "bubble" && (shown || this.marker.dirty || this.marker.enlargedPoints.size)) {
+    if (w2.config.chart.type !== "bubble" && (shown || this.marker.dirty || this.marker.enlargedPoints.size)) {
       this.marker.resetPointsSize();
     }
     if (xcrosshairs !== null) {
@@ -31305,7 +31413,7 @@ class Tooltip {
         (el) => el == null ? void 0 : el.classList.remove("apexcharts-active")
       );
     }
-    if (w.config.legend.tooltipHoverFormatter) {
+    if (w2.config.legend.tooltipHoverFormatter) {
       this.applyLegendHoverText(-1, 0, false);
     }
   }
@@ -31320,15 +31428,15 @@ class Tooltip {
    * @param {import('../CoincidentMarkers').CoincidentPoint[] | null} [coincident]
    */
   markerClick(e2, seriesIndex, dataPointIndex, coincident) {
-    const w = this.w;
-    const points = coincident !== void 0 ? coincident : coincidentPoints(w, { i: seriesIndex, j: dataPointIndex });
+    const w2 = this.w;
+    const points = coincident !== void 0 ? coincident : coincidentPoints(w2, { i: seriesIndex, j: dataPointIndex });
     const opts = () => __spreadValues({
       seriesIndex,
       dataPointIndex,
-      w
+      w: w2
     }, points && { coincident: points.map((p2) => __spreadValues({}, p2)) });
-    if (typeof w.config.chart.events.markerClick === "function") {
-      w.config.chart.events.markerClick(e2, this.ctx, opts());
+    if (typeof w2.config.chart.events.markerClick === "function") {
+      w2.config.chart.events.markerClick(e2, this.ctx, opts());
     }
     this.ctx.events.fireEvent("markerClick", [e2, this.ctx, opts()]);
   }
@@ -31338,9 +31446,9 @@ class Tooltip {
    * @returns {boolean}
    */
   _hasCustomSeries() {
-    const w = this.w;
-    if (isCustom(w.config.chart.type)) return true;
-    const series = w.config.series || [];
+    const w2 = this.w;
+    if (isCustom(w2.config.chart.type)) return true;
+    const series = w2.config.series || [];
     return series.some(
       (s2) => s2 && s2.type && isCustom(s2.type)
     );
@@ -31355,7 +31463,7 @@ class Tooltip {
    */
   create(e2, context, capturedSeries, j, ttItems, shared = null) {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const w = this.w;
+    const w2 = this.w;
     const ttCtx = context;
     if (e2.type === "mouseup") {
       this.markerClick(e2, capturedSeries, j);
@@ -31371,22 +31479,22 @@ class Tooltip {
     const canvasNonBar = canvasMode && !this.tooltipUtil.hasBars();
     const canvasPointSeries = canvasMode && !canvasNonBar && !Utils2.isBarLikeType(
       /** @type {any} */
-      (_d = (_c = w.config.series[capturedSeries]) == null ? void 0 : _c.type) != null ? _d : w.config.chart.type
+      (_d = (_c = w2.config.series[capturedSeries]) == null ? void 0 : _c.type) != null ? _d : w2.config.chart.type
     );
     const marksMode = !canvasMode && !hasMarkers && !this.tooltipUtil.hasBars() && this._hasCustomSeries();
     const dynamicPoints = canvasNonBar || canvasPointSeries || marksMode;
     const handlePoints = () => {
-      if (w.globals.markers.largestSize > 0 && !canvasMode && !w.globals.markers.batched) {
+      if (w2.globals.markers.largestSize > 0 && !canvasMode && !w2.globals.markers.batched) {
         ttCtx.marker.enlargePoints(j);
       } else {
         ttCtx.tooltipPosition.moveDynamicPointsOnHover(j);
       }
     };
-    if (w.config.legend.tooltipHoverFormatter) {
+    if (w2.config.legend.tooltipHoverFormatter) {
       this.applyLegendHoverText(capturedSeries, j, shared);
     }
-    const y1 = (_f = (_e = w.rangeData.seriesRangeStart) == null ? void 0 : _e[capturedSeries]) == null ? void 0 : _f[j];
-    const y2 = (_h = (_g = w.rangeData.seriesRangeEnd) == null ? void 0 : _g[capturedSeries]) == null ? void 0 : _h[j];
+    const y1 = (_f = (_e = w2.rangeData.seriesRangeStart) == null ? void 0 : _e[capturedSeries]) == null ? void 0 : _f[j];
+    const y2 = (_h = (_g = w2.rangeData.seriesRangeEnd) == null ? void 0 : _g[capturedSeries]) == null ? void 0 : _h[j];
     const commonSeriesTextsParams = __spreadValues(__spreadValues({
       ttItems,
       i: capturedSeries,
@@ -31397,7 +31505,7 @@ class Tooltip {
         shared: this.showOnIntersect ? false : this.tConfig.shared
       }));
       const capturedPoints = hasMarkers || dynamicPoints;
-      if (capturedPoints || w.globals.comboCharts && !canvasMode && this.tooltipUtil.hasVisibleMarkers()) {
+      if (capturedPoints || w2.globals.comboCharts && !canvasMode && this.tooltipUtil.hasVisibleMarkers()) {
         handlePoints();
       }
       if (this.tooltipUtil.hasBars()) {
@@ -31405,17 +31513,17 @@ class Tooltip {
           if (!capturedPoints) {
             ttCtx.tooltipPosition.moveStickyTooltipOverBars(j, capturedSeries);
           }
-        } else if ([...this.tooltipUtil.getElBars()].some((b) => b.querySelector("path"))) {
+        } else if ([...this.tooltipUtil.getElBars()].some((b2) => b2.querySelector("path"))) {
           const graphics = new Graphics(this.w, this.ctx);
-          const paths = w.dom.Paper.find(`.apexcharts-bar-area[j='${j}']`);
+          const paths = w2.dom.Paper.find(`.apexcharts-bar-area[j='${j}']`);
           this.deactivateHoverFilter();
           if (!capturedPoints) {
             ttCtx.tooltipPosition.moveStickyTooltipOverBars(j, capturedSeries);
           }
-          for (let b = 0; b < paths.length; b++) {
+          for (let b2 = 0; b2 < paths.length; b2++) {
             graphics.pathMouseEnter(
               /** @type {any} */
-              paths[b],
+              paths[b2],
               /** @type {any} */
               void 0
             );
@@ -31444,8 +31552,8 @@ class SvgRenderer {
    * @param {any} w
    * @param {any} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
     this.kind = "svg";
   }
@@ -31502,8 +31610,8 @@ class SvgRenderer {
    * @param {number} y
    * @param {any} opts
    */
-  drawMarker(x, y2, opts = {}) {
-    return this.ctx.graphics.drawMarker(x, y2, opts);
+  drawMarker(x2, y2, opts = {}) {
+    return this.ctx.graphics.drawMarker(x2, y2, opts);
   }
   // ── capabilities: SVG supports everything the interface enumerates ──
   /** @param {string} _feature */
@@ -31556,10 +31664,10 @@ class RendererController {
    * @param {any} w
    * @param {any} ctx
    */
-  constructor(w, ctx) {
-    this.w = w;
+  constructor(w2, ctx) {
+    this.w = w2;
     this.ctx = ctx;
-    this.svg = new SvgRenderer(w, ctx);
+    this.svg = new SvgRenderer(w2, ctx);
     this.active = this.svg;
     this._activeKind = "svg";
     this._instances = {};
@@ -31681,11 +31789,11 @@ class SVGElement {
    * @param {any} a
    * @param {any} [v]
    */
-  attr(a2, v) {
-    if (typeof a2 === "string" && v === void 0) {
+  attr(a2, v2) {
+    if (typeof a2 === "string" && v2 === void 0) {
       return this.node.getAttribute(a2);
     }
-    const attrs = typeof a2 === "string" ? { [a2]: v } : a2;
+    const attrs = typeof a2 === "string" ? { [a2]: v2 } : a2;
     for (const key in attrs) {
       let val = attrs[key];
       if (val === null) {
@@ -31715,39 +31823,39 @@ class SVGElement {
   /**
    * @param {any} v
    */
-  fill(v) {
-    if (typeof v === "object") {
-      return this.attr(v);
+  fill(v2) {
+    if (typeof v2 === "object") {
+      return this.attr(v2);
     }
-    return this.attr("fill", v);
+    return this.attr("fill", v2);
   }
   /**
    * @param {any} v
    */
-  stroke(v) {
-    if (typeof v === "object") {
-      if (v.color !== void 0) this.attr("stroke", v.color);
-      if (v.width !== void 0) this.attr("stroke-width", v.width);
-      if (v.dasharray !== void 0) this.attr("stroke-dasharray", v.dasharray);
-      if (v.linecap !== void 0) this.attr("stroke-linecap", v.linecap);
-      if (v.opacity !== void 0) this.attr("stroke-opacity", v.opacity);
+  stroke(v2) {
+    if (typeof v2 === "object") {
+      if (v2.color !== void 0) this.attr("stroke", v2.color);
+      if (v2.width !== void 0) this.attr("stroke-width", v2.width);
+      if (v2.dasharray !== void 0) this.attr("stroke-dasharray", v2.dasharray);
+      if (v2.linecap !== void 0) this.attr("stroke-linecap", v2.linecap);
+      if (v2.opacity !== void 0) this.attr("stroke-opacity", v2.opacity);
       return this;
     }
-    return this.attr("stroke", v);
+    return this.attr("stroke", v2);
   }
   /**
    * @param {number} w
    * @param {number} h
    */
-  size(w, h2) {
-    return this.attr({ width: w, height: h2 });
+  size(w2, h2) {
+    return this.attr({ width: w2, height: h2 });
   }
   /**
    * @param {number} x
    * @param {number} y
    */
-  move(x, y2) {
-    return this.attr({ x, y: y2 });
+  move(x2, y2) {
+    return this.attr({ x: x2, y: y2 });
   }
   /**
    * @param {number} cx
@@ -31987,15 +32095,15 @@ class SVGGradient extends SVGElement {
    * @param {number} x
    * @param {number} y
    */
-  from(x, y2) {
-    return this.attr({ x1: x, y1: y2 });
+  from(x2, y2) {
+    return this.attr({ x1: x2, y1: y2 });
   }
   /**
    * @param {number} x
    * @param {number} y
    */
-  to(x, y2) {
-    return this.attr({ x2: x, y2 });
+  to(x2, y2) {
+    return this.attr({ x2, y2 });
   }
   url() {
     return "url(#" + this._id + ")";
@@ -32035,13 +32143,13 @@ class SVGPattern extends SVGElement {
    * @param {number} h
    * @param {Function} builder
    */
-  constructor(container, w, h2, builder) {
+  constructor(container, w2, h2, builder) {
     const node = BrowserAPIs.createElementNS(SVGNS$1, "pattern");
     super(node);
     this._id = "SvgjsPattern" + ++patternCounter;
     this.attr({
       id: this._id,
-      width: w,
+      width: w2,
       height: h2,
       patternUnits: "userSpaceOnUse"
     });
@@ -32087,10 +32195,10 @@ class SVGContainer extends SVGElement {
    * @param {import('../types/internal').ChartStateW} w
    * @param {number} h
    */
-  rect(w, h2) {
+  rect(w2, h2) {
     const el = this._make("rect");
-    if (w !== void 0) {
-      el.attr({ width: w, height: h2 });
+    if (w2 !== void 0) {
+      el.attr({ width: w2, height: h2 });
     }
     return el;
   }
@@ -32179,8 +32287,8 @@ class SVGContainer extends SVGElement {
    * @param {number} h
    * @param {Function} builder
    */
-  pattern(w, h2, builder) {
-    return new SVGPattern(this, w, h2, builder);
+  pattern(w2, h2, builder) {
+    return new SVGPattern(this, w2, h2, builder);
   }
   /**
    * @param {string} tag
@@ -32520,14 +32628,14 @@ class InitCtxVariables {
    */
   _initOptionalModules() {
     const reg = InitCtxVariables._featureRegistry;
-    const w = this.w;
+    const w2 = this.w;
     const ctx = this.ctx;
     Object.defineProperty(ctx, "highlightFilter", {
       get() {
         var _a;
         if (!this._highlightFilter) {
           const C = reg.get("highlightFilter");
-          if (C) this._highlightFilter = new C(w, this);
+          if (C) this._highlightFilter = new C(w2, this);
         }
         return (_a = this._highlightFilter) != null ? _a : null;
       },
@@ -32538,50 +32646,50 @@ class InitCtxVariables {
         var _a;
         if (!this._radialTargets) {
           const C = reg.get("radialTargets");
-          if (C) this._radialTargets = new C(w, this);
+          if (C) this._radialTargets = new C(w2, this);
         }
         return (_a = this._radialTargets) != null ? _a : null;
       },
       configurable: true
     });
     const ExportsCtor = reg.get("exports");
-    ctx.exports = ExportsCtor ? new ExportsCtor(w, ctx) : null;
+    ctx.exports = ExportsCtor ? new ExportsCtor(w2, ctx) : null;
     const LegendCtor = reg.get("legend");
-    ctx.legend = LegendCtor ? new LegendCtor(w, ctx) : null;
+    ctx.legend = LegendCtor ? new LegendCtor(w2, ctx) : null;
     const MorphCtor = reg.get("morphTypeChange");
-    ctx.morphTypeChange = MorphCtor ? new MorphCtor(w, ctx) : null;
+    ctx.morphTypeChange = MorphCtor ? new MorphCtor(w2, ctx) : null;
     const DrilldownCtor = reg.get("drilldown");
-    ctx.drilldown = DrilldownCtor ? new DrilldownCtor(w, ctx) : null;
+    ctx.drilldown = DrilldownCtor ? new DrilldownCtor(w2, ctx) : null;
     const PerspectivesCtor = reg.get("perspectives");
-    ctx.perspectives = PerspectivesCtor ? new PerspectivesCtor(w, ctx) : null;
+    ctx.perspectives = PerspectivesCtor ? new PerspectivesCtor(w2, ctx) : null;
     const StoryboardCtor = reg.get("storyboard");
-    ctx.storyboard = StoryboardCtor ? new StoryboardCtor(w, ctx) : null;
+    ctx.storyboard = StoryboardCtor ? new StoryboardCtor(w2, ctx) : null;
     const HistoryCtor = reg.get("history");
-    ctx.history = HistoryCtor ? new HistoryCtor(w, ctx) : null;
+    ctx.history = HistoryCtor ? new HistoryCtor(w2, ctx) : null;
     const LinkedViewsCtor = reg.get("linkedViews");
-    ctx.linkedViews = LinkedViewsCtor ? new LinkedViewsCtor(w, ctx) : null;
+    ctx.linkedViews = LinkedViewsCtor ? new LinkedViewsCtor(w2, ctx) : null;
     const InkCtor = reg.get("ink");
-    ctx.ink = InkCtor ? new InkCtor(w, ctx) : null;
+    ctx.ink = InkCtor ? new InkCtor(w2, ctx) : null;
     const MeasureCtor = reg.get("measure");
-    ctx.measure = MeasureCtor ? new MeasureCtor(w, ctx) : null;
+    ctx.measure = MeasureCtor ? new MeasureCtor(w2, ctx) : null;
     const ContextMenuCtor = reg.get("contextMenu");
-    ctx.contextMenu = ContextMenuCtor ? new ContextMenuCtor(w, ctx) : null;
+    ctx.contextMenu = ContextMenuCtor ? new ContextMenuCtor(w2, ctx) : null;
     const WeaveCtor = reg.get("weave");
-    ctx.weave = WeaveCtor ? new WeaveCtor(w, ctx) : null;
+    ctx.weave = WeaveCtor ? new WeaveCtor(w2, ctx) : null;
     const WaterfallCtor = reg.get("waterfall");
-    ctx.waterfall = WaterfallCtor ? new WaterfallCtor(w, ctx) : null;
+    ctx.waterfall = WaterfallCtor ? new WaterfallCtor(w2, ctx) : null;
     const StreamgraphCtor = reg.get("streamgraph");
-    ctx.streamgraph = StreamgraphCtor ? new StreamgraphCtor(w, ctx) : null;
+    ctx.streamgraph = StreamgraphCtor ? new StreamgraphCtor(w2, ctx) : null;
     const TrellisCtor = reg.get("trellis");
-    ctx.trellis = TrellisCtor ? new TrellisCtor(w, ctx) : null;
+    ctx.trellis = TrellisCtor ? new TrellisCtor(w2, ctx) : null;
     const OSThemeCtor = reg.get("osThemeWatcher");
-    ctx.osThemeWatcher = OSThemeCtor ? new OSThemeCtor(w, ctx) : null;
+    ctx.osThemeWatcher = OSThemeCtor ? new OSThemeCtor(w2, ctx) : null;
     const ToolbarCtor = reg.get("toolbar");
     Object.defineProperty(ctx, "toolbar", {
       get() {
         var _a;
         if (!this._toolbar && ToolbarCtor)
-          this._toolbar = new ToolbarCtor(w, this);
+          this._toolbar = new ToolbarCtor(w2, this);
         return (_a = this._toolbar) != null ? _a : null;
       },
       configurable: true
@@ -32591,7 +32699,7 @@ class InitCtxVariables {
       get() {
         var _a;
         if (!this._zoomPanSelection && ZoomPanCtor)
-          this._zoomPanSelection = new ZoomPanCtor(w, this);
+          this._zoomPanSelection = new ZoomPanCtor(w2, this);
         return (_a = this._zoomPanSelection) != null ? _a : null;
       },
       configurable: true
@@ -32601,7 +32709,7 @@ class InitCtxVariables {
       get() {
         var _a;
         if (!this._keyboardNavigation && KeyboardCtor)
-          this._keyboardNavigation = new KeyboardCtor(w, this);
+          this._keyboardNavigation = new KeyboardCtor(w2, this);
         return (_a = this._keyboardNavigation) != null ? _a : null;
       },
       configurable: true
@@ -32613,15 +32721,15 @@ class Filters {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
   }
   /**
    * The three chart types drawn by the Pie module.
    * @param {any} w
    */
-  static isSliceChart(w) {
-    const type = w.config.chart.type;
+  static isSliceChart(w2) {
+    const type = w2.config.chart.type;
     return type === "pie" || type === "donut" || type === "polarArea";
   }
   /**
@@ -32633,9 +32741,9 @@ class Filters {
    * this only claims the state when a hover visual was wanted at all.
    * @param {any} w
    */
-  static hoverOutlineOwnsHoverState(w) {
+  static hoverOutlineOwnsHoverState(w2) {
     var _a;
-    return Filters.isSliceChart(w) && w.config.states.hover.filter.type !== "none" && ((_a = w.config.plotOptions.pie.hoverOutline) == null ? void 0 : _a.show) === true;
+    return Filters.isSliceChart(w2) && w2.config.states.hover.filter.type !== "none" && ((_a = w2.config.plotOptions.pie.hoverOutline) == null ? void 0 : _a.show) === true;
   }
   /**
    * How far a clicked slice slides out, in px. 0 when the pull-out is off, when
@@ -32647,10 +32755,10 @@ class Filters {
    * @param {any} w
    * @returns {number}
    */
-  static sliceExpandOffset(w) {
-    const pie = w.config.plotOptions.pie;
+  static sliceExpandOffset(w2) {
+    const pie = w2.config.plotOptions.pie;
     const offset = Number(pie.expandOffset);
-    return pie.expandOnClick && w.config.chart.type !== "polarArea" && Filters.isSliceChart(w) && !Filters.drilldownBlocksSliceOffset(w) && Number.isFinite(offset) && offset > 0 ? offset : 0;
+    return pie.expandOnClick && w2.config.chart.type !== "polarArea" && Filters.isSliceChart(w2) && !Filters.drilldownBlocksSliceOffset(w2) && Number.isFinite(offset) && offset > 0 ? offset : 0;
   }
   /**
    * True when a pie / donut slice carries the selected state itself, by
@@ -32660,8 +32768,8 @@ class Filters {
    * keeps the filter as its only click feedback.
    * @param {any} w
    */
-  static sliceOffsetOwnsActiveState(w) {
-    return Filters.sliceExpandOffset(w) > 0;
+  static sliceOffsetOwnsActiveState(w2) {
+    return Filters.sliceExpandOffset(w2) > 0;
   }
   /**
    * A drilldown pie / donut does not slide its slices out at all: a click there
@@ -32676,9 +32784,9 @@ class Filters {
    * because `w` is all this has; a registered feature is on every chart.
    * @param {any} w
    */
-  static drilldownBlocksSliceOffset(w) {
+  static drilldownBlocksSliceOffset(w2) {
     var _a;
-    return Filters.isSliceChart(w) && ((_a = w.config.drilldown) == null ? void 0 : _a.enabled) === true && InitCtxVariables._featureRegistry.has("drilldown");
+    return Filters.isSliceChart(w2) && ((_a = w2.config.drilldown) == null ? void 0 : _a.enabled) === true && InitCtxVariables._featureRegistry.has("drilldown");
   }
   // create a re-usable filter which can be appended other filter effects and applied to multiple elements
   /**
@@ -32686,12 +32794,12 @@ class Filters {
    * @param {number} i
    */
   getDefaultFilter(el, i2) {
-    const w = this.w;
+    const w2 = this.w;
     if (el.unfilter) {
       el.unfilter(true);
     }
-    if (w.config.chart.dropShadow.enabled) {
-      this.dropShadow(el, w.config.chart.dropShadow, i2);
+    if (w2.config.chart.dropShadow.enabled) {
+      this.dropShadow(el, w2.config.chart.dropShadow, i2);
     }
   }
   /**
@@ -32701,7 +32809,7 @@ class Filters {
    * @param {number} [intensity] Blend strength (0 to 1). Defaults per type.
    */
   applyFilter(el, i2, filterType, intensity) {
-    const w = this.w;
+    const w2 = this.w;
     if (el.unfilter) {
       el.unfilter(true);
     }
@@ -32709,7 +32817,7 @@ class Filters {
       this.getDefaultFilter(el, i2);
       return;
     }
-    const shadowAttr = w.config.chart.dropShadow;
+    const shadowAttr = w2.config.chart.dropShadow;
     const fallback = filterType === "lighten" ? DEFAULT_INTENSITY.lighten : DEFAULT_INTENSITY.darken;
     const t2 = Math.max(
       0,
@@ -32746,11 +32854,11 @@ class Filters {
    */
   addShadow(add, i2, attrs, source) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     let { blur, top, left, color, opacity } = attrs;
     color = Array.isArray(color) ? color[i2] : color;
-    if (((_a = w.config.chart.dropShadow.enabledOnSeries) == null ? void 0 : _a.length) > 0) {
-      if (w.config.chart.dropShadow.enabledOnSeries.indexOf(i2) === -1) {
+    if (((_a = w2.config.chart.dropShadow.enabledOnSeries) == null ? void 0 : _a.length) > 0) {
+      if (w2.config.chart.dropShadow.enabledOnSeries.indexOf(i2) === -1) {
         return add;
       }
     }
@@ -32785,12 +32893,12 @@ class Filters {
    */
   dropShadow(el, attrs, i2 = 0) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     if (el.unfilter) {
       el.unfilter(true);
     }
-    if (((_a = w.config.chart.dropShadow.enabledOnSeries) == null ? void 0 : _a.length) > 0) {
-      if (((_b = w.config.chart.dropShadow.enabledOnSeries) == null ? void 0 : _b.indexOf(i2)) === -1) {
+    if (((_a = w2.config.chart.dropShadow.enabledOnSeries) == null ? void 0 : _a.length) > 0) {
+      if (((_b = w2.config.chart.dropShadow.enabledOnSeries) == null ? void 0 : _b.indexOf(i2)) === -1) {
         return el;
       }
     }
@@ -32811,12 +32919,12 @@ class Filters {
    * @param {number} dataPointIndex
    */
   setSelectionFilter(el, realIndex, dataPointIndex) {
-    const w = this.w;
-    if (typeof w.interact.selectedDataPoints[realIndex] !== "undefined") {
-      if (w.interact.selectedDataPoints[realIndex].indexOf(dataPointIndex) > -1) {
+    const w2 = this.w;
+    if (typeof w2.interact.selectedDataPoints[realIndex] !== "undefined") {
+      if (w2.interact.selectedDataPoints[realIndex].indexOf(dataPointIndex) > -1) {
         el.node.setAttribute("selected", true);
-        if (Filters.sliceOffsetOwnsActiveState(w)) return;
-        const activeFilter = w.config.states.active.filter;
+        if (Filters.sliceOffsetOwnsActiveState(w2)) return;
+        const activeFilter = w2.config.states.active.filter;
         if (activeFilter.type !== "none") {
           this.applyFilter(el, realIndex, activeFilter.type, activeFilter.value);
         }
@@ -32833,32 +32941,32 @@ class Filters {
     if (!attrs.noUserSpaceOnUse) {
       el.setAttribute("filterUnits", "userSpaceOnUse");
     }
-    for (const [k, v] of Object.entries({
+    for (const [k, v2] of Object.entries({
       width: "200%",
       height: "200%",
       x: "-50%",
       y: "-50%"
     })) {
-      el.setAttribute(k, v);
+      el.setAttribute(k, v2);
     }
   }
 }
-function indexOfSeries(w, series) {
+function indexOfSeries(w2, series) {
   if (typeof series === "number") return series;
-  const list = w.config && w.config.series || [];
+  const list = w2.config && w2.config.series || [];
   for (let i2 = 0; i2 < list.length; i2++) {
     if (list[i2] && list[i2].name === series) return i2;
   }
   return -1;
 }
-function resolveClaimed(w, option, seriesIndex, fallback) {
-  if (!w || !w.weaveClaims) return fallback;
-  const list = w.weaveClaims.byOption.get(option);
+function resolveClaimed(w2, option, seriesIndex, fallback) {
+  if (!w2 || !w2.weaveClaims) return fallback;
+  const list = w2.weaveClaims.byOption.get(option);
   if (!list || !list.length) return fallback;
   let resolved = fallback;
   for (const claim of list) {
     for (const entry of claim.entries) {
-      if (indexOfSeries(w, entry.series) === seriesIndex) resolved = entry.value;
+      if (indexOfSeries(w2, entry.series) === seriesIndex) resolved = entry.value;
     }
   }
   return resolved;
@@ -32868,8 +32976,8 @@ class Graphics {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext | null} ctx
    */
-  constructor(w, ctx = null) {
-    this.w = w;
+  constructor(w2, ctx = null) {
+    this.w = w2;
     this.ctx = ctx;
   }
   /*****************************************************************************
@@ -33016,8 +33124,8 @@ class Graphics {
    * @param {number | null} [strokeWidth]
    */
   drawLine(x1, y1, x2, y2, lineColor = "#a8a8a8", dashArray = 0, strokeWidth = null, strokeLineCap = "butt") {
-    const w = this.w;
-    const line = w.dom.Paper.line().attr({
+    const w2 = this.w;
+    const line = w2.dom.Paper.line().attr({
       x1,
       y1,
       x2,
@@ -33034,8 +33142,8 @@ class Graphics {
    * @param {string | null} [strokeColor]
    */
   drawRect(x1 = 0, y1 = 0, x2 = 0, y2 = 0, radius = 0, color = "#fefefe", opacity = 1, strokeWidth = null, strokeColor = null, strokeDashArray = 0) {
-    const w = this.w;
-    const rect = w.dom.Paper.rect();
+    const w2 = this.w;
+    const rect = w2.dom.Paper.rect();
     rect.attr({
       x: x1,
       y: y1,
@@ -33055,8 +33163,8 @@ class Graphics {
    * @param {string} polygonString
    */
   drawPolygon(polygonString, stroke = "#e1e1e1", strokeWidth = 1, fill = "none") {
-    const w = this.w;
-    const polygon = w.dom.Paper.polygon(polygonString).attr({
+    const w2 = this.w;
+    const polygon = w2.dom.Paper.polygon(polygonString).attr({
       fill,
       stroke,
       "stroke-width": strokeWidth
@@ -33068,9 +33176,9 @@ class Graphics {
    * @param {Record<string, any> | null} attrs
    */
   drawCircle(radius, attrs = null) {
-    const w = this.w;
+    const w2 = this.w;
     if (radius < 0) radius = 0;
-    const c2 = w.dom.Paper.circle(radius * 2);
+    const c2 = w2.dom.Paper.circle(radius * 2);
     if (attrs !== null) {
       c2.attr(attrs);
     }
@@ -33088,14 +33196,14 @@ class Graphics {
     strokeLinecap = null,
     strokeDashArray = 0
   }) {
-    const w = this.w;
+    const w2 = this.w;
     if (strokeLinecap === null) {
-      strokeLinecap = w.config.stroke.lineCap;
+      strokeLinecap = w2.config.stroke.lineCap;
     }
     if (d2.indexOf("undefined") > -1 || d2.indexOf("NaN") > -1) {
-      d2 = `M 0 ${w.layout.gridHeight}`;
+      d2 = `M 0 ${w2.layout.gridHeight}`;
     }
-    const p2 = w.dom.Paper.path(d2).attr({
+    const p2 = w2.dom.Paper.path(d2).attr({
       fill,
       "fill-opacity": fillOpacity,
       stroke,
@@ -33111,8 +33219,8 @@ class Graphics {
    * @param {Record<string, any> | null} attrs
    */
   group(attrs = null) {
-    const w = this.w;
-    const g2 = w.dom.Paper.group();
+    const w2 = this.w;
+    const g2 = w2.dom.Paper.group();
     if (attrs !== null) {
       g2.attr(attrs);
     }
@@ -33122,8 +33230,8 @@ class Graphics {
    * @param {number} x
    * @param {number} y
    */
-  move(x, y2) {
-    const move = ["M", x, y2].join(" ");
+  move(x2, y2) {
+    const move = ["M", x2, y2].join(" ");
     return move;
   }
   /**
@@ -33132,10 +33240,10 @@ class Graphics {
    * @param {string | null} hORv
    * @returns {string}
    */
-  line(x, y2, hORv = null) {
-    if (hORv === "H") return [" H", x].join(" ");
+  line(x2, y2, hORv = null) {
+    if (hORv === "H") return [" H", x2].join(" ");
     if (hORv === "V") return [" V", y2].join(" ");
-    return [" L", x, y2].join(" ");
+    return [" L", x2, y2].join(" ");
   }
   /**
    * @param {number} x1
@@ -33145,8 +33253,8 @@ class Graphics {
    * @param {number} x
    * @param {number} y
    */
-  curve(x1, y1, x2, y2, x, y3) {
-    const curve = ["C", x1, y1, x2, y2, x, y3].join(" ");
+  curve(x1, y1, x2, y2, x3, y3) {
+    const curve = ["C", x1, y1, x2, y2, x3, y3].join(" ");
     return curve;
   }
   /**
@@ -33158,7 +33266,7 @@ class Graphics {
    * @param {number} x
    * @param {number} y
    */
-  arc(rx, ry, axisRotation, largeArcFlag, sweepFlag, x, y2, relative = false) {
+  arc(rx, ry, axisRotation, largeArcFlag, sweepFlag, x2, y2, relative = false) {
     let coord = "A";
     if (relative) coord = "a";
     const arc = [
@@ -33168,7 +33276,7 @@ class Graphics {
       axisRotation,
       largeArcFlag,
       sweepFlag,
-      x,
+      x2,
       y2
     ].join(" ");
     return arc;
@@ -33264,7 +33372,7 @@ class Graphics {
     fadeReveal = false
   }) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const filters = new Filters(this.w);
     const anim = new Animations(this.w, (_a = this.ctx) != null ? _a : void 0);
     const initialAnim = this.w.config.chart.animations.enabled;
@@ -33287,7 +33395,7 @@ class Graphics {
     } else {
       d2 = pathTo;
       if (!shouldAnimate) {
-        w.globals.animationEnded = true;
+        w2.globals.animationEnded = true;
       }
     }
     const el = this.drawPath({
@@ -33302,18 +33410,18 @@ class Graphics {
     });
     el.attr("index", realIndex);
     if (shouldClipToGrid) {
-      if (chartType === "bar" && !w.globals.isBarHorizontal || w.globals.comboCharts) {
+      if (chartType === "bar" && !w2.globals.isBarHorizontal || w2.globals.comboCharts) {
         el.attr({
-          "clip-path": `url(#gridRectBarMask${w.globals.cuid})`
+          "clip-path": `url(#gridRectBarMask${w2.globals.cuid})`
         });
       } else {
         el.attr({
-          "clip-path": `url(#gridRectMask${w.globals.cuid})`
+          "clip-path": `url(#gridRectMask${w2.globals.cuid})`
         });
       }
     }
-    if (w.config.chart.dropShadow.enabled && drawShadow) {
-      filters.dropShadow(el, w.config.chart.dropShadow, realIndex);
+    if (w2.config.chart.dropShadow.enabled && drawShadow) {
+      filters.dropShadow(el, w2.config.chart.dropShadow, realIndex);
     }
     if (bindEventsOnPaths) {
       el.node.addEventListener("mouseenter", this.pathMouseEnter.bind(this, el));
@@ -33336,12 +33444,12 @@ class Graphics {
       delay: animationDelay,
       scrollMorph
     };
-    if (initialAnim && !w.globals.resized && !w.globals.dataChanged) {
+    if (initialAnim && !w2.globals.resized && !w2.globals.dataChanged) {
       if (useDrawMode) {
         const drawSpeed = initialSpeed * 2;
         const isFill = stroke === "none" || strokeWidth === 0;
-        const seriesCount = w.seriesData.series.length;
-        const isLast = w.globals.comboCharts ? true : realIndex === seriesCount - 1;
+        const seriesCount = w2.seriesData.series.length;
+        const isLast = w2.globals.comboCharts ? true : realIndex === seriesCount - 1;
         anim.animateDraw(el, {
           realIndex,
           j,
@@ -33359,14 +33467,14 @@ class Graphics {
     } else {
       const de = (
         /** @type {any} */
-        w.globals.delayedElements
+        w2.globals.delayedElements
       );
-      if ((w.globals.resized || !w.globals.dataChanged || !shouldAnimate) && !revealViaFade && de.shown !== de.length) {
+      if ((w2.globals.resized || !w2.globals.dataChanged || !shouldAnimate) && !revealViaFade && de.shown !== de.length) {
         de.shown = de.length;
         anim.showDelayedElements();
       }
     }
-    const animateOnUpdate = shouldAnimate && !revealViaFade && (w.globals.dataChanged && dynamicAnim || crossTypeMorph);
+    const animateOnUpdate = shouldAnimate && !revealViaFade && (w2.globals.dataChanged && dynamicAnim || crossTypeMorph);
     if (animateOnUpdate) {
       anim.animatePathsGradually(__spreadProps(__spreadValues({}, defaultAnimateOpts), {
         speed: dataChangeSpeed
@@ -33383,8 +33491,8 @@ class Graphics {
    * @param {number} height
    */
   drawPattern(style, width, height, stroke = "#a8a8a8", strokeWidth = 0) {
-    const w = this.w;
-    const p2 = w.dom.Paper.pattern(width, height, (add) => {
+    const w2 = this.w;
+    const p2 = w2.dom.Paper.pattern(width, height, (add) => {
       if (style === "horizontalLines") {
         add.line(0, 0, height, 0).stroke({ color: stroke, width: strokeWidth + 1 });
       } else if (style === "verticalLines") {
@@ -33417,7 +33525,7 @@ class Graphics {
    *   value in every segment.
    */
   drawGradient(style, gfrom, gto, opacityFrom, opacityTo, size = null, stops = null, colorStops = [], i2 = 0, verticalUserSpace = false) {
-    const w = this.w;
+    const w2 = this.w;
     let g2;
     if (gfrom.length < 9 && gfrom.indexOf("#") === 0) {
       gfrom = Utils$1.hexToRgba(gfrom, opacityFrom);
@@ -33435,9 +33543,9 @@ class Graphics {
       stop3 = typeof stops[2] !== "undefined" ? stops[2] / 100 : 1;
       stop4 = typeof stops[3] !== "undefined" ? stops[3] / 100 : null;
     }
-    const radial = !!(w.config.chart.type === "donut" || w.config.chart.type === "pie" || w.config.chart.type === "polarArea" || w.config.chart.type === "bubble");
+    const radial = !!(w2.config.chart.type === "donut" || w2.config.chart.type === "pie" || w2.config.chart.type === "polarArea" || w2.config.chart.type === "bubble");
     if (!colorStops || colorStops.length === 0) {
-      g2 = w.dom.Paper.gradient(
+      g2 = w2.dom.Paper.gradient(
         radial ? "radial" : "linear",
         (add) => {
           add.stop(stop1, gfrom, opacityFrom);
@@ -33449,7 +33557,7 @@ class Graphics {
         }
       );
     } else {
-      g2 = w.dom.Paper.gradient(
+      g2 = w2.dom.Paper.gradient(
         radial ? "radial" : "linear",
         (add) => {
           const gradientStops = Array.isArray(colorStops[i2]) ? colorStops[i2] : Array.isArray(colorStops[0]) ? colorStops[0] || [] : colorStops;
@@ -33463,7 +33571,7 @@ class Graphics {
       if (style === "vertical") {
         if (verticalUserSpace) {
           g2.attr({ gradientUnits: "userSpaceOnUse" });
-          g2.from(0, 0).to(0, w.layout.gridHeight);
+          g2.from(0, 0).to(0, w2.layout.gridHeight);
         } else {
           g2.from(0, 0).to(0, 1);
         }
@@ -33475,9 +33583,9 @@ class Graphics {
         g2.from(1, 0).to(0, 1);
       }
     } else {
-      const offx = w.layout.gridWidth / 2;
-      const offy = w.layout.gridHeight / 2;
-      if (w.config.chart.type !== "bubble") {
+      const offx = w2.layout.gridWidth / 2;
+      const offy = w2.layout.gridHeight / 2;
+      if (w2.config.chart.type !== "bubble") {
         g2.attr({
           gradientUnits: "userSpaceOnUse",
           cx: offx,
@@ -33516,7 +33624,7 @@ class Graphics {
    * @param {{ x: any, y: any, text: any, textAnchor?: any, fontSize?: any, fontFamily?: any, fontWeight?: any, foreColor?: any, opacity?: any, maxWidth?: any, cssClass?: string, isPlainText?: boolean, dominantBaseline?: string }} opts
    */
   drawText({
-    x,
+    x: x2,
     y: y2,
     text,
     textAnchor,
@@ -33530,16 +33638,16 @@ class Graphics {
     isPlainText = true,
     dominantBaseline = "auto"
   }) {
-    const w = this.w;
+    const w2 = this.w;
     if (typeof text === "undefined") text = "";
     let truncatedText = text;
     if (!textAnchor) {
       textAnchor = "start";
     }
     if (!foreColor || !foreColor.length) {
-      foreColor = w.config.chart.foreColor;
+      foreColor = w2.config.chart.foreColor;
     }
-    fontFamily = fontFamily || w.config.chart.fontFamily;
+    fontFamily = fontFamily || w2.config.chart.fontFamily;
     fontSize = fontSize || "11px";
     fontWeight = fontWeight || "regular";
     const commonProps = {
@@ -33550,7 +33658,7 @@ class Graphics {
     };
     let elText;
     if (Array.isArray(text)) {
-      elText = w.dom.Paper.text((add) => {
+      elText = w2.dom.Paper.text((add) => {
         for (let i2 = 0; i2 < text.length; i2++) {
           truncatedText = text[i2];
           if (maxWidth) {
@@ -33567,15 +33675,15 @@ class Graphics {
           text
         }, commonProps));
       }
-      elText = isPlainText ? w.dom.Paper.plain(text) : (
+      elText = isPlainText ? w2.dom.Paper.plain(text) : (
         /**
          * @param {any} add
          */
-        w.dom.Paper.text((add) => add.tspan(truncatedText))
+        w2.dom.Paper.text((add) => add.tspan(truncatedText))
       );
     }
     elText.attr({
-      x,
+      x: x2,
       y: y2,
       "text-anchor": textAnchor,
       "dominant-baseline": dominantBaseline,
@@ -33595,7 +33703,7 @@ class Graphics {
    * @param {string} type
    * @param {number} size
    */
-  getMarkerPath(x, y2, type, size) {
+  getMarkerPath(x2, y2, type, size) {
     const CROSS_SHRINK = 1.4;
     const PLUS_SHRINK = 1.12;
     const STAR_GROW = 1.15;
@@ -33608,11 +33716,11 @@ class Graphics {
     switch (type) {
       case "cross":
         size = size / CROSS_SHRINK;
-        d2 = `M ${x - size} ${y2 - size} L ${x + size} ${y2 + size}  M ${x - size} ${y2 + size} L ${x + size} ${y2 - size}`;
+        d2 = `M ${x2 - size} ${y2 - size} L ${x2 + size} ${y2 + size}  M ${x2 - size} ${y2 + size} L ${x2 + size} ${y2 - size}`;
         break;
       case "plus":
         size = size / PLUS_SHRINK;
-        d2 = `M ${x - size} ${y2} L ${x + size} ${y2}  M ${x} ${y2 - size} L ${x} ${y2 + size}`;
+        d2 = `M ${x2 - size} ${y2} L ${x2 + size} ${y2}  M ${x2} ${y2 - size} L ${x2} ${y2 + size}`;
         break;
       case "star":
       case "sparkle": {
@@ -33626,7 +33734,7 @@ class Graphics {
         for (let i2 = 0; i2 <= 2 * points; i2++) {
           const angle = i2 * step;
           const radius = i2 % 2 === 0 ? size : size / 2;
-          const xPos = x + radius * Math.sin(angle);
+          const xPos = x2 + radius * Math.sin(angle);
           const yPos = y2 - radius * Math.cos(angle);
           d2 += (i2 === 0 ? "M" : "L") + xPos + "," + yPos;
         }
@@ -33634,37 +33742,37 @@ class Graphics {
         break;
       }
       case "triangle":
-        d2 = `M ${x} ${y2 - size} 
-             L ${x + size} ${y2 + size} 
-             L ${x - size} ${y2 + size} 
+        d2 = `M ${x2} ${y2 - size} 
+             L ${x2 + size} ${y2 + size} 
+             L ${x2 - size} ${y2 + size} 
              Z`;
         break;
       case "square":
       case "rect":
         size = size / SQUARE_SHRINK;
-        d2 = `M ${x - size} ${y2 - size} 
-           L ${x + size} ${y2 - size} 
-           L ${x + size} ${y2 + size} 
-           L ${x - size} ${y2 + size} 
+        d2 = `M ${x2 - size} ${y2 - size} 
+           L ${x2 + size} ${y2 - size} 
+           L ${x2 + size} ${y2 + size} 
+           L ${x2 - size} ${y2 + size} 
            Z`;
         break;
       case "diamond":
         size = size * DIAMOND_GROW;
-        d2 = `M ${x} ${y2 - size} 
-             L ${x + size} ${y2} 
-             L ${x} ${y2 + size} 
-             L ${x - size} ${y2} 
+        d2 = `M ${x2} ${y2 - size} 
+             L ${x2 + size} ${y2} 
+             L ${x2} ${y2 + size} 
+             L ${x2 - size} ${y2} 
             Z`;
         break;
       case "line":
         size = size / LINE_SHRINK;
-        d2 = `M ${x - size} ${y2} 
-           L ${x + size} ${y2}`;
+        d2 = `M ${x2 - size} ${y2} 
+           L ${x2 + size} ${y2}`;
         break;
       case "circle":
       default:
         size = size * CIRCLE_DIAMETER;
-        d2 = `M ${x}, ${y2} 
+        d2 = `M ${x2}, ${y2} 
            m -${size / 2}, 0 
            a ${size / 2},${size / 2} 0 1,0 ${size},0 
            a ${size / 2},${size / 2} 0 1,0 -${size},0`;
@@ -33680,9 +33788,9 @@ class Graphics {
    * @param {Record<string, any>} opts - The options for the marker
    * @returns {any} The created marker.
    */
-  drawMarkerShape(x, y2, type, size, opts) {
+  drawMarkerShape(x2, y2, type, size, opts) {
     const path = this.drawPath({
-      d: this.getMarkerPath(x, y2, type, size),
+      d: this.getMarkerPath(x2, y2, type, size),
       stroke: opts.pointStrokeColor,
       strokeDashArray: opts.pointStrokeDashArray,
       strokeWidth: opts.pointStrokeWidth,
@@ -33691,7 +33799,7 @@ class Graphics {
       strokeOpacity: opts.pointStrokeOpacity
     });
     path.attr({
-      cx: x,
+      cx: x2,
       cy: y2,
       shape: opts.shape,
       class: opts.class ? opts.class : ""
@@ -33703,14 +33811,14 @@ class Graphics {
    * @param {number} y
    * @param {Record<string, any>} opts
    */
-  drawMarker(x, y2, opts) {
-    x = x || 0;
+  drawMarker(x2, y2, opts) {
+    x2 = x2 || 0;
     let size = opts.pSize || 0;
     if (!Utils$1.isNumber(y2)) {
       size = 0;
       y2 = 0;
     }
-    return this.drawMarkerShape(x, y2, opts == null ? void 0 : opts.shape, size, __spreadValues(__spreadValues({}, opts), opts.shape === "line" || opts.shape === "plus" || opts.shape === "cross" ? {
+    return this.drawMarkerShape(x2, y2, opts == null ? void 0 : opts.shape, size, __spreadValues(__spreadValues({}, opts), opts.shape === "line" || opts.shape === "plus" || opts.shape === "cross" ? {
       pointStrokeColor: opts.pointFillColor,
       pointStrokeOpacity: opts.pointFillOpacity
     } : {}));
@@ -33721,35 +33829,35 @@ class Graphics {
    */
   pathMouseEnter(path, e2) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const filters = new Filters(this.w);
     const i2 = parseInt((_a = path.node.getAttribute("index")) != null ? _a : "", 10);
     const j = parseInt((_b = path.node.getAttribute("j")) != null ? _b : "", 10);
     if (isNaN(i2) || isNaN(j)) return;
-    if (typeof w.config.chart.events.dataPointMouseEnter === "function") {
-      w.config.chart.events.dataPointMouseEnter(e2, this.ctx, {
+    if (typeof w2.config.chart.events.dataPointMouseEnter === "function") {
+      w2.config.chart.events.dataPointMouseEnter(e2, this.ctx, {
         seriesIndex: i2,
         dataPointIndex: j,
-        w
+        w: w2
       });
     }
-    Graphics._fireEvent(w, "dataPointMouseEnter", [
+    Graphics._fireEvent(w2, "dataPointMouseEnter", [
       e2,
       this.ctx,
-      { seriesIndex: i2, dataPointIndex: j, w }
+      { seriesIndex: i2, dataPointIndex: j, w: w2 }
     ]);
-    if (w.config.states.active.filter.type !== "none") {
+    if (w2.config.states.active.filter.type !== "none") {
       if (path.node.getAttribute("selected") === "true") {
         return;
       }
     }
-    if (Filters.hoverOutlineOwnsHoverState(w)) return;
-    if (w.config.states.hover.filter.type !== "none") {
-      if (!w.interact.isTouchDevice) {
-        const hoverFilter = w.config.states.hover.filter;
+    if (Filters.hoverOutlineOwnsHoverState(w2)) return;
+    if (w2.config.states.hover.filter.type !== "none") {
+      if (!w2.interact.isTouchDevice) {
+        const hoverFilter = w2.config.states.hover.filter;
         filters.applyFilter(
           path,
-          Filters.isSliceChart(w) ? j : i2,
+          Filters.isSliceChart(w2) ? j : i2,
           hoverFilter.type,
           hoverFilter.value
         );
@@ -33762,31 +33870,31 @@ class Graphics {
    */
   pathMouseLeave(path, e2) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const filters = new Filters(this.w);
     const i2 = parseInt((_a = path.node.getAttribute("index")) != null ? _a : "", 10);
     const j = parseInt((_b = path.node.getAttribute("j")) != null ? _b : "", 10);
     if (isNaN(i2) || isNaN(j)) return;
-    if (typeof w.config.chart.events.dataPointMouseLeave === "function") {
-      w.config.chart.events.dataPointMouseLeave(e2, this.ctx, {
+    if (typeof w2.config.chart.events.dataPointMouseLeave === "function") {
+      w2.config.chart.events.dataPointMouseLeave(e2, this.ctx, {
         seriesIndex: i2,
         dataPointIndex: j,
-        w
+        w: w2
       });
     }
-    Graphics._fireEvent(w, "dataPointMouseLeave", [
+    Graphics._fireEvent(w2, "dataPointMouseLeave", [
       e2,
       this.ctx,
-      { seriesIndex: i2, dataPointIndex: j, w }
+      { seriesIndex: i2, dataPointIndex: j, w: w2 }
     ]);
-    if (w.config.states.active.filter.type !== "none") {
+    if (w2.config.states.active.filter.type !== "none") {
       if (path.node.getAttribute("selected") === "true") {
         return;
       }
     }
-    if (Filters.hoverOutlineOwnsHoverState(w)) return;
-    if (w.config.states.hover.filter.type !== "none") {
-      filters.getDefaultFilter(path, Filters.isSliceChart(w) ? j : i2);
+    if (Filters.hoverOutlineOwnsHoverState(w2)) return;
+    if (w2.config.states.hover.filter.type !== "none") {
+      filters.getDefaultFilter(path, Filters.isSliceChart(w2) ? j : i2);
     }
   }
   /**
@@ -33797,14 +33905,14 @@ class Graphics {
    * @param {any} filters
    */
   _clearAllDataPointSelections(filters) {
-    const w = this.w;
-    w.interact.selectedDataPoints = [];
-    w.dom.Paper.find('.apexcharts-series [selected="true"]').forEach(
+    const w2 = this.w;
+    w2.interact.selectedDataPoints = [];
+    w2.dom.Paper.find('.apexcharts-series [selected="true"]').forEach(
       (el) => {
         el.node.setAttribute("selected", "false");
         filters.getDefaultFilter(
           el,
-          +el.node.getAttribute(Filters.isSliceChart(w) ? "j" : "index")
+          +el.node.getAttribute(Filters.isSliceChart(w2) ? "j" : "index")
         );
       }
     );
@@ -33817,23 +33925,23 @@ class Graphics {
    * @returns {'true' | 'false'}
    */
   _togglePointSelection(path, filters, i2, j) {
-    const w = this.w;
+    const w2 = this.w;
     if (path.node.getAttribute("selected") === "true") {
       path.node.setAttribute("selected", "false");
-      const index = w.interact.selectedDataPoints[i2].indexOf(j);
+      const index = w2.interact.selectedDataPoints[i2].indexOf(j);
       if (index > -1) {
-        w.interact.selectedDataPoints[i2].splice(index, 1);
+        w2.interact.selectedDataPoints[i2].splice(index, 1);
       }
       return "false";
     }
-    if (!w.config.states.active.allowMultipleDataPointsSelection && w.interact.selectedDataPoints.length > 0) {
+    if (!w2.config.states.active.allowMultipleDataPointsSelection && w2.interact.selectedDataPoints.length > 0) {
       this._clearAllDataPointSelections(filters);
     }
     path.node.setAttribute("selected", "true");
-    if (typeof w.interact.selectedDataPoints[i2] === "undefined") {
-      w.interact.selectedDataPoints[i2] = [];
+    if (typeof w2.interact.selectedDataPoints[i2] === "undefined") {
+      w2.interact.selectedDataPoints[i2] = [];
     }
-    w.interact.selectedDataPoints[i2].push(j);
+    w2.interact.selectedDataPoints[i2].push(j);
     return "true";
   }
   /**
@@ -33843,24 +33951,24 @@ class Graphics {
    * @param {'true' | 'false'} selected
    */
   _applyPointSelectionFilter(path, filters, i2, selected) {
-    const w = this.w;
-    if (Filters.sliceOffsetOwnsActiveState(w)) return;
+    const w2 = this.w;
+    if (Filters.sliceOffsetOwnsActiveState(w2)) return;
     if (selected === "true") {
-      const activeFilter = w.config.states.active.filter;
+      const activeFilter = w2.config.states.active.filter;
       if (activeFilter.type !== "none") {
         filters.applyFilter(path, i2, activeFilter.type, activeFilter.value);
       } else {
-        if (w.config.states.hover.filter.type !== "none") {
-          if (!w.interact.isTouchDevice) {
-            const hoverFilter = w.config.states.hover.filter;
+        if (w2.config.states.hover.filter.type !== "none") {
+          if (!w2.interact.isTouchDevice) {
+            const hoverFilter = w2.config.states.hover.filter;
             filters.applyFilter(path, i2, hoverFilter.type, hoverFilter.value);
           }
         }
       }
     } else {
-      if (w.config.states.active.filter.type !== "none") {
-        if (w.config.states.hover.filter.type !== "none" && !w.interact.isTouchDevice) {
-          const hoverFilter = w.config.states.hover.filter;
+      if (w2.config.states.active.filter.type !== "none") {
+        if (w2.config.states.hover.filter.type !== "none" && !w2.interact.isTouchDevice) {
+          const hoverFilter = w2.config.states.hover.filter;
           filters.applyFilter(path, i2, hoverFilter.type, hoverFilter.value);
         } else {
           filters.getDefaultFilter(path, i2);
@@ -33874,34 +33982,34 @@ class Graphics {
    */
   pathMouseDown(path, e2) {
     var _a, _b;
-    const w = this.w;
+    const w2 = this.w;
     const filters = new Filters(this.w);
     const i2 = parseInt((_a = path.node.getAttribute("index")) != null ? _a : "", 10);
     const j = parseInt((_b = path.node.getAttribute("j")) != null ? _b : "", 10);
     if (isNaN(i2) || isNaN(j)) return;
-    const link = w.config.chart.link;
+    const link = w2.config.chart.link;
     const crossfilterClick = !!(link && (typeof link.dimension === "function" || link.enabled));
     if (!crossfilterClick) {
       const selected = this._togglePointSelection(path, filters, i2, j);
       this._applyPointSelectionFilter(
         path,
         filters,
-        Filters.isSliceChart(w) ? j : i2,
+        Filters.isSliceChart(w2) ? j : i2,
         selected
       );
     }
-    const coincident = coincidentPoints(w, { node: path.node });
+    const coincident = coincidentPoints(w2, { node: path.node });
     const opts = () => __spreadValues({
-      selectedDataPoints: w.interact.selectedDataPoints,
+      selectedDataPoints: w2.interact.selectedDataPoints,
       seriesIndex: i2,
       dataPointIndex: j,
-      w
+      w: w2
     }, coincident && { coincident: coincident.map((p2) => __spreadValues({}, p2)) });
-    if (typeof w.config.chart.events.dataPointSelection === "function") {
-      w.config.chart.events.dataPointSelection(e2, this.ctx, opts());
+    if (typeof w2.config.chart.events.dataPointSelection === "function") {
+      w2.config.chart.events.dataPointSelection(e2, this.ctx, opts());
     }
     if (e2) {
-      Graphics._fireEvent(w, "dataPointSelection", [e2, this.ctx, opts()]);
+      Graphics._fireEvent(w2, "dataPointSelection", [e2, this.ctx, opts()]);
     }
   }
   /**
@@ -33916,10 +34024,10 @@ class Graphics {
     if (el && typeof el.getBBox === "function") {
       coord = el.getBBox();
     }
-    const x = coord.x + coord.width / 2;
+    const x2 = coord.x + coord.width / 2;
     const y2 = coord.y + coord.height / 2;
     return {
-      x,
+      x: x2,
       y: y2
     };
   }
@@ -33991,8 +34099,8 @@ class Graphics {
    * @param {string} name
    * @param {any[]} args
    */
-  static _fireEvent(w, name2, args) {
-    const evs = w.globals.events;
+  static _fireEvent(w2, name2, args) {
+    const evs = w2.globals.events;
     if (!evs || !Object.prototype.hasOwnProperty.call(evs, name2)) return;
     const handlers = (
       /** @type {Record<string,any>} */
@@ -34039,7 +34147,7 @@ class Graphics {
    * @returns {{ width: number, height: number }}
    */
   getTextRects(text, fontSize, fontFamily, transform, useBBox = true, fontWeight) {
-    const w = this.w;
+    const w2 = this.w;
     const cacheKey = [
       text,
       fontSize,
@@ -34048,10 +34156,10 @@ class Graphics {
       useBBox,
       fontWeight
     ].join("\0");
-    let cache = w.globals.textRectsCache;
+    let cache = w2.globals.textRectsCache;
     if (!(cache instanceof Map)) {
       cache = /* @__PURE__ */ new Map();
-      w.globals.textRectsCache = cache;
+      w2.globals.textRectsCache = cache;
     }
     if (cache.has(cacheKey)) {
       return (
@@ -34073,7 +34181,7 @@ class Graphics {
     if (transform) {
       virtualText.attr("transform", transform);
     }
-    w.dom.Paper.add(virtualText);
+    w2.dom.Paper.add(virtualText);
     let rect = virtualText.bbox();
     const bboxY = rect.y;
     if (!useBBox) {
@@ -34106,9 +34214,9 @@ class Graphics {
     textObj.textContent = textString;
     if (textString.length > 0) {
       if (textObj.getComputedTextLength() >= width / 1.1) {
-        for (let x = textString.length - 3; x > 0; x -= 3) {
-          if (textObj.getSubStringLength(0, x) <= width / 1.1) {
-            textObj.textContent = textString.substring(0, x) + "...";
+        for (let x2 = textString.length - 3; x2 > 0; x2 -= 3) {
+          if (textObj.getSubStringLength(0, x2) <= width / 1.1) {
+            textObj.textContent = textString.substring(0, x2) + "...";
             return;
           }
         }
@@ -34124,8 +34232,8 @@ class Fill {
   /**
    * @param {import('../types/internal').ChartStateW} w
    */
-  constructor(w) {
-    this.w = w;
+  constructor(w2) {
+    this.w = w2;
     this.opts = null;
     this.seriesIndex = 0;
   }
@@ -34133,10 +34241,10 @@ class Fill {
    * @param {Record<string, any>} params
    */
   clippedImgArea(params) {
-    const w = this.w;
-    const cnf = w.config;
-    const svgW = parseInt(String(w.layout.gridWidth), 10);
-    const svgH = parseInt(String(w.layout.gridHeight), 10);
+    const w2 = this.w;
+    const cnf = w2.config;
+    const svgW = parseInt(String(w2.layout.gridWidth), 10);
+    const svgH = parseInt(String(w2.layout.gridHeight), 10);
     const size = svgW > svgH ? svgW : svgH;
     const fillImg = params.image;
     let imgWidth = 0;
@@ -34171,18 +34279,18 @@ class Fill {
       height: imgHeight + "px"
     });
     elImage.style.opacity = params.opacity;
-    w.dom.elDefs.node.appendChild(elPattern);
+    w2.dom.elDefs.node.appendChild(elPattern);
   }
   /**
    * @param {Record<string, any>} opts
    */
   getSeriesIndex(opts) {
-    const w = this.w;
-    const cType = w.config.chart.type;
-    if ((cType === "bar" || cType === "rangeBar") && w.config.plotOptions.bar.distributed || cType === "heatmap" || cType === "treemap") {
+    const w2 = this.w;
+    const cType = w2.config.chart.type;
+    if ((cType === "bar" || cType === "rangeBar") && w2.config.plotOptions.bar.distributed || cType === "heatmap" || cType === "treemap") {
       this.seriesIndex = opts.seriesNumber;
     } else {
-      this.seriesIndex = opts.seriesNumber % w.seriesData.series.length;
+      this.seriesIndex = opts.seriesNumber % w2.seriesData.series.length;
     }
     return this.seriesIndex;
   }
@@ -34194,12 +34302,12 @@ class Fill {
    */
   getSeriesAxisRange(realIndex) {
     var _a, _b;
-    const w = this.w;
-    const yaxisIndex = (_b = (_a = w.globals.seriesYAxisReverseMap) == null ? void 0 : _a[realIndex]) != null ? _b : 0;
-    const yaxis = w.config.yaxis[yaxisIndex];
+    const w2 = this.w;
+    const yaxisIndex = (_b = (_a = w2.globals.seriesYAxisReverseMap) == null ? void 0 : _a[realIndex]) != null ? _b : 0;
+    const yaxis = w2.config.yaxis[yaxisIndex];
     return {
-      minY: Utils$1.isNumber(w.globals.minYArr[realIndex]) ? w.globals.minYArr[realIndex] : w.globals.minY,
-      maxY: Utils$1.isNumber(w.globals.maxYArr[realIndex]) ? w.globals.maxYArr[realIndex] : w.globals.maxY,
+      minY: Utils$1.isNumber(w2.globals.minYArr[realIndex]) ? w2.globals.minYArr[realIndex] : w2.globals.minY,
+      maxY: Utils$1.isNumber(w2.globals.maxYArr[realIndex]) ? w2.globals.maxYArr[realIndex] : w2.globals.maxY,
       reversed: !!(yaxis == null ? void 0 : yaxis.reversed),
       log: !!(yaxis == null ? void 0 : yaxis.logarithmic)
     };
@@ -34219,7 +34327,7 @@ class Fill {
    * @param {Record<string, any>} multiColorConfig
    */
   computeColorStops(axisRange, multiColorConfig) {
-    const w = this.w;
+    const w2 = this.w;
     const { threshold, colorAboveThreshold, colorBelowThreshold } = multiColorConfig;
     const { minY, maxY } = axisRange;
     const span = maxY - minY;
@@ -34228,7 +34336,7 @@ class Fill {
       offset = 100 - offset;
     }
     offset = Math.max(0, Math.min(offset, 100));
-    const fillOpacity = Array.isArray(w.config.fill.opacity) ? w.config.fill.opacity[this.seriesIndex] : w.config.fill.opacity;
+    const fillOpacity = Array.isArray(w2.config.fill.opacity) ? w2.config.fill.opacity[this.seriesIndex] : w2.config.fill.opacity;
     const above = {
       offset,
       color: colorAboveThreshold,
@@ -34246,7 +34354,7 @@ class Fill {
    */
   fillPath(opts) {
     var _a, _b, _c, _d, _e, _f, _g;
-    const w = this.w;
+    const w2 = this.w;
     this.opts = opts;
     const cnf = this.w.config;
     let pathFill;
@@ -34254,20 +34362,20 @@ class Fill {
     this.seriesIndex = this.getSeriesIndex(opts);
     const seriesItem = (
       /** @type {Record<string,any>} */
-      w.config.series[this.seriesIndex]
+      w2.config.series[this.seriesIndex]
     );
     const drawMultiColorLine = cnf.plotOptions.line.colors.colorAboveThreshold && cnf.plotOptions.line.colors.colorBelowThreshold && /^(line|area|rangeArea)$/.test((seriesItem == null ? void 0 : seriesItem.type) || cnf.chart.type);
     const fillColors = this.getFillColors();
     let fillColor = fillColors[this.seriesIndex];
-    if (w.seriesData.seriesColors[this.seriesIndex] !== void 0) {
-      fillColor = w.seriesData.seriesColors[this.seriesIndex];
+    if (w2.seriesData.seriesColors[this.seriesIndex] !== void 0) {
+      fillColor = w2.seriesData.seriesColors[this.seriesIndex];
     }
     if (typeof fillColor === "function") {
       fillColor = fillColor({
         seriesIndex: this.seriesIndex,
         dataPointIndex: opts.dataPointIndex,
         value: opts.value,
-        w
+        w: w2
       });
     }
     const fillType = opts.fillType ? opts.fillType : this.getFillType(this.seriesIndex);
@@ -34303,9 +34411,9 @@ class Fill {
     const resolvedFillColor = () => {
       const resolved = (
         /** @type {any} */
-        w.globals.themeColors
+        w2.globals.themeColors
       );
-      return resolved[fillColor] || (resolved[fillColor] = Utils$1.getThemeColor(fillColor, w.dom.elWrap));
+      return resolved[fillColor] || (resolved[fillColor] = Utils$1.getThemeColor(fillColor, w2.dom.elWrap));
     };
     if (fillType === "pattern") {
       patternFill = this.handlePatternFill({
@@ -34341,8 +34449,8 @@ class Fill {
     if (fillType === "image") {
       const imgSrc = cnf.fill.image.src;
       const patternID = opts.patternID ? opts.patternID : "";
-      const patternKey = `pattern${w.globals.cuid}${opts.seriesNumber + 1}${patternID}`;
-      const defs = w.dom.elDefs.node;
+      const patternKey = `pattern${w2.globals.cuid}${opts.seriesNumber + 1}${patternID}`;
+      const defs = w2.dom.elDefs.node;
       const drawn = defs.imagePatterns || (defs.imagePatterns = {});
       if (!drawn[patternKey]) {
         this.clippedImgArea({
@@ -34372,47 +34480,47 @@ class Fill {
    * @param {number} seriesIndex
    */
   getFillType(seriesIndex) {
-    const w = this.w;
-    if (Array.isArray(w.config.fill.type)) {
-      return w.config.fill.type[seriesIndex];
+    const w2 = this.w;
+    if (Array.isArray(w2.config.fill.type)) {
+      return w2.config.fill.type[seriesIndex];
     } else {
-      return w.config.fill.type;
+      return w2.config.fill.type;
     }
   }
   getFillColors() {
-    const w = this.w;
-    const cnf = w.config;
+    const w2 = this.w;
+    const cnf = w2.config;
     const opts = this.opts;
     let fillColors = [];
-    if (w.globals.comboCharts) {
+    if (w2.globals.comboCharts) {
       if (
         /** @type {Record<string,any>} */
-        w.config.series[this.seriesIndex].type === "line"
+        w2.config.series[this.seriesIndex].type === "line"
       ) {
-        if (Array.isArray(w.globals.stroke.colors)) {
-          fillColors = w.globals.stroke.colors;
+        if (Array.isArray(w2.globals.stroke.colors)) {
+          fillColors = w2.globals.stroke.colors;
         } else {
-          fillColors.push(w.globals.stroke.colors);
+          fillColors.push(w2.globals.stroke.colors);
         }
       } else {
-        if (Array.isArray(w.globals.fill.colors)) {
-          fillColors = w.globals.fill.colors;
+        if (Array.isArray(w2.globals.fill.colors)) {
+          fillColors = w2.globals.fill.colors;
         } else {
-          fillColors.push(w.globals.fill.colors);
+          fillColors.push(w2.globals.fill.colors);
         }
       }
     } else {
       if (cnf.chart.type === "line") {
-        if (Array.isArray(w.globals.stroke.colors)) {
-          fillColors = w.globals.stroke.colors;
+        if (Array.isArray(w2.globals.stroke.colors)) {
+          fillColors = w2.globals.stroke.colors;
         } else {
-          fillColors.push(w.globals.stroke.colors);
+          fillColors.push(w2.globals.stroke.colors);
         }
       } else {
-        if (Array.isArray(w.globals.fill.colors)) {
-          fillColors = w.globals.fill.colors;
+        if (Array.isArray(w2.globals.fill.colors)) {
+          fillColors = w2.globals.fill.colors;
         } else {
-          fillColors.push(w.globals.fill.colors);
+          fillColors.push(w2.globals.fill.colors);
         }
       }
     }
@@ -34542,9 +34650,9 @@ class Scatter {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext} ctx
    */
-  constructor(w, ctx) {
+  constructor(w2, ctx) {
     this.ctx = ctx;
-    this.w = w;
+    this.w = w2;
     this.initialAnim = this.w.config.chart.animations.enabled;
     this.anim = new Animations(this.w);
     this.filters = new Filters(this.w);
@@ -34561,7 +34669,7 @@ class Scatter {
    * @param {Record<string, any>} opts
    */
   draw(elSeries, j, opts) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = this.graphics;
     const emit = seriesEmitter(this.ctx, graphics);
     const realIndex = opts.realIndex;
@@ -34571,11 +34679,11 @@ class Scatter {
     let elPointsWrap = this._elPointsWrap;
     if (!elPointsWrap || this._elPointsWrapParent !== elPointsMain) {
       elPointsWrap = emit.group({
-        class: `apexcharts-series-markers apexcharts-series-${w.config.chart.type}`
+        class: `apexcharts-series-markers apexcharts-series-${w2.config.chart.type}`
       });
       elPointsWrap.attr(
         "clip-path",
-        `url(#gridRectMarkerMask${w.globals.cuid})`
+        `url(#gridRectMarkerMask${w2.globals.cuid})`
       );
       this.markers.setupMarkerDelegation(elPointsWrap);
       elPointsMain.add(elPointsWrap);
@@ -34584,15 +34692,15 @@ class Scatter {
       this._perSeries = this._buildPerSeriesCache(realIndex, emit);
     }
     if (Array.isArray(pointsPos.x)) {
-      for (let q = 0; q < pointsPos.x.length; q++) {
+      for (let q2 = 0; q2 < pointsPos.x.length; q2++) {
         let dataPointIndex = j + 1;
         let shouldDraw = true;
-        if (j === 0 && q === 0) dataPointIndex = 0;
-        if (j === 0 && q === 1) dataPointIndex = 1;
-        let radius = w.globals.markers.size[realIndex];
+        if (j === 0 && q2 === 0) dataPointIndex = 0;
+        if (j === 0 && q2 === 1) dataPointIndex = 1;
+        let radius = w2.globals.markers.size[realIndex];
         if (zRatio !== Infinity) {
-          const bubble = w.config.plotOptions.bubble;
-          radius = w.seriesData.seriesZ[realIndex][dataPointIndex];
+          const bubble = w2.config.plotOptions.bubble;
+          radius = w2.seriesData.seriesZ[realIndex][dataPointIndex];
           if (bubble.zScaling) {
             radius /= zRatio;
           }
@@ -34603,15 +34711,15 @@ class Scatter {
             radius = bubble.maxBubbleRadius;
           }
         }
-        const x = pointsPos.x[q];
-        const y2 = pointsPos.y[q];
+        const x2 = pointsPos.x[q2];
+        const y2 = pointsPos.y[q2];
         radius = radius || 0;
-        if (y2 === null || typeof w.seriesData.series[realIndex][dataPointIndex] === "undefined") {
+        if (y2 === null || typeof w2.seriesData.series[realIndex][dataPointIndex] === "undefined") {
           shouldDraw = false;
         }
         if (shouldDraw) {
           const point = this.drawPoint(
-            x,
+            x2,
             y2,
             radius,
             realIndex,
@@ -34620,10 +34728,10 @@ class Scatter {
           );
           elPointsWrap.add(point);
           if (emit.kind === "canvas") {
-            if (typeof w.globals.pointsArray[realIndex] === "undefined") {
-              w.globals.pointsArray[realIndex] = [];
+            if (typeof w2.globals.pointsArray[realIndex] === "undefined") {
+              w2.globals.pointsArray[realIndex] = [];
             }
-            w.globals.pointsArray[realIndex][dataPointIndex] = [x, y2];
+            w2.globals.pointsArray[realIndex][dataPointIndex] = [x2, y2];
           }
         }
       }
@@ -34638,23 +34746,23 @@ class Scatter {
    */
   _buildPerSeriesCache(realIndex, emit) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     return {
       realIndex,
       emit,
-      isBubble: w.config.chart.type === "bubble" || w.globals.comboCharts && w.config.series[realIndex] && /** @type {Record<string,any>} */
-      w.config.series[realIndex].type === "bubble",
+      isBubble: w2.config.chart.type === "bubble" || w2.globals.comboCharts && w2.config.series[realIndex] && /** @type {Record<string,any>} */
+      w2.config.series[realIndex].type === "bubble",
       // discrete markers vary per point; they disable both caches below
-      canCacheConfig: !w.config.markers.discrete.length,
+      canCacheConfig: !w2.config.markers.discrete.length,
       /** @type {any} lazily built shared marker config (first point) */
       markerConfig: null,
       /** @type {boolean|undefined} lazily resolved on the first fillPath call */
       fillCacheable: void 0,
       /** @type {any} cached fillPath result (undefined = not cached yet) */
       fillCircle: void 0,
-      dropShadowEnabled: w.config.chart.dropShadow.enabled,
-      doInitialAnim: this.initialAnim && !w.globals.dataChanged && !w.globals.resized,
-      jitter: (_a = w.config.plotOptions.scatter) == null ? void 0 : _a.jitter,
+      dropShadowEnabled: w2.config.chart.dropShadow.enabled,
+      doInitialAnim: this.initialAnim && !w2.globals.dataChanged && !w2.globals.resized,
+      jitter: (_a = w2.config.plotOptions.scatter) == null ? void 0 : _a.jitter,
       /** @type {any} lazily built pop-animation constants */
       anim: null
     };
@@ -34667,9 +34775,9 @@ class Scatter {
    * @param {number} dataPointIndex
    * @param {number} j
    */
-  drawPoint(x, y2, radius, realIndex, dataPointIndex, j) {
+  drawPoint(x2, y2, radius, realIndex, dataPointIndex, j) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const i2 = realIndex;
     const anim = this.anim;
     const filters = this.filters;
@@ -34708,7 +34816,7 @@ class Scatter {
     }
     const _si = (
       /** @type {Record<string,any>} */
-      w.config.series[i2]
+      w2.config.series[i2]
     );
     const dataItem = _si.data[dataPointIndex];
     let pathFillCircle;
@@ -34720,7 +34828,7 @@ class Scatter {
         dataPointIndex,
         color: markerConfig.pointFillColor,
         patternUnits: "objectBoundingBox",
-        value: w.seriesData.series[realIndex][j]
+        value: w2.seriesData.series[realIndex][j]
       });
       if (ps.fillCacheable === void 0) {
         ps.fillCacheable = ps.canCacheConfig && fill.getFillType(realIndex) === "solid" && typeof markerConfig.pointFillColor === "string" && !!markerConfig.pointFillColor;
@@ -34729,30 +34837,30 @@ class Scatter {
         ps.fillCircle = pathFillCircle;
       }
     }
-    const el = emit.drawMarker(x, y2, markerConfig);
+    const el = emit.drawMarker(x2, y2, markerConfig);
     if (dataItem == null ? void 0 : dataItem.fillColor) {
       pathFillCircle = dataItem.fillColor;
     }
     const jt = ps.jitter;
-    if ((jt == null ? void 0 : jt.enabled) && jt.distributed && w.globals.colors.length) {
+    if ((jt == null ? void 0 : jt.enabled) && jt.distributed && w2.globals.colors.length) {
       const bandIdx = Math.round(
-        (_a = w.seriesData.seriesX[realIndex]) == null ? void 0 : _a[dataPointIndex]
+        (_a = w2.seriesData.seriesX[realIndex]) == null ? void 0 : _a[dataPointIndex]
       );
       if (!isNaN(bandIdx)) {
-        pathFillCircle = w.globals.colors[bandIdx % w.globals.colors.length];
+        pathFillCircle = w2.globals.colors[bandIdx % w2.globals.colors.length];
       }
     }
     el.attr({
       fill: pathFillCircle
     });
     if (ps.dropShadowEnabled) {
-      const dropShadow = w.config.chart.dropShadow;
+      const dropShadow = w2.config.chart.dropShadow;
       filters.dropShadow(el, dropShadow, realIndex);
     }
     if (ps.doInitialAnim) {
       if (!ps.anim) {
-        const animCfg = w.config.chart.animations;
-        const totalPoints = w.globals.dataPoints || 1;
+        const animCfg = w2.config.chart.animations;
+        const totalPoints = w2.globals.dataPoints || 1;
         const gradCfg = animCfg.animateGradually;
         const gradEnabled = gradCfg && gradCfg.enabled !== false;
         ps.anim = {
@@ -34771,7 +34879,7 @@ class Scatter {
         onComplete: () => anim.animationCompleted(el)
       });
     } else {
-      w.globals.animationEnded = true;
+      w2.globals.animationEnded = true;
     }
     el.attr({
       rel: dataPointIndex,
@@ -34788,34 +34896,34 @@ class Scatter {
    * @param {import('../types/internal').ChartStateW} w
    * @param {number} y
    */
-  static centerTextInBubble(w, y2) {
-    return y2 + parseInt(w.config.dataLabels.style.fontSize, 10) / 4;
+  static centerTextInBubble(w2, y2) {
+    return y2 + parseInt(w2.config.dataLabels.style.fontSize, 10) / 4;
   }
 }
-const resolveDataLabelOffset = (value, w, seriesIndex, dataPointIndex) => {
+const resolveDataLabelOffset = (value, w2, seriesIndex, dataPointIndex) => {
   if (typeof value !== "function") return value;
   const resolved = value({
-    series: w.seriesData.series,
+    series: w2.seriesData.series,
     seriesIndex,
     dataPointIndex,
-    w
+    w: w2
   });
   return Number.isFinite(resolved) ? resolved : 0;
 };
-function overlapY(a2, aShift, b, bShift) {
+function overlapY(a2, aShift, b2, bShift) {
   const aTop = a2.y + aShift;
-  const bTop = b.y + bShift;
-  return Math.min(aTop + a2.height, bTop + b.height) - Math.max(aTop, bTop);
+  const bTop = b2.y + bShift;
+  return Math.min(aTop + a2.height, bTop + b2.height) - Math.max(aTop, bTop);
 }
-function overlapX(a2, b) {
-  return Math.min(a2.x + a2.width, b.x + b.width) - Math.max(a2.x, b.x);
+function overlapX(a2, b2) {
+  return Math.min(a2.x + a2.width, b2.x + b2.width) - Math.max(a2.x, b2.x);
 }
 function pickBalancedLoser(later, earlier, boxes, groups) {
   const gl = groups.get(boxes[later].group);
-  const ge = groups.get(boxes[earlier].group);
-  if (!gl || !ge || gl === ge) return later;
-  const lossLater = (gl.hidden + 1) * ge.total;
-  const lossEarlier = (ge.hidden + 1) * gl.total;
+  const ge2 = groups.get(boxes[earlier].group);
+  if (!gl || !ge2 || gl === ge2) return later;
+  const lossLater = (gl.hidden + 1) * ge2.total;
+  const lossEarlier = (ge2.hidden + 1) * gl.total;
   return lossEarlier < lossLater ? earlier : later;
 }
 function resolveLabelOverlaps(boxes, opts) {
@@ -34826,13 +34934,13 @@ function resolveLabelOverlaps(boxes, opts) {
   if (n2 < 2) return result;
   const { gap, maxShift, minY, maxY } = opts;
   const iterations = (_a = opts.iterations) != null ? _a : 6;
-  const idx = boxes.map((_, i2) => i2).sort((a2, b) => boxes[a2].x - boxes[b].x);
+  const idx = boxes.map((_2, i2) => i2).sort((a2, b2) => boxes[a2].x - boxes[b2].x);
   const clampShift = (i2, d2) => {
-    const b = boxes[i2];
-    if (b.fixed) return result[i2].dy;
+    const b2 = boxes[i2];
+    if (b2.fixed) return result[i2].dy;
     const out = Math.max(-maxShift, Math.min(maxShift, d2));
-    const canGoUp = Math.min(0, minY - b.y);
-    const canGoDown = Math.max(0, maxY - (b.y + b.height));
+    const canGoUp = Math.min(0, minY - b2.y);
+    const canGoDown = Math.max(0, maxY - (b2.y + b2.height));
     return Math.max(canGoUp, Math.min(canGoDown, out));
   };
   for (let pass = 0; pass < iterations; pass++) {
@@ -34841,18 +34949,18 @@ function resolveLabelOverlaps(boxes, opts) {
       const i2 = idx[p2];
       const a2 = boxes[i2];
       if (result[i2].hidden) continue;
-      for (let q = p2 + 1; q < idx.length; q++) {
-        const j = idx[q];
-        const b = boxes[j];
+      for (let q2 = p2 + 1; q2 < idx.length; q2++) {
+        const j = idx[q2];
+        const b2 = boxes[j];
         if (result[j].hidden) continue;
-        if (b.x >= a2.x + a2.width) break;
-        if (overlapX(a2, b) <= 0) continue;
-        const oy = overlapY(a2, result[i2].dy, b, result[j].dy);
+        if (b2.x >= a2.x + a2.width) break;
+        if (overlapX(a2, b2) <= 0) continue;
+        const oy = overlapY(a2, result[i2].dy, b2, result[j].dy);
         if (oy <= -gap) continue;
         const need = oy + gap;
         const aCy = a2.y + result[i2].dy + a2.height / 2;
-        const bCy = b.y + result[j].dy + b.height / 2;
-        const aUp = aCy === bCy ? a2.order <= b.order : aCy < bCy;
+        const bCy = b2.y + result[j].dy + b2.height / 2;
+        const aUp = aCy === bCy ? a2.order <= b2.order : aCy < bCy;
         const upIdx = aUp ? i2 : j;
         const downIdx = aUp ? j : i2;
         const wantUp = clampShift(upIdx, result[upIdx].dy - need / 2);
@@ -34892,14 +35000,14 @@ function resolveLabelOverlaps(boxes, opts) {
     const i2 = idx[p2];
     if (result[i2].hidden) continue;
     const a2 = boxes[i2];
-    for (let q = p2 + 1; q < idx.length; q++) {
-      const j = idx[q];
+    for (let q2 = p2 + 1; q2 < idx.length; q2++) {
+      const j = idx[q2];
       if (result[j].hidden) continue;
-      const b = boxes[j];
-      if (b.x >= a2.x + a2.width) break;
-      if (overlapX(a2, b) <= 0) continue;
-      if (overlapY(a2, result[i2].dy, b, result[j].dy) > 0) {
-        const later = a2.order <= b.order ? j : i2;
+      const b2 = boxes[j];
+      if (b2.x >= a2.x + a2.width) break;
+      if (overlapX(a2, b2) <= 0) continue;
+      if (overlapY(a2, result[i2].dy, b2, result[j].dy) > 0) {
+        const later = a2.order <= b2.order ? j : i2;
         const earlier = later === i2 ? j : i2;
         const first = balanced ? pickBalancedLoser(later, earlier, boxes, groups) : later;
         const second = first === i2 ? j : i2;
@@ -34917,9 +35025,9 @@ function resolveLabelOverlaps(boxes, opts) {
   return result;
 }
 const RADIAL_TYPES = ["radar", "pie", "donut", "polarArea", "radialBar"];
-function penDrawn(w, i2) {
+function penDrawn(w2, i2) {
   var _a;
-  const t2 = (_a = w.config.series[i2]) == null ? void 0 : _a.type;
+  const t2 = (_a = w2.config.series[i2]) == null ? void 0 : _a.type;
   return !t2 || t2 === "line" || t2 === "area" || t2 === "rangeArea";
 }
 class DataLabels {
@@ -34927,8 +35035,8 @@ class DataLabels {
    * @param {import('../types/internal').ChartStateW} w
    * @param {import('../types/internal').ChartContext | null} ctx
    */
-  constructor(w, ctx = null) {
-    this.w = w;
+  constructor(w2, ctx = null) {
+    this.w = w2;
     this.ctx = ctx;
   }
   // When there are many datalabels to be printed, and some of them overlaps each other in the same series, this method will take care of that
@@ -34942,9 +35050,9 @@ class DataLabels {
    * @param {boolean} alwaysDrawDataLabel
    * @param {string} fontSize
    */
-  dataLabelsCorrection(x, y2, val, i2, dataPointIndex, alwaysDrawDataLabel, fontSize) {
+  dataLabelsCorrection(x2, y2, val, i2, dataPointIndex, alwaysDrawDataLabel, fontSize) {
     var _a;
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     let drawnextLabel = false;
     const textRects = (
@@ -34954,31 +35062,31 @@ class DataLabels {
     const width = textRects.width;
     const height = textRects.height;
     if (y2 < 0) y2 = 0;
-    if (y2 > w.layout.gridHeight + height) y2 = w.layout.gridHeight + height / 2;
+    if (y2 > w2.layout.gridHeight + height) y2 = w2.layout.gridHeight + height / 2;
     if (typeof /** @type {any} */
-    w.globals.dataLabelsRects[i2] === "undefined") {
-      w.globals.dataLabelsRects[i2] = [];
+    w2.globals.dataLabelsRects[i2] === "undefined") {
+      w2.globals.dataLabelsRects[i2] = [];
     }
-    w.globals.dataLabelsRects[i2].push({
-      x,
+    w2.globals.dataLabelsRects[i2].push({
+      x: x2,
       y: y2,
       width,
       height
     });
     const len = (
       /** @type {any} */
-      w.globals.dataLabelsRects[i2].length - 2
+      w2.globals.dataLabelsRects[i2].length - 2
     );
-    const lastDrawnIndex = typeof w.globals.lastDrawnDataLabelsIndexes[i2] !== "undefined" ? w.globals.lastDrawnDataLabelsIndexes[i2][w.globals.lastDrawnDataLabelsIndexes[i2].length - 1] : 0;
+    const lastDrawnIndex = typeof w2.globals.lastDrawnDataLabelsIndexes[i2] !== "undefined" ? w2.globals.lastDrawnDataLabelsIndexes[i2][w2.globals.lastDrawnDataLabelsIndexes[i2].length - 1] : 0;
     if (typeof /** @type {any} */
-    w.globals.dataLabelsRects[i2][len] !== "undefined") {
+    w2.globals.dataLabelsRects[i2][len] !== "undefined") {
       const lastDataLabelRect = (
         /** @type {any} */
-        w.globals.dataLabelsRects[i2][lastDrawnIndex]
+        w2.globals.dataLabelsRects[i2][lastDrawnIndex]
       );
       if (
         // next label forward and x not intersecting
-        x > lastDataLabelRect.x + lastDataLabelRect.width || y2 > lastDataLabelRect.y + lastDataLabelRect.height || y2 + height < lastDataLabelRect.y || x + width < lastDataLabelRect.x
+        x2 > lastDataLabelRect.x + lastDataLabelRect.width || y2 > lastDataLabelRect.y + lastDataLabelRect.height || y2 + height < lastDataLabelRect.y || x2 + width < lastDataLabelRect.x
       ) {
         drawnextLabel = true;
       }
@@ -34987,10 +35095,10 @@ class DataLabels {
       drawnextLabel = true;
     }
     if (drawnextLabel) {
-      ((_a = w.globals.lastDrawnDataLabelsIndexes)[i2] || (_a[i2] = [])).push(len + 1);
+      ((_a = w2.globals.lastDrawnDataLabelsIndexes)[i2] || (_a[i2] = [])).push(len + 1);
     }
     return {
-      x,
+      x: x2,
       y: y2,
       textRects,
       drawnextLabel
@@ -35002,14 +35110,14 @@ class DataLabels {
    * @param {{type: any, pos: any, i: any, j: any, isRangeStart?: any, strokeWidth?: any, row?: any[]}} opts
    */
   drawDataLabel({ type, pos, i: i2, j, isRangeStart, strokeWidth = 2, row }) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
-    const dataLabelsConfig = w.config.dataLabels;
-    let x = 0;
+    const dataLabelsConfig = w2.config.dataLabels;
+    let x2 = 0;
     let y2 = 0;
     let dataPointIndex = j;
     let elDataLabelsWrap = null;
-    const seriesCollapsed = w.globals.collapsedSeriesIndices.indexOf(i2) !== -1;
+    const seriesCollapsed = w2.globals.collapsedSeriesIndices.indexOf(i2) !== -1;
     if (seriesCollapsed || !dataLabelsConfig.enabled || !Array.isArray(pos.x)) {
       return elDataLabelsWrap;
     }
@@ -35019,58 +35127,58 @@ class DataLabels {
         class: "apexcharts-data-labels"
       }))).add(el)
     };
-    for (let q = 0; q < pos.x.length; q++) {
-      if (j === 1 && q === 0) dataPointIndex = 0;
-      if (j === 1 && q === 1) dataPointIndex = 1;
-      x = pos.x[q] + resolveDataLabelOffset(dataLabelsConfig.offsetX, w, i2, dataPointIndex);
-      y2 = pos.y[q] + resolveDataLabelOffset(dataLabelsConfig.offsetY, w, i2, dataPointIndex) + strokeWidth;
-      if (!isNaN(x)) {
-        let val = (row || w.seriesData.series[i2])[dataPointIndex];
+    for (let q2 = 0; q2 < pos.x.length; q2++) {
+      if (j === 1 && q2 === 0) dataPointIndex = 0;
+      if (j === 1 && q2 === 1) dataPointIndex = 1;
+      x2 = pos.x[q2] + resolveDataLabelOffset(dataLabelsConfig.offsetX, w2, i2, dataPointIndex);
+      y2 = pos.y[q2] + resolveDataLabelOffset(dataLabelsConfig.offsetY, w2, i2, dataPointIndex) + strokeWidth;
+      if (!isNaN(x2)) {
+        let val = (row || w2.seriesData.series[i2])[dataPointIndex];
         if (type === "rangeArea") {
           if (isRangeStart) {
-            val = w.rangeData.seriesRangeStart[i2][dataPointIndex];
+            val = w2.rangeData.seriesRangeStart[i2][dataPointIndex];
           } else {
-            val = w.rangeData.seriesRangeEnd[i2][dataPointIndex];
+            val = w2.rangeData.seriesRangeEnd[i2][dataPointIndex];
           }
         }
         let text = "";
-        const getText = (v) => {
-          return w.config.dataLabels.formatter(v, {
+        const getText = (v2) => {
+          return w2.config.dataLabels.formatter(v2, {
             ctx: this.ctx,
             seriesIndex: i2,
             dataPointIndex,
-            w
+            w: w2
           });
         };
-        if (w.config.chart.type === "bubble") {
-          val = w.seriesData.seriesZ[i2][dataPointIndex];
+        if (w2.config.chart.type === "bubble") {
+          val = w2.seriesData.seriesZ[i2][dataPointIndex];
           text = getText(val);
-          y2 = Scatter.centerTextInBubble(w, pos.y[q]);
+          y2 = Scatter.centerTextInBubble(w2, pos.y[q2]);
         } else {
           if (typeof val !== "undefined") {
             text = getText(val);
           }
         }
-        let textAnchor = w.config.dataLabels.textAnchor;
-        if (w.globals.isSlopeChart) {
+        let textAnchor = w2.config.dataLabels.textAnchor;
+        if (w2.globals.isSlopeChart) {
           if (dataPointIndex === 0) {
             textAnchor = "end";
           } else if (dataPointIndex === /** @type {Record<string,any>} */
-          w.config.series[i2].data.length - 1) {
+          w2.config.series[i2].data.length - 1) {
             textAnchor = "start";
           } else {
             textAnchor = "middle";
           }
         }
         this.plotDataLabelsText({
-          x,
+          x: x2,
           y: y2,
           text,
           i: i2,
           j: dataPointIndex,
           parent,
           offsetCorrection: true,
-          dataLabelsConfig: w.config.dataLabels,
+          dataLabelsConfig: w2.config.dataLabels,
           textAnchor
         });
       }
@@ -35081,10 +35189,10 @@ class DataLabels {
    * @param {Record<string, any>} opts
    */
   plotDataLabelsText(opts) {
-    const w = this.w;
+    const w2 = this.w;
     const graphics = new Graphics(this.w);
     let {
-      x,
+      x: x2,
       y: y2,
       i: i2,
       j,
@@ -35107,23 +35215,23 @@ class DataLabels {
     } = opts;
     let dataLabelText = null;
     const labelsOn = ignoreEnabledOnSeries || resolveClaimed(
-      w,
+      w2,
       "dataLabels.enabledOnSeries",
       i2,
-      Array.isArray(w.config.dataLabels.enabledOnSeries) ? w.config.dataLabels.enabledOnSeries.indexOf(i2) >= 0 : true
+      Array.isArray(w2.config.dataLabels.enabledOnSeries) ? w2.config.dataLabels.enabledOnSeries.indexOf(i2) >= 0 : true
     );
     if (!labelsOn) {
       return dataLabelText;
     }
     let correctedLabels = {
-      x,
+      x: x2,
       y: y2,
       drawnextLabel: true,
       textRects: null
     };
     if (offsetCorrection) {
       correctedLabels = this.dataLabelsCorrection(
-        x,
+        x2,
         y2,
         text,
         i2,
@@ -35136,64 +35244,64 @@ class DataLabels {
         ).toString()
       );
     }
-    if (!w.interact.zoomed) {
-      x = correctedLabels.x;
+    if (!w2.interact.zoomed) {
+      x2 = correctedLabels.x;
       y2 = correctedLabels.y;
     }
     if (correctedLabels.textRects) {
-      const barPad = w.globals.barPadForNumericAxis || 0;
-      if (x < -(barPad + 20) - /** @type {any} */
-      correctedLabels.textRects.width || x > w.layout.gridWidth + /** @type {any} */
+      const barPad = w2.globals.barPadForNumericAxis || 0;
+      if (x2 < -(barPad + 20) - /** @type {any} */
+      correctedLabels.textRects.width || x2 > w2.layout.gridWidth + /** @type {any} */
       correctedLabels.textRects.width + barPad + 30) {
         text = "";
       }
     }
-    let dataLabelColor = w.globals.dataLabels.style.colors[i2];
-    if ((w.config.chart.type === "bar" || w.config.chart.type === "rangeBar") && w.config.plotOptions.bar.distributed || w.config.dataLabels.distributed) {
-      dataLabelColor = w.globals.dataLabels.style.colors[j];
+    let dataLabelColor = w2.globals.dataLabels.style.colors[i2];
+    if ((w2.config.chart.type === "bar" || w2.config.chart.type === "rangeBar") && w2.config.plotOptions.bar.distributed || w2.config.dataLabels.distributed) {
+      dataLabelColor = w2.globals.dataLabels.style.colors[j];
     }
     if (typeof dataLabelColor === "function") {
       dataLabelColor = /** @type {any} */
       dataLabelColor({
-        series: w.seriesData.series,
+        series: w2.seriesData.series,
         seriesIndex: i2,
         dataPointIndex: j,
-        w
+        w: w2
       });
     }
     if (color) {
       dataLabelColor = color;
     }
-    const offsetsHandledElsewhere = w.config.chart.type === "bar" || w.config.chart.type === "rangeBar";
+    const offsetsHandledElsewhere = w2.config.chart.type === "bar" || w2.config.chart.type === "rangeBar";
     const resolvedOffX = offsetsHandledElsewhere ? 0 : resolveDataLabelOffset(
       dataLabelsConfig.offsetX,
-      w,
+      w2,
       seriesIndex,
       dataPointIndex
     );
     const resolvedOffY = offsetsHandledElsewhere ? 0 : resolveDataLabelOffset(
       dataLabelsConfig.offsetY,
-      w,
+      w2,
       seriesIndex,
       dataPointIndex
     );
     let offX = resolvedOffX;
     const offY = resolvedOffY;
-    if (w.globals.isSlopeChart) {
+    if (w2.globals.isSlopeChart) {
       if (j !== 0) {
         offX = resolvedOffX * -2 + 5;
       }
       if (j !== 0 && j !== /** @type {Record<string,any>} */
-      w.config.series[i2].data.length - 1) {
+      w2.config.series[i2].data.length - 1) {
         offX = 0;
       }
     }
     if (correctedLabels.drawnextLabel) {
       const renderedAnchor = textAnchor || dataLabelsConfig.textAnchor;
-      const canvasRight = w.globals.svgWidth - w.layout.translateX;
+      const canvasRight = w2.globals.svgWidth - w2.layout.translateX;
       const fontPx = parseFloat(fontSize || dataLabelsConfig.style.fontSize);
       const widthBound = String(text).length * fontPx * 1.2;
-      const mayOverflow = !(x + offX + widthBound <= canvasRight);
+      const mayOverflow = !(x2 + offX + widthBound <= canvasRight);
       if (mayOverflow && (renderedAnchor === "middle" || renderedAnchor === "start")) {
         const measured = correctedLabels.textRects || /** @type {any} */
         graphics.getTextRects(
@@ -35207,12 +35315,12 @@ class DataLabels {
           dataLabelsConfig.style.fontWeight
         );
         const overhang = renderedAnchor === "middle" ? measured.width / 2 : measured.width;
-        if (x + offX + overhang > canvasRight) {
+        if (x2 + offX + overhang > canvasRight) {
           textAnchor = "end";
         }
       }
       dataLabelText = graphics.drawText({
-        x: x + offX,
+        x: x2 + offX,
         y: y2 + offY,
         foreColor: dataLabelColor,
         textAnchor: textAnchor || dataLabelsConfig.textAnchor,
@@ -35223,7 +35331,7 @@ class DataLabels {
       });
       dataLabelText.attr({
         class: className || "apexcharts-datalabel",
-        cx: x,
+        cx: x2,
         cy: y2
       });
       if (dataLabelsConfig.dropShadow.enabled) {
@@ -35232,7 +35340,7 @@ class DataLabels {
         filters.dropShadow(dataLabelText, textShadow);
       }
       parent.add(dataLabelText);
-      if (penDrawn(w, i2)) applyProgressiveReveal(dataLabelText, x, w);
+      if (penDrawn(w2, i2)) applyProgressiveReveal(dataLabelText, x2, w2);
     }
     return dataLabelText;
   }
@@ -35241,8 +35349,8 @@ class DataLabels {
    * @param {{x: number, y: number, width: number, height: number}} coords
    */
   addBackgroundToDataLabel(el, coords) {
-    const w = this.w;
-    const bCnf = w.config.dataLabels.background;
+    const w2 = this.w;
+    const bCnf = w2.config.dataLabels.background;
     const paddingH = bCnf.padding;
     const paddingV = bCnf.padding / 2;
     const width = coords.width;
@@ -35254,7 +35362,7 @@ class DataLabels {
       width + paddingH * 2,
       height + paddingV,
       bCnf.borderRadius,
-      w.config.chart.background === "transparent" || !w.config.chart.background ? "#fff" : w.config.chart.background,
+      w2.config.chart.background === "transparent" || !w2.config.chart.background ? "#fff" : w2.config.chart.background,
       bCnf.opacity,
       bCnf.borderWidth,
       bCnf.borderColor
@@ -35280,13 +35388,13 @@ class DataLabels {
    */
   avoidOverlaps() {
     var _a, _b, _c, _d, _e, _f, _g, _h;
-    const w = this.w;
-    const cfg = w.config.dataLabels.avoidOverlap;
+    const w2 = this.w;
+    const cfg = w2.config.dataLabels.avoidOverlap;
     if (!cfg) return;
-    if (RADIAL_TYPES.indexOf(w.config.chart.type) !== -1) return;
+    if (RADIAL_TYPES.indexOf(w2.config.chart.type) !== -1) return;
     const opts = typeof cfg === "object" ? cfg : {};
-    const bCnf = w.config.dataLabels.background;
-    const nodes = w.dom.baseEl.querySelectorAll(
+    const bCnf = w2.config.dataLabels.background;
+    const nodes = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-datalabels text.apexcharts-datalabel"
     );
     if (nodes.length < 2) return;
@@ -35325,7 +35433,7 @@ class DataLabels {
       });
     }
     if (measured.length < 2) return;
-    const horizontal = !!((_d = (_c = w.config.plotOptions) == null ? void 0 : _c.bar) == null ? void 0 : _d.horizontal);
+    const horizontal = !!((_d = (_c = w2.config.plotOptions) == null ? void 0 : _c.bar) == null ? void 0 : _d.horizontal);
     const boxes = measured.map(
       ({ box }) => horizontal ? {
         x: box.y,
@@ -35337,12 +35445,12 @@ class DataLabels {
         group: box.group
       } : box
     );
-    const m2 = onScreen ? (_g = (_f = (_e = w.dom.elGraphical) == null ? void 0 : _e.node) == null ? void 0 : _f.getScreenCTM) == null ? void 0 : _g.call(_f) : null;
+    const m2 = onScreen ? (_g = (_f = (_e = w2.dom.elGraphical) == null ? void 0 : _e.node) == null ? void 0 : _f.getScreenCTM) == null ? void 0 : _g.call(_f) : null;
     const useScreen = !!m2 && m2.a > 0 && m2.d > 0;
     const extent = boxes[0].height;
     const unit = measured[0].scaleY;
     const lo = useScreen ? horizontal ? m2.e : m2.f : 0;
-    const hi = useScreen ? horizontal ? m2.e + w.layout.gridWidth * m2.a : m2.f + w.layout.gridHeight * m2.d : horizontal ? w.layout.gridWidth : w.layout.gridHeight;
+    const hi = useScreen ? horizontal ? m2.e + w2.layout.gridWidth * m2.a : m2.f + w2.layout.gridHeight * m2.d : horizontal ? w2.layout.gridWidth : w2.layout.gridHeight;
     const resolved = resolveLabelOverlaps(boxes, {
       gap: ((_h = opts.gap) != null ? _h : 2) * unit,
       // Default budget is roughly one label's own extent in each direction:
@@ -35380,8 +35488,8 @@ class DataLabels {
       }
       if (!dy) continue;
       const delta = dy / scaleY;
-      const v = parseFloat(el.getAttribute(attr) || "0");
-      el.setAttribute(attr, (v + delta).toString());
+      const v2 = parseFloat(el.getAttribute(attr) || "0");
+      el.setAttribute(attr, (v2 + delta).toString());
       const c2 = el.getAttribute(centreAttr);
       if (c2 !== null) {
         el.setAttribute(centreAttr, (parseFloat(c2) + delta).toString());
@@ -35390,9 +35498,9 @@ class DataLabels {
   }
   dataLabelsBackground() {
     var _a, _b;
-    const w = this.w;
-    if (w.config.chart.type === "bubble") return;
-    const elDataLabels = w.dom.baseEl.querySelectorAll(
+    const w2 = this.w;
+    if (w2.config.chart.type === "bubble") return;
+    const elDataLabels = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-datalabels text"
     );
     const measured = [];
@@ -35417,10 +35525,10 @@ class DataLabels {
         });
       }
     }
-    const bCnf = w.config.dataLabels.background;
-    const largeThreshold = (_a = w.config.chart.animations.largeDatasetThreshold) != null ? _a : 0;
+    const bCnf = w2.config.dataLabels.background;
+    const largeThreshold = (_a = w2.config.chart.animations.largeDatasetThreshold) != null ? _a : 0;
     const bulkReveal = largeThreshold > 0 && measured.length > largeThreshold;
-    const shouldAnim = w.config.chart.animations.enabled && !w.globals.resized && !w.globals.dataChanged && !bulkReveal;
+    const shouldAnim = w2.config.chart.animations.enabled && !w2.globals.resized && !w2.globals.dataChanged && !bulkReveal;
     for (let i2 = 0; i2 < measured.length; i2++) {
       const { el, coords, fill } = measured[i2];
       const elRect = this.addBackgroundToDataLabel(el, coords);
@@ -35436,18 +35544,18 @@ class DataLabels {
       if (!bulkReveal) {
         const cxAttr = el.getAttribute("cx");
         const wrap = el.closest && el.closest(".apexcharts-datalabels");
-        if (cxAttr !== null && penDrawn(w, wrap && wrap.getAttribute("data:realIndex"))) {
-          applyProgressiveReveal(elRect, parseFloat(cxAttr), w);
+        if (cxAttr !== null && penDrawn(w2, wrap && wrap.getAttribute("data:realIndex"))) {
+          applyProgressiveReveal(elRect, parseFloat(cxAttr), w2);
         }
       }
     }
   }
   bringForward() {
-    const w = this.w;
-    const elDataLabelsNodes = w.dom.baseEl.querySelectorAll(
+    const w2 = this.w;
+    const elDataLabelsNodes = w2.dom.baseEl.querySelectorAll(
       ".apexcharts-datalabels"
     );
-    const elSeries = w.dom.baseEl.querySelector(
+    const elSeries = w2.dom.baseEl.querySelector(
       ".apexcharts-plot-series:last-child"
     );
     for (let i2 = 0; i2 < elDataLabelsNodes.length; i2++) {
@@ -35728,8 +35836,8 @@ function getRowSource(name2) {
 function unregisterRowSource(name2) {
   delete getSources()[name2];
 }
-function rowSourceFor(w) {
-  const cnf = w && w.config && w.config.chart;
+function rowSourceFor(w2) {
+  const cnf = w2 && w2.config && w2.config.chart;
   if (!cnf) return null;
   return getRowSource(cnf.requestedType) || getRowSource(cnf.type);
 }
@@ -35779,25 +35887,32 @@ function removeResizeListener(el, fn) {
 }
 const apexCSS = '@keyframes opaque{0%{opacity:0}to{opacity:1}}.apexcharts-canvas{position:relative;direction:ltr!important;user-select:none;--apexcharts-focus-color: #008FFB}.apexcharts-canvas .apexcharts-theme-dark,.apexcharts-theme-dark.apexcharts-canvas{--apexcharts-focus-color: #FFD500}.apexcharts-canvas.apexcharts-high-contrast,.apexcharts-high-contrast.apexcharts-canvas{--apexcharts-focus-color: #FFFF00}.apexcharts-sr-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(prefers-reduced-motion:reduce){.apexcharts-canvas:not(.apexcharts-ignore-reduced-motion) *,.apexcharts-canvas:not(.apexcharts-ignore-reduced-motion) *:before,.apexcharts-canvas:not(.apexcharts-ignore-reduced-motion) *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}.apexcharts-canvas ::-webkit-scrollbar{-webkit-appearance:none;width:6px}.apexcharts-canvas ::-webkit-scrollbar-thumb{border-radius:calc(4px * var(--apx-radius-factor, 1));background-color:#00000080;box-shadow:0 0 1px #ffffff80;-webkit-box-shadow:0 0 1px rgba(255,255,255,.5)}.apexcharts-inner{position:relative}.apexcharts-text tspan{font-family:inherit}rect.legend-mouseover-inactive,.legend-mouseover-inactive rect,.legend-mouseover-inactive path,.legend-mouseover-inactive circle,.legend-mouseover-inactive line,.legend-mouseover-inactive text.apexcharts-yaxis-title-text,.legend-mouseover-inactive text.apexcharts-yaxis-label{transition:.15s ease all;opacity:.2}.apexcharts-crossfilter-dimmed{transition:opacity .25s ease;opacity:var(--apx-cf-dim, .2)}.apexcharts-cf-table{border-collapse:collapse;width:100%;font-size:13px}.apexcharts-cf-table caption{caption-side:bottom;text-align:right;padding:6px 2px;font-size:12px;opacity:.7}.apexcharts-cf-table th,.apexcharts-cf-table td{padding:6px 10px;text-align:left;border-bottom:1px solid rgba(0,0,0,.08)}.apexcharts-cf-table th{font-weight:600;border-bottom-width:2px}.apexcharts-cf-table tbody tr:hover{background:#6366f10f}.apexcharts-canvas{--apx-measure-up: #16a34a;--apx-measure-down: #dc2626;--apx-measure-neutral: #64748b;--apx-measure-guide: #94a3b8}.apexcharts-measure-capture{cursor:crosshair}.apexcharts-canvas{--apx-menu-bg: #ffffff;--apx-menu-fg: #1e293b;--apx-menu-border: #e2e8f0;--apx-menu-hover: #f1f5f9;--apx-menu-shadow: rgba(15, 23, 42, .18)}.apexcharts-context-menu{min-width:168px;padding:4px;border-radius:calc(8px * var(--apx-radius-factor, 1));background:var(--apx-menu-bg);border:1px solid var(--apx-menu-border);box-shadow:0 6px 22px var(--apx-menu-shadow);font-family:var(--apx-font-family, Helvetica, Arial, sans-serif);font-size:13px;z-index:20;user-select:none}.apexcharts-context-menu-item{display:block;width:100%;box-sizing:border-box;text-align:left;padding:7px 12px;border:0;border-radius:calc(5px * var(--apx-radius-factor, 1));background:transparent;color:var(--apx-menu-fg);font:inherit;cursor:pointer}.apexcharts-context-menu-item:hover,.apexcharts-context-menu-item--active{background:var(--apx-menu-hover)}.apexcharts-context-menu-item:focus{outline:none}.apexcharts-canvas{--apx-ink-card-bg: #ffffff;--apx-ink-card-fg: #1e293b;--apx-ink-card-border: #e2e8f0;--apx-ink-card-hover: #f1f5f9;--apx-ink-card-accent: #6366f1;--apx-ink-card-shadow: rgba(15, 23, 42, .18)}.apexcharts-ink-card{position:absolute;z-index:25;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:calc(8px * var(--apx-radius-factor, 1));background:var(--apx-ink-card-bg);border:1px solid var(--apx-ink-card-border);box-shadow:0 6px 22px var(--apx-ink-card-shadow);font-family:var(--apx-font-family, Helvetica, Arial, sans-serif);font-size:12px;color:var(--apx-ink-card-fg);user-select:none}.apexcharts-ink-card-row{display:flex;align-items:center;gap:4px}.apexcharts-ink-card input.apexcharts-ink-editor{flex:1 1 auto;width:150px;min-width:0;box-sizing:border-box;padding:4px 6px;font:inherit;color:inherit;background:transparent;border:1px solid var(--apx-ink-card-border);border-radius:calc(5px * var(--apx-radius-factor, 1))}.apexcharts-ink-card input.apexcharts-ink-editor:focus{outline:none;border-color:var(--apx-ink-card-accent)}.apexcharts-ink-btn{flex:0 0 auto;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:calc(5px * var(--apx-radius-factor, 1));background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1;cursor:pointer}.apexcharts-ink-btn:hover,.apexcharts-ink-btn--active{background:var(--apx-ink-card-hover)}.apexcharts-ink-btn:focus-visible,.apexcharts-ink-swatch:focus-visible{outline:2px solid var(--apx-ink-card-accent);outline-offset:1px}.apexcharts-ink-btn--bold{font-weight:700}.apexcharts-ink-btn--delete:hover{color:#dc2626}.apexcharts-ink-swatch{flex:0 0 auto;width:16px;height:16px;padding:0;border:1px solid rgba(100,116,139,.45);border-radius:50%;cursor:pointer}.apexcharts-ink-swatch--active{box-shadow:0 0 0 2px var(--apx-ink-card-bg),0 0 0 4px var(--apx-ink-card-accent)}.apexcharts-ink-sep{flex:0 0 auto;width:1px;height:16px;margin:0 2px;background:var(--apx-ink-card-border)}.apexcharts-ink-cardlabel{flex:0 0 auto;font-size:10px;letter-spacing:.4px;text-transform:uppercase;opacity:.65;margin-right:2px}.apexcharts-ink-marker-size{flex:0 0 auto;min-width:16px;text-align:center;font-variant-numeric:tabular-nums}.apexcharts-legend-text{padding-left:15px;margin-left:-15px}.apexcharts-legend-series[role=button]:focus{outline:2px solid var(--apexcharts-focus-color, #008FFB);outline-offset:2px}.apexcharts-legend-series[role=button]:focus:not(:focus-visible){outline:none}.apexcharts-legend-series[role=button]:focus-visible{outline:2px solid var(--apexcharts-focus-color, #008FFB);outline-offset:2px}.apexcharts-series-collapsed{opacity:0}.apexcharts-series-collapsed.apexcharts-series-collapsing{opacity:1}.apexcharts-datalabels.apexcharts-series-collapsing{animation:apexcharts-datalabels-exit var(--apexcharts-dl-exit, .4s) ease-in forwards}@keyframes apexcharts-datalabels-exit{0%{opacity:1}to{opacity:0}}.apexcharts-canvas svg:focus:not(:focus-visible){outline:none}.apexcharts-bar-area.apexcharts-keyboard-focused,.apexcharts-candlestick-area.apexcharts-keyboard-focused,.apexcharts-boxPlot-area.apexcharts-keyboard-focused,.apexcharts-violin-area.apexcharts-keyboard-focused,.apexcharts-rangebar-area.apexcharts-keyboard-focused,.apexcharts-pie-area.apexcharts-keyboard-focused,.apexcharts-heatmap-rect.apexcharts-keyboard-focused,.apexcharts-treemap-rect.apexcharts-keyboard-focused,.apexcharts-keyboard-focus-ring{stroke:var(--apexcharts-focus-color, #008FFB);stroke-width:2;stroke-opacity:1}.apexcharts-keyboard-focus-ring{fill:none;pointer-events:none}.apexcharts-tooltip{--apx-tt-bg: #ffffff;--apx-tt-border: rgba(15, 23, 42, .12);--apx-tt-shadow-dir: 1;--apx-tt-shadow: 0 calc(var(--apx-tt-shadow-dir) * 1px) 2px rgba(15, 23, 42, .06), 0 calc(var(--apx-tt-shadow-dir) * 4px) 8px -2px rgba(15, 23, 42, .1), 0 calc(var(--apx-tt-shadow-dir) * 12px) 20px -8px rgba(15, 23, 42, .14);--apx-tt-arrow-bg: var(--apx-tt-bg);--apx-tt-color: #0f172a;--apx-tt-color-muted: rgba(15, 23, 42, .55);border-radius:calc(8px * var(--apx-radius-factor, 1));background:var(--apx-tt-bg);border:1px solid var(--apx-tt-border);box-shadow:var(--apx-tt-shadow);color:var(--apx-tt-color);cursor:default;font-size:13px;left:0;top:0;opacity:0;pointer-events:none;position:absolute;display:flex;flex-direction:column;padding:2px 0;white-space:nowrap;z-index:12;transition:opacity .12s ease}.apexcharts-tooltip.apexcharts-active{opacity:1;transition:opacity .12s ease}.apexcharts-tooltip.apexcharts-tooltip-interactive.apexcharts-active{pointer-events:auto}.apexcharts-tooltip.apexcharts-active[data-positioned=true]{transition:opacity .12s ease,left .16s ease-out,top .16s ease-out}.apexcharts-tooltip.apexcharts-theme-dark{--apx-tt-bg: #1c1c1f;--apx-tt-border: rgba(255, 255, 255, .16);--apx-tt-shadow: 0 calc(var(--apx-tt-shadow-dir) * 1px) 2px rgba(0, 0, 0, .24), 0 calc(var(--apx-tt-shadow-dir) * 4px) 8px -2px rgba(0, 0, 0, .3), 0 calc(var(--apx-tt-shadow-dir) * 12px) 20px -8px rgba(0, 0, 0, .38);--apx-tt-color: #f3f4f6;--apx-tt-color-muted: rgba(243, 244, 246, .55)}.apexcharts-tooltip *{font-family:inherit}.apexcharts-tooltip.apexcharts-annotation-tooltip{padding:6px 10px;max-width:240px;white-space:normal;line-height:1.4;pointer-events:none;z-index:13}.apexcharts-tooltip-title{padding:8px 12px 4px;font-size:12px;font-weight:600;letter-spacing:.01em;color:var(--apx-tt-color-muted);background:transparent;border-bottom:none;margin-bottom:0}.apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title,.apexcharts-tooltip.apexcharts-theme-dark .apexcharts-tooltip-title{background:transparent;border-bottom:none}.apexcharts-tooltip.apexcharts-tooltip-fill-series{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:none;padding:0;overflow:hidden;color:#fff}.apexcharts-tooltip.apexcharts-tooltip-fill-series .apexcharts-tooltip-title{background:#00000038;color:#fff;opacity:1;padding:6px 12px}.apexcharts-tooltip.apexcharts-tooltip-fill-series .apexcharts-tooltip-series-group{color:#fff}.apexcharts-tooltip-arrow{position:absolute;box-sizing:border-box;width:10px;height:10px;background:var(--apx-tt-arrow-bg);transform:rotate(45deg);pointer-events:none;top:calc(var(--apx-tt-arrow-y, calc(50% + 1px) ) - 6px)}.apexcharts-tooltip[data-placement=right] .apexcharts-tooltip-arrow{left:-6px;border-left:1px solid var(--apx-tt-border);border-bottom:1px solid var(--apx-tt-border)}.apexcharts-tooltip[data-placement=left] .apexcharts-tooltip-arrow{right:-6px;border-top:1px solid var(--apx-tt-border);border-right:1px solid var(--apx-tt-border)}.apexcharts-tooltip[data-placement=top] .apexcharts-tooltip-arrow,.apexcharts-tooltip[data-placement=bottom] .apexcharts-tooltip-arrow{top:auto;left:calc(var(--apx-tt-arrow-x, calc(50% + 1px) ) - 6px)}.apexcharts-tooltip[data-placement=top] .apexcharts-tooltip-arrow{bottom:-6px;border-right:1px solid var(--apx-tt-border);border-bottom:1px solid var(--apx-tt-border)}.apexcharts-tooltip[data-placement=bottom] .apexcharts-tooltip-arrow{top:-6px;border-top:1px solid var(--apx-tt-border);border-left:1px solid var(--apx-tt-border)}.apexcharts-tooltip[data-placement=bottom]{--apx-tt-shadow-dir: -1 }.apexcharts-tooltip-text-goals-value,.apexcharts-tooltip-text-y-value,.apexcharts-tooltip-text-z-value{display:inline-block;margin-left:5px;font-weight:600}.apexcharts-tooltip-text-goals-label:empty,.apexcharts-tooltip-text-goals-value:empty,.apexcharts-tooltip-text-y-label:empty,.apexcharts-tooltip-text-y-value:empty,.apexcharts-tooltip-text-z-value:empty,.apexcharts-tooltip-title:empty{display:none}.apexcharts-tooltip-text-goals-label,.apexcharts-tooltip-text-goals-value{padding:6px 0 5px}.apexcharts-tooltip-goals-group,.apexcharts-tooltip-text-goals-label,.apexcharts-tooltip-text-goals-value{display:flex}.apexcharts-tooltip-text-goals-label:not(:empty),.apexcharts-tooltip-text-goals-value:not(:empty){margin-top:-6px}.apexcharts-tooltip-marker{display:inline-flex;align-items:center;justify-content:center;position:relative;width:12px;height:12px;margin-right:6px;vertical-align:middle;color:inherit}.apexcharts-tooltip-marker svg{width:100%;height:100%;display:block}.apexcharts-tooltip-series-group{padding:4px 12px;display:none;gap:8px;text-align:left;justify-content:left;align-items:center}.apexcharts-tooltip-series-group.apexcharts-active .apexcharts-tooltip-marker{opacity:1}.apexcharts-tooltip-series-group.apexcharts-active:last-child,.apexcharts-tooltip-series-group:last-child{padding-bottom:8px}.apexcharts-tooltip-y-group{padding:6px 0 5px}.apexcharts-tooltip.apexcharts-tooltip-compact{padding:3px 8px;font-size:11px;line-height:1.35}.apexcharts-tooltip-compact .apexcharts-tooltip-title{padding:0;font-size:11px;white-space:nowrap}.apexcharts-tooltip-compact .apexcharts-tooltip-series-group,.apexcharts-tooltip-compact .apexcharts-tooltip-series-group.apexcharts-active:last-child,.apexcharts-tooltip-compact .apexcharts-tooltip-series-group:last-child{padding:0;gap:5px}.apexcharts-tooltip-compact .apexcharts-tooltip-y-group{padding:0}.apexcharts-tooltip-compact .apexcharts-tooltip-marker{width:8px;height:8px}.apexcharts-tooltip.apexcharts-tooltip-compact.apexcharts-tooltip-value-only{flex-direction:row;align-items:baseline;gap:6px}.apexcharts-tooltip-value-only .apexcharts-tooltip-marker,.apexcharts-tooltip-value-only .apexcharts-tooltip-text-y-label{display:none}.apexcharts-custom-tooltip,.apexcharts-tooltip-box{padding:4px 8px}.apexcharts-tooltip-boxPlot{display:flex;flex-direction:column-reverse}.apexcharts-tooltip-box>div{margin:4px 0}.apexcharts-tooltip-box span.value{font-weight:700}.apexcharts-tooltip-rangebar{padding:5px 8px}.apexcharts-tooltip-rangebar .category{font-weight:600;color:#777}.apexcharts-tooltip-rangebar .series-name{font-weight:700;display:block;margin-bottom:5px}.apexcharts-tooltip-stream{padding:5px 8px}.apexcharts-tooltip-stream .apexcharts-tooltip-title{background:transparent;border:0;padding:0 0 4px;margin:0;font-weight:700}.apexcharts-tooltip-stream-band{display:flex;align-items:center;gap:5px;line-height:1.6;opacity:.72}.apexcharts-tooltip-stream-band.apexcharts-active{opacity:1;font-weight:700}.apexcharts-tooltip-stream-band .series-name{flex:1 1 auto;margin-right:8px}.apexcharts-tooltip-stream-band .value{font-weight:700;margin-left:auto}.apexcharts-tooltip-stream-total{display:flex;align-items:center;margin-top:4px;padding-top:4px;border-top:1px solid var(--apx-tt-border, rgba(15, 23, 42, .12))}.apexcharts-tooltip-stream-total .series-name{flex:1 1 auto;font-weight:600}.apexcharts-tooltip-stream-total .value{font-weight:700;margin-left:auto}.apexcharts-streamgraph-label{pointer-events:none}.apexcharts-xaxistooltip,.apexcharts-yaxistooltip{--apx-axt-bg: #ffffff;--apx-axt-border: rgba(15, 23, 42, .08);--apx-axt-color: #0f172a;--apx-axt-shadow: 0 4px 12px -4px rgba(15, 23, 42, .18), 0 1px 3px -1px rgba(15, 23, 42, .12);opacity:0;pointer-events:none;color:var(--apx-axt-color);font-size:12px;font-weight:500;text-align:center;border-radius:calc(6px * var(--apx-radius-factor, 1));position:absolute;z-index:10;background:var(--apx-axt-bg);border:1px solid var(--apx-axt-border);box-shadow:var(--apx-axt-shadow)}.apexcharts-xaxistooltip.apexcharts-theme-dark,.apexcharts-yaxistooltip.apexcharts-theme-dark{--apx-axt-bg: #1c1c1f;--apx-axt-border: rgba(255, 255, 255, .1);--apx-axt-color: #f3f4f6;--apx-axt-shadow: 0 4px 12px -4px rgba(0, 0, 0, .55), 0 1px 3px -1px rgba(0, 0, 0, .45) }.apexcharts-xaxistooltip{padding:4px 8px;transition:.15s ease all}.apexcharts-xaxistooltip:after,.apexcharts-xaxistooltip:before{left:50%;border:solid transparent;content:" ";height:0;width:0;position:absolute;pointer-events:none}.apexcharts-xaxistooltip:after{border-color:transparent;border-width:5px;margin-left:-5px}.apexcharts-xaxistooltip:before{border-color:transparent;border-width:6px;margin-left:-6px}.apexcharts-xaxistooltip-bottom:after,.apexcharts-xaxistooltip-bottom:before{bottom:100%}.apexcharts-xaxistooltip-top:after,.apexcharts-xaxistooltip-top:before{top:100%}.apexcharts-xaxistooltip-bottom:after{border-bottom-color:var(--apx-axt-bg)}.apexcharts-xaxistooltip-bottom:before{border-bottom-color:var(--apx-axt-border)}.apexcharts-xaxistooltip-top:after{border-top-color:var(--apx-axt-bg)}.apexcharts-xaxistooltip-top:before{border-top-color:var(--apx-axt-border)}.apexcharts-xaxistooltip.apexcharts-active{opacity:1;transition:.15s ease all}.apexcharts-yaxistooltip{padding:3px 8px}.apexcharts-yaxistooltip:after,.apexcharts-yaxistooltip:before{top:50%;border:solid transparent;content:" ";height:0;width:0;position:absolute;pointer-events:none}.apexcharts-yaxistooltip:after{border-color:transparent;border-width:5px;margin-top:-5px}.apexcharts-yaxistooltip:before{border-color:transparent;border-width:6px;margin-top:-6px}.apexcharts-yaxistooltip-left:after,.apexcharts-yaxistooltip-left:before{left:100%}.apexcharts-yaxistooltip-right:after,.apexcharts-yaxistooltip-right:before{right:100%}.apexcharts-yaxistooltip-left:after{border-left-color:var(--apx-axt-bg)}.apexcharts-yaxistooltip-left:before{border-left-color:var(--apx-axt-border)}.apexcharts-yaxistooltip-right:after{border-right-color:var(--apx-axt-bg)}.apexcharts-yaxistooltip-right:before{border-right-color:var(--apx-axt-border)}.apexcharts-yaxistooltip.apexcharts-active{opacity:1}.apexcharts-yaxistooltip-hidden{display:none}.apexcharts-xcrosshairs,.apexcharts-ycrosshairs{pointer-events:none;opacity:0;transition:.15s ease all}.apexcharts-xcrosshairs.apexcharts-active,.apexcharts-ycrosshairs.apexcharts-active{opacity:1;transition:.15s ease all}.apexcharts-ycrosshairs-hidden{opacity:0}.apexcharts-selection-rect{cursor:move}.svg_select_shape{stroke-width:1;stroke-dasharray:10 10;stroke:#000;stroke-opacity:.1;pointer-events:none;fill:none}.svg_select_handle{stroke-width:3;stroke:#000;fill:none}.svg_select_handle_r{cursor:e-resize}.svg_select_handle_l{cursor:w-resize}.apexcharts-svg.apexcharts-zoomable.hovering-zoom{cursor:crosshair}.apexcharts-svg.apexcharts-zoomable.hovering-pan{cursor:move}.apexcharts-wheel-hint{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s ease}.apexcharts-wheel-hint-visible{opacity:1}.apexcharts-wheel-hint span{--apx-wheel-hint-bg: rgba(28, 28, 31, .82);--apx-wheel-hint-fg: #fff;padding:6px 12px;border-radius:calc(8px * var(--apx-radius-factor, 1));font-size:13px;color:var(--apx-wheel-hint-fg);background:var(--apx-wheel-hint-bg)}.apexcharts-theme-dark .apexcharts-wheel-hint span{--apx-wheel-hint-bg: rgba(255, 255, 255, .9);--apx-wheel-hint-fg: #1c1c1f;color:var(--apx-wheel-hint-fg);background:var(--apx-wheel-hint-bg)}@media(prefers-reduced-motion:reduce){.apexcharts-wheel-hint{transition:none}}.apexcharts-menu-icon,.apexcharts-measure-icon,.apexcharts-pan-icon,.apexcharts-reset-icon,.apexcharts-selection-icon,.apexcharts-toolbar-custom-icon,.apexcharts-zoom-icon,.apexcharts-zoomin-icon,.apexcharts-zoomout-icon{cursor:pointer;width:26px;height:24px;line-height:24px;color:#6e8192;text-align:center;padding:0;margin:0;background:transparent;border:0;border-radius:calc(5px * var(--apx-radius-factor, 1));display:inline-flex;align-items:center;justify-content:center;transition:background-color .12s ease,color .12s ease}.apexcharts-menu-icon svg,.apexcharts-measure-icon svg,.apexcharts-pan-icon svg,.apexcharts-reset-icon svg,.apexcharts-selection-icon svg,.apexcharts-zoom-icon svg,.apexcharts-zoomin-icon svg,.apexcharts-zoomout-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.apexcharts-theme-dark .apexcharts-menu-icon,.apexcharts-theme-dark .apexcharts-measure-icon,.apexcharts-theme-dark .apexcharts-pan-icon,.apexcharts-theme-dark .apexcharts-reset-icon,.apexcharts-theme-dark .apexcharts-selection-icon,.apexcharts-theme-dark .apexcharts-toolbar-custom-icon,.apexcharts-theme-dark .apexcharts-zoom-icon,.apexcharts-theme-dark .apexcharts-zoomin-icon,.apexcharts-theme-dark .apexcharts-zoomout-icon{color:#d4d6dc}.apexcharts-canvas .apexcharts-measure-icon.apexcharts-selected,.apexcharts-canvas .apexcharts-pan-icon.apexcharts-selected,.apexcharts-canvas .apexcharts-reset-zoom-icon.apexcharts-selected,.apexcharts-canvas .apexcharts-selection-icon.apexcharts-selected,.apexcharts-canvas .apexcharts-zoom-icon.apexcharts-selected{background:#008ffb1f;color:#008ffb}.apexcharts-theme-light .apexcharts-menu-icon:hover,.apexcharts-theme-light .apexcharts-measure-icon:not(.apexcharts-selected):hover,.apexcharts-theme-light .apexcharts-pan-icon:not(.apexcharts-selected):hover,.apexcharts-theme-light .apexcharts-reset-icon:hover,.apexcharts-theme-light .apexcharts-selection-icon:not(.apexcharts-selected):hover,.apexcharts-theme-light .apexcharts-zoom-icon:not(.apexcharts-selected):hover,.apexcharts-theme-light .apexcharts-zoomin-icon:hover,.apexcharts-theme-light .apexcharts-zoomout-icon:hover{background:#0f172a0f;color:#1f2937}.apexcharts-theme-dark .apexcharts-menu-icon:hover,.apexcharts-theme-dark .apexcharts-measure-icon:not(.apexcharts-selected):hover,.apexcharts-theme-dark .apexcharts-pan-icon:not(.apexcharts-selected):hover,.apexcharts-theme-dark .apexcharts-reset-icon:hover,.apexcharts-theme-dark .apexcharts-selection-icon:not(.apexcharts-selected):hover,.apexcharts-theme-dark .apexcharts-zoom-icon:not(.apexcharts-selected):hover,.apexcharts-theme-dark .apexcharts-zoomin-icon:hover,.apexcharts-theme-dark .apexcharts-zoomout-icon:hover{background:#ffffff14;color:#fff}.apexcharts-menu-icon,.apexcharts-selection-icon{position:relative}.apexcharts-toolbar{--apx-toolbar-bg: rgba(255, 255, 255, .85);position:absolute;z-index:11;display:inline-flex;align-items:center;gap:1px;padding:3px;border-radius:calc(8px * var(--apx-radius-factor, 1));background:var(--apx-toolbar-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.apexcharts-theme-dark .apexcharts-toolbar{--apx-toolbar-bg: rgba(28, 28, 31, .82);background:var(--apx-toolbar-bg)}.apexcharts-menu{--apx-menu-bg: rgba(255, 255, 255, .95);--apx-menu-fg: currentColor;--apx-menu-border: rgba(15, 23, 42, .08);--apx-menu-hover: rgba(15, 23, 42, .06);background:var(--apx-menu-bg);color:var(--apx-menu-fg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);position:absolute;top:calc(100% + 4px);border:1px solid var(--apx-menu-border);border-radius:calc(8px * var(--apx-radius-factor, 1));padding:4px;right:0;opacity:0;min-width:120px;transition:opacity .15s ease,transform .15s ease;transform:translateY(-2px);pointer-events:none;box-shadow:0 4px 16px -4px #0f172a1f,0 2px 4px -1px #0f172a0f}.apexcharts-menu.apexcharts-menu-open{opacity:1;transform:translateY(0);pointer-events:all}.apexcharts-menu-item{padding:6px 9px;font-size:12px;border-radius:calc(5px * var(--apx-radius-factor, 1));cursor:pointer}.apexcharts-theme-light .apexcharts-menu-item:hover{background:var(--apx-menu-hover)}.apexcharts-theme-dark .apexcharts-menu{--apx-menu-bg: rgba(28, 28, 31, .92);--apx-menu-fg: #f3f4f6;--apx-menu-border: rgba(255, 255, 255, .08);--apx-menu-hover: rgba(255, 255, 255, .08);background:var(--apx-menu-bg);border-color:var(--apx-menu-border);color:var(--apx-menu-fg);box-shadow:0 4px 16px -4px #00000080,0 2px 4px -1px #0006}.apexcharts-theme-dark .apexcharts-menu-item:hover{background:var(--apx-menu-hover)}@media screen and (min-width:768px){.apexcharts-canvas:hover .apexcharts-toolbar{opacity:1}}.apexcharts-toolbar:focus-within{opacity:1}.apexcharts-menu-icon:focus-visible,.apexcharts-measure-icon:focus-visible,.apexcharts-pan-icon:focus-visible,.apexcharts-reset-icon:focus-visible,.apexcharts-selection-icon:focus-visible,.apexcharts-toolbar-custom-icon:focus-visible,.apexcharts-zoom-icon:focus-visible,.apexcharts-zoomin-icon:focus-visible,.apexcharts-zoomout-icon:focus-visible{outline:2px solid var(--apexcharts-focus-color, #008FFB);outline-offset:1px;border-radius:calc(5px * var(--apx-radius-factor, 1))}.apexcharts-menu-item:focus-visible{outline:2px solid var(--apexcharts-focus-color, #008FFB);outline-offset:-2px;background:#eee}.apexcharts-canvas .apexcharts-element-hidden,.apexcharts-datalabel.apexcharts-element-hidden,.apexcharts-hide .apexcharts-series-points{opacity:0}.apexcharts-hidden-element-shown{opacity:1;transition:.25s ease all}.apexcharts-datalabel,.apexcharts-datalabel-label,.apexcharts-datalabel-value,.apexcharts-datalabels,.apexcharts-pie-label,.apexcharts-pie-name-label,.apexcharts-pie-name-label-group,.apexcharts-pie-label-connector,.apexcharts-unit-outer-label,.apexcharts-unit-outer-label-group,.apexcharts-unit-label-connector{cursor:default;pointer-events:none}.apexcharts-pie-label-connector,.apexcharts-unit-label-connector{fill:none}.apexcharts-unit-label-delay{opacity:0;animation-name:opaque;animation-duration:.5s;animation-fill-mode:forwards;animation-timing-function:ease}.apexcharts-radialbar-label{cursor:pointer}.apexcharts-annotation-rect,.apexcharts-area-series .apexcharts-area,.apexcharts-gridline,.apexcharts-line,.apexcharts-point-annotation-label,.apexcharts-radar-series path:not(.apexcharts-marker),.apexcharts-radar-series polygon,.apexcharts-toolbar svg,.apexcharts-tooltip .apexcharts-marker,.apexcharts-xaxis-annotation-label,.apexcharts-yaxis-annotation-label,.apexcharts-zoom-rect,.no-pointer-events{pointer-events:none}.apexcharts-tooltip-active .apexcharts-marker{transition:.15s ease all}.apexcharts-radar-series .apexcharts-yaxis,.apexcharts-bar-goals-markers,.apexcharts-bar-shadows,.apexcharts-rangebar-goals-markers{pointer-events:none}.apexcharts-drilldown-target{cursor:pointer}.apexcharts-breadcrumb{position:absolute;z-index:11;display:inline-flex;align-items:center;gap:2px;font-size:12px;font-family:inherit;padding:2px 4px}.apexcharts-breadcrumb-item{background:transparent;border:none;padding:2px 6px;border-radius:calc(3px * var(--apx-radius-factor, 1));font:inherit;color:inherit;cursor:pointer;line-height:1.2}.apexcharts-breadcrumb-item:hover:not(.apexcharts-breadcrumb-current){background:#00000014}.apexcharts-breadcrumb-arrow{margin-right:4px;font-weight:600;user-select:none}.apexcharts-breadcrumb-current{cursor:default;font-weight:600;opacity:.85}.apexcharts-breadcrumb-separator{opacity:.5;user-select:none}.apexcharts-theme-dark .apexcharts-breadcrumb-item:hover:not(.apexcharts-breadcrumb-current){background:#ffffff1f}.apexcharts-drilldown-loading{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;font-family:inherit;color:inherit;background:#ffffff9e;cursor:progress}.apexcharts-drilldown-loading-spinner{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(0,0,0,.16);border-top-color:#0000008c;animation:apexcharts-drilldown-spin .7s linear infinite}.apexcharts-drilldown-loading-text{opacity:.8}.apexcharts-theme-dark .apexcharts-drilldown-loading{background:#1e1e1e9e}.apexcharts-theme-dark .apexcharts-drilldown-loading-spinner{border-color:#ffffff38;border-top-color:#ffffffb3}@keyframes apexcharts-drilldown-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.apexcharts-canvas:not(.apexcharts-ignore-reduced-motion) .apexcharts-drilldown-loading-spinner{animation:apexcharts-drilldown-pulse 1.4s ease-in-out infinite!important}@keyframes apexcharts-drilldown-pulse{0%,to{opacity:.35}50%{opacity:1}}}.apexcharts-disable-transitions *{transition:none!important}.apexcharts-trellis{position:relative}.apexcharts-trellis-grid{display:grid}.apexcharts-trellis-cell{min-width:0;position:relative}.apexcharts-trellis-header{font-size:12px;font-weight:600;line-height:22px;height:22px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--apx-fore, var(--apx-trellis-fore, #373d3f))}.apexcharts-trellis-title{font-size:14px;font-weight:700;padding:2px 0 6px;color:var(--apx-fore, var(--apx-trellis-fore, #373d3f))}.apexcharts-trellis-mute-y .apexcharts-yaxis,.apexcharts-trellis-mute-x .apexcharts-xaxis{opacity:0}.apexcharts-trellis-has-toolbar{padding-top:24px}.apexcharts-trellis-strip{font-size:12px;font-weight:600;color:var(--apx-fore, var(--apx-trellis-fore, #373d3f));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.apexcharts-trellis-strip-column{text-align:center;line-height:22px;height:22px;align-self:end}.apexcharts-trellis-strip-row{align-self:center;max-width:140px;padding-right:6px}.apexcharts-trellis-cell-empty{position:relative}.apexcharts-trellis-empty-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--apx-fore, var(--apx-trellis-fore, #373d3f));opacity:.45;pointer-events:none}.apexcharts-trellis-cell-hidden>*{visibility:hidden}.apexcharts-trellis-gradient-legend{margin:10px auto 0}.apexcharts-trellis-panel.apexcharts-trellis-skeleton{background:var(--apx-fore, var(--apx-trellis-fore, #373d3f));opacity:.05;border-radius:calc(4px * var(--apx-radius-factor, 1))}.apexcharts-trellis[data-tooltip-mode=panel] .apexcharts-trellis-cell:not(:hover) .apexcharts-tooltip,.apexcharts-trellis[data-tooltip-mode=panel] .apexcharts-trellis-cell:not(:hover) .apexcharts-xaxistooltip,.apexcharts-trellis[data-tooltip-mode=panel] .apexcharts-trellis-cell:not(:hover) .apexcharts-yaxistooltip{opacity:0!important}.apexcharts-trellis[data-tooltip-mode=grid] .apexcharts-trellis-cell .apexcharts-tooltip,.apexcharts-trellis[data-tooltip-mode=grid] .apexcharts-trellis-cell .apexcharts-xaxistooltip,.apexcharts-trellis[data-tooltip-mode=grid] .apexcharts-trellis-cell .apexcharts-yaxistooltip{opacity:0!important}.apexcharts-trellis-tooltip{position:absolute;top:0;left:0;z-index:14;pointer-events:none;opacity:0;transition:opacity .1s ease;background:var(--apx-bg, #fff);color:var(--apx-fore, var(--apx-trellis-fore, #373d3f));border:1px solid rgba(120,120,120,.25);border-radius:calc(5px * var(--apx-radius-factor, 1));box-shadow:2px 2px 6px -4px #0006;font-size:12px;min-width:140px;max-width:320px}.apexcharts-trellis-tooltip-active{opacity:1}.apexcharts-trellis-tooltip .apexcharts-tooltip-title{padding:5px 10px;font-weight:600;background:#78787814;border-bottom:1px solid rgba(120,120,120,.18);margin-bottom:2px}.apexcharts-trellis-tooltip-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2px 10px;line-height:1.6}.apexcharts-trellis-tooltip-row-active{background:#7878781a;font-weight:600}.apexcharts-trellis-tooltip-key{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.apexcharts-trellis-tooltip-vals{display:flex;gap:10px;white-space:nowrap}.apexcharts-trellis-tooltip-val{display:inline-flex;align-items:center;gap:5px}.apexcharts-trellis-tooltip-marker{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}.apexcharts-trellis-cell-promoted{grid-column:1 / -1}.apexcharts-trellis-cell-parked{display:none}.apexcharts-trellis-cell-promoted.apexcharts-trellis-mute-y .apexcharts-yaxis,.apexcharts-trellis-cell-promoted.apexcharts-trellis-mute-x .apexcharts-xaxis{opacity:1}.apexcharts-trellis-header-clickable{cursor:pointer}.apexcharts-trellis-header-clickable:hover{text-decoration:underline;text-underline-offset:3px}.apexcharts-trellis-breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 0 6px;color:var(--apx-fore, var(--apx-trellis-fore, #373d3f))}.apexcharts-trellis-breadcrumb-back{border:none;background:none;padding:0;font-size:12px;cursor:pointer;color:var(--apx-accent, #008ffb)}.apexcharts-trellis-breadcrumb-back:hover{text-decoration:underline}.apexcharts-trellis-breadcrumb-sep{opacity:.5}.apexcharts-trellis-breadcrumb-current{font-weight:600}.apexcharts-trellis-menu{position:absolute;top:26px;right:0;display:none;flex-direction:column;min-width:132px;background:var(--apx-bg, #fff);border:1px solid rgba(120,120,120,.25);border-radius:calc(5px * var(--apx-radius-factor, 1));box-shadow:2px 2px 6px -4px #0006;padding:4px;z-index:15}.apexcharts-trellis-menu-open{display:flex}.apexcharts-trellis-menu-item{border:none;background:none;text-align:left;font-size:12px;padding:5px 8px;border-radius:calc(3px * var(--apx-radius-factor, 1));cursor:pointer;color:var(--apx-fore, var(--apx-trellis-fore, #373d3f))}.apexcharts-trellis-menu-item:hover{background:#7878781f}.apexcharts-trellis-toolbar{position:absolute;top:0;right:0;display:flex;gap:2px;z-index:12}.apexcharts-trellis-tool{border:0;background:transparent;padding:2px;cursor:pointer;border-radius:calc(3px * var(--apx-radius-factor, 1));color:#6e8192;line-height:0}.apexcharts-trellis-tool:hover{color:var(--apx-fore, var(--apx-trellis-fore, #373d3f))}.apexcharts-trellis-tool.apexcharts-selected{color:var(--apx-accent, #008ffb)}.apexcharts-trellis-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:8px 10px 2px}.apexcharts-trellis-legend-item{display:flex;align-items:center;gap:6px;cursor:pointer;line-height:1}.apexcharts-trellis-legend-item .apexcharts-legend-marker{width:12px;height:12px;border-radius:50%;display:inline-block}.apexcharts-trellis-legend-item .apexcharts-legend-text{font-size:12px;color:var(--apx-fore, var(--apx-trellis-fore, #373d3f))}.apexcharts-trellis-legend-item.apexcharts-inactive-legend{opacity:.45}.apexcharts-trellis-chrome,.apexcharts-trellis-grid,.apexcharts-trellis-cell,.apexcharts-trellis-header,.apexcharts-trellis-strip,.apexcharts-trellis-corner,.apexcharts-trellis-title,.apexcharts-trellis-subtitle,.apexcharts-trellis-breadcrumb,.apexcharts-trellis-breadcrumb-back,.apexcharts-trellis-breadcrumb-sep,.apexcharts-trellis-breadcrumb-current,.apexcharts-trellis-empty-label,.apexcharts-trellis-legend,.apexcharts-trellis-legend-item,.apexcharts-trellis-legend-item .apexcharts-legend-text,.apexcharts-trellis-toolbar,.apexcharts-trellis-menu,.apexcharts-trellis-menu-item,.apexcharts-trellis-tooltip,.apexcharts-trellis-tooltip *{font-family:inherit}@media print{.apexcharts-canvas.apexcharts-printing,.apexcharts-canvas.apexcharts-printing svg{max-width:100%!important}.apexcharts-canvas.apexcharts-printing svg{height:auto!important}.apexcharts-canvas.apexcharts-printing{height:auto!important;min-height:0!important}.apexcharts-toolbar{display:none!important}}';
 const PRICING_URL = "https://apexcharts.com/pricing";
-const STATE_KEY = "__apexcharts_license_enforcer_v1__";
+const STATE_KEY$1 = "__apexcharts_license_enforcer_v1__";
 if (!/** @type {any} */
-globalThis[STATE_KEY]) {
-  globalThis[STATE_KEY] = {
+globalThis[STATE_KEY$1]) {
+  globalThis[STATE_KEY$1] = {
     perspectivesTokenDecoded: false,
     enforced: /* @__PURE__ */ new Set()
   };
 }
 const state = (
   /** @type {any} */
-  globalThis[STATE_KEY]
+  globalThis[STATE_KEY$1]
 );
 const enforced = state.enforced;
 function untrackChart(ctx) {
   enforced.delete(ctx);
 }
-function premiumFeaturesInUse(w, ctx) {
+function trialWatermarkShown() {
+  for (const ctx of enforced) {
+    const elWrap = ctx && ctx.w && ctx.w.dom && ctx.w.dom.elWrap;
+    if (ctx._wmPainted && elWrap && elWrap.isConnected !== false) return true;
+  }
+  return false;
+}
+function premiumFeaturesInUse(w2, ctx) {
   var _a;
-  const chart = w && w.config && w.config.chart || {};
+  const chart = w2 && w2.config && w2.config.chart || {};
   const used = [];
   if (chart.type === "unit") used.push("unit");
   if (chart.requestedType === "raincloud") used.push("raincloud");
@@ -35825,10 +35940,10 @@ function premiumFeaturesInUse(w, ctx) {
   if ((_a = ctx._highlightFilter) == null ? void 0 : _a.isActive()) used.push("highlight-filter");
   return used;
 }
-function resolveKey(w) {
-  const perChart = w && w.config && w.config.chart && w.config.chart.license;
+function resolveKey(w2) {
+  const perChart = w2 && w2.config && w2.config.chart && w2.config.chart.license;
   if (perChart) return perChart;
-  const singleton = m.getKey();
+  const singleton = M.getKey();
   if (singleton) return singleton;
   const apex = Environment.getApex();
   if (apex && apex.license) return apex.license;
@@ -35837,22 +35952,22 @@ function resolveKey(w) {
 const PREMIUM_PLANS = /* @__PURE__ */ new Set(["premium", "embedded", "oem"]);
 function licensedForPremium(key) {
   if (!key) return false;
-  const result = m.validateKey(key);
+  const result = M.validateKey(key);
   if (!result.valid) return false;
   const plan = l(result.data && result.data.plan);
   return plan !== null && PREMIUM_PLANS.has(plan);
 }
 function reinstateWatermark(ctx, elWrap) {
-  const node = T.add(elWrap, { manage: false });
+  const node = O.add(elWrap, { manage: false });
   ctx._wmPainted = true;
   if (!node || typeof MutationObserver === "undefined") return;
   if (ctx._wmNodeObserver && ctx._wmObservedNode === node) return;
   if (ctx._wmNodeObserver) ctx._wmNodeObserver.disconnect();
   const nodeObs = new MutationObserver(() => {
-    const n2 = T.node(elWrap);
+    const n2 = O.node(elWrap);
     if (!n2) return;
     nodeObs.disconnect();
-    T.applyStyles(n2);
+    O.applyStyles(n2);
     nodeObs.takeRecords();
     nodeObs.observe(n2, { attributes: true, attributeFilter: ["style"] });
   });
@@ -35866,7 +35981,7 @@ function addWatermark(ctx, elWrap) {
   if (ctx._wmWrapObserver && ctx._wmObservedWrap === elWrap) return;
   if (ctx._wmWrapObserver) ctx._wmWrapObserver.disconnect();
   const wrapObs = new MutationObserver(() => {
-    if (!T.node(elWrap)) reinstateWatermark(ctx, elWrap);
+    if (!O.node(elWrap)) reinstateWatermark(ctx, elWrap);
   });
   wrapObs.observe(elWrap, { childList: true });
   ctx._wmWrapObserver = wrapObs;
@@ -35886,7 +36001,7 @@ function teardownWatermark(ctx, elWrap) {
   ctx._wmObservedNode = null;
   ctx._wmObservedWrap = null;
   const wrap = elWrap || ctx.w && ctx.w.dom && ctx.w.dom.elWrap;
-  if (wrap) T.remove(wrap, { manage: false });
+  if (wrap) O.remove(wrap, { manage: false });
 }
 function notifyTrial(ctx, key, features) {
   if (ctx._premiumLicenseNotified) return;
@@ -35898,7 +36013,7 @@ function notifyTrial(ctx, key, features) {
     );
     return;
   }
-  const result = m.validateKey(key);
+  const result = M.validateKey(key);
   if (result.valid) {
     const plan = result.data && result.data.plan || "current";
     console.warn(
@@ -35906,27 +36021,27 @@ function notifyTrial(ctx, key, features) {
     );
     return;
   }
-  if (key !== m.getKey()) {
+  if (key !== M.getKey()) {
     console.error(`[Apex] ${result.message}`);
   }
 }
-function enforceLicense(w, ctx) {
+function enforceLicense(w2, ctx) {
   try {
     if (!Environment.isBrowser()) return;
-    if (w && w.globals && w.globals.isDestroyed) {
+    if (w2 && w2.globals && w2.globals.isDestroyed) {
       enforced.delete(ctx);
       return;
     }
-    const elWrap = w && w.dom && w.dom.elWrap;
+    const elWrap = w2 && w2.dom && w2.dom.elWrap;
     if (!elWrap) return;
-    const features = premiumFeaturesInUse(w, ctx);
+    const features = premiumFeaturesInUse(w2, ctx);
     if (features.length === 0) {
       enforced.delete(ctx);
       teardownWatermark(ctx, elWrap);
       return;
     }
     enforced.add(ctx);
-    const key = resolveKey(w);
+    const key = resolveKey(w2);
     if (licensedForPremium(key)) {
       teardownWatermark(ctx, elWrap);
       return;
@@ -35951,18 +36066,70 @@ function reevaluateLicenseAcrossCharts() {
     });
   }
   Array.from(enforced).forEach((ctx) => {
-    const w = ctx && ctx.w;
-    const elWrap = w && w.dom && w.dom.elWrap;
-    if (!w || w.globals.isDestroyed || !elWrap || elWrap.isConnected === false) {
+    const w2 = ctx && ctx.w;
+    const elWrap = w2 && w2.dom && w2.dom.elWrap;
+    if (!w2 || w2.globals.isDestroyed || !elWrap || elWrap.isConnected === false) {
       enforced.delete(ctx);
       return;
     }
     if (visited.has(ctx)) return;
-    enforceLicense(w, ctx);
+    enforceLicense(w2, ctx);
   });
 }
-m.onChange(reevaluateLicenseAcrossCharts);
-se();
+M.onChange(reevaluateLicenseAcrossCharts);
+const RELEASE = { product: "apexcharts", version: "8.11.0", date: "2026-12-31", badge: false };
+const STATE_KEY = "__apexcharts_badge_v1__";
+function pageState() {
+  const host = (
+    /** @type {any} */
+    globalThis
+  );
+  if (!host[STATE_KEY] || typeof host[STATE_KEY] !== "object") {
+    host[STATE_KEY] = { chartKey: false, wraps: /* @__PURE__ */ new Set() };
+  }
+  if (!(host[STATE_KEY].wraps instanceof Set)) host[STATE_KEY].wraps = /* @__PURE__ */ new Set();
+  return host[STATE_KEY];
+}
+function hostWatermarkAround(elWrap) {
+  let node = elWrap;
+  while (node) {
+    if (O.node(node)) return true;
+    node = node.parentNode || (node.nodeType === 11 ? node.host : null);
+  }
+  return false;
+}
+function anyTrialWatermark() {
+  if (trialWatermarkShown()) return true;
+  for (const elWrap of pageState().wraps) {
+    if (elWrap.isConnected !== false && hostWatermarkAround(elWrap)) return true;
+  }
+  return false;
+}
+function noticeKeylessChart(w2) {
+  try {
+    if (!Environment.isBrowser()) return;
+    const state2 = pageState();
+    if (w2 && w2.config && w2.config.chart && w2.config.chart.license) {
+      state2.chartKey = true;
+    }
+    state2.wraps.forEach((el) => {
+      if (el.isConnected === false) state2.wraps.delete(el);
+    });
+    const elWrap = w2 && w2.dom && w2.dom.elWrap;
+    if (elWrap) state2.wraps.add(elWrap);
+    X(RELEASE, {
+      // chart.license, then the page key (setLicense), then Apex.license, plus
+      // a chart.license on any chart rendered since. Any key, valid or not,
+      // keeps the line quiet: an invalid key already reports itself.
+      resolveKey: () => resolveKey(w2) || (pageState().chartKey ? "chart" : null),
+      // The trial watermark already says enough; one mark at a time. A host
+      // product's watermark counts too: a Community key would not remove it.
+      trialWatermark: anyTrialWatermark
+    });
+  } catch (e2) {
+  }
+}
+Se();
 function unloadedTypeRejection(chartType, series) {
   const types = [chartType];
   if (Array.isArray(series)) {
@@ -36240,7 +36407,7 @@ class ApexCharts {
             if (Utils$1.is("ShadowRoot", rootNode) || this.w.config.chart.injectStyleSheet !== false) {
               const nonce = ((_n = this.opts.chart) == null ? void 0 : _n.nonce) || this.w.config.chart.nonce;
               const id = "apexcharts-css";
-              this._releaseCss = Mt(this.el, id, apexCSS, { nonce });
+              this._releaseCss = Pt(this.el, id, apexCSS, { nonce });
             }
           }
         }
@@ -36331,7 +36498,7 @@ class ApexCharts {
    */
   create(ser, opts, overwriteInitialSeries = true) {
     var _a, _b, _c, _d, _e, _f;
-    const w = this.w;
+    const w2 = this.w;
     if (!this.core) {
       const initCtx = new InitCtxVariables(this);
       initCtx.initModules();
@@ -36345,10 +36512,10 @@ class ApexCharts {
       return null;
     }
     this.responsive.checkResponsiveConfig(opts);
-    applyAnimationPolicy(w);
-    if (w.config.xaxis.convertedCatToNumeric) {
-      const defaults = new Defaults(w.config);
-      defaults.convertCatToNumericXaxis(w.config);
+    applyAnimationPolicy(w2);
+    if (w2.config.xaxis.convertedCatToNumeric) {
+      const defaults = new Defaults(w2.config);
+      defaults.convertCatToNumericXaxis(w2.config);
     }
     this.core.setupElements();
     if (gl.svgWidth === 0) {
@@ -36365,7 +36532,7 @@ class ApexCharts {
         hiddenAtInit.push(realIndex);
       }
     });
-    const combo = CoreUtils.checkComboSeries(series, w.config.chart.type);
+    const combo = CoreUtils.checkComboSeries(series, w2.config.chart.type);
     gl.comboCharts = combo.comboCharts;
     gl.comboBarCount = combo.comboBarCount;
     const allSeriesAreEmpty = series.every((s2) => s2.data && s2.data.length === 0);
@@ -36404,13 +36571,13 @@ class ApexCharts {
     markers.setGlobalMarkerSize();
     this.formatters.setLabelFormatters();
     this.titleSubtitle.draw();
-    if (!gl.noData || gl.collapsedSeries.length === w.seriesData.series.length || w.config.legend.showForSingleSeries) {
+    if (!gl.noData || gl.collapsedSeries.length === w2.seriesData.series.length || w2.config.legend.showForSingleSeries) {
       (_c = this.legend) == null ? void 0 : _c.init();
     }
     this.series.hasAllSeriesEqualX();
     if (gl.axisCharts) {
       this.core.coreCalculations();
-      if (w.config.xaxis.type !== "category") {
+      if (w2.config.xaxis.type !== "category") {
         this.formatters.setLabelFormatters();
       }
     }
@@ -36426,20 +36593,20 @@ class ApexCharts {
     const dataLabels = new DataLabels(this.w, this);
     dataLabels.bringForward();
     dataLabels.avoidOverlaps();
-    if (w.config.dataLabels.background.enabled) {
+    if (w2.config.dataLabels.background.enabled) {
       dataLabels.dataLabelsBackground();
     }
     this.core.shiftGraphPosition();
     (_f = (_e = this.legend) == null ? void 0 : _e.heatmapGradientLegend) == null ? void 0 : _f.repositionToPlot();
-    if (w.globals.dataPoints > 50) {
-      w.dom.elWrap.classList.add("apexcharts-disable-transitions");
+    if (w2.globals.dataPoints > 50) {
+      w2.dom.elWrap.classList.add("apexcharts-disable-transitions");
     }
     const dim = {
       plot: {
-        left: w.layout.translateX,
-        top: w.layout.translateY,
-        width: w.layout.gridWidth,
-        height: w.layout.gridHeight
+        left: w2.layout.translateX,
+        top: w2.layout.translateY,
+        width: w2.layout.gridWidth,
+        height: w2.layout.gridHeight
       }
     };
     return {
@@ -36453,14 +36620,14 @@ class ApexCharts {
    */
   mount(graphData = null) {
     const me2 = this;
-    const w = me2.w;
+    const w2 = me2.w;
     return new Promise((resolve, reject) => {
       var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m;
       if (me2.el === null) {
         return reject(
           new Error("Not enough data to display or target element not found")
         );
-      } else if (w.globals.allSeriesCollapsed) {
+      } else if (w2.globals.allSeriesCollapsed) {
         me2.series.handleNoData();
       }
       me2.grid = new Grid(me2.w, me2);
@@ -36472,40 +36639,40 @@ class ApexCharts {
       }) : null;
       (_a = me2.annotations) == null ? void 0 : _a.drawImageAnnos();
       (_b = me2.annotations) == null ? void 0 : _b.drawTextAnnos();
-      if (w.config.grid.position === "back") {
+      if (w2.config.grid.position === "back") {
         if (elgrid) {
-          w.dom.elGraphical.add(elgrid.el);
+          w2.dom.elGraphical.add(elgrid.el);
         }
         if ((_c = elgrid == null ? void 0 : elgrid.elGridBorders) == null ? void 0 : _c.node) {
-          w.dom.elGraphical.add(elgrid.elGridBorders);
+          w2.dom.elGraphical.add(elgrid.elGridBorders);
         }
       }
       if (Array.isArray(graphData.elGraph)) {
         for (let g2 = 0; g2 < graphData.elGraph.length; g2++) {
-          w.dom.elGraphical.add(graphData.elGraph[g2]);
+          w2.dom.elGraphical.add(graphData.elGraph[g2]);
         }
       } else {
-        w.dom.elGraphical.add(graphData.elGraph);
+        w2.dom.elGraphical.add(graphData.elGraph);
       }
       this.series.settleCollapsedShapes(graphData.elGraph);
-      if (w.config.grid.position === "front") {
+      if (w2.config.grid.position === "front") {
         if (elgrid) {
-          w.dom.elGraphical.add(elgrid.el);
+          w2.dom.elGraphical.add(elgrid.el);
         }
         if ((_d = elgrid == null ? void 0 : elgrid.elGridBorders) == null ? void 0 : _d.node) {
-          w.dom.elGraphical.add(elgrid.elGridBorders);
+          w2.dom.elGraphical.add(elgrid.elGridBorders);
         }
       }
       (_e = me2.waterfall) == null ? void 0 : _e.drawConnectors();
       (_f = me2.streamgraph) == null ? void 0 : _f.draw();
-      if (w.config.xaxis.crosshairs.position === "front") {
+      if (w2.config.xaxis.crosshairs.position === "front") {
         me2.crosshairs.drawXCrosshairs();
       }
-      if (w.config.yaxis[0].crosshairs.position === "front") {
+      if (w2.config.yaxis[0].crosshairs.position === "front") {
         me2.crosshairs.drawYCrosshairs();
       }
-      if (w.config.chart.type !== "treemap") {
-        me2.axes.drawAxis(w.config.chart.type, elgrid);
+      if (w2.config.chart.type !== "treemap") {
+        me2.axes.drawAxis(w2.config.chart.type, elgrid);
       }
       const xAxis = new XAxis(this.w, this.ctx, elgrid);
       const yaxis = new YAxis(
@@ -36516,34 +36683,34 @@ class ApexCharts {
       if (elgrid !== null) {
         xAxis.xAxisLabelCorrections();
         yaxis.setYAxisTextAlignments();
-        w.config.yaxis.map((yaxe, index) => {
-          if (w.globals.ignoreYAxisIndexes.indexOf(index) === -1) {
+        w2.config.yaxis.map((yaxe, index) => {
+          if (w2.globals.ignoreYAxisIndexes.indexOf(index) === -1) {
             yaxis.yAxisTitleRotate(index, yaxe.opposite);
           }
         });
       }
-      AxesUtils.pruneRedundantLabelTitles(w.dom.baseEl);
+      AxesUtils.pruneRedundantLabelTitles(w2.dom.baseEl);
       (_g = me2.annotations) == null ? void 0 : _g.drawAxesAnnotations();
       let tools;
-      if (!w.globals.noData) {
-        if (Environment.isBrowser() && w.config.tooltip.enabled && !w.globals.noData) {
+      if (!w2.globals.noData) {
+        if (Environment.isBrowser() && w2.config.tooltip.enabled && !w2.globals.noData) {
           (_h = me2.w.globals.tooltip) == null ? void 0 : _h.drawTooltip(graphData.xyRatios);
         }
-        if (w.config.chart.accessibility.enabled && w.config.chart.accessibility.keyboard.enabled && w.config.chart.accessibility.keyboard.navigation.enabled) {
+        if (w2.config.chart.accessibility.enabled && w2.config.chart.accessibility.keyboard.enabled && w2.config.chart.accessibility.keyboard.navigation.enabled) {
           (_i = me2.keyboardNavigation) == null ? void 0 : _i.init();
         }
-        w.interact.keyNav = null;
-        if (Environment.isBrowser() && w.globals.axisCharts && (w.axisFlags.isXNumeric || /** @type {Record<string,any>} */
-        w.config.xaxis.convertedCatToNumeric || w.axisFlags.isRangeBar)) {
-          if (w.config.chart.zoom.enabled || w.config.chart.selection && w.config.chart.selection.enabled || // @ts-ignore — chart.pan is an internal toolbar config property
-          w.config.chart.pan && w.config.chart.pan.enabled) {
+        w2.interact.keyNav = null;
+        if (Environment.isBrowser() && w2.globals.axisCharts && (w2.axisFlags.isXNumeric || /** @type {Record<string,any>} */
+        w2.config.xaxis.convertedCatToNumeric || w2.axisFlags.isRangeBar)) {
+          if (w2.config.chart.zoom.enabled || w2.config.chart.selection && w2.config.chart.selection.enabled || // @ts-ignore — chart.pan is an internal toolbar config property
+          w2.config.chart.pan && w2.config.chart.pan.enabled) {
             (_j = me2.zoomPanSelection) == null ? void 0 : _j.init({
               xyRatios: graphData.xyRatios
             });
           }
         } else {
-          tools = w.config.chart.toolbar.tools;
-          w.config.chart.toolbar.tools = __spreadProps(__spreadValues({}, tools), {
+          tools = w2.config.chart.toolbar.tools;
+          w2.config.chart.toolbar.tools = __spreadProps(__spreadValues({}, tools), {
             zoom: false,
             zoomin: false,
             zoomout: false,
@@ -36552,26 +36719,27 @@ class ApexCharts {
             reset: false
           });
         }
-        if (w.config.chart.toolbar.show && !w.globals.allSeriesCollapsed) {
+        if (w2.config.chart.toolbar.show && !w2.globals.allSeriesCollapsed) {
           (_k = me2.toolbar) == null ? void 0 : _k.createToolbar();
-        } else if (!w.globals.allSeriesCollapsed && ((_l = me2.toolbar) == null ? void 0 : _l.resetControlDue())) {
+        } else if (!w2.globals.allSeriesCollapsed && ((_l = me2.toolbar) == null ? void 0 : _l.resetControlDue())) {
           me2.toolbar.createToolbar({ resetOnly: true });
         }
-        if (tools) w.config.chart.toolbar.tools = tools;
+        if (tools) w2.config.chart.toolbar.tools = tools;
       }
       (_m = me2.weave) == null ? void 0 : _m.dispatch("draw", {
         pass: "full",
         xyRatios: graphData == null ? void 0 : graphData.xyRatios
       });
-      if (w.globals.memory.methodsToExec.length > 0) {
-        w.globals.memory.methodsToExec.forEach((fn) => {
+      if (w2.globals.memory.methodsToExec.length > 0) {
+        w2.globals.memory.methodsToExec.forEach((fn) => {
           fn.method(fn.params, false, fn.context);
         });
       }
-      if (!w.globals.axisCharts && !w.globals.noData) {
+      if (!w2.globals.axisCharts && !w2.globals.noData) {
         me2.core.resizeNonAxisCharts();
       }
-      enforceLicense(w, me2);
+      enforceLicense(w2, me2);
+      noticeKeylessChart(w2);
       resolve(me2);
     });
   }
@@ -36617,7 +36785,7 @@ class ApexCharts {
    */
   updateOptions(options2, redraw = false, animate = true, updateSyncedCharts = true, overwriteInitialConfig = true) {
     var _a, _b, _c, _d, _e, _f;
-    const w = this.w;
+    const w2 = this.w;
     if (!this.core || !Utils$1.isObject(options2)) {
       console.warn(
         "ApexCharts: updateOptions() ignored the call: no options object, or a destroyed chart."
@@ -36649,7 +36817,7 @@ class ApexCharts {
         this.opts.chart = __spreadValues({}, this.opts.chart);
         delete this.opts.chart.foreColor;
       }
-      this.w.config = Utils$1.extend(w.config, options2 || {});
+      this.w.config = Utils$1.extend(w2.config, options2 || {});
       const settled = this.trellis._rendering ? this.trellis.whenSettled() : Promise.resolve();
       return settled.then(() => __async(this, null, function* () {
         var _a2;
@@ -36665,14 +36833,14 @@ class ApexCharts {
         return this.render();
       }));
     }
-    w.interact.selection = void 0;
+    w2.interact.selection = void 0;
     if (options2.series) {
       this.data.resetParsingFlags();
       this.series.clearSeriesCache();
       if (options2.series.length && options2.series[0].data) {
-        const peek = w.globals._initialSeriesPeek;
+        const peek = w2.globals._initialSeriesPeek;
         const base = this.series.emptyCollapsedSeries(
-          Utils$1.copySeriesShallow(Array.isArray(peek) ? peek : w.config.series)
+          Utils$1.copySeriesShallow(Array.isArray(peek) ? peek : w2.config.series)
         );
         options2.series = options2.series.map(
           (s2, i2) => {
@@ -36686,14 +36854,14 @@ class ApexCharts {
         this.updateHelpers.revertZoom();
       }
     }
-    const zoomedY = options2.yaxis && w.interact.zoomed ? this.updateHelpers.zoomedYBounds() : null;
+    const zoomedY = options2.yaxis && w2.interact.zoomed ? this.updateHelpers.zoomedYBounds() : null;
     if (options2.xaxis) {
       options2 = this.updateHelpers.forceXAxisUpdate(options2);
     }
     if (options2.yaxis) {
       options2 = this.updateHelpers.forceYAxisUpdate(options2);
     }
-    if (w.globals.collapsedSeriesIndices.length > 0) {
+    if (w2.globals.collapsedSeriesIndices.length > 0) {
       this.series.clearPreviousPaths();
     }
     if (options2.theme) {
@@ -36935,28 +37103,28 @@ class ApexCharts {
    * @returns {boolean} true when the chrome was refreshed in place
    */
   _fastAxisChromeRefresh(_xyRatios) {
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     this._fastAxisBailReason = "";
     try {
       if (gl.isBarHorizontal) {
         this._fastAxisBailReason = "barHorizontal";
         return false;
       }
-      if (w.config.chart.sparkline.enabled) return true;
-      const a2 = w.config.annotations;
+      if (w2.config.chart.sparkline.enabled) return true;
+      const a2 = w2.config.annotations;
       if (gl.memory.methodsToExec.length || a2 && (a2.yaxis && a2.yaxis.length || a2.xaxis && a2.xaxis.length || a2.points && a2.points.length || a2.texts && a2.texts.length || a2.images && a2.images.length)) {
         this._fastAxisBailReason = "annotations";
         return false;
       }
-      if (w.config.chart.ink && w.config.chart.ink.enabled) {
+      if (w2.config.chart.ink && w2.config.chart.ink.enabled) {
         this._fastAxisBailReason = "ink";
         return false;
       }
       const frozenPad = gl.barPadForNumericAxis || 0;
       if (frozenPad > 0 && this.dimensions && this.dimensions.dimGrid) {
         const pad = this.dimensions.dimGrid.gridPadForColumnsInNumericAxis(
-          w.layout.gridWidth + 2 * frozenPad
+          w2.layout.gridWidth + 2 * frozenPad
         );
         gl.barPadForNumericAxis = frozenPad;
         if (Math.abs(pad - frozenPad) > 0.5) {
@@ -36969,30 +37137,30 @@ class ApexCharts {
         this._fastAxisBailReason = "noDimensions";
         return false;
       }
-      const prevYLabelsCoords = w.layout.yLabelsCoords;
-      const prevYTitleCoords = w.layout.yTitleCoords;
+      const prevYLabelsCoords = w2.layout.yLabelsCoords;
+      const prevYTitleCoords = w2.layout.yTitleCoords;
       const yaxisLabelCoords = dim.dimYAxis.getyAxisLabelsCoords();
       const yTitleCoords = dim.dimYAxis.getyAxisTitleCoords();
-      w.layout.yLabelsCoords = [];
-      w.layout.yTitleCoords = [];
-      w.config.yaxis.map((_yaxe, index) => {
-        w.layout.yLabelsCoords.push({
+      w2.layout.yLabelsCoords = [];
+      w2.layout.yTitleCoords = [];
+      w2.config.yaxis.map((_yaxe, index) => {
+        w2.layout.yLabelsCoords.push({
           width: yaxisLabelCoords[index].width,
           index
         });
-        w.layout.yTitleCoords.push(
+        w2.layout.yTitleCoords.push(
           /** @type {any} */
           { width: yTitleCoords[index].width, index }
         );
       });
       const newYAxisWidth = dim.dimYAxis.getTotalYAxisWidth();
       if (newYAxisWidth > dim.yAxisWidth + 2) {
-        w.layout.yLabelsCoords = prevYLabelsCoords;
-        w.layout.yTitleCoords = prevYTitleCoords;
+        w2.layout.yLabelsCoords = prevYLabelsCoords;
+        w2.layout.yTitleCoords = prevYTitleCoords;
         this._fastAxisBailReason = `labelWidth ${newYAxisWidth} > ${dim.yAxisWidth}`;
         return false;
       }
-      const innerEl = w.dom.elGraphical.node;
+      const innerEl = w2.dom.elGraphical.node;
       const oldGrid = innerEl.querySelector(".apexcharts-grid");
       const oldGridBorders = innerEl.querySelector(".apexcharts-grid-borders");
       if (!oldGrid) {
@@ -37004,7 +37172,7 @@ class ApexCharts {
       oldGrid.remove();
       if (oldGridBorders) oldGridBorders.remove();
       innerEl.querySelectorAll(".apexcharts-xaxis-tick").forEach((t2) => t2.remove());
-      this.grid = new Grid(w, this);
+      this.grid = new Grid(w2, this);
       const elgrid = this.grid.drawGrid();
       if (elgrid && elgrid.el) {
         gridParent.insertBefore(elgrid.el.node, gridNext);
@@ -37026,9 +37194,9 @@ class ApexCharts {
         { theme: this.theme, timeScale: this.timeScale },
         elgrid
       );
-      for (let index = 0; index < w.config.yaxis.length; index++) {
+      for (let index = 0; index < w2.config.yaxis.length; index++) {
         if (gl.ignoreYAxisIndexes.indexOf(index) !== -1) continue;
-        const oldY = w.dom.baseEl.querySelector(
+        const oldY = w2.dom.baseEl.querySelector(
           `.apexcharts-yaxis[rel='${index}']`
         );
         if (!oldY) {
@@ -37048,13 +37216,13 @@ class ApexCharts {
       if (elgrid !== null) {
         xAxis.xAxisLabelCorrections();
         yAxis.setYAxisTextAlignments();
-        w.config.yaxis.map((yaxe, index) => {
+        w2.config.yaxis.map((yaxe, index) => {
           if (gl.ignoreYAxisIndexes.indexOf(index) === -1) {
             yAxis.yAxisTitleRotate(index, yaxe.opposite);
           }
         });
       }
-      AxesUtils.pruneRedundantLabelTitles(w.dom.baseEl);
+      AxesUtils.pruneRedundantLabelTitles(w2.dom.baseEl);
       return true;
     } catch (e2) {
       this._fastAxisBailReason = "error: " + (e2 && /** @type {any} */
@@ -37080,21 +37248,21 @@ class ApexCharts {
     return new Promise((resolve, reject) => {
       var _a, _b, _c, _d, _e, _f;
       try {
-        const w = this.w;
-        const gl = w.globals;
+        const w2 = this.w;
+        const gl = w2.globals;
         (_a = this.morphTypeChange) == null ? void 0 : _a.retire();
         this.lastUpdateOptions = null;
-        const defs = w.dom.elDefs && w.dom.elDefs.node;
+        const defs = w2.dom.elDefs && w2.dom.elDefs.node;
         const defsBefore = defs && defs.childElementCount;
         gl.shouldAnimate = animate;
         gl.dataChanged = true;
         gl.animationEnded = false;
         gl.liveTweens = /* @__PURE__ */ new Set();
-        PerformanceCache.invalidateSelectors(w);
+        PerformanceCache.invalidateSelectors(w2);
         this.series.hasAllSeriesEqualX();
         if (gl.axisCharts) {
           this.core.coreCalculations();
-          if (w.config.xaxis.type !== "category") {
+          if (w2.config.xaxis.type !== "category") {
             this.formatters.setLabelFormatters();
           }
         }
@@ -37123,7 +37291,7 @@ class ApexCharts {
         );
         const reuseCanvasHost = !!(rr && rr.kind === "canvas" && rr.canRepaintInPlace && rr.canRepaintInPlace());
         if (reuseCanvasHost) rr._repaintHostInPlace = true;
-        const innerEl = w.dom.elGraphical.node;
+        const innerEl = w2.dom.elGraphical.node;
         const toRemove = innerEl.querySelectorAll(
           (reuseCanvasHost ? "" : ".apexcharts-canvas-series-wrap, ") + ".apexcharts-plot-series, .apexcharts-series, .apexcharts-datalabels, .apexcharts-datalabels-background"
         );
@@ -37136,11 +37304,11 @@ class ApexCharts {
         if (defs) {
           defs.querySelectorAll("[id*=orecastMask]>*").forEach((r2) => r2.remove());
         }
-        const elGraph = this.core.plotChartType(w.config.series, xyRatios);
+        const elGraph = this.core.plotChartType(w2.config.series, xyRatios);
         const gridEl = innerEl.querySelector(".apexcharts-grid");
         const xaxisEl = innerEl.querySelector(".apexcharts-xaxis");
         const graphs = Array.isArray(elGraph) ? elGraph : [elGraph];
-        const anchor = gridEl && w.config.grid.position === "front" ? gridEl : xaxisEl;
+        const anchor = gridEl && w2.config.grid.position === "front" ? gridEl : xaxisEl;
         if (anchor) {
           graphs.forEach((g2) => {
             const node = g2 && g2.node ? g2.node : g2;
@@ -37148,24 +37316,24 @@ class ApexCharts {
           });
         } else {
           graphs.forEach((g2) => {
-            w.dom.elGraphical.add(g2);
+            w2.dom.elGraphical.add(g2);
           });
         }
         this.series.settleCollapsedShapes(graphs);
-        const dataLabels = new DataLabels(w, this);
+        const dataLabels = new DataLabels(w2, this);
         dataLabels.bringForward();
         dataLabels.avoidOverlaps();
-        if (w.config.dataLabels.background.enabled) {
+        if (w2.config.dataLabels.background.enabled) {
           dataLabels.dataLabelsBackground();
         }
         (_c = this.waterfall) == null ? void 0 : _c.drawConnectors();
         (_d = this.streamgraph) == null ? void 0 : _d.draw();
-        if (!gl.streamScrolled) applyAxisTransition(w);
-        else landChromeTweens(w);
-        applyDataLabelTransition(w);
-        playExitLabels(w);
-        if (Environment.isBrowser() && w.config.tooltip.enabled && !gl.noData) {
-          (_e = w.globals.tooltip) == null ? void 0 : _e.drawTooltip(xyRatios);
+        if (!gl.streamScrolled) applyAxisTransition(w2);
+        else landChromeTweens(w2);
+        applyDataLabelTransition(w2);
+        playExitLabels(w2);
+        if (Environment.isBrowser() && w2.config.tooltip.enabled && !gl.noData) {
+          (_e = w2.globals.tooltip) == null ? void 0 : _e.drawTooltip(xyRatios);
         }
         (_f = this.weave) == null ? void 0 : _f.dispatch("draw", { pass: "fast", xyRatios });
         if (defs && defs.childElementCount > defsBefore) {
@@ -37175,11 +37343,11 @@ class ApexCharts {
           });
           defs.querySelectorAll("[id^=Svgjs]").forEach((d2) => used.has(d2.id) || d2.remove());
         }
-        if (typeof w.config.chart.events.updated === "function") {
-          w.config.chart.events.updated(this, w);
+        if (typeof w2.config.chart.events.updated === "function") {
+          w2.config.chart.events.updated(this, w2);
         }
-        this.events.fireEvent("updated", [this, w]);
-        enforceLicense(w, this);
+        this.events.fireEvent("updated", [this, w2]);
+        enforceLicense(w2, this);
         gl.isDirty = true;
         resolve(this);
       } catch (e2) {
@@ -37366,7 +37534,7 @@ class ApexCharts {
    * @returns {typeof ApexCharts}
    */
   static setLicense(key) {
-    m.setLicense(key);
+    M.setLicense(key);
     reevaluateLicenseAcrossCharts();
     return ApexCharts;
   }
@@ -37471,7 +37639,7 @@ class ApexCharts {
         `ApexCharts: registerTheme("${name2}") expects an object like { mode, palette, tokens, monochrome, accessibility }.`
       );
     } else {
-      ne(name2, def);
+      Me(name2, def);
     }
     return ApexCharts;
   }
@@ -37483,7 +37651,7 @@ class ApexCharts {
    * @returns {typeof ApexCharts}
    */
   static unregisterTheme(name2) {
-    ie(name2);
+    Ae(name2);
     return ApexCharts;
   }
   /**
@@ -37938,17 +38106,17 @@ class ApexCharts {
    * and will be restricted in a future major version.
    */
   getState() {
-    const w = this.w;
-    const gl = w.globals;
+    const w2 = this.w;
+    const gl = w2.globals;
     return {
       // The merged options this chart is running on (defaults < window.Apex <
       // user), so a reader does not have to go through the internal `w`.
-      config: w.config,
+      config: w2.config,
       // Series data — computed/parsed form used for rendering
-      series: w.seriesData.series,
-      seriesNames: w.seriesData.seriesNames,
+      series: w2.seriesData.series,
+      seriesNames: w2.seriesData.seriesNames,
       colors: gl.colors,
-      labels: w.labelData.labels,
+      labels: w2.labelData.labels,
       seriesTotals: gl.seriesTotals,
       seriesPercent: gl.seriesPercent,
       seriesXvalues: gl.seriesXvalues,
@@ -37967,32 +38135,32 @@ class ApexCharts {
       yAxisScale: gl.yAxisScale,
       xTickAmount: gl.xTickAmount,
       // Axis type flags
-      isXNumeric: w.axisFlags.isXNumeric,
+      isXNumeric: w2.axisFlags.isXNumeric,
       // Multi-axis series mapping
       seriesYAxisMap: gl.seriesYAxisMap,
       seriesYAxisReverseMap: gl.seriesYAxisReverseMap,
       // Chart dimensions — updated after each render/resize
       svgWidth: gl.svgWidth,
       svgHeight: gl.svgHeight,
-      gridWidth: w.layout.gridWidth,
-      gridHeight: w.layout.gridHeight,
+      gridWidth: w2.layout.gridWidth,
+      gridHeight: w2.layout.gridHeight,
       // Interactive state
-      selectedDataPoints: w.interact.selectedDataPoints,
+      selectedDataPoints: w2.interact.selectedDataPoints,
       collapsedSeriesIndices: gl.collapsedSeriesIndices,
-      zoomed: w.interact.zoomed,
+      zoomed: w2.interact.zoomed,
       // Chart-type-specific series data (null when not applicable)
-      seriesX: w.seriesData.seriesX,
-      seriesZ: w.seriesData.seriesZ,
-      seriesCandleO: w.candleData.seriesCandleO,
-      seriesCandleH: w.candleData.seriesCandleH,
-      seriesCandleM: w.candleData.seriesCandleM,
-      seriesCandleL: w.candleData.seriesCandleL,
-      seriesCandleC: w.candleData.seriesCandleC,
-      seriesRangeStart: w.rangeData.seriesRangeStart,
-      seriesRangeEnd: w.rangeData.seriesRangeEnd,
+      seriesX: w2.seriesData.seriesX,
+      seriesZ: w2.seriesData.seriesZ,
+      seriesCandleO: w2.candleData.seriesCandleO,
+      seriesCandleH: w2.candleData.seriesCandleH,
+      seriesCandleM: w2.candleData.seriesCandleM,
+      seriesCandleL: w2.candleData.seriesCandleL,
+      seriesCandleC: w2.candleData.seriesCandleC,
+      seriesRangeStart: w2.rangeData.seriesRangeStart,
+      seriesRangeEnd: w2.rangeData.seriesRangeEnd,
       // a series without goals has no row internally; keep one per series
-      seriesGoals: w.seriesData.series.map(
-        (_, i2) => w.seriesData.seriesGoals[i2] || []
+      seriesGoals: w2.seriesData.series.map(
+        (_2, i2) => w2.seriesData.seriesGoals[i2] || []
       )
     };
   }
@@ -38153,7 +38321,7 @@ class ApexCharts {
     );
     if (!Utils$1.is("ShadowRoot", rootNode) && this.w.config.chart.injectStyleSheet === false)
       return;
-    this._releaseDsCss = Mt(
+    this._releaseDsCss = Pt(
       this.el,
       `apexcharts-${styles.name}-css`,
       styles.css,
@@ -38326,12 +38494,12 @@ class ApexCharts {
   _beforePrint() {
     var _a, _b, _c, _d, _e, _f;
     if (this._printRestore || !this._printEnabled()) return;
-    const w = this.w;
-    const printWidth = (_b = (_a = w.config.chart.print) == null ? void 0 : _a.width) != null ? _b : 700;
+    const w2 = this.w;
+    const printWidth = (_b = (_a = w2.config.chart.print) == null ? void 0 : _a.width) != null ? _b : 700;
     this._printRestore = {
-      width: this.responsive.withoutBreakpoints(w.config).chart.width
+      width: this.responsive.withoutBreakpoints(w2.config).chart.width
     };
-    if (typeof printWidth === "number" && printWidth > 0 && w.globals.svgWidth > printWidth) {
+    if (typeof printWidth === "number" && printWidth > 0 && w2.globals.svgWidth > printWidth) {
       this.updateHelpers._updateOptions(
         { chart: { width: printWidth } },
         false,
@@ -38340,28 +38508,28 @@ class ApexCharts {
         false
       );
     }
-    const svg = (_d = (_c = w.dom) == null ? void 0 : _c.Paper) == null ? void 0 : _d.node;
+    const svg = (_d = (_c = w2.dom) == null ? void 0 : _c.Paper) == null ? void 0 : _d.node;
     if (svg && !svg.getAttribute("viewBox")) {
       svg.setAttribute(
         "viewBox",
-        `0 0 ${w.globals.svgWidth} ${w.globals.svgHeight}`
+        `0 0 ${w2.globals.svgWidth} ${w2.globals.svgHeight}`
       );
       this._printRestore.viewBoxAdded = true;
-      (_f = (_e = w.dom) == null ? void 0 : _e.elWrap) == null ? void 0 : _f.classList.add("apexcharts-printing");
+      (_f = (_e = w2.dom) == null ? void 0 : _e.elWrap) == null ? void 0 : _f.classList.add("apexcharts-printing");
     }
   }
   /** Put back what _beforePrint() changed. */
   _afterPrint() {
     var _a, _b, _c, _d, _e, _f;
     if (!this._printRestore) return;
-    const w = this.w;
+    const w2 = this.w;
     const restore = this._printRestore;
     this._printRestore = null;
     if (restore.viewBoxAdded) {
-      (_c = (_b = (_a = w.dom) == null ? void 0 : _a.Paper) == null ? void 0 : _b.node) == null ? void 0 : _c.removeAttribute("viewBox");
-      (_e = (_d = w.dom) == null ? void 0 : _d.elWrap) == null ? void 0 : _e.classList.remove("apexcharts-printing");
+      (_c = (_b = (_a = w2.dom) == null ? void 0 : _a.Paper) == null ? void 0 : _b.node) == null ? void 0 : _c.removeAttribute("viewBox");
+      (_e = (_d = w2.dom) == null ? void 0 : _d.elWrap) == null ? void 0 : _e.classList.remove("apexcharts-printing");
     }
-    if (w.config.chart.width !== restore.width) {
+    if (w2.config.chart.width !== restore.width) {
       this.updateHelpers._updateOptions(
         { chart: { width: restore.width } },
         false,
@@ -38369,7 +38537,7 @@ class ApexCharts {
         false,
         false
       );
-      clearTimeout((_f = w.globals.resizeTimer) != null ? _f : void 0);
+      clearTimeout((_f = w2.globals.resizeTimer) != null ? _f : void 0);
     }
   }
   /**
