@@ -67,7 +67,15 @@ function spans(d) {
     const xs = parsePath('M' + b).flatMap(([c, ...v]) =>
       c === 'V' ? [] : v.filter((_, k) => !(k % 2)),
     )
-    out.push([Math.min(...xs), Math.max(...xs)])
+    // A loop, not Math.min(...xs): one argument per point throws "Maximum
+    // call stack size exceeded" on a series of more than about 120k points.
+    let lo = Infinity
+    let hi = -Infinity
+    for (const x of xs) {
+      if (x < lo) lo = x
+      if (x > hi) hi = x
+    }
+    out.push([lo, hi])
   }
   return out
 }
