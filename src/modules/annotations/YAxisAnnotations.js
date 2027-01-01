@@ -129,7 +129,7 @@ export default class YAnnotations {
     // issue apexcharts.js#2009
     const w = this.w
     let width = w.layout.gridWidth
-    if (anno.width.indexOf('%') > -1) {
+    if (String(anno.width).indexOf('%') > -1) {
       width = (w.layout.gridWidth * parseInt(anno.width, 10)) / 100
     } else {
       width = parseInt(anno.width, 10)

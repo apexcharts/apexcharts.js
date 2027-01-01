@@ -334,6 +334,32 @@ describe('YAxisAnnotations', () => {
   })
 
   // =========================================================================
+  // width as a number
+  // =========================================================================
+  describe('width as a number', () => {
+    it.each([
+      ['a line', {}, 'line', 'x2'],
+      ['a range', { y2: 40 }, '.apexcharts-annotation-rect', 'width'],
+    ])('draws %s like the same width as a string', (_, opts, selector, attr) => {
+      const size = (width) => {
+        chart = createChartWithOptions({
+          chart: { type: 'line' },
+          series: [{ data: [10, 20, 30, 40, 50] }],
+          annotations: { yaxis: [{ y: 20, width, ...opts }] },
+        })
+        const value = chart.w.globals.dom.baseEl
+          .querySelector(`.apexcharts-yaxis-annotations ${selector}`)
+          .getAttribute(attr)
+        chart.destroy()
+        return value
+      }
+
+      expect(size(120)).toBe('120')
+      expect(size(120)).toBe(size('120'))
+    })
+  })
+
+  // =========================================================================
   // _getYAxisAnnotationWidth
   // =========================================================================
   describe('_getYAxisAnnotationWidth', () => {
