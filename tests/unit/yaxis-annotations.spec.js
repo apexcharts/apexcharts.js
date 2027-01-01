@@ -285,6 +285,55 @@ describe('YAxisAnnotations', () => {
   })
 
   // =========================================================================
+  // offsetX / offsetY move an annotation, they do not resize it
+  // =========================================================================
+  describe('offsets', () => {
+    const draw = (anno) => {
+      chart = createChartWithOptions({
+        chart: { type: 'line', width: 600, height: 400 },
+        series: [{ data: [10, 20, 30, 40, 50] }],
+        annotations: { yaxis: [anno] },
+      })
+      const el = chart.el.querySelector(
+        '.apexcharts-yaxis-annotations line, .apexcharts-yaxis-annotations .apexcharts-annotation-rect'
+      )
+      return (attr) => parseFloat(el.getAttribute(attr))
+    }
+
+    it('uses the configured width for a range without offset', () => {
+      const rect = draw({ y: 20, y2: 40, width: '50%' })
+
+      expect(rect('x')).toBe(0)
+      expect(rect('width')).toBeCloseTo(chart.w.layout.gridWidth / 2, 5)
+    })
+
+    it.each([
+      ['50%', 100],
+      ['50%', -30],
+      ['100%', 40],
+      ['100%', -40],
+      ['80', 200],
+      ['80', -100],
+    ])('keeps the size of a %s wide range with offsetX %i', (width, offsetX) => {
+      const base = draw({ y: 20, y2: 40, width })
+      const moved = draw({ y: 20, y2: 40, width, offsetX, offsetY: 5 })
+
+      expect(base('width')).toBeGreaterThan(0)
+      expect(moved('x')).toBeCloseTo(offsetX, 5)
+      expect(moved('width')).toBeCloseTo(base('width'), 5)
+      expect(moved('y')).toBeCloseTo(base('y') + 5, 5)
+      expect(moved('height')).toBeCloseTo(base('height'), 5)
+    })
+
+    it.each([100, -30])('keeps the length of a line with offsetX %i', (offsetX) => {
+      const line = draw({ y: 20, width: '50%', offsetX })
+
+      expect(line('x1')).toBeCloseTo(offsetX, 5)
+      expect(line('x2')).toBeCloseTo(offsetX + chart.w.layout.gridWidth / 2, 5)
+    })
+  })
+
+  // =========================================================================
   // _getYAxisAnnotationWidth
   // =========================================================================
   describe('_getYAxisAnnotationWidth', () => {

@@ -68,8 +68,8 @@ export default class XAnnotations {
       const rect = this.annoCtx.graphics.drawRect(
         x1 + anno.offsetX, // x1
         0 + anno.offsetY, // y1
-        x2 - x1, // x2
-        w.layout.gridHeight + anno.offsetY, // y2
+        x2 - x1, // width
+        w.layout.gridHeight, // height
         0, // radius
         anno.fillColor, // color
         anno.opacity, // opacity,
