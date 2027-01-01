@@ -276,6 +276,37 @@ describe('XAxisAnnotations', () => {
     })
   })
 
+  describe('addXaxisAnnotation - offsets', () => {
+    const draw = (anno) => {
+      chart = createChartWithOptions({
+        chart: { type: 'line', width: 600, height: 400 },
+        series: [{ data: [10, 20, 30, 40, 50] }],
+        annotations: { xaxis: [anno] },
+      })
+      const el = chart.el.querySelector(
+        '.apexcharts-xaxis-annotations line, .apexcharts-xaxis-annotations .apexcharts-annotation-rect'
+      )
+      return (attr) => parseFloat(el.getAttribute(attr))
+    }
+
+    it.each([20, -20, 0])('keeps the size of a range with offsetY %i', (offsetY) => {
+      const base = draw({ x: 2, x2: 4 })
+      const moved = draw({ x: 2, x2: 4, offsetX: 5, offsetY })
+
+      expect(moved('y')).toBeCloseTo(offsetY, 5)
+      expect(moved('height')).toBeCloseTo(chart.w.layout.gridHeight, 5)
+      expect(moved('x')).toBeCloseTo(base('x') + 5, 5)
+      expect(moved('width')).toBeCloseTo(base('width'), 5)
+    })
+
+    it.each([20, -20])('keeps the length of a line with offsetY %i', (offsetY) => {
+      const line = draw({ x: 2, offsetY })
+
+      expect(line('y1')).toBeCloseTo(offsetY, 5)
+      expect(line('y2')).toBeCloseTo(offsetY + chart.w.layout.gridHeight, 5)
+    })
+  })
+
   describe('addXaxisAnnotation - labels', () => {
     it('should draw label with correct text content', () => {
       chart = createChartWithOptions({

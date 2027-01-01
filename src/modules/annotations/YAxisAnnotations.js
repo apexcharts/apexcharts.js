@@ -70,8 +70,8 @@ export default class YAnnotations {
         const rect = this.annoCtx.graphics.drawRect(
           0 + anno.offsetX, // x1
           y2 + anno.offsetY, // y1
-          this._getYAxisAnnotationWidth(anno), // x2
-          y1 - y2, // y2
+          this._getYAxisAnnotationWidth(anno) - anno.offsetX, // width
+          y1 - y2, // height
           0, // radius
           anno.fillColor, // color
           anno.opacity, // opacity,
