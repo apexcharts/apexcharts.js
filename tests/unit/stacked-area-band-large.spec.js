@@ -22,6 +22,25 @@ describe('stacked area bands with a long series', () => {
     expect(within(a, b)).toBe(b)
   })
 
+  it('holds an area inside one split into 100k pieces by null gaps', () => {
+    // Each piece spans [2k, 2k + 1]; the area above runs past both ends and
+    // over the gaps, so it is clamped to [0, 2n - 1] instead of kept as is.
+    const n = 100_000
+    let a = ''
+    for (let k = 0; k < n; k++) {
+      a += `M ${2 * k} 100 L ${2 * k + 1} 100 L ${2 * k + 1} 300 L ${2 * k} 300 Z `
+    }
+    const b = `M -10 50 L ${2 * n + 10} 50 L ${2 * n + 10} 300 L -10 300 Z`
+    const held = within(a, b)
+    expect(held).not.toBe(b)
+    const xs = held
+      .match(/-?[\d.]+/g)
+      .map(Number)
+      .filter((_, i) => !(i % 2))
+    expect(Math.min(...xs)).toBe(0)
+    expect(Math.max(...xs)).toBe(2 * n - 1)
+  })
+
   describe('under SSR', () => {
     let saved
     beforeEach(() => {

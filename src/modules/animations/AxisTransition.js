@@ -454,8 +454,14 @@ function transitionAxis(
       newLabels.map((l) => parseFloat(l.getAttribute(posAttr) || '')),
     )
     .filter((p) => isFinite(p))
-  const spanLo = Math.min(...spanPs)
-  const spanHi = Math.max(...spanPs)
+  // A loop, not Math.min(...spanPs): a category axis draws a label per
+  // point, and one argument each overflows the call stack on a long axis.
+  let spanLo = Infinity
+  let spanHi = -Infinity
+  for (const p of spanPs) {
+    if (p < spanLo) spanLo = p
+    if (p > spanHi) spanHi = p
+  }
   const margin = Math.max(40, (spanHi - spanLo) * 0.25)
   /** @param {number} p */
   const clamp = (p) =>

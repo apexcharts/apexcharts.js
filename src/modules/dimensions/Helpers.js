@@ -167,8 +167,12 @@ export default class Helpers {
       const maxArrs = arr.map((xl) => {
         return Array.isArray(xl) ? xl.length : 1
       })
-      const maxArrLen = Math.max(...maxArrs)
-      const maxArrIndex = maxArrs.indexOf(maxArrLen)
+      // The first label with the most lines. A scan, not Math.max(...maxArrs):
+      // one argument per category overflows the call stack on a long axis.
+      let maxArrIndex = 0
+      for (let i = 1; i < maxArrs.length; i++) {
+        if (maxArrs[i] > maxArrs[maxArrIndex]) maxArrIndex = i
+      }
       valArr = arr[maxArrIndex]
     }
 

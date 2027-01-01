@@ -67,17 +67,25 @@ function spans(d) {
     const xs = parsePath('M' + b).flatMap(([c, ...v]) =>
       c === 'V' ? [] : v.filter((_, k) => !(k % 2)),
     )
-    // A loop, not Math.min(...xs): one argument per point throws "Maximum
-    // call stack size exceeded" on a series of more than about 120k points.
-    let lo = Infinity
-    let hi = -Infinity
-    for (const x of xs) {
-      if (x < lo) lo = x
-      if (x > hi) hi = x
-    }
-    out.push([lo, hi])
+    out.push(extent(xs))
   }
   return out
+}
+
+/**
+ * The lowest and highest of `xs`, [Infinity, -Infinity] when empty. A loop,
+ * not Math.min(...xs): one argument per point throws "Maximum call stack
+ * size exceeded" past about 120k points.
+ * @param {number[]} xs
+ */
+function extent(xs) {
+  let lo = Infinity
+  let hi = -Infinity
+  for (const x of xs) {
+    if (x < lo) lo = x
+    if (x > hi) hi = x
+  }
+  return [lo, hi]
 }
 
 /**
@@ -103,8 +111,7 @@ export function fits(a, b) {
 export function within(a, b) {
   const o = spans(a).flat()
   if (!o.length || fits(a, b)) return b
-  const lo = Math.min(...o)
-  const hi = Math.max(...o)
+  const [lo, hi] = extent(o)
   return parsePath(b)
     .map(([c, ...v]) =>
       [
