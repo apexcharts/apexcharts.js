@@ -173,16 +173,16 @@ export default class Events {
    */
   documentEvent(e) {
     const w = this.w
-    const target = e.target.className
 
     if (e.type === 'click') {
-      const elMenu = w.dom.baseEl.querySelector('.apexcharts-menu')
+      // The button defers its toggle. Closing here on a click inside the
+      // button (e.g. a custom icon) would make that toggle reopen the menu.
+      const toolbar = this.ctx._toolbar
       if (
-        elMenu &&
-        elMenu.classList.contains('apexcharts-menu-open') &&
-        target !== 'apexcharts-menu-icon'
+        toolbar?.elMenu?.classList.contains('apexcharts-menu-open') &&
+        !toolbar.elMenuIcon?.contains(e.target)
       ) {
-        elMenu.classList.remove('apexcharts-menu-open')
+        toolbar._closeMenu()
       }
     }
 

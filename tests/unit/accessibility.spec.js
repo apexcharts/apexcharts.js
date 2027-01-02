@@ -1050,6 +1050,35 @@ describe('Accessibility', () => {
   // Phase 4.2 — toolbar uses native <button> elements
   // =========================================================================
   describe('Toolbar uses native <button> elements', () => {
+    it('toggles the export menu when the custom download icon is clicked (#3057)', async () => {
+      const chart = createChartWithOptions({
+        chart: {
+          type: 'line',
+          toolbar: { tools: { download: '<i class="fa fa-download"></i>' } },
+        },
+        series: [{ name: 'A', data: [1, 2, 3] }],
+      })
+      const button = chart.el.querySelector('.apexcharts-menu-icon')
+      const icon = button.querySelector('i')
+      const menu = chart.el.querySelector('.apexcharts-menu')
+      const click = async (element, open) => {
+        element.click()
+        // The toolbar defers the toggle until the click has bubbled.
+        await new Promise((resolve) => window.setTimeout(resolve, 0))
+        expect(menu.classList.contains('apexcharts-menu-open')).toBe(open)
+        expect(button.getAttribute('aria-expanded')).toBe(String(open))
+      }
+
+      try {
+        await click(icon, true)
+        await click(icon, false)
+        await click(button, true)
+        await click(chart.el, false)
+      } finally {
+        chart.destroy()
+      }
+    })
+
     it('renders zoom/pan/reset buttons as <button type="button">', () => {
       const chart = createChartWithOptions({
         chart: {
