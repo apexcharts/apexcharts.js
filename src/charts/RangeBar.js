@@ -146,14 +146,12 @@ class RangeBar extends Bar {
 
           barWidth = paths.barWidth
         } else {
-          if (w.axisFlags.isXNumeric) {
-            x =
-              (w.seriesData.seriesX[realIndex][j] - w.globals.minX) /
-                this.xRatio -
-              barWidth / 2
-          }
-
-          barXPosition = x + barWidth * /** @type {any} */ (this).visibleI
+          // A numeric x places the series' bar in the group centred on its x,
+          // as columns do (see getBarXForNumericXAxis).
+          barXPosition = w.axisFlags.isXNumeric
+            ? this.getBarXForNumericXAxis({ x, barWidth, realIndex, j })
+                .barXPosition
+            : x + barWidth * /** @type {any} */ (this).visibleI
 
           const srtx = (xDivision - barWidth * seriesLen) / 2
 
